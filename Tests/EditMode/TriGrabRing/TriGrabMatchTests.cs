@@ -120,16 +120,84 @@ namespace LOP.TriGrab.Tests
         public void WrongGrab_MinusOneStun_RoundContinues()
         {
             Setup();
-            var card = SetupTarget(false);
-            FireAt("a", card);
-            for (int i = 0; i < 80 && !card.Gone; i++) Step();
-            var p = _m.State.Players["a"];
-            Assert.IsTrue(card.Gone);
+            ToLive();
+            var s = _m.State;
+            // 정답 카드는 남기고, 손길을 가리지 않는 오답 카드 하나만 더 둔다.
+            var ok = s.Cards.Find(c => c.Ok);
+            TriGrabCard wrong = null;
+            foreach (var c in s.Cards)
+            {
+                if (c.Ok) continue;
+                var pair = new List<TriGrabCard> { c, ok };
+                if (TriGrabFormation.FirstHit(pair, BodyOf("a"), c.Pos) == c && Vector2.Distance(c.Pos, ok.Pos) > 2f) { wrong = c; break; }
+            }
+            Assert.IsNotNull(wrong, "정답과 떨어진 오답 카드");
+            s.Cards.RemoveAll(c => c != wrong && c != ok);
+            Assert.IsTrue(s.Cards.Contains(ok));
+            FireAt("a", wrong);
+            for (int i = 0; i < 80 && !wrong.Gone; i++) Step();
+            var p = s.Players["a"];
+            Assert.IsTrue(wrong.Gone);
+            Assert.IsFalse(ok.Gone, "정답 카드는 그대로 판 위에");
             Assert.AreEqual(-1, p.Score);
             Assert.AreEqual(1, p.Wrong);
             Assert.AreEqual(_t + TriGrabConfig.StunTicks, p.StunUntilTick);
             Step(5);
-            Assert.AreEqual(TriGrabPhase.Live, _m.State.Phase, "주문은 계속된다");
+            Assert.AreEqual(TriGrabPhase.Live, s.Phase, "주문은 계속된다");
+            Assert.IsTrue(s.Cards.Contains(ok) && !ok.Gone);
+        }
+
+        [Test]
+        public void Adv_CarriesAcrossRounds()
+        {
+            Setup(4, seed: 21);
+            var s = _m.State;
+            var afterFirst = (float[])s.Adv.Clone();
+            float sum = 0;
+            foreach (var v in afterFirst) sum += Math.Abs(v);
+            Assert.Greater(sum, 1e-4f, "정답 칸을 고르면 자리별 유불리가 쌓인다");
+            int round = s.Round;
+            for (int i = 0; i < 400 && s.Round == round; i++) Step();
+            Assert.AreEqual(round + 1, s.Round);
+            bool changed = false;
+            for (int i = 0; i < afterFirst.Length; i++)
+                if (Math.Abs(s.Adv[i] - afterFirst[i]) > 1e-5f) changed = true;
+            Assert.IsTrue(changed, "다음 주문에서 이어서 갱신된다");
+        }
+
+        [Test]
+        public void EveryRound_HasExactlyOneOkCard()
+        {
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                int players = 2 + seed % 7;
+                Setup(players, seed);
+                for (int r = 0; r < 25 && _m.State.Phase != TriGrabPhase.Over; r++)
+                {
+                    int ok = 0;
+                    foreach (var c in _m.State.Cards) if (c.Ok) ok++;
+                    Assert.AreEqual(1, ok, $"seed {seed} round {_m.State.Round}");
+                    int round = _m.State.Round;
+                    for (int i = 0; i < 400 && _m.State.Round == round && _m.State.Phase != TriGrabPhase.Over; i++) Step();
+                }
+            }
+        }
+
+        [Test]
+        public void FaceSamplingFailure_RetriesInsteadOfStartingWithoutOk()
+        {
+            int calls = 0;
+            // 처음 몇 번의 얼굴 뽑기가 실패해도 정답 없는 주문이 시작되면 안 된다.
+            _m = new TriGrabMatch(5, (rule, rng, want) => ++calls <= 3 ? (TriGrabFace?)null : TriGrabCards.Sample(rule, rng, want));
+            _n = 4;
+            for (int i = 0; i < 4; i++) _m.AddPlayer("p" + i);
+            _t = 0;
+            _m.Start(_t, BodyOf);
+            int ok = 0;
+            foreach (var c in _m.State.Cards) if (c.Ok) ok++;
+            Assert.AreEqual(1, ok);
+            Assert.AreEqual(4 * TriGrabFormation.SlotsPerSector(4), _m.State.Cards.Count);
+            Assert.Greater(calls, 3, "실패한 만큼 다시 뽑았다");
         }
 
         [Test]
