@@ -88,8 +88,9 @@ namespace LOP
         private static StormBodyPart Box(StormBodyPartKind kind, Vector3 center, Vector3 size, Quaternion rot, int color) =>
             new StormBodyPart(kind, StormBodyShape.Box, center, size, rot, color);
 
-        // 집: 몸통 상자 + 사각뿔 지붕. 지붕 판정은 뿔 안에 쏙 들어가는 상자(아래 70%)라 그림보다 크지 않다.
-        // origin = 집 바닥 한가운데. 지붕 그림의 높이는 min(w,d)*0.55, 바닥 반폭은 0.53*w·0.53*d.
+        // 집: 몸통 상자 + 사각뿔 지붕. origin = 집 바닥 한가운데. 지붕 그림의 높이는 min(w,d)*0.55, 바닥 반폭은 RoofHalf*w·RoofHalf*d.
+        private const float RoofHalf = 0.5303f;
+
         private static void AddHouse(List<StormBodyPart> parts, Vector3 origin, float yawDegrees, float w, float d, float bodyH,
             StormBodyPartKind bodyKind, int wallColor, int roofColor, bool chimney)
         {
@@ -97,8 +98,16 @@ namespace LOP
             Vector3 L(float x, float y, float z) => origin + rot * new Vector3(x, y, z);
 
             parts.Add(Box(bodyKind, L(0f, bodyH * 0.5f, 0f), new Vector3(w, bodyH, d), rot, wallColor));
+            // 지붕 판정은 뿔 안에 들어가는 상자 셋을 쌓은 것 — 각 상자의 윗 모서리가 뿔 표면에 닿아 그림보다 크지 않다.
             float roofH = Mathf.Min(w, d) * 0.55f;
-            parts.Add(Box(StormBodyPartKind.Roof, L(0f, bodyH + roofH * 0.35f, 0f), new Vector3(0.318f * w, roofH * 0.7f, 0.318f * d), rot, roofColor));
+            float[] steps = { 0f, 0.22f, 0.5f, 0.75f };
+            for (int k = 0; k < 3; k++)
+            {
+                float shrink = 1f - steps[k + 1];
+                float h = (steps[k + 1] - steps[k]) * roofH;
+                parts.Add(Box(StormBodyPartKind.Roof, L(0f, bodyH + (steps[k] * roofH) + h * 0.5f, 0f),
+                    new Vector3(2f * RoofHalf * w * shrink, h, 2f * RoofHalf * d * shrink), rot, roofColor));
+            }
             if (chimney)
             {
                 parts.Add(new StormBodyPart(StormBodyPartKind.Chimney, StormBodyShape.None, L(w * 0.25f, bodyH + 2.5f, -d * 0.15f), new Vector3(2f, 4f, 2f), rot, 0x8c5a45));
@@ -131,13 +140,10 @@ namespace LOP
 
             foreach (Spot sp in spots)
             {
-                float deg = sp.ThetaRadians * Deg;
-                float edge = StormIsland.EdgeRadius(shape, deg);
                 float yaw = r.Next() * 6f * Deg;
                 float roofPick = r.Next(), wallPick = r.Next();
-                if (NearGap(shape, deg, 6.9f) || sp.Radius > edge - 4f) continue;
+                if (!TryPlace(shape, sp, yaw, out Vector3 at)) continue;
 
-                var at = new Vector3(sp.Radius * Mathf.Cos(sp.ThetaRadians), 0f, -sp.Radius * Mathf.Sin(sp.ThetaRadians));
                 Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
                 switch (sp.Kind)
                 {
@@ -158,15 +164,47 @@ namespace LOP
             return spec;
         }
 
-        private static bool NearGap(in StormIslandShape s, float degrees, float margin)
+        // 발자국 네 귀퉁이(나무는 동서남북 네 점)에 반 미터 여유를 더해 전부 땅 위에 있어야 한다.
+        // 틈이나 가장자리에 걸치면 원래 각도에서 좌우로 0.5°씩 넓혀 가며 가장 가까운 자리로 옮긴다(최대 ±70°).
+        private static bool TryPlace(in StormIslandShape shape, Spot sp, float yawDegrees, out Vector3 at)
         {
-            foreach (Vector2 g in s.Gaps)
+            at = default;
+            float baseDeg = sp.ThetaRadians * Deg;
+            for (int step = 0; step <= 140; step++)
             {
-                float local = degrees - (g.x - margin);
-                local -= Mathf.Floor(local / 360f) * 360f;
-                if (local <= g.y + margin * 2f) return true;
+                float shift = ((step + 1) / 2) * 0.5f * (step % 2 == 1 ? 1f : -1f);
+                float th = (baseDeg + shift) * Mathf.Deg2Rad;
+                var center = new Vector3(sp.Radius * Mathf.Cos(th), 0f, -sp.Radius * Mathf.Sin(th));
+                if (FootprintSolid(shape, sp, yawDegrees, center))
+                {
+                    at = center;
+                    return true;
+                }
             }
             return false;
+        }
+
+        private static bool FootprintSolid(in StormIslandShape shape, Spot sp, float yawDegrees, Vector3 center)
+        {
+            const float margin = 0.5f;
+            if (sp.Kind == 't')
+            {
+                float rad = 2.4f * sp.Scale + margin;
+                return StormIsland.IsSolid(shape, center.x + rad, center.z) && StormIsland.IsSolid(shape, center.x - rad, center.z)
+                    && StormIsland.IsSolid(shape, center.x, center.z + rad) && StormIsland.IsSolid(shape, center.x, center.z - rad);
+            }
+            float hw = sp.Kind == 'y' ? 1.55f : sp.W * 0.5f, hd = sp.Kind == 'y' ? 1.55f : sp.D * 0.5f;
+            if (sp.Kind == 'y') hw = 1.5f;
+            Quaternion rot = Quaternion.Euler(0f, yawDegrees, 0f);
+            for (int sx = -1; sx <= 1; sx += 2)
+            {
+                for (int sz = -1; sz <= 1; sz += 2)
+                {
+                    Vector3 c = center + rot * new Vector3(sx * (hw + margin), 0f, sz * (hd + margin));
+                    if (!StormIsland.IsSolid(shape, c.x, c.z)) return false;
+                }
+            }
+            return true;
         }
 
         private static void AddTree(List<StormBodyPart> parts, Vector3 at, float s)
@@ -232,7 +270,7 @@ namespace LOP
                 float ph = r.Next() * 6f;
                 float sp = 0.6f + r.Next() * 0.9f;
 
-                // 통나무 축이 바깥쪽을 향한다(뿌리 쪽이 가운데). 공전 각도만큼 같이 돌려 늘 그 방향을 본다.
+                // 통나무 축이 바깥쪽을 향한다. 요(YawStart·PerTick·Sway)가 공전각의 부호만 뒤집은 값이고 흔들림 위상도 맞춰(YawSwayPhase) 늘 같은 방향을 본다.
                 var spec = new StormBodySpec
                 {
                     Name = $"{prefix}{i:00}",
@@ -242,7 +280,7 @@ namespace LOP
                         SwayDegrees = 0.25f * Deg, SwayPeriod = Period(0.4f),
                         OrbitWobble = 2.5f, OrbitWobblePeriod = Period(0.33f),
                         Y = y + dy * 1.6f, Bob = 2.5f, BobPeriod = Period(0.6f),
-                        YawStartDegrees = -th0, YawDegreesPerTick = -Rate(w), YawSwayDegrees = -0.25f * Deg, YawSwayPeriod = Period(0.4f),
+                        YawStartDegrees = -th0, YawDegreesPerTick = -Rate(w), YawSwayDegrees = -0.25f * Deg, YawSwayPeriod = Period(0.4f), YawSwayPhase = -2f,
                         PitchDegrees = 0.5f * Deg, PitchPeriod = Period(sp), RollDegrees = 0.55f * Deg, RollPeriod = Period(0.8f * sp),
                         Phase = ph,
                     },
@@ -274,7 +312,7 @@ namespace LOP
                         OrbitRadius = rings[i], OpenRadius = rings[i], StartDegrees = th0, DegreesPerTick = Rate(w),
                         SwayDegrees = 0.3f * Deg, SwayPeriod = Period(0.27f),
                         Y = y, Bob = 3f, BobPeriod = Period(0.4f),
-                        YawStartDegrees = -th0, YawDegreesPerTick = -Rate(w), YawSwayDegrees = -0.3f * Deg, YawSwayPeriod = Period(0.27f),
+                        YawStartDegrees = -th0, YawDegreesPerTick = -Rate(w), YawSwayDegrees = -0.3f * Deg, YawSwayPeriod = Period(0.27f), YawSwayPhase = -2f,
                         PitchDegrees = 0.25f * Deg, PitchPeriod = Period(0.5f),
                         RollDegrees = 0.4f * Deg, RollPeriod = Period(0.7f), RollDegreesPerTick = Rate(tumble),
                         Phase = ph,

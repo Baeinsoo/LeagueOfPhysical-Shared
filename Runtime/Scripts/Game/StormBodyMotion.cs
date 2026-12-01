@@ -23,6 +23,9 @@ namespace LOP
         public float RollDegreesPerTick, OpenTiltDegrees;
         public int BreathPeriod, BreathLag;
 
+        /// <summary>요 흔들림에 더하는 위상 보정. 기본 위상(Phase+3)을 공전 흔들림(Phase+1)과 맞추려면 -2.</summary>
+        public float YawSwayPhase;
+
         /// <summary>사인에 더하는 위상(라디안). 물체마다 다르게 흔들리게 한다.</summary>
         public float Phase;
 
@@ -55,7 +58,7 @@ namespace LOP
             double theta = Wrap360(StartDegrees + DegreesPerTick * tick) + SwayDegrees * Sin(tick, SwayPeriod, Phase + 1f);
             float th = (float)(theta * System.Math.PI / 180.0);
             var pos = new Vector3(r * Mathf.Cos(th), Y + Bob * Sin(tick, BobPeriod, Phase + 2f) + OpenLift * open, r * Mathf.Sin(th));
-            float yaw = (float)Wrap360(YawStartDegrees + YawDegreesPerTick * tick) + YawSwayDegrees * Sin(tick, YawSwayPeriod, Phase + 3f);
+            float yaw = (float)Wrap360(YawStartDegrees + YawDegreesPerTick * tick) + YawSwayDegrees * Sin(tick, YawSwayPeriod, Phase + 3f + YawSwayPhase);
             float pitch = PitchDegrees * Sin(tick, PitchPeriod, Phase + 4f) + OpenTiltDegrees * open;
             float roll = RollDegrees * Sin(tick, RollPeriod, Phase + 5f) + (float)Wrap360(RollDegreesPerTick * tick);
             Quaternion rot = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(pitch, 0f, roll);

@@ -160,6 +160,7 @@ namespace LOP.Tests
             foreach (string prefix in new[] { "Cluster_1160_", "Cluster_600_" })
             {
                 List<StormBodySpec> cluster = Cast().Where(b => b.Name.StartsWith(prefix)).ToList();
+                Assert.AreEqual(7, cluster.Count, prefix);
                 double tick = FindTick(cluster, o => o >= 0.95);
                 foreach (StormBodySpec b in cluster)
                 {
@@ -187,6 +188,99 @@ namespace LOP.Tests
             }
             Assert.Fail("그런 틱이 없다");
             return -1;
+        }
+
+        private static int Count(string island, StormBodyPartKind kind) => Cast().First(b => b.Name == island).Parts.Count(p => p.Kind == kind);
+
+        [Test]
+        public void 헛간과_집이_빠지지_않는다()
+        {
+            Assert.AreEqual(1, Count("Island_700", StormBodyPartKind.Barn));
+            Assert.AreEqual(4, Count("Island_1440", StormBodyPartKind.HouseBody));
+            Assert.AreEqual(4, Count("Island_1440", StormBodyPartKind.Crown));
+            Assert.AreEqual(3, Count("Island_700", StormBodyPartKind.Hay));
+        }
+
+        [Test]
+        public void 땅_위_물건의_발자국은_틈이나_가장자리에_걸치지_않는다()
+        {
+            foreach (string name in new[] { "Island_1440", "Island_700" })
+            {
+                StormBodySpec spec = Cast().First(b => b.Name == name);
+                StormIslandShape s = spec.Island.Value;
+                foreach (StormBodyPart p in spec.Parts)
+                {
+                    if (p.Shape == StormBodyShape.Box && (p.Kind == StormBodyPartKind.HouseBody || p.Kind == StormBodyPartKind.Barn || p.Kind == StormBodyPartKind.Hay))
+                    {
+                        for (int sx = -1; sx <= 1; sx += 2)
+                        {
+                            for (int sz = -1; sz <= 1; sz += 2)
+                            {
+                                Vector3 c = p.Center + p.Rotation * new Vector3(sx * p.Size.x * 0.5f, 0f, sz * p.Size.z * 0.5f);
+                                Assert.IsTrue(StormIsland.IsSolid(s, c.x, c.z), $"{name} {p.Kind} 귀퉁이 ({c.x:F1},{c.z:F1})");
+                            }
+                        }
+                    }
+                    else if (p.Kind == StormBodyPartKind.Crown)
+                    {
+                        float rad = p.Size.x;
+                        Assert.IsTrue(StormIsland.IsSolid(s, p.Center.x + rad, p.Center.z) && StormIsland.IsSolid(s, p.Center.x - rad, p.Center.z)
+                            && StormIsland.IsSolid(s, p.Center.x, p.Center.z + rad) && StormIsland.IsSolid(s, p.Center.x, p.Center.z - rad), $"{name} 나무 ({p.Center.x:F1},{p.Center.z:F1})");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void 통나무와_거목은_흔들려도_공전_바깥쪽을_본다()
+        {
+            foreach (StormBodySpec b in Cast().Where(c => c.Name.StartsWith("Logs_") || c.Name.StartsWith("Trees_")))
+            {
+                StormBodyMotion m = b.Motion;
+                m.PitchDegrees = 0f; m.RollDegrees = 0f; m.OpenTiltDegrees = 0f; m.RollDegreesPerTick = 0f;
+                foreach (double tick in new[] { 0.0, 137.0, 611.0, 2500.0 })
+                {
+                    Matrix4x4 w = m.WorldAt(tick);
+                    Vector3 pos = w.GetPosition();
+                    Vector3 axis = w.rotation * Vector3.right;
+                    Vector2 radial = new Vector2(pos.x, pos.z).normalized, face = new Vector2(axis.x, axis.z).normalized;
+                    Assert.Greater(Vector2.Dot(radial, face), 0.999f, $"{b.Name} 틱 {tick}");
+                }
+            }
+        }
+
+        [Test]
+        public void 지붕_판정_상자_셋은_뿔_안에_있고_아랫단은_바닥을_넓게_덮는다()
+        {
+            List<StormBodyPart> parts = Cast().First(b => b.Name == "Island_1440").Parts;
+            int checkedHouses = 0;
+            for (int i = 0; i < parts.Count; i++)
+            {
+                if (parts[i].Kind != StormBodyPartKind.HouseBody) continue;
+                StormBodyPart body = parts[i];
+                var roofs = parts.Skip(i + 1).Take(3).ToList();
+                Assert.IsTrue(roofs.All(p => p.Kind == StormBodyPartKind.Roof) && roofs.Count == 3);
+                float w = body.Size.x, d = body.Size.z, bodyH = body.Size.y, roofH = Mathf.Min(w, d) * 0.55f;
+                Quaternion inv = Quaternion.Inverse(body.Rotation);
+                float eaveY = body.Center.y + bodyH * 0.5f;
+                foreach (StormBodyPart r in roofs)
+                {
+                    for (int c = 0; c < 8; c++)
+                    {
+                        var corner = new Vector3(((c & 1) * 2 - 1) * r.Size.x * 0.5f, ((c >> 1 & 1) * 2 - 1) * r.Size.y * 0.5f, ((c >> 2 & 1) * 2 - 1) * r.Size.z * 0.5f);
+                        Vector3 local = inv * (r.Center + r.Rotation * corner - body.Center);
+                        float h = body.Center.y + local.y - eaveY;
+                        float shrink = 1f - h / roofH;
+                        Assert.GreaterOrEqual(h, -1e-3f);
+                        Assert.LessOrEqual(Mathf.Abs(local.x), 0.5303f * w * shrink + 1e-3f, "x가 뿔 밖");
+                        Assert.LessOrEqual(Mathf.Abs(local.z), 0.5303f * d * shrink + 1e-3f, "z가 뿔 밖");
+                    }
+                }
+                float lowest = roofs[0].Size.x * roofs[0].Size.z;
+                Assert.GreaterOrEqual(lowest / (4f * 0.5303f * 0.5303f * w * d), 0.6f, "아랫단이 바닥을 덮는 비율");
+                checkedHouses++;
+            }
+            Assert.AreEqual(4, checkedHouses);
         }
     }
 }
