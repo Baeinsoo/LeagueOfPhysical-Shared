@@ -21,9 +21,15 @@ namespace LOP.TriGrab
         public const float ArenaOuterRadius = 9.9f;
 
         public const float BodyRadius = 0.7f;
-        public const float CoinRadius = 0.54f;
+        public const float CoinRadius = 0.35f;
         public const float CardBumpRadius = 0.64f;
-        public const float HookSlack = 0.16f;
+        public const float HookSlack = 0.09f;
+        /// <summary>시안(v32) 길이 단위 → 미터. 시안 카드 지름 한 변 78칸이 카드 벽 4.5 m.</summary>
+        public const float FormationScale = 0.0577f;
+        /// <summary>자리(몸이 서는 곳) 반지름. 구역 좌표의 원점.</summary>
+        public const float SeatRadius = 6.43f;
+        /// <summary>카드 한 장이 자기 자리 좌표에서 그리는 작은 원의 반지름.</summary>
+        public const float LoopRadius = 0.37f;
         public const float MoleRadius = 0.42f;
         // 둘레길 바깥(9.2)에서 반대편 카드 벽(4.5)까지 = 13.7 (스펙 12.5, 맵이 더 넓어 맵을 따름).
         public const float HookRange = 13.7f;
@@ -32,10 +38,10 @@ namespace LOP.TriGrab
         public const float HookBackSpeed = 26f;
         public const float CardSpeed = 1.4f;
 
-        public const int AskTicks = 55;
-        public const int LiveLimitTicks = 400;
-        public const int ResolvedTicks = 70;
-        public const int TotalRounds = 10;
+        public const int AskTicks = 50;
+        public const int LiveLimitTicks = 250;
+        public const int ResolvedTicks = 23;
+        public const int TotalRounds = 25;
 
         public const int CardsOnDisc = 7;
         public const int RefillTicks = 18;
@@ -45,7 +51,7 @@ namespace LOP.TriGrab
         public const int HookCooldownTicks = 8;
 
         public const int MinPlayersWithBots = 4;
-        /// <summary>10라운드가 모두 시간 상한까지 가는 길이 + 여유 500틱.</summary>
+        /// <summary>모든 라운드가 시간 상한까지 가는 길이 + 여유 500틱.</summary>
         public const int MatchCapTicks = TotalRounds * (AskTicks + LiveLimitTicks + ResolvedTicks) + 500;
         public const int EndGraceTicks = 150;
 
