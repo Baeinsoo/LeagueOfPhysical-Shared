@@ -184,11 +184,11 @@ namespace LOP
             float direction = band % 2 == 0 ? 1f : -1f;
             for (int i = 0; i < count; i++)
             {
-                float orbit = 10f + StormDebrisGeometry.Jitter(band * 101, i * 6) * 44f;
-                float start = StormDebrisGeometry.Jitter(band * 101, i * 6 + 1) * 360f;
-                float size = 5f + StormDebrisGeometry.Jitter(band * 101, i * 6 + 2) * 3.2f;
-                float speed = (0.22f + StormDebrisGeometry.Jitter(band * 101, i * 6 + 3) * 0.18f) * (30f / Mathf.Max(orbit, 15f));
-                float bob = 2f + StormDebrisGeometry.Jitter(band * 101, i * 6 + 4) * 1.5f;
+                float orbit = 10f + StormJitter.Jitter(band * 101, i * 6) * 44f;
+                float start = StormJitter.Jitter(band * 101, i * 6 + 1) * 360f;
+                float size = 5f + StormJitter.Jitter(band * 101, i * 6 + 2) * 3.2f;
+                float speed = (0.22f + StormJitter.Jitter(band * 101, i * 6 + 3) * 0.18f) * (30f / Mathf.Max(orbit, 15f));
+                float bob = 2f + StormJitter.Jitter(band * 101, i * 6 + 4) * 1.5f;
                 field.Clouds.Add(new StormCloud(y, orbit, start, direction * speed, bob, 360 + band * 20, size, 9f, 400 + band * 37));
             }
         }
@@ -199,10 +199,10 @@ namespace LOP
             const float lane = 150f;
             for (int i = 0; i < count; i++)
             {
-                float heading = StormDebrisGeometry.Jitter(seed, i * 4) * 360f;
-                float offset = (StormDebrisGeometry.Jitter(seed, i * 4 + 1) - 0.5f) * 70f;
-                float perTick = (17f + StormDebrisGeometry.Jitter(seed, i * 4 + 2) * 10f) * StormBodyLayout.TickSeconds;
-                int phase = Mathf.RoundToInt(StormDebrisGeometry.Jitter(seed, i * 4 + 3) * lane / perTick);
+                float heading = StormJitter.Jitter(seed, i * 4) * 360f;
+                float offset = (StormJitter.Jitter(seed, i * 4 + 1) - 0.5f) * 70f;
+                float perTick = (17f + StormJitter.Jitter(seed, i * 4 + 2) * 10f) * StormBodyLayout.TickSeconds;
+                int phase = Mathf.RoundToInt(StormJitter.Jitter(seed, i * 4 + 3) * lane / perTick);
                 float dy = -14f + i * 28f / count;
                 field.Cows.Add(new CowRun(centerY + dy, heading, offset, perTick, lane, phase));
             }

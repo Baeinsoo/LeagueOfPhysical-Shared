@@ -29,8 +29,8 @@ namespace LOP
         public static float EdgeRadius(in StormIslandShape s, float degrees)
         {
             float th = degrees * Mathf.Deg2Rad;
-            float p1 = StormDebrisGeometry.Jitter(s.Seed, 0) * 6f;
-            float p2 = StormDebrisGeometry.Jitter(s.Seed, 1) * 6f;
+            float p1 = StormJitter.Jitter(s.Seed, 0) * 6f;
+            float p2 = StormJitter.Jitter(s.Seed, 1) * 6f;
             return s.Radius * (0.88f + 0.06f * Mathf.Sin(3f * th + p1) + 0.05f * Mathf.Sin(7f * th + p2));
         }
 

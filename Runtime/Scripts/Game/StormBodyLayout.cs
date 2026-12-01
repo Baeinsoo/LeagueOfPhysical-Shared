@@ -41,7 +41,7 @@ namespace LOP
             private readonly int seed;
             private int n;
             public Rnd(int seed) { this.seed = seed * 31 + 1000; }
-            public float Next() => StormDebrisGeometry.Jitter(seed, n++);
+            public float Next() => StormJitter.Jitter(seed, n++);
         }
 
         public static List<StormBodySpec> ForMap(int mapId)
