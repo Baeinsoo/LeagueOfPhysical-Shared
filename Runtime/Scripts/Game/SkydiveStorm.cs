@@ -44,7 +44,8 @@ namespace LOP
         {
             double a = (StartDegrees + DegreesPerTick * tick) * System.Math.PI / 180.0;
             double bob = BobPeriod > 0 ? System.Math.Sin(tick * 2.0 * System.Math.PI / BobPeriod + StartDegrees) * Bob : 0.0;
-            double orbit = WobblePeriod > 0 ? Orbit + OrbitWobble * System.Math.Sin(tick * 2.0 * System.Math.PI / WobblePeriod + StartDegrees) : Orbit;
+            double orbit = WobblePeriod > 0 ? Orbit + OrbitWobble * System.Math.Sin(tick * 2.0 * System.Math.PI / WobblePeriod + StartDegrees * System.Math.PI / 180.0) : Orbit;
+            if (WobblePeriod > 0) orbit = System.Math.Min(52.0, System.Math.Max(8.0, orbit));   // 축을 넘나들거나 벽(60m) 너머 보이지 않는 곳에서 맞지 않게
             return new Vector3((float)(System.Math.Cos(a) * orbit), (float)(Y + bob), (float)(System.Math.Sin(a) * orbit));
         }
     }
@@ -150,9 +151,9 @@ namespace LOP
                 ScatterBand(field, bands[b], b);
             }
 
-            //  소 떼 — 큰 몸 장애물 사이 빈 높이(1262·560)에서 ±14m로 흩어져 원통을 가로지른다.
+            //  소 떼 — 큰 몸 장애물 사이 빈 높이(1262·545)에서 ±14m로 흩어져 원통을 가로지른다.
             CowHerd(field, 1262f, 13, 12);
-            CowHerd(field, 560f, 29, 14);
+            CowHerd(field, 545f, 29, 14);
 
             //  뭉게구름 쿠션 — 원통 가운데쯤. 둘은 조리개 바로 아래 한가운데(열리면 다들 거기로 빠진다 → 뽀잉).
             void Cushion(float y, float r, float deg, float size) => field.Cushions.Add(new CloudCushion(OnCircle(r, deg, y), size));

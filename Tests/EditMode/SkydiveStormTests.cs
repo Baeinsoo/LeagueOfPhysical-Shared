@@ -165,13 +165,43 @@ namespace LOP.Tests
         }
 
         [Test]
-        public void 소_떼는_두_띠에_12마리와_14마리()
+        public void 소_떼는_두_띠에_12마리와_14마리_다른_장애물_높이와_겹치지_않는다()
         {
             var field = StormHazardLayout.ForMap(StormHazardLayout.TyphoonEyeMapId);
             Assert.AreEqual(26, field.Cows.Count);
+            int upper = 0, lower = 0;
+            foreach (var c in field.Cows)
+            {
+                if (Mathf.Abs(c.Y - 1262f) <= 14.01f) upper++;
+                else if (Mathf.Abs(c.Y - 545f) <= 14.01f) lower++;
+            }
+            Assert.AreEqual(12, upper);
+            Assert.AreEqual(14, lower);
+            foreach (float center in new[] { 1262f, 545f })
+            {
+                foreach (var k in field.Cushions) Assert.GreaterOrEqual(Mathf.Abs(k.Top.y - center), 15f, "쿠션 " + k.Top.y);
+                foreach (var u in field.Updrafts) Assert.IsFalse(center > u.Base.y - 15f && center < u.Base.y + u.Height + 15f, "상승 기류 " + u.Base.y);
+                foreach (var g in field.Flocks) Assert.GreaterOrEqual(Mathf.Abs(g.Y - center), 15f, "갈매기 " + g.Y);
+            }
             var only = new StormHazardField();
             only.Cows.Add(new CowRun(100f, 0f, 0f, 0.4f, 150f, 0));
             Assert.IsFalse(only.IsEmpty, "소만 있어도 비어 있지 않다");
+        }
+
+        [Test]
+        public void 먹구름은_한_주기_내내_축에서_8m_벽에서_8m_안쪽을_지킨다()
+        {
+            var field = StormHazardLayout.ForMap(StormHazardLayout.TyphoonEyeMapId);
+            foreach (var c in field.Clouds)
+            {
+                for (int t = 0; t < c.WobblePeriod; t++)
+                {
+                    Vector3 p = c.PositionAt(t);
+                    float r = Mathf.Sqrt(p.x * p.x + p.z * p.z);
+                    Assert.GreaterOrEqual(r, 7.99f);
+                    Assert.LessOrEqual(r, 52.01f);
+                }
+            }
         }
 
         [Test]
