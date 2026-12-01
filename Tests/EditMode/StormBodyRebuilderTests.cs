@@ -186,5 +186,42 @@ namespace LOP.Tests
             StormBodyRebuilder.EnsureBuilt(field, lasers, StormHazardLayout.TyphoonEyeMapId);
             Assert.AreEqual(0, lasers.All.Count);
         }
+
+        [Test]
+        public void 뿌리를_지우면_같은_필드에서_물체가_빠진다()
+        {
+            var field = OldField(out _);
+            StormBodyRebuilder.EnsureBuilt(field, null, StormHazardLayout.TyphoonEyeMapId);
+            Assert.Greater(field.All.Count, 0);
+            var root = field.All.OfType<StormBodyVolume>().First().transform.parent.gameObject;
+            Object.DestroyImmediate(root);
+            Assert.AreEqual(0, field.All.Count, "파괴된 물체가 필드에 남았다");
+        }
+
+        [Test]
+        public void 뿌리가_파괴된_뒤_옛_장애물이_다시_들어오면_다시_짓는다()
+        {
+            var field = OldField(out _);
+            StormBodyRebuilder.EnsureBuilt(field, null, StormHazardLayout.TyphoonEyeMapId);
+            var root = field.All.OfType<StormBodyVolume>().First().transform.parent.gameObject;
+            Object.DestroyImmediate(root);
+
+            var old = Old<SpinnerVolume>("Disc_1440");
+            field.Add(old.GetComponent<SpinnerVolume>());
+            Assert.IsTrue(StormBodyRebuilder.EnsureBuilt(field, null, StormHazardLayout.TyphoonEyeMapId));
+            Assert.AreEqual(StormBodyLayout.ForMap(StormHazardLayout.TyphoonEyeMapId).Count, field.All.Count);
+        }
+
+        [Test]
+        public void 지은_뒤_매_틱_부르면_필드_목록을_할당하지_않는다()
+        {
+            var field = OldField(out _);
+            StormBodyRebuilder.EnsureBuilt(field, null, StormHazardLayout.TyphoonEyeMapId);
+            StormBodyRebuilder.EnsureBuilt(field, null, StormHazardLayout.TyphoonEyeMapId);
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 100; i++) StormBodyRebuilder.EnsureBuilt(field, null, StormHazardLayout.TyphoonEyeMapId);
+            long used = System.GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.Less(used, 2000, "매 틱 할당한다: " + used);
+        }
     }
 }

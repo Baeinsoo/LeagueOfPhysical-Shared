@@ -26,12 +26,15 @@ namespace LOP
         private const float CrackReach = 0.8f;
         private const int CrackSegments = 6;
 
+        /// <summary>가장자리가 이보다 작아지지 않는다 — 원통 벽(60m)과 흔들림을 넘어 닿아, 벽을 따라 늘 열려 있는 길이 없게 한다. 통로는 틈뿐이다.</summary>
+        public const float MinEdge = 63f;
+
         public static float EdgeRadius(in StormIslandShape s, float degrees)
         {
             float th = degrees * Mathf.Deg2Rad;
             float p1 = StormJitter.Jitter(s.Seed, 0) * 6f;
             float p2 = StormJitter.Jitter(s.Seed, 1) * 6f;
-            return s.Radius * (0.88f + 0.06f * Mathf.Sin(3f * th + p1) + 0.05f * Mathf.Sin(7f * th + p2));
+            return Mathf.Max(MinEdge, s.Radius * (0.88f + 0.06f * Mathf.Sin(3f * th + p1) + 0.05f * Mathf.Sin(7f * th + p2)));
         }
 
         // 가장자리 대비 거리 비율(0~1)에서 틈이 얼마나 옆으로 밀렸는지(도).

@@ -282,5 +282,49 @@ namespace LOP.Tests
             }
             Assert.AreEqual(4, checkedHouses);
         }
+
+        [Test]
+        public void 땅덩이_가장자리는_원통_벽까지_닿는다()
+        {
+            foreach (string name in new[] { "Island_1440", "Island_700" })
+            {
+                StormIslandShape s = Cast().First(b => b.Name == name).Island.Value;
+                for (int deg = 0; deg < 360; deg++)
+                {
+                    Assert.GreaterOrEqual(StormIsland.EdgeRadius(s, deg), 63f, $"{name} {deg}도");
+                }
+            }
+        }
+
+        [Test]
+        public void 땅_위_물건은_눈에_보이게_55m_안이다()
+        {
+            foreach (string name in new[] { "Island_1440", "Island_700" })
+            {
+                foreach (StormBodyPart p in Cast().First(b => b.Name == name).Parts)
+                {
+                    if (p.Shape == StormBodyShape.IslandMesh) continue;
+                    Assert.LessOrEqual(new Vector2(p.Center.x, p.Center.z).magnitude, 55f, $"{name} {p.Kind}");
+                }
+            }
+        }
+
+        [Test]
+        public void 초거대_집은_빙글_돌지_않고_조금만_흔들린다()
+        {
+            StormBodyMotion m = Cast().First(b => b.Name == "BigHouse_760").Motion;
+            Assert.AreEqual(0f, m.YawDegreesPerTick, 1e-6f, "연속 요 회전");
+            Assert.LessOrEqual(m.YawSwayDegrees, 3f);
+            Assert.LessOrEqual(m.OrbitWobble, 1f);
+        }
+
+        [Test]
+        public void 지붕_단_비율은_공개_상수다()
+        {
+            Assert.AreEqual(0.22f, StormBodyLayout.RoofSteps[1], 1e-6f);
+            Assert.AreEqual(4, StormBodyLayout.RoofSteps.Length);
+            Assert.AreEqual(1f - StormBodyLayout.RoofSteps[1], StormBodyLayout.RoofFirstWidthFraction, 1e-6f);
+            Assert.AreEqual(StormBodyLayout.RoofSteps[1], StormBodyLayout.RoofFirstHeightFraction, 1e-6f);
+        }
     }
 }

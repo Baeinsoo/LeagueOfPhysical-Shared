@@ -6,6 +6,7 @@ namespace LOP
     /// 태풍에 휩쓸려 도는 큰 물체. 자세는 <see cref="StormBodyMotion"/> 식이 틱으로 낸다.
     /// 코드로 세운 뒤 <see cref="ObstacleField"/>에 직접 넣는다(스스로 등록하지 않는다).
     /// </summary>
+    [ExecuteAlways] // 편집 모드 시험에서도 OnDestroy가 불리게
     public class StormBodyVolume : MonoBehaviour, IPosedObstacle, IMovingPlatform
     {
         public StormBodyMotion Motion;
@@ -18,6 +19,11 @@ namespace LOP
 
         /// <summary>위에 선 사람을 같이 옮길지.</summary>
         public bool Rideable = true;
+
+        /// <summary>이 물체가 들어 있는 필드. 파괴될 때 스스로 빠진다(맵을 다시 로드하면 파괴된 참조가 남지 않게).</summary>
+        public ObstacleField Field;
+
+        private void OnDestroy() => Field?.Remove(this);
 
         public Matrix4x4 WorldAt(double tick) => Motion.WorldAt(tick);
 

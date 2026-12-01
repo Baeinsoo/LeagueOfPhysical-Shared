@@ -18,6 +18,9 @@ namespace LOP
 
         public IReadOnlyList<IPosedObstacle> All => _all;
 
+        /// <summary>목록이 바뀔 때마다 오른다 — 호출자가 "지난번 이후 달라졌나"를 훑지 않고 알아보는 용도.</summary>
+        public int Version { get; private set; }
+
         /// <summary>같은 것을 두 번 넣어도 하나만 남는다(재등록 방지 — DoorField와 같은 이유).</summary>
         public void Add(IPosedObstacle obstacle)
         {
@@ -26,8 +29,12 @@ namespace LOP
                 return;
             }
             _all.Add(obstacle);
+            Version++;
         }
 
-        public void Remove(IPosedObstacle obstacle) => _all.Remove(obstacle);
+        public void Remove(IPosedObstacle obstacle)
+        {
+            if (_all.Remove(obstacle)) Version++;
+        }
     }
 }

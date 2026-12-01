@@ -91,6 +91,15 @@ namespace LOP
         // 집: 몸통 상자 + 사각뿔 지붕. origin = 집 바닥 한가운데. 지붕 그림의 높이는 min(w,d)*0.55, 바닥 반폭은 RoofHalf*w·RoofHalf*d.
         private const float RoofHalf = 0.5303f;
 
+        /// <summary>지붕 판정 상자 셋의 단 경계(뿔 높이 대비). 그림이 같은 값을 읽는다.</summary>
+        public static readonly float[] RoofSteps = { 0f, 0.22f, 0.5f, 0.75f };
+
+        /// <summary>첫 단 상자의 높이 비율(뿔 높이 대비).</summary>
+        public static float RoofFirstHeightFraction => RoofSteps[1];
+
+        /// <summary>첫 단 상자의 폭 비율(뿔 바닥 폭 대비).</summary>
+        public static float RoofFirstWidthFraction => 1f - RoofSteps[1];
+
         private static void AddHouse(List<StormBodyPart> parts, Vector3 origin, float yawDegrees, float w, float d, float bodyH,
             StormBodyPartKind bodyKind, int wallColor, int roofColor, bool chimney)
         {
@@ -100,7 +109,7 @@ namespace LOP
             parts.Add(Box(bodyKind, L(0f, bodyH * 0.5f, 0f), new Vector3(w, bodyH, d), rot, wallColor));
             // 지붕 판정은 뿔 안에 들어가는 상자 셋을 쌓은 것 — 각 상자의 윗 모서리가 뿔 표면에 닿아 그림보다 크지 않다.
             float roofH = Mathf.Min(w, d) * 0.55f;
-            float[] steps = { 0f, 0.22f, 0.5f, 0.75f };
+            float[] steps = RoofSteps;
             for (int k = 0; k < 3; k++)
             {
                 float shrink = 1f - steps[k + 1];
@@ -119,7 +128,7 @@ namespace LOP
         private static StormBodySpec Island(string name, float y, int seed, float spin, float yawRadians, Vector2[] gaps, Spot[] spots)
         {
             var r = new Rnd(seed);
-            var shape = new StormIslandShape { Radius = 56f, Depth = 5f, Gaps = gaps, Seed = seed };
+            var shape = new StormIslandShape { Radius = 70f, Depth = 5f, Gaps = gaps, Seed = seed };
             float ph = r.Next() * 6f;
             var spec = new StormBodySpec
             {
@@ -224,9 +233,9 @@ namespace LOP
                 Name = name,
                 Motion = new StormBodyMotion
                 {
-                    OrbitRadius = 0f, OpenRadius = 0f, StartDegrees = ph * Deg, OrbitWobble = 3f, OrbitWobblePeriod = Period(0.19f),
+                    OrbitRadius = 0f, OpenRadius = 0f, StartDegrees = ph * Deg, OrbitWobble = 1f, OrbitWobblePeriod = Period(0.19f),
                     Y = y, Bob = 2.5f, BobPeriod = Period(0.45f),
-                    YawStartDegrees = ph * Deg, YawDegreesPerTick = Rate(0.09f), YawSwayDegrees = 0.3f * Deg, YawSwayPeriod = Period(0.2f),
+                    YawStartDegrees = ph * Deg, YawDegreesPerTick = 0f, YawSwayDegrees = 3f, YawSwayPeriod = Period(0.2f),
                     PitchDegrees = 0.08f * Deg, PitchPeriod = Period(0.29f), RollDegrees = 0.07f * Deg, RollPeriod = Period(0.33f),
                     Phase = ph,
                 },
