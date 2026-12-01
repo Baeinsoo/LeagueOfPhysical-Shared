@@ -60,6 +60,7 @@ namespace LOP.TriGrab
     public sealed class TriGrabMatch
     {
         const int LayoutTries = 12;
+        const int RoundTries = 50;
         const double TrapShare = 0.75;
 
         public readonly TriGrabMatchState State = new TriGrabMatchState();
@@ -68,7 +69,14 @@ namespace LOP.TriGrab
         bool _roundWon;
         TriGrabRule? _previousRule;
 
-        public TriGrabMatch(int seed) { _rng = new Random(seed); }
+        readonly Func<TriGrabRule, Random, Func<TriGrabFace, bool>, TriGrabFace?> _sample;
+
+        /// <param name="sample">얼굴 뽑기. 시험에서 실패를 흉내 낼 때만 바꾼다.</param>
+        public TriGrabMatch(int seed, Func<TriGrabRule, Random, Func<TriGrabFace, bool>, TriGrabFace?> sample = null)
+        {
+            _rng = new Random(seed);
+            _sample = sample ?? TriGrabCards.Sample;
+        }
 
         public List<TriGrabFx> Fx => State.Fx;
 
@@ -196,22 +204,27 @@ namespace LOP.TriGrab
                 SetPhase(TriGrabPhase.Over, tick);
                 return;
             }
-            State.Rule = TriGrabCards.PickRule(_rng, _previousRule);
-            _previousRule = State.Rule;
-            State.FormOmega = (_rng.NextDouble() < 0.5 ? -1f : 1f) * (0.22f + (float)_rng.NextDouble() * 0.20f);
-            State.RoundStartTick = tick;
             State.Quota = 1;
             State.OkSpawned = 1;
-            LayOut(tick, bodyPosOf);
+            // 정답 한 장을 못 깔면 규칙을 다시 뽑아 처음부터 — 정답 없는 주문은 시작하지 않는다.
+            for (int attempt = 0; attempt < RoundTries; attempt++)
+            {
+                State.Rule = TriGrabCards.PickRule(_rng, _previousRule);
+                State.FormOmega = (_rng.NextDouble() < 0.5 ? -1f : 1f) * (0.22f + (float)_rng.NextDouble() * 0.20f);
+                State.RoundStartTick = tick;
+                if (LayOut(tick, bodyPosOf)) break;
+                State.Cards.Clear();
+            }
+            _previousRule = State.Rule;
             SetPhase(TriGrabPhase.Prep, tick + TriGrabConfig.AskTicks);
         }
 
         // 자리 수 × 구역당 칸 수만큼 카드를 깔고, 그중 정답 한 장을 모두에게 공정한 칸에 둔다.
-        void LayOut(long tick, Func<string, Vector2> bodyPosOf)
+        bool LayOut(long tick, Func<string, Vector2> bodyPosOf)
         {
             int n = State.PlayerOrder.Count;
             State.SeatCount = n;
-            if (n == 0) return;
+            if (n == 0) return true;
             if (State.Adv == null || State.Adv.Length != n) State.Adv = new float[n];
             var robots = new List<Vector2>(n);
             foreach (var id in State.PlayerOrder) robots.Add(bodyPosOf(id));
@@ -241,24 +254,31 @@ namespace LOP.TriGrab
                     if (TriGrabFormation.FirstHit(list, robots[p], list[idx].Pos) != list[idx]) clear = false;
                 if (clear) break;
             }
-            if (laid == null || okIndex < 0) return;
-            Array.Copy(advTry, State.Adv, n);
+            if (laid == null || okIndex < 0) return false;
 
             var rule = State.Rule;
+            var faces = new TriGrabFace[laid.Count];
             for (int i = 0; i < laid.Count; i++)
             {
-                var c = laid[i];
                 TriGrabFace? face;
-                if (i == okIndex) face = TriGrabCards.Sample(rule, _rng, f => TriGrabCards.IsOk(f, rule));
+                if (i == okIndex) face = _sample(rule, _rng, f => TriGrabCards.IsOk(f, rule));
                 else
                 {
                     face = _rng.NextDouble() < TrapShare
-                        ? TriGrabCards.Sample(rule, _rng, f => !TriGrabCards.IsOk(f, rule) && TriGrabCards.IsTrap(f, rule))
+                        ? _sample(rule, _rng, f => !TriGrabCards.IsOk(f, rule) && TriGrabCards.IsTrap(f, rule))
                         : null;
-                    if (face == null) face = TriGrabCards.Sample(rule, _rng, f => !TriGrabCards.IsOk(f, rule));
+                    if (face == null) face = _sample(rule, _rng, f => !TriGrabCards.IsOk(f, rule));
                 }
-                if (face == null) continue;
-                var fc = face.Value;
+                if (face == null) return false;
+                faces[i] = face.Value;
+            }
+
+            // 얼굴이 다 뽑힌 뒤에만 상태에 반영한다.
+            Array.Copy(advTry, State.Adv, n);
+            for (int i = 0; i < laid.Count; i++)
+            {
+                var c = laid[i];
+                var fc = faces[i];
                 c.Id = _nextCardId++;
                 c.Word = fc.Word; c.Ink = fc.Ink; c.Fill = fc.Fill; c.Pic = fc.Pic; c.WordType = fc.WordType;
                 c.Ok = TriGrabCards.IsOk(fc, rule);
@@ -266,6 +286,7 @@ namespace LOP.TriGrab
                 State.Cards.Add(c);
             }
             State.Version++;
+            return true;
         }
 
         void StartLive(long tick)
