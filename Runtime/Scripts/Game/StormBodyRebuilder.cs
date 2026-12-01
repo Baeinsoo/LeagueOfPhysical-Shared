@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace LOP
 {
@@ -20,15 +21,19 @@ namespace LOP
             if (obstacles == null) return false;
 
             var olds = new List<IPosedObstacle>();
+            bool alreadyBuilt = false;
             for (int i = 0; i < obstacles.All.Count; i++)
             {
-                if (obstacles.All[i] is Component c && c != null && IsReplacedName(c.gameObject.name))
-                {
-                    olds.Add(obstacles.All[i]);
-                }
+                var o = obstacles.All[i];
+                if (o is StormBodyVolume) alreadyBuilt = true;
+                else if (o is Component c && c != null && IsReplacedName(c.gameObject.name)) olds.Add(o);
             }
+
+            //  한 번 지은 뒤에 늦게 등록된 레이저·옛 장애물은 치우기만 한다(다시 짓지 않는다).
+            if (alreadyBuilt && lasers != null && lasers.All.Count > 0) lasers.Clear();
             if (olds.Count == 0) return false;
 
+            Scene scene = ((Component)olds[0]).gameObject.scene;
             foreach (var old in olds)
             {
                 obstacles.Remove(old);
@@ -37,12 +42,19 @@ namespace LOP
                 foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
             }
             lasers?.Clear();
+            if (alreadyBuilt) return false;
+
+            //  뿌리 하나 아래에 모아 맵 씬과 함께 내려가게 한다 — 안 그러면 다음 판에 유령 콜라이더가 남는다.
+            var root = new GameObject("StormBodies");
+            if (parent != null) root.transform.SetParent(parent, false);
+            else if (scene.IsValid() && scene.isLoaded) SceneManager.MoveGameObjectToScene(root, scene);
+            parent = root.transform;
 
             int layer = LayerMask.NameToLayer("Default");
             foreach (StormBodySpec spec in StormBodyLayout.ForMap(mapId))
             {
                 var go = new GameObject(spec.Name) { layer = layer };
-                if (parent != null) go.transform.SetParent(parent, false);
+                go.transform.SetParent(parent, false);
                 var volume = go.AddComponent<StormBodyVolume>();
                 volume.Motion = spec.Motion;
                 volume.Parts = spec.Parts.ToArray();
@@ -85,10 +97,26 @@ namespace LOP
                     {
                         var mc = child.AddComponent<MeshCollider>();
                         mc.convex = false;
-                        mc.sharedMesh = StormIsland.BuildMesh(island.Value);
+                        var mesh = StormIsland.BuildMesh(island.Value);
+                        mc.sharedMesh = mesh;
+                        child.AddComponent<StormBodyMeshOwner>().Mesh = mesh;
                     }
                     break;
             }
+        }
+    }
+
+    /// <summary>땅덩이 콜라이더용으로 만든 메시를 물체가 사라질 때 같이 지운다.</summary>
+    [ExecuteAlways]
+    public class StormBodyMeshOwner : MonoBehaviour
+    {
+        public Mesh Mesh;
+
+        private void OnDestroy()
+        {
+            if (Mesh == null) return;
+            if (Application.isPlaying) Destroy(Mesh);
+            else DestroyImmediate(Mesh);
         }
     }
 }

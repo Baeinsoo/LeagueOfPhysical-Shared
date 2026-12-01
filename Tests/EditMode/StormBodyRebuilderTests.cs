@@ -19,7 +19,11 @@ namespace LOP.Tests
             _roots.Clear();
             foreach (var v in Object.FindObjectsByType<StormBodyVolume>(FindObjectsSortMode.None))
             {
-                Object.DestroyImmediate(v.gameObject);
+                if (v != null) Object.DestroyImmediate(v.gameObject);
+            }
+            foreach (var r in GameObject.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                if (r != null && r.name == "StormBodies") Object.DestroyImmediate(r.gameObject);
             }
         }
 
@@ -116,6 +120,71 @@ namespace LOP.Tests
             Assert.IsTrue(StormBodyRebuilder.IsReplacedName("Mill_330"));
             Assert.IsTrue(StormBodyRebuilder.IsReplacedName("Iris_900"));
             Assert.IsFalse(StormBodyRebuilder.IsReplacedName("Island_1440"));
+        }
+
+        [Test]
+        public void 뿌리를_지우고_다시_지으면_한_벌만_남는다()
+        {
+            var first = OldField(out _);
+            StormBodyRebuilder.EnsureBuilt(first, null, StormHazardLayout.TyphoonEyeMapId);
+            int one = Object.FindObjectsByType<StormBodyVolume>(FindObjectsSortMode.None).Length;
+            var root = first.All.OfType<StormBodyVolume>().First().transform.parent.gameObject;
+            Assert.AreEqual("StormBodies", root.name);
+            Object.DestroyImmediate(root);
+            Assert.AreEqual(0, Object.FindObjectsByType<StormBodyVolume>(FindObjectsSortMode.None).Length, "뿌리를 지우면 물체도 사라져야 한다");
+
+            var second = OldField(out _);
+            StormBodyRebuilder.EnsureBuilt(second, null, StormHazardLayout.TyphoonEyeMapId);
+            Assert.AreEqual(one, Object.FindObjectsByType<StormBodyVolume>(FindObjectsSortMode.None).Length);
+        }
+
+        [Test]
+        public void 물체는_월드_자세로_서고_뿌리는_원점이다()
+        {
+            var field = OldField(out _);
+            StormBodyRebuilder.EnsureBuilt(field, null, StormHazardLayout.TyphoonEyeMapId);
+            var v = field.All.OfType<StormBodyVolume>().First();
+            Assert.AreEqual(Vector3.zero, v.transform.parent.position);
+            Assert.AreEqual(v.WorldAt(0).GetPosition().x, v.transform.position.x, 1e-3f);
+            Assert.AreEqual(v.WorldAt(0).GetPosition().y, v.transform.position.y, 1e-3f);
+        }
+
+        [Test]
+        public void 땅덩이_메시는_물체를_지우면_같이_지워진다()
+        {
+            var field = OldField(out _);
+            StormBodyRebuilder.EnsureBuilt(field, null, StormHazardLayout.TyphoonEyeMapId);
+            var island = field.All.OfType<StormBodyVolume>().First(v => v.Island.HasValue);
+            var mesh = island.GetComponentInChildren<MeshCollider>().sharedMesh;
+            Assert.IsTrue(mesh != null);
+            Object.DestroyImmediate(island.transform.parent.gameObject);
+            Assert.IsTrue(mesh == null, "메시가 남았다");
+        }
+
+        [Test]
+        public void 지은_뒤_늦게_등록된_옛_장애물은_치우기만_하고_다시_짓지_않는다()
+        {
+            var field = OldField(out _);
+            StormBodyRebuilder.EnsureBuilt(field, null, StormHazardLayout.TyphoonEyeMapId);
+            int count = field.All.Count;
+
+            var late = Old<SpinnerVolume>("Disc_760");
+            field.Add(late.GetComponent<SpinnerVolume>());
+            Assert.IsFalse(StormBodyRebuilder.EnsureBuilt(field, null, StormHazardLayout.TyphoonEyeMapId));
+            Assert.AreEqual(count, field.All.Count, "중복으로 지었다");
+            Assert.AreEqual(count, Object.FindObjectsByType<StormBodyVolume>(FindObjectsSortMode.None).Length);
+            foreach (var col in late.GetComponentsInChildren<Collider>()) Assert.IsFalse(col.enabled);
+        }
+
+        [Test]
+        public void 지은_뒤_늦게_등록된_레이저는_다음_호출에서_비운다()
+        {
+            var field = OldField(out _);
+            var lasers = new LaserField();
+            StormBodyRebuilder.EnsureBuilt(field, lasers, StormHazardLayout.TyphoonEyeMapId);
+            lasers.Add(new Laser(System.Numerics.Vector3.Zero, 10f, 0.5f, 0f, 0f, 0f, 0, 0, 0));
+            StormBodyRebuilder.EnsureBuilt(field, lasers, StormHazardLayout.TyphoonEyeMapId);
+            Assert.AreEqual(0, lasers.All.Count);
         }
     }
 }
