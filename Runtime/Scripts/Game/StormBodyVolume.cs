@@ -10,6 +10,12 @@ namespace LOP
     {
         public StormBodyMotion Motion;
 
+        /// <summary>판정과 그림이 함께 쓰는 조각들(물체 원점 기준).</summary>
+        public StormBodyPart[] Parts;
+
+        /// <summary>땅덩이 조각(<see cref="StormBodyShape.IslandMesh"/>)이 있을 때의 모양.</summary>
+        public StormIslandShape? Island;
+
         /// <summary>위에 선 사람을 같이 옮길지.</summary>
         public bool Rideable = true;
 
