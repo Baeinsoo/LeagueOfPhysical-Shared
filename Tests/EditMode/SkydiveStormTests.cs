@@ -126,5 +126,146 @@ namespace LOP.Tests
             Assert.AreEqual(flock.BirdAt(3, 1234), flock.BirdAt(3, 1234));
             Assert.AreEqual(flock.BirdAt(0, 0), flock.BirdAt(0, 400), "한 바퀴(160m / 0.4m) 뒤 제자리");
         }
+
+        [Test]
+        public void 먹구름_띠마다_9에서_14개_반지름_10에서_54()
+        {
+            var field = StormHazardLayout.ForMap(StormHazardLayout.TyphoonEyeMapId);
+            var bands = new System.Collections.Generic.Dictionary<float, int>();
+            foreach (var c in field.Clouds)
+            {
+                bands[c.Y] = bands.TryGetValue(c.Y, out int n) ? n + 1 : 1;
+                Assert.GreaterOrEqual(c.Orbit, 10f);
+                Assert.LessOrEqual(c.Orbit, 54f);
+                Assert.GreaterOrEqual(c.Radius, 5f);
+                Assert.LessOrEqual(c.Radius, 8.2f);
+                Assert.Greater(c.OrbitWobble, 0f);
+            }
+            Assert.AreEqual(8, bands.Count);
+            foreach (var kv in bands)
+            {
+                Assert.GreaterOrEqual(kv.Value, 9);
+                Assert.LessOrEqual(kv.Value, 14);
+            }
+        }
+
+        [Test]
+        public void 먹구름은_흔들리며_돈다()
+        {
+            var c = new StormCloud(100f, 30f, 0f, 0f, 0f, 0, 6f, orbitWobble: 9f, wobblePeriod: 400);
+            float min = float.MaxValue, max = float.MinValue;
+            for (int t = 0; t < 400; t++)
+            {
+                Vector3 p = c.PositionAt(t);
+                float r = Mathf.Sqrt(p.x * p.x + p.z * p.z);
+                min = Mathf.Min(min, r); max = Mathf.Max(max, r);
+            }
+            Assert.AreEqual(21f, min, 0.2f);
+            Assert.AreEqual(39f, max, 0.2f);
+        }
+
+        [Test]
+        public void 소_떼는_두_띠에_12마리와_14마리_다른_장애물_높이와_겹치지_않는다()
+        {
+            var field = StormHazardLayout.ForMap(StormHazardLayout.TyphoonEyeMapId);
+            Assert.AreEqual(26, field.Cows.Count);
+            int upper = 0, lower = 0;
+            foreach (var c in field.Cows)
+            {
+                if (Mathf.Abs(c.Y - 1262f) <= 14.01f) upper++;
+                else if (Mathf.Abs(c.Y - 545f) <= 14.01f) lower++;
+            }
+            Assert.AreEqual(12, upper);
+            Assert.AreEqual(14, lower);
+            foreach (float center in new[] { 1262f, 545f })
+            {
+                foreach (var k in field.Cushions) Assert.GreaterOrEqual(Mathf.Abs(k.Top.y - center), 15f, "쿠션 " + k.Top.y);
+                foreach (var u in field.Updrafts) Assert.IsFalse(center > u.Base.y - 15f && center < u.Base.y + u.Height + 15f, "상승 기류 " + u.Base.y);
+                foreach (var g in field.Flocks) Assert.GreaterOrEqual(Mathf.Abs(g.Y - center), 15f, "갈매기 " + g.Y);
+            }
+            var only = new StormHazardField();
+            only.Cows.Add(new CowRun(100f, 0f, 0f, 0.4f, 150f, 0));
+            Assert.IsFalse(only.IsEmpty, "소만 있어도 비어 있지 않다");
+        }
+
+        [Test]
+        public void 먹구름은_한_주기_내내_축에서_8m_벽에서_8m_안쪽을_지킨다()
+        {
+            var field = StormHazardLayout.ForMap(StormHazardLayout.TyphoonEyeMapId);
+            foreach (var c in field.Clouds)
+            {
+                for (int t = 0; t < c.WobblePeriod; t++)
+                {
+                    Vector3 p = c.PositionAt(t);
+                    float r = Mathf.Sqrt(p.x * p.x + p.z * p.z);
+                    Assert.GreaterOrEqual(r, 7.99f);
+                    Assert.LessOrEqual(r, 52.01f);
+                }
+            }
+        }
+
+        [Test]
+        public void 소에_닿으면_옆으로_튕기고_잠깐_기절()
+        {
+            var field = new StormHazardField();
+            field.Cows.Add(new CowRun(100f, 0f, 20f, 0f, 100f, 75));   // 서 있는 소 — 길 한쪽 끝 (-50, 100, 20)
+            Vector3 cow = field.Cows[0].PositionAt(0);
+            Assert.AreEqual(20f, cow.z, 1e-3f);
+            // 몸 중심이 소에서 +x 쪽 2m
+            var d = Diver(new Vector3(cow.x + 2f, cow.y - 0.9f, cow.z), new Vector3(0f, -30f, 0f));
+
+            new StormHazardSystem().Detect(d, 100, Dt, field, Config(), before: new Vector3(cow.x + 2f, cow.y + 5f, cow.z));
+
+            var v = d.Get<Velocity>().Linear;
+            Assert.AreEqual(22f, Mathf.Sqrt(v.X * v.X + v.Z * v.Z), 1e-3f);
+            Assert.Greater(v.X, 21.9f, "소 → 몸 방향(+x)");
+            var s = d.Get<StormState>();
+            Assert.AreEqual(100 + StormHazardSystem.Ticks(StormHazardSystem.CowStunSeconds, Dt), s.StunEndTick);
+            Assert.AreEqual(StormHazardKind.Cow, s.LastHitKind);
+            Assert.IsFalse(d.Get<Posture>().Gliding);
+        }
+
+        [Test]
+        public void 소는_쉬는_동안_다시_안_맞는다()
+        {
+            var field = new StormHazardField();
+            field.Cows.Add(new CowRun(100f, 0f, 20f, 0f, 100f, 75));
+            Vector3 cow = field.Cows[0].PositionAt(0);
+            var d = Diver(new Vector3(cow.x + 2f, cow.y - 0.9f, cow.z), new Vector3(0f, -30f, 0f));
+            var sys = new StormHazardSystem();
+            sys.Detect(d, 100, Dt, field, Config(), before: Vector3.zero);
+            var after = d.Get<Velocity>().Linear;
+            d.Get<Velocity>().Linear = new System.Numerics.Vector3(1f, 2f, 3f);
+
+            sys.Detect(d, 101, Dt, field, Config(), before: Vector3.zero);
+            Assert.AreEqual(1f, d.Get<Velocity>().Linear.X, 1e-4f, "쉬는 중엔 안 바뀐다");
+            Assert.AreEqual(100, d.Get<StormState>().LastHitTick);
+
+            long ready = 100 + StormHazardSystem.Ticks(StormHazardSystem.CowCooldownSeconds, Dt);
+            sys.Detect(d, ready, Dt, field, Config(), before: Vector3.zero);
+            Assert.AreEqual(ready, d.Get<StormState>().LastHitTick, "쉬는 시간이 끝나면 다시 맞는다");
+        }
+
+        [Test]
+        public void 벽_밖_소는_안_맞는다()
+        {
+            var field = new StormHazardField();
+            field.Cows.Add(new CowRun(100f, 0f, 70f, 0f, 100f, 75));   // 서 있는 소가 벽 너머(-50, 100, 70)
+            Vector3 cow = field.Cows[0].PositionAt(0);
+            var d = Diver(new Vector3(cow.x + 2f, cow.y - 0.9f, cow.z), new Vector3(0f, -30f, 0f));
+
+            new StormHazardSystem().Detect(d, 100, Dt, field, Config(), before: Vector3.zero);
+
+            Assert.AreEqual(-1, d.Get<StormState>().LastHitTick);
+            Assert.AreEqual(-30f, d.Get<Velocity>().Linear.Y, 1e-4f);
+        }
+
+        [Test]
+        public void 소_자리는_틱만으로_정해지고_길을_돌아온다()
+        {
+            var cow = new CowRun(100f, 30f, 5f, 0.4f, 150f, 17);
+            Assert.AreEqual(cow.PositionAt(321), cow.PositionAt(321));
+            Assert.AreEqual(cow.PositionAt(0).x, cow.PositionAt(375).x, 1e-2f, "150m / 0.4 = 375틱 뒤 제자리");
+        }
     }
 }

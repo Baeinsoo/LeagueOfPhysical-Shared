@@ -1640,6 +1640,89 @@ namespace LOP.Tests
 
         readonly List<GameObject> doorRoots = new List<GameObject>();
 
+        //  ---- 태풍에 휩쓸린 물체(StormBodyVolume) 위 ----
+
+        StormBodyVolume StormBox(ObstacleField obstacles, StormBodyMotion motion)
+        {
+            var go = new GameObject("StormBox");
+            doorRoots.Add(go);
+            var volume = go.AddComponent<StormBodyVolume>();
+            volume.Motion = motion;
+            var part = new GameObject("Part");
+            part.transform.SetParent(go.transform, false);
+            part.transform.localPosition = new Vector3(0f, -0.5f, 0f);   // 윗면 y 0
+            part.AddComponent<BoxCollider>().size = new Vector3(40f, 1f, 40f);
+            volume.Pose(0);
+            obstacles.Add(volume);
+            Physics.SyncTransforms();
+            return volume;
+        }
+
+        static StormBodyMotion TiltingOrbit() => new StormBodyMotion
+        {
+            OrbitRadius = 8f, OpenRadius = 8f, StartDegrees = 0f, DegreesPerTick = 1f, Y = 0f,
+            PitchDegrees = 1f, PitchPeriod = 400, RollDegrees = 1f, RollPeriod = 300,
+        };
+
+        [Test]
+        public void 기울며_공전하는_물체_위에_선_몸은_같이_옮겨진다()
+        {
+            var obstacles = new ObstacleField();
+            var volume = StormBox(obstacles, TiltingOrbit());
+            var registry = new EntityRegistry();
+            Vector3 start = volume.WorldAt(0).MultiplyPoint3x4(new Vector3(3f, 0f, 2f));
+            var diver = StandingDiver("a", start, default);
+            registry.Add(diver);
+            var world = RealWorld(registry, obstacles);
+
+            //  처음 몇 틱은 몸이 판 속도에 맞춰 가는 과도기라 건너뛰고, 그 뒤로 물체 기준 자리가 안 변하는지 본다.
+            Vector3 LocalNow(int t) => volume.WorldAt(t).inverse.MultiplyPoint3x4(diver.Get<GameFramework.World.Transform>().Position.ToUnity());
+            for (int t = 1; t <= 10; t++) { world.Tick(t, 0.02f); }
+            Vector3 settled = LocalNow(10);
+            for (int t = 11; t <= 60; t++) { world.Tick(t, 0.02f); }
+
+            Assert.IsTrue(diver.Get<GroundState>().IsGrounded, "물체 위에 서 있어야 이 시험이 잰다");
+            Vector3 world60 = diver.Get<GameFramework.World.Transform>().Position.ToUnity();
+            Assert.Greater((world60 - start).magnitude, 5f, "물체가 몸을 실어 가지 않았다 — 이 시험이 못 쟀다");
+            Vector3 local = LocalNow(60);
+            Assert.AreEqual(settled.x, local.x, 0.05f, $"물체 기준 x — {settled} → {local}");
+            Assert.AreEqual(settled.z, local.z, 0.05f, $"물체 기준 z — {settled} → {local}");
+        }
+
+        [Test]
+        public void 빠르게_닿으면_죽고_느리게_닿으면_올라탄다()
+        {
+            float Land(float speed, out bool grounded)
+            {
+                var obstacles = new ObstacleField();
+                var volume = StormBox(obstacles, TiltingOrbit());
+                var registry = new EntityRegistry();
+                Vector3 above = volume.WorldAt(0).MultiplyPoint3x4(new Vector3(0f, 2f, 0f));
+                var diver = StandingDiver("a", above, default);
+                diver.Get<GroundState>().IsGrounded = false;
+                diver.Get<MotionState>().Value = SkydiveMotionState.Falling;
+                diver.Get<Velocity>().Linear = new Vector3(0f, -speed, 0f).ToNumerics();
+                registry.Add(diver);
+                var world = RealWorld(registry, obstacles);
+                float impact = 0f;
+                grounded = false;
+                for (int t = 1; t <= 30 && grounded == false; t++)
+                {
+                    world.Tick(t, 0.02f);
+                    if (diver.Get<GroundState>().IsGrounded) { grounded = true; impact = ImpactOf(registry, "a"); }
+                }
+                return impact;
+            }
+
+            float fast = Land(60f, out bool fastGrounded);
+            Assert.IsTrue(fastGrounded, "빠른 쪽이 안 닿았다 — 이 시험이 못 쟀다");
+            Assert.GreaterOrEqual(fast, Config().LandingLethalSpeed, "빠르게 닿으면 치명 충격이어야 한다");
+
+            float slow = Land(6f, out bool slowGrounded);
+            Assert.IsTrue(slowGrounded, "느린 쪽이 올라타지 못했다");
+            Assert.Less(slow, Config().LandingLethalSpeed, "느리게 닿으면 치명이 아니어야 한다");
+        }
+
         [TearDown]
         public void DestroyDoors()
         {

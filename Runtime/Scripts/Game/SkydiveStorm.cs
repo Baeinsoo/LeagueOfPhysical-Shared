@@ -14,6 +14,7 @@ namespace LOP
         StormCloud = 2,     // 떠다니는 먹구름 덩이 — 박으면 지지직 감전 기절
         GullFlock = 3,      // 돌풍에 휩쓸린 갈매기 떼 — 휩쓸려 옆으로 날아가고 머리에 한 마리가 앉는다
         Updraft = 4,        // 상승 기류 소용돌이 — 빙글빙글 떠올랐다가 휙 뱉어낸다
+        Cow = 5,            // 데굴데굴 날아오는 소 — 닿으면 옆으로 튕겨 나가고 잠깐 기절
     }
 
     /// <summary>벽에 붙은 뭉게구름 쿠션. 윗면은 <see cref="Top"/> 높이의 원판(반지름 <see cref="Radius"/>).</summary>
@@ -29,14 +30,23 @@ namespace LOP
     {
         public readonly float Y, Orbit, StartDegrees, DegreesPerTick, Bob, Radius;
         public readonly int BobPeriod;
-        public StormCloud(float y, float orbit, float startDegrees, float degreesPerTick, float bob, int bobPeriod, float radius)
-        { Y = y; Orbit = orbit; StartDegrees = startDegrees; DegreesPerTick = degreesPerTick; Bob = bob; BobPeriod = bobPeriod; Radius = radius; }
+        /// <summary>도는 반지름이 <see cref="Orbit"/> 둘레에서 이만큼 들락날락한다(0이면 정원). 주기는 <see cref="WobblePeriod"/>틱.</summary>
+        public readonly float OrbitWobble;
+        public readonly int WobblePeriod;
+        public StormCloud(float y, float orbit, float startDegrees, float degreesPerTick, float bob, int bobPeriod, float radius,
+            float orbitWobble = 0f, int wobblePeriod = 0)
+        {
+            Y = y; Orbit = orbit; StartDegrees = startDegrees; DegreesPerTick = degreesPerTick; Bob = bob; BobPeriod = bobPeriod; Radius = radius;
+            OrbitWobble = orbitWobble; WobblePeriod = wobblePeriod;
+        }
 
         public Vector3 PositionAt(double tick)
         {
             double a = (StartDegrees + DegreesPerTick * tick) * System.Math.PI / 180.0;
             double bob = BobPeriod > 0 ? System.Math.Sin(tick * 2.0 * System.Math.PI / BobPeriod + StartDegrees) * Bob : 0.0;
-            return new Vector3((float)(System.Math.Cos(a) * Orbit), (float)(Y + bob), (float)(System.Math.Sin(a) * Orbit));
+            double orbit = WobblePeriod > 0 ? Orbit + OrbitWobble * System.Math.Sin(tick * 2.0 * System.Math.PI / WobblePeriod + StartDegrees * System.Math.PI / 180.0) : Orbit;
+            if (WobblePeriod > 0) orbit = System.Math.Min(52.0, System.Math.Max(8.0, orbit));   // 축을 넘나들거나 벽(60m) 너머 보이지 않는 곳에서 맞지 않게
+            return new Vector3((float)(System.Math.Cos(a) * orbit), (float)(Y + bob), (float)(System.Math.Sin(a) * orbit));
         }
     }
 
@@ -77,6 +87,26 @@ namespace LOP
         }
     }
 
+    /// <summary>갈매기 선두처럼 직선 길을 되풀이해 지나가는 소 한 마리. 판정은 반지름 <see cref="Radius"/>의 공.</summary>
+    public readonly struct CowRun
+    {
+        public readonly float Y, HeadingDegrees, Offset, SpeedPerTick, LaneLength;
+        public readonly int Phase;
+        public const float Radius = 2.4f;
+        public CowRun(float y, float headingDegrees, float offset, float speedPerTick, float laneLength, int phase)
+        { Y = y; HeadingDegrees = headingDegrees; Offset = offset; SpeedPerTick = speedPerTick; LaneLength = laneLength; Phase = phase; }
+
+        public Vector3 PositionAt(double tick)
+        {
+            float a = HeadingDegrees * Mathf.Deg2Rad;
+            Vector3 dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            Vector3 side = new Vector3(-dir.z, 0f, dir.x);
+            double travel = ((tick + Phase) * SpeedPerTick) % LaneLength;
+            float lead = (float)travel - LaneLength * 0.5f;
+            return dir * lead + side * Offset + Vector3.up * Y;
+        }
+    }
+
     /// <summary>바닥 원(<see cref="Base"/>, 반지름 <see cref="Radius"/>)에서 <see cref="Height"/>만큼 솟은 상승 기류 기둥.</summary>
     public readonly struct Updraft
     {
@@ -92,7 +122,8 @@ namespace LOP
         public readonly List<StormCloud> Clouds = new List<StormCloud>();
         public readonly List<GullFlock> Flocks = new List<GullFlock>();
         public readonly List<Updraft> Updrafts = new List<Updraft>();
-        public bool IsEmpty => Cushions.Count == 0 && Clouds.Count == 0 && Flocks.Count == 0 && Updrafts.Count == 0;
+        public readonly List<CowRun> Cows = new List<CowRun>();
+        public bool IsEmpty => Cushions.Count == 0 && Clouds.Count == 0 && Flocks.Count == 0 && Updrafts.Count == 0 && Cows.Count == 0;
     }
 
     /// <summary>
@@ -113,12 +144,16 @@ namespace LOP
             }
 
             //  밀도(사용자 11-24 "거의 충돌날 일이 없다"): 100m 떨어질 때마다 피할 것이 하나쯤 나오게.
-            //  먹구름은 띠마다 소용돌이 팔 셋 — 팔 사이가 길이고, 팔이 통째로 돈다(읽고 피하거나 펴서 기다린다).
-            float[] bands = { 1530f, 1390f, 1205f, 1085f, 840f, 690f, 520f, 430f };
+            //  먹구름은 띠마다 9~14덩이를 흩뿌려 제각각 흔들리며 돈다(안쪽 것이 더 빨리). 높이는 큰 몸 장애물(1440·1305·1167·1040·760·670·600·330)과 25m 이상 떨어뜨렸다.
+            float[] bands = { 1530f, 1390f, 1205f, 1085f, 840f, 715f, 520f, 430f };
             for (int b = 0; b < bands.Length; b++)
             {
-                SpiralBand(field, bands[b], b * 37f, (b % 2 == 0 ? 1f : -1f) * (0.22f + 0.04f * (b % 3)), b);
+                ScatterBand(field, bands[b], b);
             }
+
+            //  소 떼 — 큰 몸 장애물 사이 빈 높이(1262·545)에서 ±14m로 흩어져 원통을 가로지른다.
+            CowHerd(field, 1262f, 13, 12);
+            CowHerd(field, 545f, 29, 14);
 
             //  뭉게구름 쿠션 — 원통 가운데쯤. 둘은 조리개 바로 아래 한가운데(열리면 다들 거기로 빠진다 → 뽀잉).
             void Cushion(float y, float r, float deg, float size) => field.Cushions.Add(new CloudCushion(OnCircle(r, deg, y), size));
@@ -142,31 +177,34 @@ namespace LOP
             return field;
         }
 
-        /// <summary>먹구름 소용돌이 띠 — 팔 셋(가운데 6m → 벽 55m, 110° 비틀림)에 구름을 11m 간격으로 늘어놓는다. 이웃 구름이 겹쳐 팔 사이로만 빠진다.</summary>
-        private static void SpiralBand(StormHazardField field, float y, float baseDegrees, float degreesPerTick, int band)
+        /// <summary>먹구름 띠 — 고정 씨앗으로 반지름 10~54에 9~14덩이를 흩뿌린다. 띠마다 도는 방향이 번갈아 바뀐다.</summary>
+        private static void ScatterBand(StormHazardField field, float y, int band)
         {
-            const int arms = 3;
-            const float r0 = 6f, r1 = 55f, twist = 110f, spacing = 11f, radius = 6f;
-            for (int arm = 0; arm < arms; arm++)
+            int count = Mathf.Min(14, 9 + band % 3 * 2 + (band >= 4 ? 2 : 0));   // 식은 15까지 나오지만 스펙 상한은 14
+            float direction = band % 2 == 0 ? 1f : -1f;
+            for (int i = 0; i < count; i++)
             {
-                float armStart = baseDegrees + arm * 360f / arms;
-                Vector3 prev = default;
-                float carried = 0f;
-                for (int s = 0; s <= 200; s++)
-                {
-                    float t = s / 200f;
-                    float deg = armStart + twist * t;
-                    float r = Mathf.Lerp(r0, r1, t);
-                    Vector3 p = OnCircle(r, deg, 0f);
-                    if (s > 0) carried += Vector3.Distance(p, prev);
-                    if (s == 0 || carried >= spacing)
-                    {
-                        float bob = 2f + StormDebrisGeometry.Jitter(band * 7 + arm, s) * 1.5f;
-                        field.Clouds.Add(new StormCloud(y, r, deg, degreesPerTick, bob, 360 + band * 20, radius));
-                        carried = 0f;
-                    }
-                    prev = p;
-                }
+                float orbit = 10f + StormJitter.Jitter(band * 101, i * 6) * 44f;
+                float start = StormJitter.Jitter(band * 101, i * 6 + 1) * 360f;
+                float size = 5f + StormJitter.Jitter(band * 101, i * 6 + 2) * 3.2f;
+                float speed = (0.22f + StormJitter.Jitter(band * 101, i * 6 + 3) * 0.18f) * (30f / Mathf.Max(orbit, 15f));
+                float bob = 2f + StormJitter.Jitter(band * 101, i * 6 + 4) * 1.5f;
+                field.Clouds.Add(new StormCloud(y, orbit, start, direction * speed, bob, 360 + band * 20, size, 9f, 400 + band * 37));
+            }
+        }
+
+        /// <summary>소 한 떼 — 방향·옆자리·속도(초속 17~27m)는 고정 씨앗, 높이는 ±14m에 고르게 흩는다. 길 150m.</summary>
+        private static void CowHerd(StormHazardField field, float centerY, int seed, int count)
+        {
+            const float lane = 150f;
+            for (int i = 0; i < count; i++)
+            {
+                float heading = StormJitter.Jitter(seed, i * 4) * 360f;
+                float offset = (StormJitter.Jitter(seed, i * 4 + 1) - 0.5f) * 70f;
+                float perTick = (17f + StormJitter.Jitter(seed, i * 4 + 2) * 10f) * StormBodyLayout.TickSeconds;
+                int phase = Mathf.RoundToInt(StormJitter.Jitter(seed, i * 4 + 3) * lane / perTick);
+                float dy = -14f + i * 28f / count;
+                field.Cows.Add(new CowRun(centerY + dy, heading, offset, perTick, lane, phase));
             }
         }
 
@@ -244,6 +282,7 @@ namespace LOP
         public const float LiftSeconds = 2.2f;
         public const float LiftSpeed = 9f;
         public const float EjectSpeed = 20f;
+        public const float CowStunSeconds = 0.5f, CowPushSpeed = 22f, CowCooldownSeconds = 1.2f;
 
         public static int Ticks(float seconds, float deltaTime) => deltaTime > 0f ? Mathf.Max(1, Mathf.RoundToInt(seconds / deltaTime)) : 1;
 
@@ -359,6 +398,30 @@ namespace LOP
                             Hit(state, StormHazardKind.GullFlock, tick);
                             return;
                         }
+                    }
+                }
+            }
+
+            //  소: 닿으면 소에서 몸 쪽 수평으로 튕겨 나가고 잠깐 기절. 쉬는 시간은 마지막으로 닿은 때에서 센다(새 상태 칸 없이).
+            if (!(state.LastHitKind == StormHazardKind.Cow && tick < state.LastHitTick + Ticks(CowCooldownSeconds, deltaTime)))
+            {
+                float reach = CowRun.Radius + bodyRadius;
+                for (int i = 0; i < field.Cows.Count; i++)
+                {
+                    Vector3 cow = field.Cows[i].PositionAt(tick);
+                    if (cow.x * cow.x + cow.z * cow.z > WallHide * WallHide)
+                    {
+                        continue;
+                    }
+                    if ((cow - body).sqrMagnitude < reach * reach)
+                    {
+                        Vector3 n = new Vector3(body.x - cow.x, 0f, body.z - cow.z);
+                        n = n.sqrMagnitude > 1e-6f ? n.normalized : new Vector3(1f, 0f, 0f);
+                        velocity.Linear = new System.Numerics.Vector3(n.x * CowPushSpeed, Mathf.Max(velocity.Linear.Y, -8f), n.z * CowPushSpeed);
+                        state.StunEndTick = System.Math.Max(state.StunEndTick, tick + Ticks(CowStunSeconds, deltaTime));
+                        Unglide(diver);
+                        Hit(state, StormHazardKind.Cow, tick);
+                        return;
                     }
                 }
             }

@@ -29,6 +29,7 @@ namespace LOP
         private readonly CatchTargetField _catchTargets;
         private readonly StormHazardField _storm;
         private readonly StormHazardSystem _stormSystem;
+        private readonly LaserField _lasers;
 
         // 매 틱 도는 코드라 목록을 새로 만들지 않고 비워서 다시 쓴다.
         private readonly List<GameFramework.World.Entity> _divers = new List<GameFramework.World.Entity>();
@@ -68,7 +69,8 @@ namespace LOP
             ObstacleField obstacles = null,
             CatchTargetField catchTargets = null,
             StormHazardField storm = null,
-            StormHazardSystem stormSystem = null)
+            StormHazardSystem stormSystem = null,
+            LaserField lasers = null)
             : base(entityRegistry, eventBuffer)
         {
             _moveSystem = moveSystem;
@@ -87,6 +89,7 @@ namespace LOP
             _catchTargets = catchTargets;
             _storm = storm;
             _stormSystem = stormSystem;
+            _lasers = lasers;
             _beforePositionLookup = TryGetBeforeMovePosition;
         }
 
@@ -105,8 +108,8 @@ namespace LOP
         {
             CollectDivers();
 
-            //  태풍의 눈(시제품): 큰 장애물 판정을 잔해 모양으로 갈아 끼운다. 맵이 들어온 뒤 첫 틱에 한 번 — 어떤 질의보다 먼저.
-            if (_storm != null && _storm.IsEmpty == false && StormDebrisRebuilder.EnsureBuilt(_obstacles))
+            //  태풍의 눈: 옛 큰 장애물·레이저를 치우고 휩쓸린 물체를 세운다. 맵이 들어온 뒤 첫 틱에 한 번 — 어떤 질의보다 먼저.
+            if (_storm != null && _storm.IsEmpty == false && StormBodyRebuilder.EnsureBuilt(_obstacles, _lasers, StormHazardLayout.TyphoonEyeMapId))
             {
                 _motionBridge.SyncTransforms();
             }
