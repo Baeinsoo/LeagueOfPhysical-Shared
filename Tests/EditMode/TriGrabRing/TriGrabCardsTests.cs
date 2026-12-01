@@ -5,119 +5,131 @@ namespace LOP.TriGrab.Tests
 {
     public class TriGrabCardsTests
     {
-        static readonly TriGrabRuleType[] Types = { TriGrabRuleType.Ink, TriGrabRuleType.Word, TriGrabRuleType.Match };
+        static TriGrabFace Face(int pic = 0, TriGrabWordType wt = TriGrabWordType.Color, int word = 0, int ink = 0, int fill = 1)
+            => new TriGrabFace { Pic = pic, WordType = wt, Word = word, Ink = ink, Fill = fill };
 
         [Test]
-        public void IsOk_FollowsRule()
+        public void IsOk_Ink()
         {
-            var ink = new TriGrabRule(TriGrabRuleType.Ink, 2, 0);
-            Assert.IsTrue(TriGrabCards.IsOk(word: 0, ink: 2, ink));
-            Assert.IsFalse(TriGrabCards.IsOk(word: 2, ink: 0, ink));
-
-            var word = new TriGrabRule(TriGrabRuleType.Word, 3, 0);
-            Assert.IsTrue(TriGrabCards.IsOk(word: 3, ink: 1, word));
-            Assert.IsFalse(TriGrabCards.IsOk(word: 1, ink: 3, word));
-
-            var match = new TriGrabRule(TriGrabRuleType.Match, 0, 1);
-            Assert.IsTrue(TriGrabCards.IsOk(word: 2, ink: 2, match));
-            Assert.IsFalse(TriGrabCards.IsOk(word: 2, ink: 1, match));
+            var r = new TriGrabRule(TriGrabRuleType.Ink, 2, TriGrabWordType.Color, 0, 0);
+            Assert.IsTrue(TriGrabCards.IsOk(Face(ink: 2), r));
+            var f = Face(word: 2, ink: 0);
+            Assert.IsFalse(TriGrabCards.IsOk(f, r));
+            Assert.IsTrue(TriGrabCards.IsTrap(f, r));
         }
 
         [Test]
-        public void IsTrap_InkAndWordRules_EachMatchedField()
+        public void IsOk_Word_Animal()
         {
-            foreach (var type in new[] { TriGrabRuleType.Ink, TriGrabRuleType.Word })
-            {
-                var r = new TriGrabRule(type, 0, 1);
-                Assert.IsTrue(TriGrabCards.IsTrap(word: 2, ink: 0, fill: 3, r), type + " 글씨 색이 규칙 색");
-                Assert.IsTrue(TriGrabCards.IsTrap(word: 0, ink: 2, fill: 3, r), type + " 글자가 규칙 색");
-                Assert.IsTrue(TriGrabCards.IsTrap(word: 2, ink: 3, fill: 0, r), type + " 바탕이 규칙 색");
-                Assert.IsTrue(TriGrabCards.IsTrap(word: 2, ink: 1, fill: 3, r), type + " 글씨 색이 미끼 색");
-                Assert.IsFalse(TriGrabCards.IsTrap(word: 2, ink: 3, fill: 2, r), type + " 아무것도 안 겹침");
-                // 글자·바탕이 미끼 색인 것은 함정이 아니다(미끼는 글씨 색만 본다).
-                Assert.IsFalse(TriGrabCards.IsTrap(word: 1, ink: 3, fill: 1, r), type + " 미끼는 글씨 색만");
-            }
+            var r = new TriGrabRule(TriGrabRuleType.Word, 1, TriGrabWordType.Animal, 0, 0);
+            Assert.IsTrue(TriGrabCards.IsOk(Face(wt: TriGrabWordType.Animal, word: 1), r));
+            var f = Face(pic: 1, wt: TriGrabWordType.Color);
+            Assert.IsFalse(TriGrabCards.IsOk(f, r));
+            Assert.IsTrue(TriGrabCards.IsTrap(f, r));
+            Assert.IsFalse(TriGrabCards.IsOk(Face(wt: TriGrabWordType.Color, word: 1), r), "색 글자는 동물 주문의 정답이 아니다");
         }
 
         [Test]
-        public void IsTrap_MatchRule_FillEqualsWord()
+        public void IsOk_Pic()
         {
-            var r = new TriGrabRule(TriGrabRuleType.Match, 0, 1);
-            Assert.IsTrue(TriGrabCards.IsTrap(word: 2, ink: 3, fill: 2, r));
-            Assert.IsFalse(TriGrabCards.IsTrap(word: 2, ink: 3, fill: 0, r), "규칙 값은 보지 않는다");
-            Assert.IsFalse(TriGrabCards.IsTrap(word: 0, ink: 1, fill: 3, r));
+            var r = new TriGrabRule(TriGrabRuleType.Pic, 3, TriGrabWordType.Animal, 0, 0);
+            Assert.IsTrue(TriGrabCards.IsOk(Face(pic: 3), r));
+            var f = Face(pic: 0, wt: TriGrabWordType.Animal, word: 3);
+            Assert.IsFalse(TriGrabCards.IsOk(f, r));
+            Assert.IsTrue(TriGrabCards.IsTrap(f, r));
         }
 
         [Test]
-        public void Make_NeverInvalid_And_HasEnoughOk()
+        public void IsOk_Match()
         {
-            var rng = new Random(12345);
-            var probe = new Random(999);
-            foreach (var type in Types)
-            {
-                for (int v = 0; v < 4; v++)
-                {
-                    var rule = new TriGrabRule(type, v, (v + 1) % 4);
-                    int ok = 0;
-                    for (int i = 0; i < 1000; i++)
-                    {
-                        var c = TriGrabCards.Make(rule, rng);
-                        Assert.IsTrue(TriGrabCards.Valid(c.word, c.ink));
-                        Assert.IsTrue(TriGrabCards.Valid(c.word, c.ink, c.fill, rule), $"{type} {c}");
-                        if (TriGrabCards.IsOk(c.word, c.ink, rule)) ok++;
-                    }
-                    double expected = ExpectedOkShare(rule, probe);
-                    Assert.AreEqual(expected, ok / 1000.0, 0.05, $"{type} v={v}");
-                }
-            }
-        }
-
-        // 시안 randCard 확률을 따로 옮겨 적은 몬테카를로(거부 표집 포함). 구현과 독립된 기준값이다.
-        static double ExpectedOkShare(TriGrabRule R, Random r)
-        {
-            int ok = 0, n = 0;
-            for (int i = 0; i < 40000; i++)
-            {
-                int ink = r.Next(4), fill = r.Next(4), wv = r.Next(4);
-                if (R.Type == TriGrabRuleType.Match)
-                {
-                    if (r.NextDouble() < .3) ink = wv;
-                    if (r.NextDouble() < .4) fill = wv;
-                }
-                else
-                {
-                    if (r.NextDouble() < .3) wv = R.Value;
-                    if (r.NextDouble() < .3) ink = R.Value;
-                    if (r.NextDouble() < .35) fill = R.Value;
-                    if (r.NextDouble() < .12) ink = R.Lure;
-                }
-                if (fill == ink) continue;
-                if (R.Type != TriGrabRuleType.Match && wv == ink) continue;
-                n++;
-                bool good = R.Type == TriGrabRuleType.Ink ? ink == R.Value
-                    : R.Type == TriGrabRuleType.Word ? wv == R.Value : wv == ink;
-                if (good) ok++;
-            }
-            return (double)ok / n;
+            var r = new TriGrabRule(TriGrabRuleType.Match, 0, TriGrabWordType.Color, 0, 0);
+            Assert.IsTrue(TriGrabCards.IsOk(Face(pic: 2, wt: TriGrabWordType.Animal, word: 2), r));
+            Assert.IsFalse(TriGrabCards.IsOk(Face(pic: 5, wt: TriGrabWordType.Animal, word: 2), r), "잡동사니 그림은 같지 않다");
+            Assert.IsFalse(TriGrabCards.IsOk(Face(pic: 2, wt: TriGrabWordType.Color, word: 2), r), "색 글자는 같지 않다");
         }
 
         [Test]
-        public void PickRule_NeverRepeatsType()
+        public void Valid_RejectsFillEqualsInk()
+        {
+            var r = new TriGrabRule(TriGrabRuleType.Ink, 0, TriGrabWordType.Color, 1, 1);
+            Assert.IsFalse(TriGrabCards.Valid(Face(ink: 2, fill: 2, word: 3), r));
+            Assert.IsTrue(TriGrabCards.Valid(Face(ink: 2, fill: 1, word: 3), r), "양성 대조");
+        }
+
+        [Test]
+        public void Valid_RejectsColorWordInOwnInk_UnlessMatch()
+        {
+            var f = Face(wt: TriGrabWordType.Color, word: 2, ink: 2, fill: 1);
+            var ink = new TriGrabRule(TriGrabRuleType.Ink, 0, TriGrabWordType.Color, 1, 1);
+            var match = new TriGrabRule(TriGrabRuleType.Match, 0, TriGrabWordType.Color, 1, 1);
+            Assert.IsFalse(TriGrabCards.Valid(f, ink));
+            Assert.IsTrue(TriGrabCards.Valid(f, match));
+        }
+
+        [Test]
+        public void PickRule_NeverRepeatsKind()
         {
             var rng = new Random(7);
             TriGrabRule? prev = null;
-            var seen = new bool[3];
-            for (int i = 0; i < 300; i++)
+            var seen = new bool[4];
+            for (int i = 0; i < 1000; i++)
             {
                 var r = TriGrabCards.PickRule(rng, prev);
                 if (prev.HasValue) Assert.AreNotEqual(prev.Value.Type, r.Type);
                 Assert.AreNotEqual(r.Value, r.Lure);
+                Assert.AreNotEqual(r.Value, r.LurePic);
                 Assert.That(r.Value, Is.InRange(0, 3));
-                Assert.That(r.Lure, Is.InRange(0, 3));
+                if (r.Type == TriGrabRuleType.Pic) Assert.AreEqual(TriGrabWordType.Animal, r.WordType);
+                if (r.Type == TriGrabRuleType.Ink || r.Type == TriGrabRuleType.Match) Assert.AreEqual(TriGrabWordType.Color, r.WordType);
                 seen[(int)r.Type] = true;
                 prev = r;
             }
-            Assert.IsTrue(seen[0] && seen[1] && seen[2]);
+            CollectionAssert.AreEqual(new[] { true, true, true, true }, seen);
+        }
+
+        [Test]
+        public void Sample_JunkRate()
+        {
+            var rng = new Random(11);
+            var rule = new TriGrabRule(TriGrabRuleType.Ink, 1, TriGrabWordType.Color, 0, 0);
+            int junk = 0;
+            for (int i = 0; i < 2000; i++)
+            {
+                var f = TriGrabCards.Sample(rule, rng, _ => true);
+                Assert.IsTrue(f.HasValue);
+                if (f.Value.Pic >= TriGrabCards.Animals) junk++;
+            }
+            Assert.That(junk / 2000.0, Is.InRange(0.2, 0.36));
+        }
+
+        [Test]
+        public void Sample_Deterministic()
+        {
+            var rule = new TriGrabRule(TriGrabRuleType.Word, 2, TriGrabWordType.Animal, 1, 1);
+            var a = new Random(5); var b = new Random(5);
+            for (int i = 0; i < 100; i++)
+            {
+                var x = TriGrabCards.Sample(rule, a, f => !TriGrabCards.IsOk(f, rule)).Value;
+                var y = TriGrabCards.Sample(rule, b, f => !TriGrabCards.IsOk(f, rule)).Value;
+                Assert.AreEqual((x.Pic, x.WordType, x.Word, x.Ink, x.Fill), (y.Pic, y.WordType, y.Word, y.Ink, y.Fill));
+            }
+        }
+
+        [Test]
+        public void Sample_RespectsWant_AllRuleKinds()
+        {
+            var rng = new Random(3);
+            foreach (TriGrabRuleType t in Enum.GetValues(typeof(TriGrabRuleType)))
+            {
+                var rule = new TriGrabRule(t, 1, t == TriGrabRuleType.Pic ? TriGrabWordType.Animal : TriGrabWordType.Color, 0, 0);
+                for (int i = 0; i < 50; i++)
+                {
+                    var ok = TriGrabCards.Sample(rule, rng, f => TriGrabCards.IsOk(f, rule));
+                    Assert.IsTrue(ok.HasValue, t.ToString());
+                    Assert.IsTrue(TriGrabCards.IsOk(ok.Value, rule));
+                    Assert.IsTrue(TriGrabCards.Valid(ok.Value, rule));
+                }
+            }
         }
     }
 }

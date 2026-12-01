@@ -97,7 +97,7 @@ namespace LOP.TriGrab
                 if (!Takeable(c, s, id, tick)) continue;
                 float d = Vector2.Distance(pos, c.Pos);
                 if (c.Ok) { if (d < bestD) { bestD = d; best = c; } }
-                else if (TriGrabCards.IsTrap(c.Word, c.Ink, c.Fill, s.Rule) && d < bestTrapD) { bestTrapD = d; bestTrap = c; }
+                else if (TriGrabCards.IsTrap(TriGrabCards.FaceOf(c), s.Rule) && d < bestTrapD) { bestTrapD = d; bestTrap = c; }
             }
             var pick = wantTrap && bestTrap != null ? bestTrap : best;
             if (pick == null) return;

@@ -33,9 +33,17 @@ namespace LOP.TriGrab
         public int TotalRounds = TriGrabConfig.TotalRounds;
         public TriGrabRule Rule;
         public long LiveStartTick;
+        /// <summary>와이어 호환용 고정값 1(주문마다 정답 카드는 한 장).</summary>
         public int Quota;
-        /// <summary>이번 라운드에 지금까지 만든 맞는 카드 수.</summary>
+        /// <summary>와이어 호환용 고정값 1.</summary>
         public int OkSpawned;
+        /// <summary>이번 주문에서 대형이 도는 빠르기(rad/s, 부호가 방향). 주문마다 새로 정한다.</summary>
+        public float FormOmega;
+        /// <summary>이번 주문의 카드를 깐 틱. 대형 회전·카드 돌기가 여기서 시작한다.</summary>
+        public long RoundStartTick;
+        public int SeatCount;
+        /// <summary>자리마다 지금까지 쌓인 유불리(정답 칸이 가까웠던 만큼 +). 정답 칸을 고를 때 고르게 맞춘다.</summary>
+        public float[] Adv;
         /// <summary>Gone 포함. 라운드마다 비운다.</summary>
         public List<TriGrabCard> Cards = new List<TriGrabCard>();
         public List<TriGrabHook> Hooks = new List<TriGrabHook>();
@@ -48,17 +56,16 @@ namespace LOP.TriGrab
         public int Version;
     }
 
-    /// <summary>시안(trigrab-ring3d-v9)의 nextRound·refill·update·collect를 한 판 진행으로 묶은 것. 난수는 하나(seed)로만 쓴다.</summary>
+    /// <summary>시안(trigrab-ring3d-v32)의 주문 흐름(sectorOrder·update·collect)을 한 판 진행으로 묶은 것. 난수는 하나(seed)로만 쓴다.</summary>
     public sealed class TriGrabMatch
     {
-        const int MoleFirstDelayTicks = 30;
-        const int SampleTries = 800;
+        const int LayoutTries = 12;
+        const double TrapShare = 0.75;
 
         public readonly TriGrabMatchState State = new TriGrabMatchState();
         readonly Random _rng;
-        readonly TriGrabMoleSpawner _moles = new TriGrabMoleSpawner();
         int _nextCardId;
-        long _nextRefillTick;
+        bool _roundWon;
         TriGrabRule? _previousRule;
 
         public TriGrabMatch(int seed) { _rng = new Random(seed); }
@@ -102,11 +109,21 @@ namespace LOP.TriGrab
             State.Version++;
         }
 
-        public void Start(long tick)
+        /// <summary>bodyPosOf로 각 몸의 자리를 알아야 모두에게 공정한 정답 칸을 고른다.</summary>
+        public void Start(long tick, Func<string, Vector2> bodyPosOf)
         {
             State.Round = 0;
-            NextRound(tick);
+            NextRound(tick, bodyPosOf);
         }
+
+        /// <summary>몸 자리를 모를 때: 모두 자기 자리(SeatPoint)에 선 것으로 본다.</summary>
+        public void Start(long tick) => Start(tick, SeatBody);
+
+        Func<string, Vector2> SeatBody => id =>
+        {
+            int i = State.PlayerOrder.IndexOf(id);
+            return TriGrabFormation.SeatPoint(Math.Max(i, 0), Math.Max(State.PlayerOrder.Count, 1));
+        };
 
         public TriGrabHook HookOf(string id)
         {
@@ -133,14 +150,29 @@ namespace LOP.TriGrab
             switch (State.Phase)
             {
                 case TriGrabPhase.Prep:
+                    MoveCards(tick);
                     if (tick >= State.PhaseEndTick) StartLive(tick);
                     break;
                 case TriGrabPhase.Live:
                     TickLive(tick, bodyPosOf);
                     break;
                 case TriGrabPhase.Resolved:
-                    if (tick >= State.PhaseEndTick) NextRound(tick);
+                    if (tick >= State.PhaseEndTick) NextRound(tick, bodyPosOf);
                     break;
+            }
+        }
+
+        // 카드는 대형 식이 매 틱 정한 자리에 있다. 끌려가는 카드는 손끝을 따라간다.
+        void MoveCards(long tick)
+        {
+            var cards = State.Cards;
+            for (int i = 0; i < cards.Count; i++)
+            {
+                var c = cards[i];
+                if (c.Gone || c.CarriedBy != null) continue;
+                c.Pos = TriGrabFormation.Pos(c, State.SeatCount, State.FormOmega, State.RoundStartTick, tick);
+                var next = TriGrabFormation.Pos(c, State.SeatCount, State.FormOmega, State.RoundStartTick, tick + 1);
+                c.Vel = (next - c.Pos) / TriGrabConfig.TickSeconds;
             }
         }
 
@@ -151,12 +183,13 @@ namespace LOP.TriGrab
             State.Version++;
         }
 
-        void NextRound(long tick)
+        void NextRound(long tick, Func<string, Vector2> bodyPosOf)
         {
             State.Round++;
             State.Hooks.Clear();
             State.Cards.Clear();
             State.Moles.Clear();
+            _roundWon = false;
             if (State.Round > State.TotalRounds)
             {
                 State.Round = State.TotalRounds;
@@ -165,20 +198,80 @@ namespace LOP.TriGrab
             }
             State.Rule = TriGrabCards.PickRule(_rng, _previousRule);
             _previousRule = State.Rule;
+            State.FormOmega = (_rng.NextDouble() < 0.5 ? -1f : 1f) * (0.22f + (float)_rng.NextDouble() * 0.20f);
+            State.RoundStartTick = tick;
+            State.Quota = 1;
+            State.OkSpawned = 1;
+            LayOut(tick, bodyPosOf);
             SetPhase(TriGrabPhase.Prep, tick + TriGrabConfig.AskTicks);
+        }
+
+        // 자리 수 × 구역당 칸 수만큼 카드를 깔고, 그중 정답 한 장을 모두에게 공정한 칸에 둔다.
+        void LayOut(long tick, Func<string, Vector2> bodyPosOf)
+        {
+            int n = State.PlayerOrder.Count;
+            State.SeatCount = n;
+            if (n == 0) return;
+            if (State.Adv == null || State.Adv.Length != n) State.Adv = new float[n];
+            var robots = new List<Vector2>(n);
+            foreach (var id in State.PlayerOrder) robots.Add(bodyPosOf(id));
+            int k = TriGrabFormation.SlotsPerSector(n);
+
+            List<TriGrabCard> laid = null;
+            int okIndex = -1;
+            var advTry = new float[n];
+            for (int attempt = 0; attempt < LayoutTries; attempt++)
+            {
+                var slots = TriGrabFormation.Template(n, k, _rng);
+                if (slots == null) continue;
+                var list = new List<TriGrabCard>(n * k);
+                for (int i = 0; i < n; i++)
+                    for (int j = 0; j < k; j++)
+                    {
+                        var c = new TriGrabCard { Sector = i, Lf = slots[j].Lf, Ll = slots[j].Ll, Phase = slots[j].Phase };
+                        c.Pos = TriGrabFormation.Pos(c, n, State.FormOmega, tick, tick);
+                        list.Add(c);
+                    }
+                Array.Copy(State.Adv, advTry, n);
+                int idx = TriGrabFormation.PickFairSlot(list, robots, advTry, _rng);
+                laid = list;
+                okIndex = idx;
+                bool clear = true;
+                for (int p = 0; p < n && clear; p++)
+                    if (TriGrabFormation.FirstHit(list, robots[p], list[idx].Pos) != list[idx]) clear = false;
+                if (clear) break;
+            }
+            if (laid == null || okIndex < 0) return;
+            Array.Copy(advTry, State.Adv, n);
+
+            var rule = State.Rule;
+            for (int i = 0; i < laid.Count; i++)
+            {
+                var c = laid[i];
+                TriGrabFace? face;
+                if (i == okIndex) face = TriGrabCards.Sample(rule, _rng, f => TriGrabCards.IsOk(f, rule));
+                else
+                {
+                    face = _rng.NextDouble() < TrapShare
+                        ? TriGrabCards.Sample(rule, _rng, f => !TriGrabCards.IsOk(f, rule) && TriGrabCards.IsTrap(f, rule))
+                        : null;
+                    if (face == null) face = TriGrabCards.Sample(rule, _rng, f => !TriGrabCards.IsOk(f, rule));
+                }
+                if (face == null) continue;
+                var fc = face.Value;
+                c.Id = _nextCardId++;
+                c.Word = fc.Word; c.Ink = fc.Ink; c.Fill = fc.Fill; c.Pic = fc.Pic; c.WordType = fc.WordType;
+                c.Ok = TriGrabCards.IsOk(fc, rule);
+                c.BornTick = tick;
+                State.Cards.Add(c);
+            }
+            State.Version++;
         }
 
         void StartLive(long tick)
         {
             State.LiveStartTick = tick;
-            State.Cards.Clear();
-            State.Moles.Clear();
-            _moles.NextTick = tick + MoleFirstDelayTicks;
-            State.Quota = TriGrabConfig.QuotaFor(State.PlayerOrder.Count);
-            State.OkSpawned = 0;
-            _nextRefillTick = tick;
             SetPhase(TriGrabPhase.Live, tick + TriGrabConfig.LiveLimitTicks);
-            for (int i = 0; i < TriGrabConfig.CardsOnDisc + 2 && Refill(tick); i++) { }
         }
 
         List<TriGrabCard> OnDisc()
@@ -190,88 +283,12 @@ namespace LOP.TriGrab
             return list;
         }
 
-        int VisibleOk() => State.PlayerOrder.Count <= 5 ? 2 : 3;
-
-        bool Refill(long tick)
-        {
-            var rule = State.Rule;
-            var d = OnDisc();
-            int ok = 0, trap = 0;
-            for (int i = 0; i < d.Count; i++)
-            {
-                if (d[i].Ok) ok++;
-                else if (TriGrabCards.IsTrap(d[i].Word, d[i].Ink, d[i].Fill, rule)) trap++;
-            }
-            if (ok < VisibleOk() && State.OkSpawned < State.Quota)
-            {
-                if (AddCard(d, tick, true, false)) State.OkSpawned++;
-                return true;
-            }
-            if (d.Count < TriGrabConfig.CardsOnDisc)
-                return AddCard(d, tick, false, trap < 3);
-            return false;
-        }
-
-        // wantOk면 맞는 카드, 아니면 틀린 카드(trapOnly면 그중 헷갈리는 것).
-        bool AddCard(List<TriGrabCard> onDisc, long tick, bool wantOk, bool trapOnly)
-        {
-            var rule = State.Rule;
-            (int word, int ink, int fill) c = default;
-            bool found = false;
-            for (int k = 0; k < SampleTries && !found; k++)
-            {
-                c = TriGrabCards.Make(rule, _rng);
-                bool isOk = TriGrabCards.IsOk(c.word, c.ink, rule);
-                if (isOk != wantOk) continue;
-                if (trapOnly && !TriGrabCards.IsTrap(c.word, c.ink, c.fill, rule)) continue;
-                found = true;
-            }
-            if (!found) return false;
-            if (!TriGrabCardSim.TryFreeSpot(onDisc, _rng, out var spot)) return false;
-            float a = (float)(_rng.NextDouble() * Math.PI * 2);
-            var card = new TriGrabCard
-            {
-                Id = _nextCardId++,
-                Word = c.word,
-                Ink = c.ink,
-                Fill = c.fill,
-                Ok = wantOk,
-                BornTick = tick,
-                Pos = spot,
-                Vel = new Vector2((float)Math.Cos(a), (float)Math.Sin(a)) * TriGrabConfig.CardSpeed,
-            };
-            State.Cards.Add(card);
-            onDisc.Add(card);
-            State.Version++;
-            return true;
-        }
-
         void TickLive(long tick, Func<string, Vector2> bodyPosOf)
         {
             float dt = TriGrabConfig.TickSeconds;
-
-            int molesBefore = State.Moles.Count;
-            int idBefore = _moles.NextId;
-            _moles.Step(State.Moles, OnDisc(), tick, _rng);
-            int spawned = _moles.NextId - idBefore;
-            if (spawned > 0 || State.Moles.Count < molesBefore) State.Version++;
-
-            if (tick >= _nextRefillTick && OnDisc().Count < TriGrabConfig.CardsOnDisc + 1 && Refill(tick))
-                _nextRefillTick = tick + TriGrabConfig.RefillTicks;
-
-            TriGrabCardSim.Step(OnDisc(), State.Moles, tick, dt, _rng);
-
+            MoveCards(tick);
             StepHooks(tick, dt, bodyPosOf);
-
-            bool quotaDone = State.OkSpawned >= State.Quota && !AnyOkLeft();
-            if (quotaDone || tick >= State.PhaseEndTick) EndLive(tick);
-        }
-
-        bool AnyOkLeft()
-        {
-            for (int i = 0; i < State.Cards.Count; i++)
-                if (State.Cards[i].Ok && !State.Cards[i].Gone) return true;
-            return false;
+            if (_roundWon || tick >= State.PhaseEndTick) EndLive(tick);
         }
 
         void StepHooks(long tick, float dt, Func<string, Vector2> bodyPosOf)
@@ -320,6 +337,7 @@ namespace LOP.TriGrab
             {
                 p.Score++;
                 p.Correct++;
+                _roundWon = true;
                 State.Fx.Add(new TriGrabFx { Kind = TriGrabFxKind.Correct, Pos = body, Owner = h.Owner });
             }
             else
