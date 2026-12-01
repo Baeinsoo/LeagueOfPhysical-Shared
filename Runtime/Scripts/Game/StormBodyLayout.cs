@@ -259,7 +259,8 @@ namespace LOP
             Roof(0, 0, 0xd2553f); Roof(2, 1, 0x3f7fd2); Roof(1, 0, 0x4fa35a); Roof(0, 2, 0xe08a2e);
 
             spec.Parts.Add(Box(StormBodyPartKind.Floor, new Vector3(Cx(1), 0.5f, Cx(2)), new Vector3(cell, 1f, cell), Quaternion.identity, Trim));
-            spec.Parts.Add(Box(StormBodyPartKind.Sofa, new Vector3(Cx(1), 2.5f, Cx(2) - 6f), new Vector3(9f, 3f, 3.5f), Quaternion.identity, 0x4c7bd1));
+            //  소파 판정은 앉는 자리 덩이만 — 등받이·팔걸이는 그림이 더 크다.
+            spec.Parts.Add(Box(StormBodyPartKind.Sofa, new Vector3(Cx(1), 1.8f, Cx(2) - 6f), new Vector3(9f, 1.6f, 3.5f), Quaternion.identity, 0x4c7bd1));
             return spec;
         }
 

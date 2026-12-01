@@ -92,7 +92,7 @@ namespace LOP
     {
         public readonly float Y, HeadingDegrees, Offset, SpeedPerTick, LaneLength;
         public readonly int Phase;
-        public const float Radius = 3.0f;
+        public const float Radius = 2.4f;
         public CowRun(float y, float headingDegrees, float offset, float speedPerTick, float laneLength, int phase)
         { Y = y; HeadingDegrees = headingDegrees; Offset = offset; SpeedPerTick = speedPerTick; LaneLength = laneLength; Phase = phase; }
 
