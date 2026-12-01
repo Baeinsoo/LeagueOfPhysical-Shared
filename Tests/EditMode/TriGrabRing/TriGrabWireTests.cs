@@ -12,9 +12,10 @@ namespace LOP.TriGrab.Tests
             m.AddPlayer("a"); m.AddPlayer("b");
             var s = m.State;
             s.Phase = TriGrabPhase.Live; s.PhaseEndTick = 900; s.Round = 3; s.TotalRounds = 5;
-            s.Rule = new TriGrabRule(TriGrabRuleType.Match, 2, 1);
+            s.Rule = new TriGrabRule(TriGrabRuleType.Word, 2, TriGrabWordType.Animal, 1, 3);
+            s.FormOmega = -0.3f; s.RoundStartTick = 395; s.SeatCount = 2;
             s.LiveStartTick = 400; s.Quota = 7; s.OkSpawned = 4; s.Version = 12;
-            s.Cards.Add(new TriGrabCard { Id = 9, Word = 1, Ink = 2, Fill = 3, Ok = true, BornTick = 410, CarriedBy = "a" });
+            s.Cards.Add(new TriGrabCard { Id = 9, Word = 1, Ink = 2, Fill = 3, Ok = true, BornTick = 410, CarriedBy = "a", Pic = 5, WordType = TriGrabWordType.Animal, Sector = 1, Lf = 3.5f, Ll = -1.25f, Phase = 2.5f });
             s.Cards.Add(new TriGrabCard { Id = 10, Word = 0, Ink = 1, Fill = 0, BornTick = 420 });
             s.Hooks.Add(new TriGrabHook
             {
@@ -34,7 +35,13 @@ namespace LOP.TriGrab.Tests
             Assert.AreEqual(900, w.PhaseEndTick);
             Assert.AreEqual(3, w.Round);
             Assert.AreEqual(5, w.TotalRounds);
-            Assert.AreEqual((int)TriGrabRuleType.Match, w.RuleType);
+            Assert.AreEqual(1, w.RuleType, "Word는 1번(Ink0 Word1 Pic2 Match3)");
+            Assert.AreEqual(3, (int)TriGrabRuleType.Match);
+            Assert.AreEqual((int)TriGrabWordType.Animal, w.RuleWordType);
+            Assert.AreEqual(3, w.RuleLurePic);
+            Assert.AreEqual(-0.3f, w.FormOmega);
+            Assert.AreEqual(395, w.RoundStartTick);
+            Assert.AreEqual(2, w.SeatCount);
             Assert.AreEqual(2, w.RuleValue);
             Assert.AreEqual(1, w.RuleLure);
             Assert.AreEqual(400, w.LiveStartTick);
@@ -48,6 +55,12 @@ namespace LOP.TriGrab.Tests
             Assert.AreEqual(410, w.Cards[0].BornTick);
             Assert.AreEqual("a", w.Cards[0].CarriedBy);
             Assert.AreEqual("", w.Cards[1].CarriedBy);
+            Assert.AreEqual(5, w.Cards[0].Pic);
+            Assert.AreEqual((int)TriGrabWordType.Animal, w.Cards[0].WordType);
+            Assert.AreEqual(1, w.Cards[0].Sector);
+            Assert.AreEqual(3.5f, w.Cards[0].Lf);
+            Assert.AreEqual(-1.25f, w.Cards[0].Ll);
+            Assert.AreEqual(2.5f, w.Cards[0].Phase);
 
             Assert.AreEqual(1, w.Hooks.Count);
             var h = w.Hooks[0];

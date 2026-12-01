@@ -22,43 +22,48 @@ public static partial class TriGrabRingStateToCReflection {
   static TriGrabRingStateToCReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "ChlUcmlHcmFiUmluZ1N0YXRlVG9DLnByb3RvIosBChNUcmlHcmFiUmluZ0Nh",
+          "ChlUcmlHcmFiUmluZ1N0YXRlVG9DLnByb3RvIuIBChNUcmlHcmFiUmluZ0Nh",
           "cmRXaXJlEgoKAmlkGAEgASgFEgwKBHdvcmQYAiABKAUSCwoDaW5rGAMgASgF",
           "EgwKBGZpbGwYBCABKAUSCgoCb2sYBSABKAgSEQoJYm9ybl90aWNrGAYgASgD",
-          "EhIKCmNhcnJpZWRfYnkYByABKAkSDAoEZ29uZRgIIAEoCCLvAQoTVHJpR3Jh",
-          "YlJpbmdIb29rV2lyZRIQCghvd25lcl9pZBgBIAEoCRIRCglmaXJlX3RpY2sY",
-          "AiABKAMSEAoIb3JpZ2luX3gYAyABKAISEAoIb3JpZ2luX3oYBCABKAISDQoF",
-          "ZGlyX3gYBSABKAISDQoFZGlyX3oYBiABKAISDQoFc3RhdGUYByABKAUSCwoD",
-          "ZW5kGAggASgFEg8KB2NhcmRfaWQYCSABKAUSEQoJdHVybl90aWNrGAogASgD",
-          "EhMKC3R1cm5fbGVuZ3RoGAsgASgCEg0KBXRpcF94GAwgASgCEg0KBXRpcF96",
-          "GA0gASgCIpMBChNUcmlHcmFiUmluZ01vbGVXaXJlEgoKAmlkGAEgASgFEgkK",
-          "AXgYAiABKAISCQoBehgDIAEoAhISCgpzcGF3bl90aWNrGAQgASgDEhMKC3N0",
-          "YW5kX3RpY2tzGAUgASgFEhEKCWJvbmtfdGljaxgGIAEoAxILCgNzYXkYByAB",
-          "KAUSEQoJYm9ua19saW5lGAggASgFIp4BChVUcmlHcmFiUmluZ1BsYXllcldp",
-          "cmUSEQoJZW50aXR5X2lkGAEgASgJEg0KBXNjb3JlGAIgASgFEg8KB2NvcnJl",
-          "Y3QYAyABKAUSDQoFd3JvbmcYBCABKAUSFwoPc3R1bl91bnRpbF90aWNrGAUg",
-          "ASgDEg0KBXBsYWNlGAYgASgFEhsKE2Nvb2xkb3duX3VudGlsX3RpY2sYByAB",
-          "KAMiZQoRVHJpR3JhYlJpbmdGeFdpcmUSDAoEa2luZBgBIAEoBRIJCgF4GAIg",
-          "ASgCEgkKAXoYAyABKAISEAoIb3duZXJfaWQYBCABKAkSDAoEbGluZRgFIAEo",
-          "BRIMCgR0aWNrGAYgASgDIqADChNUcmlHcmFiUmluZ1N0YXRlVG9DEg8KB3Zl",
-          "cnNpb24YASABKAUSDQoFcGhhc2UYAiABKAUSFgoOcGhhc2VfZW5kX3RpY2sY",
-          "AyABKAMSDQoFcm91bmQYBCABKAUSFAoMdG90YWxfcm91bmRzGAUgASgFEhEK",
-          "CXJ1bGVfdHlwZRgGIAEoBRISCgpydWxlX3ZhbHVlGAcgASgFEhEKCXJ1bGVf",
-          "bHVyZRgIIAEoBRIXCg9saXZlX3N0YXJ0X3RpY2sYCSABKAMSDQoFcXVvdGEY",
-          "CiABKAUSEgoKb2tfc3Bhd25lZBgLIAEoBRIjCgVjYXJkcxgMIAMoCzIULlRy",
-          "aUdyYWJSaW5nQ2FyZFdpcmUSIwoFaG9va3MYDSADKAsyFC5UcmlHcmFiUmlu",
-          "Z0hvb2tXaXJlEiMKBW1vbGVzGA4gAygLMhQuVHJpR3JhYlJpbmdNb2xlV2ly",
-          "ZRInCgdwbGF5ZXJzGA8gAygLMhYuVHJpR3JhYlJpbmdQbGF5ZXJXaXJlEh4K",
-          "AmZ4GBAgAygLMhIuVHJpR3JhYlJpbmdGeFdpcmViBnByb3RvMw=="));
+          "EhIKCmNhcnJpZWRfYnkYByABKAkSDAoEZ29uZRgIIAEoCBILCgNwaWMYCSAB",
+          "KAUSEQoJd29yZF90eXBlGAogASgFEg4KBnNlY3RvchgLIAEoBRIKCgJsZhgM",
+          "IAEoAhIKCgJsbBgNIAEoAhINCgVwaGFzZRgOIAEoAiLvAQoTVHJpR3JhYlJp",
+          "bmdIb29rV2lyZRIQCghvd25lcl9pZBgBIAEoCRIRCglmaXJlX3RpY2sYAiAB",
+          "KAMSEAoIb3JpZ2luX3gYAyABKAISEAoIb3JpZ2luX3oYBCABKAISDQoFZGly",
+          "X3gYBSABKAISDQoFZGlyX3oYBiABKAISDQoFc3RhdGUYByABKAUSCwoDZW5k",
+          "GAggASgFEg8KB2NhcmRfaWQYCSABKAUSEQoJdHVybl90aWNrGAogASgDEhMK",
+          "C3R1cm5fbGVuZ3RoGAsgASgCEg0KBXRpcF94GAwgASgCEg0KBXRpcF96GA0g",
+          "ASgCIpMBChNUcmlHcmFiUmluZ01vbGVXaXJlEgoKAmlkGAEgASgFEgkKAXgY",
+          "AiABKAISCQoBehgDIAEoAhISCgpzcGF3bl90aWNrGAQgASgDEhMKC3N0YW5k",
+          "X3RpY2tzGAUgASgFEhEKCWJvbmtfdGljaxgGIAEoAxILCgNzYXkYByABKAUS",
+          "EQoJYm9ua19saW5lGAggASgFIp4BChVUcmlHcmFiUmluZ1BsYXllcldpcmUS",
+          "EQoJZW50aXR5X2lkGAEgASgJEg0KBXNjb3JlGAIgASgFEg8KB2NvcnJlY3QY",
+          "AyABKAUSDQoFd3JvbmcYBCABKAUSFwoPc3R1bl91bnRpbF90aWNrGAUgASgD",
+          "Eg0KBXBsYWNlGAYgASgFEhsKE2Nvb2xkb3duX3VudGlsX3RpY2sYByABKAMi",
+          "ZQoRVHJpR3JhYlJpbmdGeFdpcmUSDAoEa2luZBgBIAEoBRIJCgF4GAIgASgC",
+          "EgkKAXoYAyABKAISEAoIb3duZXJfaWQYBCABKAkSDAoEbGluZRgFIAEoBRIM",
+          "CgR0aWNrGAYgASgDIpEEChNUcmlHcmFiUmluZ1N0YXRlVG9DEg8KB3ZlcnNp",
+          "b24YASABKAUSDQoFcGhhc2UYAiABKAUSFgoOcGhhc2VfZW5kX3RpY2sYAyAB",
+          "KAMSDQoFcm91bmQYBCABKAUSFAoMdG90YWxfcm91bmRzGAUgASgFEhEKCXJ1",
+          "bGVfdHlwZRgGIAEoBRISCgpydWxlX3ZhbHVlGAcgASgFEhEKCXJ1bGVfbHVy",
+          "ZRgIIAEoBRIXCg9saXZlX3N0YXJ0X3RpY2sYCSABKAMSDQoFcXVvdGEYCiAB",
+          "KAUSEgoKb2tfc3Bhd25lZBgLIAEoBRIjCgVjYXJkcxgMIAMoCzIULlRyaUdy",
+          "YWJSaW5nQ2FyZFdpcmUSIwoFaG9va3MYDSADKAsyFC5UcmlHcmFiUmluZ0hv",
+          "b2tXaXJlEiMKBW1vbGVzGA4gAygLMhQuVHJpR3JhYlJpbmdNb2xlV2lyZRIn",
+          "CgdwbGF5ZXJzGA8gAygLMhYuVHJpR3JhYlJpbmdQbGF5ZXJXaXJlEh4KAmZ4",
+          "GBAgAygLMhIuVHJpR3JhYlJpbmdGeFdpcmUSEgoKZm9ybV9vbWVnYRgRIAEo",
+          "AhIYChByb3VuZF9zdGFydF90aWNrGBIgASgDEhIKCnNlYXRfY291bnQYEyAB",
+          "KAUSFgoOcnVsZV93b3JkX3R5cGUYFCABKAUSFQoNcnVsZV9sdXJlX3BpYxgV",
+          "IAEoBWIGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::TriGrabRingCardWire), global::TriGrabRingCardWire.Parser, new[]{ "Id", "Word", "Ink", "Fill", "Ok", "BornTick", "CarriedBy", "Gone" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::TriGrabRingCardWire), global::TriGrabRingCardWire.Parser, new[]{ "Id", "Word", "Ink", "Fill", "Ok", "BornTick", "CarriedBy", "Gone", "Pic", "WordType", "Sector", "Lf", "Ll", "Phase" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::TriGrabRingHookWire), global::TriGrabRingHookWire.Parser, new[]{ "OwnerId", "FireTick", "OriginX", "OriginZ", "DirX", "DirZ", "State", "End", "CardId", "TurnTick", "TurnLength", "TipX", "TipZ" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::TriGrabRingMoleWire), global::TriGrabRingMoleWire.Parser, new[]{ "Id", "X", "Z", "SpawnTick", "StandTicks", "BonkTick", "Say", "BonkLine" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::TriGrabRingPlayerWire), global::TriGrabRingPlayerWire.Parser, new[]{ "EntityId", "Score", "Correct", "Wrong", "StunUntilTick", "Place", "CooldownUntilTick" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::TriGrabRingFxWire), global::TriGrabRingFxWire.Parser, new[]{ "Kind", "X", "Z", "OwnerId", "Line", "Tick" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::TriGrabRingStateToC), global::TriGrabRingStateToC.Parser, new[]{ "Version", "Phase", "PhaseEndTick", "Round", "TotalRounds", "RuleType", "RuleValue", "RuleLure", "LiveStartTick", "Quota", "OkSpawned", "Cards", "Hooks", "Moles", "Players", "Fx" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::TriGrabRingStateToC), global::TriGrabRingStateToC.Parser, new[]{ "Version", "Phase", "PhaseEndTick", "Round", "TotalRounds", "RuleType", "RuleValue", "RuleLure", "LiveStartTick", "Quota", "OkSpawned", "Cards", "Hooks", "Moles", "Players", "Fx", "FormOmega", "RoundStartTick", "SeatCount", "RuleWordType", "RuleLurePic" }, null, null, null, null)
         }));
   }
   #endregion
@@ -66,7 +71,7 @@ public static partial class TriGrabRingStateToCReflection {
 }
 #region Messages
 /// <summary>
-/// 원형 판 카드 한 장. 자리는 TriGrabCardsToC가 따로 싣는다.
+/// 원형 판 카드 한 장.
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class TriGrabRingCardWire : pb::IMessage<TriGrabRingCardWire>
@@ -111,6 +116,12 @@ public sealed partial class TriGrabRingCardWire : pb::IMessage<TriGrabRingCardWi
     bornTick_ = other.bornTick_;
     carriedBy_ = other.carriedBy_;
     gone_ = other.gone_;
+    pic_ = other.pic_;
+    wordType_ = other.wordType_;
+    sector_ = other.sector_;
+    lf_ = other.lf_;
+    ll_ = other.ll_;
+    phase_ = other.phase_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -219,6 +230,81 @@ public sealed partial class TriGrabRingCardWire : pb::IMessage<TriGrabRingCardWi
     }
   }
 
+  /// <summary>Field number for the "pic" field.</summary>
+  public const int PicFieldNumber = 9;
+  private int pic_;
+  /// <summary>
+  /// 카드 얼굴과 대형 안의 자리(자리 번호·앞/옆 거리·돌기 위상). 자리는 클라가 식으로 계산한다.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int Pic {
+    get { return pic_; }
+    set {
+      pic_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "word_type" field.</summary>
+  public const int WordTypeFieldNumber = 10;
+  private int wordType_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int WordType {
+    get { return wordType_; }
+    set {
+      wordType_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "sector" field.</summary>
+  public const int SectorFieldNumber = 11;
+  private int sector_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int Sector {
+    get { return sector_; }
+    set {
+      sector_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "lf" field.</summary>
+  public const int LfFieldNumber = 12;
+  private float lf_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public float Lf {
+    get { return lf_; }
+    set {
+      lf_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "ll" field.</summary>
+  public const int LlFieldNumber = 13;
+  private float ll_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public float Ll {
+    get { return ll_; }
+    set {
+      ll_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "phase" field.</summary>
+  public const int PhaseFieldNumber = 14;
+  private float phase_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public float Phase {
+    get { return phase_; }
+    set {
+      phase_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -242,6 +328,12 @@ public sealed partial class TriGrabRingCardWire : pb::IMessage<TriGrabRingCardWi
     if (BornTick != other.BornTick) return false;
     if (CarriedBy != other.CarriedBy) return false;
     if (Gone != other.Gone) return false;
+    if (Pic != other.Pic) return false;
+    if (WordType != other.WordType) return false;
+    if (Sector != other.Sector) return false;
+    if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Lf, other.Lf)) return false;
+    if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Ll, other.Ll)) return false;
+    if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Phase, other.Phase)) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -257,6 +349,12 @@ public sealed partial class TriGrabRingCardWire : pb::IMessage<TriGrabRingCardWi
     if (BornTick != 0L) hash ^= BornTick.GetHashCode();
     if (CarriedBy.Length != 0) hash ^= CarriedBy.GetHashCode();
     if (Gone != false) hash ^= Gone.GetHashCode();
+    if (Pic != 0) hash ^= Pic.GetHashCode();
+    if (WordType != 0) hash ^= WordType.GetHashCode();
+    if (Sector != 0) hash ^= Sector.GetHashCode();
+    if (Lf != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Lf);
+    if (Ll != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Ll);
+    if (Phase != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Phase);
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -307,6 +405,30 @@ public sealed partial class TriGrabRingCardWire : pb::IMessage<TriGrabRingCardWi
       output.WriteRawTag(64);
       output.WriteBool(Gone);
     }
+    if (Pic != 0) {
+      output.WriteRawTag(72);
+      output.WriteInt32(Pic);
+    }
+    if (WordType != 0) {
+      output.WriteRawTag(80);
+      output.WriteInt32(WordType);
+    }
+    if (Sector != 0) {
+      output.WriteRawTag(88);
+      output.WriteInt32(Sector);
+    }
+    if (Lf != 0F) {
+      output.WriteRawTag(101);
+      output.WriteFloat(Lf);
+    }
+    if (Ll != 0F) {
+      output.WriteRawTag(109);
+      output.WriteFloat(Ll);
+    }
+    if (Phase != 0F) {
+      output.WriteRawTag(117);
+      output.WriteFloat(Phase);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -349,6 +471,30 @@ public sealed partial class TriGrabRingCardWire : pb::IMessage<TriGrabRingCardWi
       output.WriteRawTag(64);
       output.WriteBool(Gone);
     }
+    if (Pic != 0) {
+      output.WriteRawTag(72);
+      output.WriteInt32(Pic);
+    }
+    if (WordType != 0) {
+      output.WriteRawTag(80);
+      output.WriteInt32(WordType);
+    }
+    if (Sector != 0) {
+      output.WriteRawTag(88);
+      output.WriteInt32(Sector);
+    }
+    if (Lf != 0F) {
+      output.WriteRawTag(101);
+      output.WriteFloat(Lf);
+    }
+    if (Ll != 0F) {
+      output.WriteRawTag(109);
+      output.WriteFloat(Ll);
+    }
+    if (Phase != 0F) {
+      output.WriteRawTag(117);
+      output.WriteFloat(Phase);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -382,6 +528,24 @@ public sealed partial class TriGrabRingCardWire : pb::IMessage<TriGrabRingCardWi
     }
     if (Gone != false) {
       size += 1 + 1;
+    }
+    if (Pic != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeInt32Size(Pic);
+    }
+    if (WordType != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeInt32Size(WordType);
+    }
+    if (Sector != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeInt32Size(Sector);
+    }
+    if (Lf != 0F) {
+      size += 1 + 4;
+    }
+    if (Ll != 0F) {
+      size += 1 + 4;
+    }
+    if (Phase != 0F) {
+      size += 1 + 4;
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -418,6 +582,24 @@ public sealed partial class TriGrabRingCardWire : pb::IMessage<TriGrabRingCardWi
     }
     if (other.Gone != false) {
       Gone = other.Gone;
+    }
+    if (other.Pic != 0) {
+      Pic = other.Pic;
+    }
+    if (other.WordType != 0) {
+      WordType = other.WordType;
+    }
+    if (other.Sector != 0) {
+      Sector = other.Sector;
+    }
+    if (other.Lf != 0F) {
+      Lf = other.Lf;
+    }
+    if (other.Ll != 0F) {
+      Ll = other.Ll;
+    }
+    if (other.Phase != 0F) {
+      Phase = other.Phase;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -470,6 +652,30 @@ public sealed partial class TriGrabRingCardWire : pb::IMessage<TriGrabRingCardWi
           Gone = input.ReadBool();
           break;
         }
+        case 72: {
+          Pic = input.ReadInt32();
+          break;
+        }
+        case 80: {
+          WordType = input.ReadInt32();
+          break;
+        }
+        case 88: {
+          Sector = input.ReadInt32();
+          break;
+        }
+        case 101: {
+          Lf = input.ReadFloat();
+          break;
+        }
+        case 109: {
+          Ll = input.ReadFloat();
+          break;
+        }
+        case 117: {
+          Phase = input.ReadFloat();
+          break;
+        }
       }
     }
   #endif
@@ -519,6 +725,30 @@ public sealed partial class TriGrabRingCardWire : pb::IMessage<TriGrabRingCardWi
         }
         case 64: {
           Gone = input.ReadBool();
+          break;
+        }
+        case 72: {
+          Pic = input.ReadInt32();
+          break;
+        }
+        case 80: {
+          WordType = input.ReadInt32();
+          break;
+        }
+        case 88: {
+          Sector = input.ReadInt32();
+          break;
+        }
+        case 101: {
+          Lf = input.ReadFloat();
+          break;
+        }
+        case 109: {
+          Ll = input.ReadFloat();
+          break;
+        }
+        case 117: {
+          Phase = input.ReadFloat();
           break;
         }
       }
@@ -2447,7 +2677,7 @@ public sealed partial class TriGrabRingFxWire : pb::IMessage<TriGrabRingFxWire>
 
 /// <summary>
 /// 삼색 그랩 원형 판 상태 전체(서버 → 클라). 바뀔 때만 reliable로 간다.
-/// 카드 자리는 TriGrabCardsToC가 매 틱 따로 보낸다.
+/// 카드 자리는 보내지 않는다(클라가 round_start_tick·form_omega로 식을 계산).
 /// @auto_generate
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
@@ -2501,6 +2731,11 @@ public sealed partial class TriGrabRingStateToC : pb::IMessage<TriGrabRingStateT
     moles_ = other.moles_.Clone();
     players_ = other.players_.Clone();
     fx_ = other.fx_.Clone();
+    formOmega_ = other.formOmega_;
+    roundStartTick_ = other.roundStartTick_;
+    seatCount_ = other.seatCount_;
+    ruleWordType_ = other.ruleWordType_;
+    ruleLurePic_ = other.ruleLurePic_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -2700,6 +2935,75 @@ public sealed partial class TriGrabRingStateToC : pb::IMessage<TriGrabRingStateT
     get { return fx_; }
   }
 
+  /// <summary>Field number for the "form_omega" field.</summary>
+  public const int FormOmegaFieldNumber = 17;
+  private float formOmega_;
+  /// <summary>
+  /// 대형이 도는 빠르기(rad/s, 부호가 방향)·돌기 시작 틱·자리 수
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public float FormOmega {
+    get { return formOmega_; }
+    set {
+      formOmega_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "round_start_tick" field.</summary>
+  public const int RoundStartTickFieldNumber = 18;
+  private long roundStartTick_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public long RoundStartTick {
+    get { return roundStartTick_; }
+    set {
+      roundStartTick_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "seat_count" field.</summary>
+  public const int SeatCountFieldNumber = 19;
+  private int seatCount_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int SeatCount {
+    get { return seatCount_; }
+    set {
+      seatCount_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "rule_word_type" field.</summary>
+  public const int RuleWordTypeFieldNumber = 20;
+  private int ruleWordType_;
+  /// <summary>
+  /// 단어 규칙에서 색 이름인지 동물 이름인지(TriGrabWordType)
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int RuleWordType {
+    get { return ruleWordType_; }
+    set {
+      ruleWordType_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "rule_lure_pic" field.</summary>
+  public const int RuleLurePicFieldNumber = 21;
+  private int ruleLurePic_;
+  /// <summary>
+  /// 동물 규칙의 미끼 동물
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int RuleLurePic {
+    get { return ruleLurePic_; }
+    set {
+      ruleLurePic_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -2731,6 +3035,11 @@ public sealed partial class TriGrabRingStateToC : pb::IMessage<TriGrabRingStateT
     if(!moles_.Equals(other.moles_)) return false;
     if(!players_.Equals(other.players_)) return false;
     if(!fx_.Equals(other.fx_)) return false;
+    if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(FormOmega, other.FormOmega)) return false;
+    if (RoundStartTick != other.RoundStartTick) return false;
+    if (SeatCount != other.SeatCount) return false;
+    if (RuleWordType != other.RuleWordType) return false;
+    if (RuleLurePic != other.RuleLurePic) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -2754,6 +3063,11 @@ public sealed partial class TriGrabRingStateToC : pb::IMessage<TriGrabRingStateT
     hash ^= moles_.GetHashCode();
     hash ^= players_.GetHashCode();
     hash ^= fx_.GetHashCode();
+    if (FormOmega != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(FormOmega);
+    if (RoundStartTick != 0L) hash ^= RoundStartTick.GetHashCode();
+    if (SeatCount != 0) hash ^= SeatCount.GetHashCode();
+    if (RuleWordType != 0) hash ^= RuleWordType.GetHashCode();
+    if (RuleLurePic != 0) hash ^= RuleLurePic.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -2821,6 +3135,26 @@ public sealed partial class TriGrabRingStateToC : pb::IMessage<TriGrabRingStateT
     moles_.WriteTo(output, _repeated_moles_codec);
     players_.WriteTo(output, _repeated_players_codec);
     fx_.WriteTo(output, _repeated_fx_codec);
+    if (FormOmega != 0F) {
+      output.WriteRawTag(141, 1);
+      output.WriteFloat(FormOmega);
+    }
+    if (RoundStartTick != 0L) {
+      output.WriteRawTag(144, 1);
+      output.WriteInt64(RoundStartTick);
+    }
+    if (SeatCount != 0) {
+      output.WriteRawTag(152, 1);
+      output.WriteInt32(SeatCount);
+    }
+    if (RuleWordType != 0) {
+      output.WriteRawTag(160, 1);
+      output.WriteInt32(RuleWordType);
+    }
+    if (RuleLurePic != 0) {
+      output.WriteRawTag(168, 1);
+      output.WriteInt32(RuleLurePic);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -2880,6 +3214,26 @@ public sealed partial class TriGrabRingStateToC : pb::IMessage<TriGrabRingStateT
     moles_.WriteTo(ref output, _repeated_moles_codec);
     players_.WriteTo(ref output, _repeated_players_codec);
     fx_.WriteTo(ref output, _repeated_fx_codec);
+    if (FormOmega != 0F) {
+      output.WriteRawTag(141, 1);
+      output.WriteFloat(FormOmega);
+    }
+    if (RoundStartTick != 0L) {
+      output.WriteRawTag(144, 1);
+      output.WriteInt64(RoundStartTick);
+    }
+    if (SeatCount != 0) {
+      output.WriteRawTag(152, 1);
+      output.WriteInt32(SeatCount);
+    }
+    if (RuleWordType != 0) {
+      output.WriteRawTag(160, 1);
+      output.WriteInt32(RuleWordType);
+    }
+    if (RuleLurePic != 0) {
+      output.WriteRawTag(168, 1);
+      output.WriteInt32(RuleLurePic);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -2928,6 +3282,21 @@ public sealed partial class TriGrabRingStateToC : pb::IMessage<TriGrabRingStateT
     size += moles_.CalculateSize(_repeated_moles_codec);
     size += players_.CalculateSize(_repeated_players_codec);
     size += fx_.CalculateSize(_repeated_fx_codec);
+    if (FormOmega != 0F) {
+      size += 2 + 4;
+    }
+    if (RoundStartTick != 0L) {
+      size += 2 + pb::CodedOutputStream.ComputeInt64Size(RoundStartTick);
+    }
+    if (SeatCount != 0) {
+      size += 2 + pb::CodedOutputStream.ComputeInt32Size(SeatCount);
+    }
+    if (RuleWordType != 0) {
+      size += 2 + pb::CodedOutputStream.ComputeInt32Size(RuleWordType);
+    }
+    if (RuleLurePic != 0) {
+      size += 2 + pb::CodedOutputStream.ComputeInt32Size(RuleLurePic);
+    }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
     }
@@ -2978,6 +3347,21 @@ public sealed partial class TriGrabRingStateToC : pb::IMessage<TriGrabRingStateT
     moles_.Add(other.moles_);
     players_.Add(other.players_);
     fx_.Add(other.fx_);
+    if (other.FormOmega != 0F) {
+      FormOmega = other.FormOmega;
+    }
+    if (other.RoundStartTick != 0L) {
+      RoundStartTick = other.RoundStartTick;
+    }
+    if (other.SeatCount != 0) {
+      SeatCount = other.SeatCount;
+    }
+    if (other.RuleWordType != 0) {
+      RuleWordType = other.RuleWordType;
+    }
+    if (other.RuleLurePic != 0) {
+      RuleLurePic = other.RuleLurePic;
+    }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
 
@@ -3061,6 +3445,26 @@ public sealed partial class TriGrabRingStateToC : pb::IMessage<TriGrabRingStateT
           fx_.AddEntriesFrom(input, _repeated_fx_codec);
           break;
         }
+        case 141: {
+          FormOmega = input.ReadFloat();
+          break;
+        }
+        case 144: {
+          RoundStartTick = input.ReadInt64();
+          break;
+        }
+        case 152: {
+          SeatCount = input.ReadInt32();
+          break;
+        }
+        case 160: {
+          RuleWordType = input.ReadInt32();
+          break;
+        }
+        case 168: {
+          RuleLurePic = input.ReadInt32();
+          break;
+        }
       }
     }
   #endif
@@ -3142,6 +3546,26 @@ public sealed partial class TriGrabRingStateToC : pb::IMessage<TriGrabRingStateT
         }
         case 130: {
           fx_.AddEntriesFrom(ref input, _repeated_fx_codec);
+          break;
+        }
+        case 141: {
+          FormOmega = input.ReadFloat();
+          break;
+        }
+        case 144: {
+          RoundStartTick = input.ReadInt64();
+          break;
+        }
+        case 152: {
+          SeatCount = input.ReadInt32();
+          break;
+        }
+        case 160: {
+          RuleWordType = input.ReadInt32();
+          break;
+        }
+        case 168: {
+          RuleLurePic = input.ReadInt32();
           break;
         }
       }

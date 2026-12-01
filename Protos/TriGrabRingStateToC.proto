@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-// 원형 판 카드 한 장. 자리는 TriGrabCardsToC가 따로 싣는다.
+// 원형 판 카드 한 장.
 message TriGrabRingCardWire
 {
 	int32 id = 1;
@@ -12,6 +12,13 @@ message TriGrabRingCardWire
 	// 갈고리에 끌려가는 중이면 그 주인, 아니면 빈 문자열.
 	string carried_by = 7;
 	bool gone = 8;
+	// 카드 얼굴과 대형 안의 자리(자리 번호·앞/옆 거리·돌기 위상). 자리는 클라가 식으로 계산한다.
+	int32 pic = 9;
+	int32 word_type = 10;
+	int32 sector = 11;
+	float lf = 12;
+	float ll = 13;
+	float phase = 14;
 }
 
 message TriGrabRingHookWire
@@ -70,7 +77,7 @@ message TriGrabRingFxWire
 }
 
 // 삼색 그랩 원형 판 상태 전체(서버 → 클라). 바뀔 때만 reliable로 간다.
-// 카드 자리는 TriGrabCardsToC가 매 틱 따로 보낸다.
+// 카드 자리는 보내지 않는다(클라가 round_start_tick·form_omega로 식을 계산).
 // @auto_generate
 message TriGrabRingStateToC
 {
@@ -91,4 +98,12 @@ message TriGrabRingStateToC
 	repeated TriGrabRingMoleWire moles = 14;
 	repeated TriGrabRingPlayerWire players = 15;
 	repeated TriGrabRingFxWire fx = 16;
+	// 대형이 도는 빠르기(rad/s, 부호가 방향)·돌기 시작 틱·자리 수
+	float form_omega = 17;
+	int64 round_start_tick = 18;
+	int32 seat_count = 19;
+	// 단어 규칙에서 색 이름인지 동물 이름인지(TriGrabWordType)
+	int32 rule_word_type = 20;
+	// 동물 규칙의 미끼 동물
+	int32 rule_lure_pic = 21;
 }
