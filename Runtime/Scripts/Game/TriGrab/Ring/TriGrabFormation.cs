@@ -82,6 +82,9 @@ namespace LOP.TriGrab
                         if (miss < clear + amp) { ok = false; break; }
                     }
                 if (!ok) continue;
+                // 이웃 구역 카드도 내 자리에서 내 카드로 곧게 쏜 손을 막지 않는다(돌면서 둘 다 원을 그리는 몫까지).
+                // 대형이 대칭이라 자리 0만 보면 모든 자리가 같다.
+                if (BlockedByOtherSector(pts, k, amp)) continue;
 
                 var result = new Slot[k];
                 for (int j = 0; j < k; j++)
@@ -92,6 +95,23 @@ namespace LOP.TriGrab
                 return result;
             }
             return null;
+        }
+
+        static bool BlockedByOtherSector((double x, double y)[] pts, int k, double amp)
+        {
+            double sx = TriGrabConfig.SeatRadius, sy = 0, block = TriGrabConfig.CoinRadius + TriGrabConfig.HookSlack + 2 * amp;
+            for (int j = 0; j < k; j++)
+            {
+                double dx = pts[j].x - sx, dy = pts[j].y - sy, len = Math.Sqrt(dx * dx + dy * dy);
+                double ux = dx / len, uy = dy / len;
+                for (int q = k; q < pts.Length; q++)
+                {
+                    double qx = pts[q].x - sx, qy = pts[q].y - sy, along = qx * ux + qy * uy;
+                    if (along <= 0 || along >= len) continue;
+                    if (Math.Abs(qx * uy - qy * ux) < block) return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>대형이 돈 만큼 반영한 카드 자리. startTick은 대형이 돌기 시작한 틱(주문이 깔린 틱).</summary>
