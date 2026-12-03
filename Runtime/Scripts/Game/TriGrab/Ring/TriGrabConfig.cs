@@ -11,8 +11,8 @@ namespace LOP.TriGrab
         public const float TickSeconds = 0.02f;
 
         /// <summary>울타리 두께. 필드(잔디) 가장자리 = 울타리 바깥 면 − 두께.</summary>
-        public const float FenceThickness = 0.4f;
-        public const float FieldRadius = TriGrabTrack.FenceOuter - FenceThickness;
+        public const float FenceThickness = TriGrabTrack.FenceThickness;
+        public const float FieldRadius = TriGrabTrack.Field;
         public const float CardWallRadius = TriGrabTrack.CardWall;
         // 몸 중심이 걸을 수 있는 길: 울타리 바깥 면 + 몸 ~ 바깥 벽 안쪽 면 − 몸 (폭 0.8 m, V32와 같다).
         public const float LaneMin = TriGrabTrack.Seat - 0.4f;
@@ -30,7 +30,7 @@ namespace LOP.TriGrab
         /// <summary>카드 한 장이 자기 자리 좌표에서 그리는 작은 원의 반지름.</summary>
         public const float LoopRadius = 0.25f;
         public const float MoleRadius = 0.42f;
-        // 길 바깥(바깥 벽 안쪽 면)에서 반대편 카드 벽까지, 트랙 짧은 폭 기준.
+        // 길 바깥(바깥 벽 안쪽 면)에서 반대편 카드 벽까지, 트랙 짧은 폭 기준(자리에서 반대편 카드 벽보다 넉넉하다).
         public const float HookRange = TriGrabTrack.WallInner + TriGrabTrack.CardWall;
         public const float MoveSpeed = 7f;
         public const float HookOutSpeed = 36f;

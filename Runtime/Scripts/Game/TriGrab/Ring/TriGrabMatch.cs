@@ -64,8 +64,8 @@ namespace LOP.TriGrab
     public sealed class TriGrabMatch
     {
         // 통과한 배치를 이만큼 모으면 그만 찾는다(시안 8). 템플릿을 못 찾는 일이 이만큼 이어지면 이 칸 수로는 포기한다.
-        const int LayoutKeep = 8;
-        const int LayoutTries = 200;
+        const int LayoutKeep = 1;
+        const int LayoutTries = 40;
         const int TemplateMissLimit = 2;
         const int RoundTries = 50;
         const double TrapShare = 0.75;
@@ -308,11 +308,12 @@ namespace LOP.TriGrab
             return true;
         }
 
-        // 정답이 모든 자리에서 곧은 손의 첫 닿음인 배치를 최대 LayoutKeep개 모아 정답 거리 편차가 가장 작은 것을 고른다.
+        // 정답이 모든 자리에서 곧은 손의 첫 닿음인 배치를 최대 LayoutKeep개 모아,
+        // 고른 뒤의 자리별 유불리 최댓값(+ 정답 거리 편차 절반)이 가장 작은 것을 쓴다.
         (List<TriGrabCard> cards, int okIndex, float[] adv) FindLayout(int n, int k, long tick, List<Vector2> robots)
         {
             (List<TriGrabCard> cards, int okIndex, float[] adv) best = (null, -1, null);
-            double bestSpread = double.MaxValue;
+            double bestScore = double.MaxValue;
             int kept = 0, misses = 0;
             for (int attempt = 0; attempt < LayoutTries && kept < LayoutKeep; attempt++)
             {
@@ -349,10 +350,12 @@ namespace LOP.TriGrab
                 }
                 if (!clear) continue;
                 kept++;
-                double spread = (max - min) / Math.Max(sum / n, 1e-6);
-                if (spread < bestSpread)
+                double worst = 0;
+                for (int p = 0; p < n; p++) worst = Math.Max(worst, Math.Abs(adv[p]));
+                double score = worst + 0.5 * (max - min) / Math.Max(sum / n, 1e-6);
+                if (score < bestScore)
                 {
-                    bestSpread = spread;
+                    bestScore = score;
                     best = (list, idx, adv);
                 }
             }

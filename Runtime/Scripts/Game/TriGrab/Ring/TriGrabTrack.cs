@@ -11,13 +11,18 @@ namespace LOP.TriGrab
     /// </summary>
     public static class TriGrabTrack
     {
-        /// <summary>직선 절반 길이(시안 97).</summary>
-        public const float HalfLength = 5.6f;
+        /// <summary>직선 절반 길이. 트랙 가로:세로가 시안처럼 약 2.2가 되게 잡았다.</summary>
+        public const float HalfLength = 7.0f;
         /// <summary>카드가 머무는 거리 한계(시안 48).</summary>
         public const float CardWall = 2.77f;
-        /// <summary>길 가운데 — 몸이 서는 자리(시안 69).</summary>
-        public const float Seat = 3.98f;
-        // 길은 시안보다 몸이 커서 시안 비율 그대로는 안 들어간다. 길 가운데 ± (몸 0.7 + 여유 0.4).
+        /// <summary>필드(잔디, 울타리 안쪽 면) 반지름(시안 DISC 56).</summary>
+        public const float Field = 3.23f;
+        /// <summary>울타리 두께.</summary>
+        public const float FenceThickness = 0.4f;
+        /// <summary>
+        /// 길 가운데 — 몸이 서는 자리. 시안 비율은 필드에 맞추고, 길은 몸이 커서 울타리 바깥 면 + 몸 0.7 + 여유 0.4.
+        /// </summary>
+        public const float Seat = Field + FenceThickness + 1.1f;
         public const float FenceOuter = Seat - 1.1f;
         public const float WallInner = Seat + 1.1f;
 

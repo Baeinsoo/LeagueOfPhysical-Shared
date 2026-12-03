@@ -75,7 +75,8 @@ namespace LOP.TriGrab.Tests
             var r = Run(new TriGrabBotBrain(1), s);
             Assert.AreEqual(0, r.fires, "길을 막은 카드가 있으면 쏘지 않는다");
             Assert.Greater(r.maxMove.Length(), 0.5f, "옆으로 걷는다");
-            Assert.AreEqual(0f, Vector2.Dot(Vector2.Normalize(r.maxMove), Vector2.Normalize(BotPos)), 0.1f, "둘레길 접선 방향");
+            var along = TriGrabTrack.Tangent(TriGrabTrack.PathS(BotPos));
+            Assert.AreEqual(1f, Math.Abs(Vector2.Dot(Vector2.Normalize(r.maxMove), along)), 0.05f, "길을 따라 옆걸음");
 
             s.Cards.RemoveAt(1);
             Assert.Greater(Run(new TriGrabBotBrain(1), s).fires, 0, "막는 카드가 없으면 쏜다(양성 대조)");

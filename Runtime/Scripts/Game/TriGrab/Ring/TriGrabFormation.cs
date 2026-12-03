@@ -21,10 +21,16 @@ namespace LOP.TriGrab
         const int TemplateRestarts = 60;
         const int CandidateTries = 300;
         const float MarchStep = 1.5f * K;
+        const double LfSpineMargin = 0.05;
+        // 미끄러짐 겹침을 볼 때 한 바퀴를 나누는 수.
+        const int SlideSamples = 48;
 
-        public static int SlotsPerSector(int n) => n <= 4 ? 3 : 2;
+        // 7인 이상은 칸 2 배치가 거의 안 나오고(8인 측정 82% 실패) 찾는 데 주문 시작이 100 ms 넘게 걸려 처음부터 칸 1.
+        public static int SlotsPerSector(int n) => n <= 4 ? 3 : n <= 6 ? 2 : 1;
 
-        static double SeatS(int seat, int n) => seat * TriGrabTrack.Perimeter / n;
+        // 자리는 길을 n등분한 칸의 가운데(반 칸 밀림). 4인이면 네 자리가 모두 곧은 쪽과 둥근 끝 사이 모서리에 놓여
+        // 트랙의 좌우·상하 대칭으로 서로 같은 자리가 된다 — 곧은 쪽 가운데 자리만 필드에 가까워 유리해지는 일이 없다.
+        static double SeatS(int seat, int n) => (seat + 0.5) * TriGrabTrack.Perimeter / n;
 
         public static Vector2 SeatPoint(int seat, int n) => TriGrabTrack.Point(SeatS(seat, n), TriGrabTrack.Seat);
 
@@ -48,9 +54,12 @@ namespace LOP.TriGrab
         public static Slot[] Template(int n, int k, Random rng)
         {
             double clear = 2 * TriGrabConfig.CoinRadius + 4 * K, amp = TriGrabConfig.LoopRadius;
-            double lfMin = 38 * K, lfSpan = (100 - 38) * K, llMax = Math.Min(70 * K, TriGrabTrack.Perimeter / n * 0.5);
+            // 앞 거리는 가운데 선분을 넘지 않게(자리 반지름 미만) — 넘으면 둥근 끝에서 반대로 접혀 미끄러지는 동안 다른 카드와 부딪힌다.
+            double lfMin = 38 * K, lfSpan = Math.Min(100 * K, TriGrabTrack.Seat - LfSpineMargin) - lfMin, llMax = Math.Min(70 * K, TriGrabTrack.Perimeter / n * 0.5);
             double wallLimit = TriGrabConfig.CardWallRadius - 4 * K - amp;
             double gap = clear + 2 * amp;
+            double slideGap = 2 * TriGrabConfig.CoinRadius + 2 * amp;
+            var shifted = new (double x, double y)[k * n];
             var seats = new (double x, double y)[n];
             for (int i = 0; i < n; i++)
             {
@@ -92,6 +101,9 @@ namespace LOP.TriGrab
                         if (!ok) continue;
                         // 모든 자리에서 자기 카드로 곧게 쏜 손을 다른 카드가 막지 않는다.
                         if (AnyHandBlocked(seats, pts, n, placed + 1, amp)) continue;
+                        // 대형이 트랙을 한 바퀴 미끄러지는 동안에도 동전끼리 안 겹친다(둥근 끝에선 안쪽 카드 간격이 줄어든다).
+                        // 가장 비싼 검사라 맨 뒤에 둔다.
+                        if (CrowdsWhileSliding(q, sl, placed, n, slideGap, shifted)) continue;
                         sl[placed] = q;
                         put = true;
                     }
@@ -108,6 +120,23 @@ namespace LOP.TriGrab
                 return result;
             }
             return null;
+        }
+
+        static bool CrowdsWhileSliding(Slot q, Slot[] sl, int placed, int n, double minGap, (double x, double y)[] buf)
+        {
+            for (int m = 1; m < SlideSamples; m++)
+            {
+                double shift = m * TriGrabTrack.Perimeter / SlideSamples;
+                int count = 0;
+                for (int j = 0; j < placed; j++)
+                    for (int i = 0; i < n; i++) buf[count++] = ToWorldD(i, n, sl[j].Lf, sl[j].Ll + shift);
+                int b0 = count;
+                for (int i = 0; i < n; i++) buf[count++] = ToWorldD(i, n, q.Lf, q.Ll + shift);
+                for (int a = b0; a < count; a++)
+                    for (int b = 0; b < a; b++)
+                        if (Dist(buf[a], buf[b]) < minGap) return true;
+            }
+            return false;
         }
 
         static double Dist((double x, double y) a, (double x, double y) b)

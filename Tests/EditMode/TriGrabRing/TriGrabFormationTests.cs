@@ -95,20 +95,24 @@ namespace LOP.TriGrab.Tests
         [TestCase(4, 3)]
         [TestCase(5, 2)]
         [TestCase(6, 2)]
-        public void Template_NoOverlap_Over1000Ticks(int n, int k)
+        [TestCase(8, 1)]
+        public void 대형이_한_바퀴_미끄러지는_동안_동전이_안_겹친다(int n, int k)
         {
+            // 둥근 끝에서는 안쪽 카드끼리 간격이 줄어든다 — 템플릿이 한 바퀴 내내 겹치지 않는 배치만 받아야 한다.
+            const float slide = 0.42f * TriGrabTrack.Seat * 0.55f;
+            long lap = (long)Math.Ceiling(TriGrabTrack.Perimeter / slide / TriGrabConfig.TickSeconds);
             for (int seed = 0; seed < 5; seed++)
             {
-                // 미끄러지면 둥근 끝에서 안쪽·바깥쪽 카드의 간격이 바뀐다 — 겹치지 않음은 작은 원만 도는 동안 본다.
-                var cards = Lay(n, k, new Random(seed), 0f, 0);
+                var cards = Lay(n, k, new Random(seed), slide, 0);
                 float min = float.MaxValue;
-                for (long t = 0; t <= 1000; t += 5)
+                for (long t = 0; t <= lap; t += 2)
                 {
                     var p = new List<Vector2>();
-                    foreach (var c in cards) p.Add(TriGrabFormation.Pos(c, n, 0f, 0, t));
+                    foreach (var c in cards) p.Add(TriGrabFormation.Pos(c, n, slide, 0, t));
                     for (int a = 0; a < p.Count; a++)
                         for (int b = a + 1; b < p.Count; b++) min = Math.Min(min, Vector2.Distance(p[a], p[b]));
                 }
+                TestContext.Out.WriteLine($"[trigrab-gap] n={n} k={k} seed={seed} min={min:F2}");
                 Assert.GreaterOrEqual(min, 2 * TriGrabConfig.CoinRadius, $"seed {seed}");
             }
         }
