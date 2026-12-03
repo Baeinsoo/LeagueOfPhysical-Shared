@@ -27,12 +27,12 @@ namespace LOP.TriGrab
         public static Vector2 SeatPoint(int seat, int n)
         {
             double a = SeatAngle(seat, n);
-            return new Vector2((float)(Math.Cos(a) * TriGrabConfig.SeatRadius), (float)(Math.Sin(a) * TriGrabConfig.SeatRadius));
+            return new Vector2((float)(Math.Cos(a) * TriGrabTrack.Seat), (float)(Math.Sin(a) * TriGrabTrack.Seat));
         }
 
         static (double x, double y) ToWorldD(int seat, int n, double lf, double ll)
         {
-            double a = SeatAngle(seat, n), seatR = TriGrabConfig.SeatRadius;
+            double a = SeatAngle(seat, n), seatR = TriGrabTrack.Seat;
             double sx = Math.Cos(a) * seatR, sy = Math.Sin(a) * seatR, fx = -Math.Cos(a), fy = -Math.Sin(a);
             return (sx + fx * lf - fy * ll, sy + fy * lf + fx * ll);
         }
@@ -47,7 +47,7 @@ namespace LOP.TriGrab
         public static Slot[] Template(int n, int k, Random rng)
         {
             double clear = 2 * TriGrabConfig.CoinRadius + 4 * K, amp = TriGrabConfig.LoopRadius;
-            double lfMin = 34 * K, lfSpan = TriGrabConfig.SeatRadius - 52 * K, llMax = 40 * K;
+            double lfMin = 34 * K, lfSpan = TriGrabTrack.Seat - 52 * K, llMax = 40 * K;
             double wallLimit = TriGrabConfig.CardWallRadius - 4 * K - amp;
             var sl = new Slot[k];
             var pts = new (double x, double y)[n * k];
@@ -99,7 +99,7 @@ namespace LOP.TriGrab
 
         static bool BlockedByOtherSector((double x, double y)[] pts, int k, double amp)
         {
-            double sx = TriGrabConfig.SeatRadius, sy = 0, block = TriGrabConfig.CoinRadius + TriGrabConfig.HookSlack + 2 * amp;
+            double sx = TriGrabTrack.Seat, sy = 0, block = TriGrabConfig.CoinRadius + TriGrabConfig.HookSlack + 2 * amp;
             for (int j = 0; j < k; j++)
             {
                 double dx = pts[j].x - sx, dy = pts[j].y - sy, len = Math.Sqrt(dx * dx + dy * dy);
