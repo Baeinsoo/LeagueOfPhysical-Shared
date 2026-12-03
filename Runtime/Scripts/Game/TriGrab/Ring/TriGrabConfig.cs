@@ -3,23 +3,21 @@ using System;
 namespace LOP.TriGrab
 {
     /// <summary>
-    /// 원형 판 삼색 그랩 수치. 시안 단위 × 0.1 = 미터, 틱 0.02초.
-    /// 맵(TriGrabMap.unity) 실측: 받침 반지름 4.6(원기둥 지름 9.2), 안쪽 울타리 중심 5.7(두께 0.4 → 면 5.5~5.9),
-    /// 바깥 벽 중심 10.15(두께 0.5 → 안쪽 면 9.9), 바닥 반지름 10.5, 출발점 반지름 7.8.
-    /// 스펙 값과 0.5 m 넘게 다르면 맵을 따른다(맵은 고치지 않는다).
+    /// 트랙 판 삼색 그랩 수치. 틱 0.02초. 판의 모양(트랙 기하)은 <see cref="TriGrabTrack"/>에 있다.
+    /// 맵(TriGrabMap.unity)은 원형으로 구워져 있어 <see cref="TriGrabArenaFit"/>이 원형 조각을 끄고 트랙 벽을 코드로 짓는다.
     /// </summary>
     public static class TriGrabConfig
     {
         public const float TickSeconds = 0.02f;
 
-        // 맵 실측: 안쪽 울타리 안쪽 면 5.5(스펙 6.0, 차이 0.5라 맵을 따름). 카드 벽 = 원판 - 1.0.
-        public const float DiscRadius = 5.5f;
-        public const float CardWallRadius = 4.5f;
-        // 몸 중심이 걸을 수 있는 길: 울타리 바깥 면 5.9 + 몸 0.7 ~ 바깥 벽 안쪽 면 8.1 - 몸 0.7.
-        // 폭 0.8 m는 V32 시안의 둘레길 폭과 같다. 맵의 벽은 9.9에 구워져 있어 TriGrabArenaFit이 불러온 뒤 안으로 옮긴다.
-        public const float LaneMin = 6.6f;
-        public const float LaneMax = 7.4f;
-        public const float ArenaOuterRadius = 8.1f;
+        /// <summary>울타리 두께. 필드(잔디) 가장자리 = 울타리 바깥 면 − 두께.</summary>
+        public const float FenceThickness = 0.4f;
+        public const float FieldRadius = TriGrabTrack.FenceOuter - FenceThickness;
+        public const float CardWallRadius = TriGrabTrack.CardWall;
+        // 몸 중심이 걸을 수 있는 길: 울타리 바깥 면 + 몸 ~ 바깥 벽 안쪽 면 − 몸 (폭 0.8 m, V32와 같다).
+        public const float LaneMin = TriGrabTrack.Seat - 0.4f;
+        public const float LaneMax = TriGrabTrack.Seat + 0.4f;
+        public const float ArenaOuterRadius = TriGrabTrack.WallInner;
 
         public const float BodyRadius = 0.7f;
         // 시안은 0.35였으나 폰·에디터 화면에서 글자·그림이 안 읽혀 키웠다(12-02 사용자 판단).
@@ -28,14 +26,12 @@ namespace LOP.TriGrab
         public const float HookSlack = 0.09f;
         /// <summary>시안(v32) 길이 단위 → 미터. 시안 카드 지름 한 변 78칸이 카드 벽 4.5 m.</summary>
         public const float FormationScale = 0.0577f;
-        /// <summary>자리(몸이 서는 곳) 반지름. 구역 좌표의 원점.</summary>
-        public const float SeatRadius = 6.43f;
         // 동전을 키우며 줄였다(0.37) — 0.45 동전과 0.37 원이면 4·8인 판에서 자리 배치가 자주 실패한다.
         /// <summary>카드 한 장이 자기 자리 좌표에서 그리는 작은 원의 반지름.</summary>
         public const float LoopRadius = 0.25f;
         public const float MoleRadius = 0.42f;
-        // 둘레길 바깥(9.2)에서 반대편 카드 벽(4.5)까지 = 13.7 (스펙 12.5, 맵이 더 넓어 맵을 따름).
-        public const float HookRange = 13.7f;
+        // 길 바깥(바깥 벽 안쪽 면)에서 반대편 카드 벽까지, 트랙 짧은 폭 기준.
+        public const float HookRange = TriGrabTrack.WallInner + TriGrabTrack.CardWall;
         public const float MoveSpeed = 7f;
         public const float HookOutSpeed = 36f;
         public const float HookBackSpeed = 26f;
