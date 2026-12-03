@@ -55,7 +55,6 @@ namespace LOP.TriGrab
         public const int MaxGapTicks = 110;
         public const int MinStandTicks = 55;
         public const int MaxStandTicks = 100;
-        public const float MinSpawnRadius = 1.0f;
         public const float SpawnEdgeMargin = 0.4f;
         public const float CardClearance = TriGrabConfig.CardBumpRadius + TriGrabConfig.MoleRadius + 0.1f;
         public const float MoleClearance = 1.4f;
@@ -73,9 +72,8 @@ namespace LOP.TriGrab
             float maxR = TriGrabConfig.CardWallRadius - SpawnEdgeMargin;
             for (int i = 0; i < SpawnTries; i++)
             {
-                float ang = (float)(rng.NextDouble() * Math.PI * 2);
-                float r = MinSpawnRadius + (float)rng.NextDouble() * (maxR - MinSpawnRadius);
-                var pos = new Vector2((float)Math.Cos(ang) * r, (float)Math.Sin(ang) * r);
+                var pos = TriGrabCardSim.RandomInField(rng, maxR);
+                if (TriGrabTrack.SpineDistance(pos) >= maxR) continue;
                 if (!ClearOfCards(pos, onDisc) || !ClearOfMoles(pos, moles)) continue;
                 moles.Add(new TriGrabMole
                 {

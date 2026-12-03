@@ -37,7 +37,7 @@ namespace LOP.TriGrab.Tests
                 TriGrabCardSim.Step(cards, NoMoles, t, TriGrabConfig.TickSeconds, rng);
                 for (int i = 0; i < cards.Count; i++)
                 {
-                    worstR = Math.Max(worstR, cards[i].Pos.Length());
+                    worstR = Math.Max(worstR, TriGrabTrack.SpineDistance(cards[i].Pos));
                     for (int j = i + 1; j < cards.Count; j++)
                         worstPair = Math.Min(worstPair, Vector2.Distance(cards[i].Pos, cards[j].Pos));
                 }

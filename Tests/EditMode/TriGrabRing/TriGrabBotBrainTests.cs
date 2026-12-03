@@ -165,9 +165,11 @@ namespace LOP.TriGrab.Tests
                     if (t >= sc.StunUntilTick && match.HookOf(id) == null && move.LengthSquared() > 0f)
                     {
                         var p = pos[id] + move * TriGrabConfig.MoveSpeed * TriGrabConfig.TickSeconds;
-                        float r = p.Length();
+                        // 길 안에 가둔다(가운데 선분에서 LaneMin~LaneMax).
+                        float r = TriGrabTrack.SpineDistance(p);
                         float cr = Math.Max(TriGrabConfig.LaneMin, Math.Min(TriGrabConfig.LaneMax, r));
-                        pos[id] = p * (cr / r);
+                        var spine = new Vector2(Math.Max(-TriGrabTrack.HalfLength, Math.Min(TriGrabTrack.HalfLength, p.X)), 0f);
+                        pos[id] = spine + TriGrabTrack.Outward(p) * cr;
                     }
                 }
                 match.Tick(t, id => pos[id]);

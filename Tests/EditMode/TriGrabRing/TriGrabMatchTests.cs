@@ -50,7 +50,7 @@ namespace LOP.TriGrab.Tests
             for (int k = 0; k < 3; k++)
             {
                 long ticks = (long)Math.Ceiling(Vector2.Distance(body, target) / (TriGrabConfig.HookOutSpeed * TriGrabConfig.TickSeconds));
-                target = TriGrabFormation.Pos(c, _n, _m.State.FormOmega, _m.State.RoundStartTick, _t + ticks);
+                target = TriGrabFormation.Pos(c, _n, _m.State.FormSlide, _m.State.RoundStartTick, _t + ticks);
             }
             return TriGrabMath.YawFromDir(Vector2.Normalize(target - body));
         }
@@ -77,7 +77,8 @@ namespace LOP.TriGrab.Tests
             {
                 Setup(players, seed: 100 + players);
                 var s = _m.State;
-                int k = TriGrabFormation.SlotsPerSector(players);
+                // 칸 배치를 못 찾으면 칸 1로 줄인다(6인 이상에서 흔하다).
+                int k = _m.SlotFallbacks > 0 ? 1 : TriGrabFormation.SlotsPerSector(players);
                 Assert.AreEqual(TriGrabPhase.Prep, s.Phase);
                 Assert.AreEqual(players * k, s.Cards.Count, $"{players}명");
                 int ok = 0;
@@ -263,16 +264,17 @@ namespace LOP.TriGrab.Tests
                 if (s.Phase == TriGrabPhase.Resolved) break;
                 foreach (var c in s.Cards)
                 {
-                    var want = TriGrabFormation.Pos(c, s.SeatCount, s.FormOmega, s.RoundStartTick, _t);
+                    var want = TriGrabFormation.Pos(c, s.SeatCount, s.FormSlide, s.RoundStartTick, _t);
                     Assert.AreEqual(want.X, c.Pos.X, 1e-4f);
                     Assert.AreEqual(want.Y, c.Pos.Y, 1e-4f);
                 }
             }
             Assert.AreEqual(TriGrabPhase.Live, s.Phase, "Prep과 Live 모두 지나갔다");
-            Assert.That(Math.Abs(s.FormOmega), Is.InRange(0.22f, 0.42f));
+            float k = TriGrabTrack.Seat * 0.55f;
+            Assert.That(Math.Abs(s.FormSlide), Is.InRange(0.22f * k - 1e-4f, 0.42f * k + 1e-4f));
             // 정말 움직였는지(초기 자리와 달라졌다).
             var c0 = s.Cards[0];
-            var atStart = TriGrabFormation.Pos(c0, s.SeatCount, s.FormOmega, s.RoundStartTick, s.RoundStartTick);
+            var atStart = TriGrabFormation.Pos(c0, s.SeatCount, s.FormSlide, s.RoundStartTick, s.RoundStartTick);
             Assert.Greater(Vector2.Distance(atStart, c0.Pos), 0.1f);
         }
 

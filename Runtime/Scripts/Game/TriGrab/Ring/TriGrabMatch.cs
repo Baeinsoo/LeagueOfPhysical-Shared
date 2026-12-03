@@ -37,8 +37,12 @@ namespace LOP.TriGrab
         public int Quota;
         /// <summary>와이어 호환용 고정값 1.</summary>
         public int OkSpawned;
-        /// <summary>이번 주문에서 대형이 도는 빠르기(rad/s, 부호가 방향). 주문마다 새로 정한다.</summary>
+        /// <summary>
+        /// 와이어 이름은 그대로 두고 뜻이 바뀌었다 — 이번 주문에서 대형이 트랙을 따라 미끄러지는 빠르기(m/s, 부호가 방향).
+        /// 코드에서는 <see cref="FormSlide"/>로 읽는다.
+        /// </summary>
         public float FormOmega;
+        public float FormSlide { get => FormOmega; set => FormOmega = value; }
         /// <summary>이번 주문의 카드를 깐 틱. 대형 회전·카드 돌기가 여기서 시작한다.</summary>
         public long RoundStartTick;
         public int SeatCount;
@@ -59,12 +63,16 @@ namespace LOP.TriGrab
     /// <summary>시안(trigrab-ring3d-v32)의 주문 흐름(sectorOrder·update·collect)을 한 판 진행으로 묶은 것. 난수는 하나(seed)로만 쓴다.</summary>
     public sealed class TriGrabMatch
     {
-        const int LayoutTries = 12;
+        // 통과한 배치를 이만큼 모으면 그만 찾는다(시안 8). 템플릿을 못 찾는 일이 이만큼 이어지면 이 칸 수로는 포기한다.
+        const int LayoutKeep = 8;
+        const int LayoutTries = 200;
+        const int TemplateMissLimit = 2;
         const int RoundTries = 50;
         const double TrapShare = 0.75;
 
         public readonly TriGrabMatchState State = new TriGrabMatchState();
         readonly Random _rng;
+        readonly int _seed;
         int _nextCardId;
         bool _roundWon;
         TriGrabRule? _previousRule;
@@ -75,10 +83,32 @@ namespace LOP.TriGrab
         public TriGrabMatch(int seed, Func<TriGrabRule, Random, Func<TriGrabFace, bool>, TriGrabFace?> sample = null)
         {
             _rng = new Random(seed);
+            _seed = seed;
             _sample = sample ?? TriGrabCards.Sample;
         }
 
         public List<TriGrabFx> Fx => State.Fx;
+
+        /// <summary>배치를 못 찾아 칸 수를 1로 줄인 횟수(진단·시험용).</summary>
+        public int SlotFallbacks { get; private set; }
+        /// <summary>칸 1로도 배치를 못 찾은 횟수(진단·시험용).</summary>
+        public int LayoutFailures { get; private set; }
+
+        /// <summary>
+        /// 누가 어느 자리에 설지를 매치 씨앗으로 한 번 섞는다(자리 칸은 고정). 참가자를 다 넣은 뒤, 몸을 세우기 전에 부른다.
+        /// 판 진행 난수와 따로 굴려 주문 순서에 영향을 주지 않는다.
+        /// </summary>
+        public void ShuffleSeats()
+        {
+            var rng = new Random(unchecked(_seed * 31 + 0x5EA7));
+            var order = State.PlayerOrder;
+            for (int i = order.Count - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                (order[i], order[j]) = (order[j], order[i]);
+            }
+            State.Version++;
+        }
 
         public void AddPlayer(string id)
         {
@@ -178,8 +208,8 @@ namespace LOP.TriGrab
             {
                 var c = cards[i];
                 if (c.Gone || c.CarriedBy != null) continue;
-                c.Pos = TriGrabFormation.Pos(c, State.SeatCount, State.FormOmega, State.RoundStartTick, tick);
-                var next = TriGrabFormation.Pos(c, State.SeatCount, State.FormOmega, State.RoundStartTick, tick + 1);
+                c.Pos = TriGrabFormation.Pos(c, State.SeatCount, State.FormSlide, State.RoundStartTick, tick);
+                var next = TriGrabFormation.Pos(c, State.SeatCount, State.FormSlide, State.RoundStartTick, tick + 1);
                 c.Vel = (next - c.Pos) / TriGrabConfig.TickSeconds;
             }
         }
@@ -210,7 +240,7 @@ namespace LOP.TriGrab
             for (int attempt = 0; attempt < RoundTries; attempt++)
             {
                 State.Rule = TriGrabCards.PickRule(_rng, _previousRule);
-                State.FormOmega = (_rng.NextDouble() < 0.5 ? -1f : 1f) * (0.22f + (float)_rng.NextDouble() * 0.20f);
+                State.FormSlide = (_rng.NextDouble() < 0.5 ? -1f : 1f) * (0.22f + (float)_rng.NextDouble() * 0.20f) * TriGrabTrack.Seat * 0.55f;
                 State.RoundStartTick = tick;
                 if (LayOut(tick, bodyPosOf)) break;
                 State.Cards.Clear();
@@ -230,31 +260,20 @@ namespace LOP.TriGrab
             foreach (var id in State.PlayerOrder) robots.Add(bodyPosOf(id));
             int k = TriGrabFormation.SlotsPerSector(n);
 
-            List<TriGrabCard> laid = null;
-            int okIndex = -1;
-            var advTry = new float[n];
-            for (int attempt = 0; attempt < LayoutTries; attempt++)
+            var found = FindLayout(n, k, tick, robots);
+            if (found.cards == null && k > 1)
             {
-                var slots = TriGrabFormation.Template(n, k, _rng);
-                if (slots == null) continue;
-                var list = new List<TriGrabCard>(n * k);
-                for (int i = 0; i < n; i++)
-                    for (int j = 0; j < k; j++)
-                    {
-                        var c = new TriGrabCard { Sector = i, Lf = slots[j].Lf, Ll = slots[j].Ll, Phase = slots[j].Phase };
-                        c.Pos = TriGrabFormation.Pos(c, n, State.FormOmega, tick, tick);
-                        list.Add(c);
-                    }
-                Array.Copy(State.Adv, advTry, n);
-                int idx = TriGrabFormation.PickFairSlot(list, robots, advTry, _rng);
-                laid = list;
-                okIndex = idx;
-                bool clear = true;
-                for (int p = 0; p < n && clear; p++)
-                    if (TriGrabFormation.FirstHit(list, robots[p], list[idx].Pos) != list[idx]) clear = false;
-                if (clear) break;
+                SlotFallbacks++;
+                found = FindLayout(n, 1, tick, robots);
             }
-            if (laid == null || okIndex < 0) return false;
+            if (found.cards == null)
+            {
+                LayoutFailures++;
+                return false;
+            }
+            var laid = found.cards;
+            int okIndex = found.okIndex;
+            var advTry = found.adv;
 
             var rule = State.Rule;
             var faces = new TriGrabFace[laid.Count];
@@ -287,6 +306,57 @@ namespace LOP.TriGrab
             }
             State.Version++;
             return true;
+        }
+
+        // 정답이 모든 자리에서 곧은 손의 첫 닿음인 배치를 최대 LayoutKeep개 모아 정답 거리 편차가 가장 작은 것을 고른다.
+        (List<TriGrabCard> cards, int okIndex, float[] adv) FindLayout(int n, int k, long tick, List<Vector2> robots)
+        {
+            (List<TriGrabCard> cards, int okIndex, float[] adv) best = (null, -1, null);
+            double bestSpread = double.MaxValue;
+            int kept = 0, misses = 0;
+            for (int attempt = 0; attempt < LayoutTries && kept < LayoutKeep; attempt++)
+            {
+                var slots = TriGrabFormation.Template(n, k, _rng);
+                if (slots == null)
+                {
+                    if (++misses >= TemplateMissLimit) break;
+                    continue;
+                }
+                var list = new List<TriGrabCard>(n * k);
+                for (int i = 0; i < n; i++)
+                    for (int j = 0; j < k; j++)
+                    {
+                        var c = new TriGrabCard { Sector = i, Lf = slots[j].Lf, Ll = slots[j].Ll, Phase = slots[j].Phase };
+                        c.Pos = TriGrabFormation.Pos(c, n, State.FormSlide, tick, tick);
+                        list.Add(c);
+                    }
+                bool any = false;
+                for (int i = 0; i < list.Count && !any; i++) any = TriGrabFormation.RoughlyClearForAll(list, list[i], robots);
+                if (!any) continue;
+                var adv = (float[])State.Adv.Clone();
+                int idx = TriGrabFormation.PickFairSlot(list, robots, adv, _rng);
+                if (idx < 0) continue;
+                var ok = list[idx];
+                bool clear = true;
+                double min = double.MaxValue, max = 0, sum = 0;
+                for (int p = 0; p < n && clear; p++)
+                {
+                    if (TriGrabFormation.FirstHit(list, robots[p], ok.Pos) != ok) clear = false;
+                    double d = Vector2.Distance(robots[p], ok.Pos);
+                    min = Math.Min(min, d);
+                    max = Math.Max(max, d);
+                    sum += d;
+                }
+                if (!clear) continue;
+                kept++;
+                double spread = (max - min) / Math.Max(sum / n, 1e-6);
+                if (spread < bestSpread)
+                {
+                    bestSpread = spread;
+                    best = (list, idx, adv);
+                }
+            }
+            return best;
         }
 
         void StartLive(long tick)
