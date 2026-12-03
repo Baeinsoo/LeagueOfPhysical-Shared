@@ -103,6 +103,47 @@ namespace LOP.TriGrab.Tests
             }
         }
 
+        [Test]
+        public void 네명_배치는_잔디_가운데까지_고르게_퍼진다()
+        {
+            // 100주문의 카드 자리를 필드 넓이로 센다: 가로 4칸 중 가운데 두 칸, 가운데 선에서 카드 벽 절반 안의 띠.
+            // 둘 다 넓이 몫의 0.7배 이상이어야 한다(12-03 사람 판: 잔디 한가운데가 비고 가장자리에 몰렸다).
+            double h = TriGrabTrack.HalfLength, f = TriGrabTrack.Field, w = TriGrabTrack.CardWall;
+            double fieldArea = 4 * h * f + Math.PI * f * f;
+            double midHalf = (h + f) / 2;
+            double midArea = 2 * midHalf * 2 * f;   // 가운데 두 칸은 곧은 쪽 안이라 직사각형
+            double cardArea = 4 * h * w + Math.PI * w * w, inner = w / 2, innerArea = 4 * h * inner + Math.PI * inner * inner;
+            int total = 0, mid = 0, band = 0;
+            for (int seed = 0; seed < 4; seed++)
+            {
+                var m = new TriGrabMatch(seed);
+                for (int i = 0; i < 4; i++) m.AddPlayer("p" + i);
+                Vector2 Body(string id) => TriGrabFormation.SeatPoint(m.State.PlayerOrder.IndexOf(id), 4);
+                long t = 0;
+                int last = -1;
+                m.Start(t, Body);
+                while (m.State.Phase != TriGrabPhase.Over && t < 20000)
+                {
+                    if (m.State.Phase == TriGrabPhase.Prep && m.State.Round != last)
+                    {
+                        last = m.State.Round;
+                        foreach (var c in m.State.Cards)
+                        {
+                            total++;
+                            if (Math.Abs(c.Pos.X) < midHalf) mid++;
+                            if (TriGrabTrack.SpineDistance(c.Pos) < inner) band++;
+                        }
+                    }
+                    m.Tick(++t, Body);
+                }
+            }
+            double midShare = (double)mid / total, bandShare = (double)band / total;
+            TestContext.Out.WriteLine($"[trigrab-spread] cards={total} mid={midShare:F2}(넓이 {midArea / fieldArea:F2}) band={bandShare:F2}(넓이 {innerArea / cardArea:F2})");
+            Assert.AreEqual(100 * 12, total, "100주문 × 12장");
+            Assert.GreaterOrEqual(midShare, 0.7 * midArea / fieldArea, "곧은 쪽 가운데 두 칸");
+            Assert.GreaterOrEqual(bandShare, 0.7 * innerArea / cardArea, "가운데 선 근처 띠");
+        }
+
         static List<string> Order(int seed, int n)
         {
             var m = new TriGrabMatch(seed);

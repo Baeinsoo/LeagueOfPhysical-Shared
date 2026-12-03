@@ -65,6 +65,11 @@ namespace LOP.TriGrab.Tests
                 if (c.Ok == ok && pick == null) pick = c;
             Assert.IsNotNull(pick);
             s.Cards.RemoveAll(c => c != pick);
+            //  카드는 판 어디에나 깔린다 — 사거리 안에서 시험하려고 "a" 자리 바로 앞 구역으로 옮긴다.
+            pick.Sector = _m.State.PlayerOrder.IndexOf("a");
+            pick.Lf = 2.6f;
+            pick.Ll = 0f;
+            pick.Pos = TriGrabFormation.Pos(pick, _n, s.FormSlide, s.RoundStartTick, _t);
             return pick;
         }
 
