@@ -64,7 +64,9 @@ namespace LOP.TriGrab
     public sealed class TriGrabMatch
     {
         // 통과한 배치를 이만큼 모으면 그만 찾는다(시안 8). 템플릿을 못 찾는 일이 이만큼 이어지면 이 칸 수로는 포기한다.
-        const int LayoutKeep = 1;
+        const int LayoutKeep = 12;
+        // 고르기 점수에서 카드 퍼짐(Coverage)의 무게.
+        const double CoverageWeight = 6.0;
         const int LayoutTries = 40;
         const int TemplateMissLimit = 2;
         const int RoundTries = 50;
@@ -240,7 +242,7 @@ namespace LOP.TriGrab
             for (int attempt = 0; attempt < RoundTries; attempt++)
             {
                 State.Rule = TriGrabCards.PickRule(_rng, _previousRule);
-                State.FormSlide = (_rng.NextDouble() < 0.5 ? -1f : 1f) * (0.22f + (float)_rng.NextDouble() * 0.20f) * TriGrabTrack.Seat * 0.55f;
+                State.FormSlide = (_rng.NextDouble() < 0.5 ? -1f : 1f) * (0.22f + (float)_rng.NextDouble() * 0.20f) / 0.42f * TriGrabConfig.MaxSlideSpeed;
                 State.RoundStartTick = tick;
                 if (LayOut(tick, bodyPosOf)) break;
                 State.Cards.Clear();
@@ -309,7 +311,7 @@ namespace LOP.TriGrab
         }
 
         // 정답이 모든 자리에서 곧은 손의 첫 닿음인 배치를 최대 LayoutKeep개 모아,
-        // 고른 뒤의 자리별 유불리 최댓값(+ 정답 거리 편차 절반)이 가장 작은 것을 쓴다.
+        // 고른 뒤의 자리별 유불리 최댓값 + 정답 거리 편차 절반 − 카드 퍼짐이 가장 작은 것을 쓴다.
         (List<TriGrabCard> cards, int okIndex, float[] adv) FindLayout(int n, int k, long tick, List<Vector2> robots)
         {
             (List<TriGrabCard> cards, int okIndex, float[] adv) best = (null, -1, null);
@@ -352,7 +354,7 @@ namespace LOP.TriGrab
                 kept++;
                 double worst = 0;
                 for (int p = 0; p < n; p++) worst = Math.Max(worst, Math.Abs(adv[p]));
-                double score = worst + 0.5 * (max - min) / Math.Max(sum / n, 1e-6);
+                double score = worst + 0.5 * (max - min) / Math.Max(sum / n, 1e-6) - CoverageWeight * TriGrabFormation.Coverage(list);
                 if (score < bestScore)
                 {
                     bestScore = score;

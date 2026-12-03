@@ -33,6 +33,8 @@ namespace LOP.TriGrab
         // 길 바깥(바깥 벽 안쪽 면)에서 반대편 카드 벽까지, 트랙 짧은 폭 기준(자리에서 반대편 카드 벽보다 넉넉하다).
         public const float HookRange = TriGrabTrack.WallInner + TriGrabTrack.CardWall;
         public const float MoveSpeed = 7f;
+        /// <summary>대형이 트랙을 따라 미끄러지는 가장 빠른 속도(m/s) — 시안 (0.22..0.42) × SEAT × 0.55의 위쪽 끝.</summary>
+        public const float MaxSlideSpeed = 0.42f * TriGrabTrack.Seat * 0.55f;
         public const float HookOutSpeed = 36f;
         public const float HookBackSpeed = 26f;
         public const float CardSpeed = 1.4f;

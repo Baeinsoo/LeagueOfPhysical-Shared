@@ -21,9 +21,10 @@ namespace LOP.TriGrab
         const int TemplateRestarts = 60;
         const int CandidateTries = 300;
         const float MarchStep = 1.5f * K;
-        const double LfSpineMargin = 0.05;
         // 미끄러짐 겹침을 볼 때 한 바퀴를 나누는 수.
-        const int SlideSamples = 48;
+        // 한 주문 동안(주문 띄우기 + 잡기 상한 + 결과) 대형이 미끄러질 수 있는 가장 먼 거리와, 그 사이를 재는 간격.
+        public static readonly double RoundSlideReach = TriGrabConfig.MaxSlideSpeed * (TriGrabConfig.AskTicks + TriGrabConfig.LiveLimitTicks + TriGrabConfig.ResolvedTicks) * TriGrabConfig.TickSeconds;
+        const double SlideCheckStep = 0.5;
 
         // 7인 이상은 칸 2 배치가 거의 안 나오고(8인 측정 82% 실패) 찾는 데 주문 시작이 100 ms 넘게 걸려 처음부터 칸 1.
         public static int SlotsPerSector(int n) => n <= 4 ? 3 : n <= 6 ? 2 : 1;
@@ -54,8 +55,6 @@ namespace LOP.TriGrab
         public static Slot[] Template(int n, int k, Random rng)
         {
             double clear = 2 * TriGrabConfig.CoinRadius + 4 * K, amp = TriGrabConfig.LoopRadius;
-            // 앞 거리는 가운데 선분을 넘지 않게(자리 반지름 미만) — 넘으면 둥근 끝에서 반대로 접혀 미끄러지는 동안 다른 카드와 부딪힌다.
-            double lfMin = 38 * K, lfSpan = Math.Min(100 * K, TriGrabTrack.Seat - LfSpineMargin) - lfMin, llMax = Math.Min(70 * K, TriGrabTrack.Perimeter / n * 0.5);
             double wallLimit = TriGrabConfig.CardWallRadius - 4 * K - amp;
             double gap = clear + 2 * amp;
             double slideGap = 2 * TriGrabConfig.CoinRadius + 2 * amp;
@@ -77,11 +76,7 @@ namespace LOP.TriGrab
                     bool put = false;
                     for (int a = 0; a < CandidateTries && !put; a++)
                     {
-                        var q = new Slot
-                        {
-                            Lf = (float)(lfMin + rng.NextDouble() * lfSpan),
-                            Ll = (float)((rng.NextDouble() * 2 - 1) * llMax),
-                        };
+                        var q = Candidate(rng, n, wallLimit);
                         int b0 = placed * n;
                         bool ok = true;
                         for (int i = 0; i < n && ok; i++)
@@ -101,7 +96,7 @@ namespace LOP.TriGrab
                         if (!ok) continue;
                         // 모든 자리에서 자기 카드로 곧게 쏜 손을 다른 카드가 막지 않는다.
                         if (AnyHandBlocked(seats, pts, n, placed + 1, amp)) continue;
-                        // 대형이 트랙을 한 바퀴 미끄러지는 동안에도 동전끼리 안 겹친다(둥근 끝에선 안쪽 카드 간격이 줄어든다).
+                        // 한 주문 동안 대형이 어느 쪽으로 미끄러져도 동전끼리 안 겹친다(둥근 끝에선 안쪽 카드 간격이 줄어든다).
                         // 가장 비싼 검사라 맨 뒤에 둔다.
                         if (CrowdsWhileSliding(q, sl, placed, n, slideGap, shifted)) continue;
                         sl[placed] = q;
@@ -122,11 +117,30 @@ namespace LOP.TriGrab
             return null;
         }
 
+        // 후보 칸: 필드(카드 벽 안)에서 넓이로 고르게 뽑은 점을 자리 0 기준 좌표로 바꾼다.
+        // 앞·옆 거리를 고르게 뽑으면 둥근 끝(길 둘레가 길다)과 가장자리 쪽에 몰려 잔디 가운데가 빈다(12-03 사람 판).
+        // 옆 거리는 한 구역 폭(둘레/n) 안으로 접는다 — 모든 구역이 같은 모양이라 어느 구역의 점으로 봐도 같은 배치다.
+        static Slot Candidate(Random rng, int n, double wallLimit)
+        {
+            double h = TriGrabTrack.HalfLength, sector = TriGrabTrack.Perimeter / n;
+            for (int i = 0; ; i++)
+            {
+                double x = (rng.NextDouble() * 2 - 1) * (h + wallLimit), y = (rng.NextDouble() * 2 - 1) * wallLimit;
+                double d = TriGrabTrack.SpineDistance(x, y);
+                if (d >= wallLimit && i < 64) continue;
+                double ll = TriGrabTrack.WrapDelta(TriGrabTrack.PathS(x, y) - SeatS(0, n));
+                ll -= sector * Math.Round(ll / sector);
+                return new Slot { Lf = (float)(TriGrabTrack.Seat - Math.Min(d, wallLimit)), Ll = (float)ll };
+            }
+        }
+
         static bool CrowdsWhileSliding(Slot q, Slot[] sl, int placed, int n, double minGap, (double x, double y)[] buf)
         {
-            for (int m = 1; m < SlideSamples; m++)
+            int steps = (int)Math.Ceiling(RoundSlideReach / SlideCheckStep);
+            for (int m = -steps; m <= steps; m++)
             {
-                double shift = m * TriGrabTrack.Perimeter / SlideSamples;
+                if (m == 0) continue;
+                double shift = m * RoundSlideReach / steps;
                 int count = 0;
                 for (int j = 0; j < placed; j++)
                     for (int i = 0; i < n; i++) buf[count++] = ToWorldD(i, n, sl[j].Lf, sl[j].Ll + shift);
@@ -190,6 +204,24 @@ namespace LOP.TriGrab
             double ph = c.Phase, w = 1.3 + (ph - Math.Floor(ph)) * 0.6, amp = TriGrabConfig.LoopRadius;
             var q = ToWorldD(c.Sector, n, c.Lf + Math.Cos(t * w + ph) * amp, c.Ll + slide * t + Math.Sin(t * w + ph) * amp);
             return new Vector2((float)q.x, (float)q.y);
+        }
+
+        /// <summary>
+        /// 카드가 잔디 가운데까지 고르게 퍼진 정도(0~1). 가운데 선에서 카드 벽 절반 안에 든 몫과 곧은 쪽 가운데(가로 4칸 중 가운데 두 칸)에
+        /// 든 몫의 평균 — 자리에서 가까운 가장자리 카드가 배치 검사를 잘 통과해 그냥 두면 가운데가 빈다(12-03 사람 판).
+        /// </summary>
+        public static double Coverage(IReadOnlyList<TriGrabCard> cards)
+        {
+            if (cards.Count == 0) return 0;
+            double inner = TriGrabTrack.CardWall * 0.5, mid = (TriGrabTrack.HalfLength + TriGrabTrack.Field) * 0.5;
+            int hit = 0;
+            for (int i = 0; i < cards.Count; i++)
+            {
+                var p = cards[i].Pos;
+                if (TriGrabTrack.SpineDistance(p) < inner) hit++;
+                if (Math.Abs(p.X) < mid) hit++;
+            }
+            return hit / (2.0 * cards.Count);
         }
 
         /// <summary>
