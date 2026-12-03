@@ -72,6 +72,37 @@ namespace LOP.TriGrab.Tests
             Assert.AreEqual(0, bad, "정답 없는/가려진 주문");
         }
 
+        static float MaxAbsAdvAfterMatch(int n, int seed)
+        {
+            var m = new TriGrabMatch(seed);
+            for (int i = 0; i < n; i++) m.AddPlayer("p" + i);
+            Vector2 Body(string id) => TriGrabFormation.SeatPoint(m.State.PlayerOrder.IndexOf(id), n);
+            long t = 0;
+            m.Start(t, Body);
+            while (m.State.Phase != TriGrabPhase.Over && t < 20000) m.Tick(++t, Body);
+            Assert.AreEqual(TriGrabConfig.TotalRounds, m.State.Round);
+            float worst = 0;
+            foreach (var a in m.State.Adv) worst = Math.Max(worst, Math.Abs(a));
+            return worst;
+        }
+
+        [Test]
+        public void 네명은_25주문_뒤_자리별_유불리가_고르다()
+        {
+            foreach (int n in new[] { 4, 5 })
+            {
+                float sum = 0, worst = 0;
+                for (int seed = 0; seed < 10; seed++)
+                {
+                    float w = MaxAbsAdvAfterMatch(n, seed);
+                    sum += w;
+                    worst = Math.Max(worst, w);
+                }
+                TestContext.Out.WriteLine($"[trigrab-adv] n={n} avg max|adv|={sum / 10:F2} worst={worst:F2}");
+                if (n == 4) Assert.LessOrEqual(sum / 10, 2f, "4인 평균 max|adv|");
+            }
+        }
+
         static List<string> Order(int seed, int n)
         {
             var m = new TriGrabMatch(seed);

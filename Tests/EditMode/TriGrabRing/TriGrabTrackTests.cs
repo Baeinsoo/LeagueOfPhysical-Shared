@@ -12,7 +12,7 @@ namespace LOP.TriGrab.Tests
         [Test]
         public void 둘레는_직선_넷과_반원_둘()
         {
-            Assert.AreEqual(4 * 5.6 + 2 * Math.PI * 3.98, TriGrabTrack.Perimeter, 1e-6);
+            Assert.AreEqual(4 * TriGrabTrack.HalfLength + 2 * Math.PI * TriGrabTrack.Seat, TriGrabTrack.Perimeter, 1e-6);
         }
 
         static readonly double[] Probes =
@@ -81,6 +81,10 @@ namespace LOP.TriGrab.Tests
         [Test]
         public void 길_폭은_몸이_들어갈_만큼()
         {
+            Assert.AreEqual(4.73f, TriGrabTrack.Seat, 1e-4f);
+            Assert.AreEqual(TriGrabTrack.Field + TriGrabTrack.FenceThickness, TriGrabTrack.FenceOuter, 1e-4f);
+            Assert.Less(TriGrabTrack.CardWall, TriGrabConfig.FieldRadius, "카드는 필드 안에 머문다");
+            Assert.GreaterOrEqual(TriGrabConfig.HookRange, TriGrabTrack.Seat + TriGrabTrack.CardWall, "자리에서 반대편 카드 벽까지 닿는다");
             Assert.AreEqual(TriGrabTrack.Seat - 1.1f, TriGrabTrack.FenceOuter, 1e-5f);
             Assert.AreEqual(TriGrabTrack.Seat + 1.1f, TriGrabTrack.WallInner, 1e-5f);
             Assert.AreEqual(TriGrabTrack.FenceOuter + TriGrabConfig.BodyRadius, TriGrabConfig.LaneMin, 1e-4f);
