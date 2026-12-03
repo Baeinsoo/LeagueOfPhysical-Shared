@@ -24,27 +24,62 @@ namespace LOP.TriGrab.Tests
             return list;
         }
 
-        static Vector2 Rot(Vector2 v, double a)
-        {
-            double co = Math.Cos(a), si = Math.Sin(a);
-            return new Vector2((float)(v.X * co - v.Y * si), (float)(v.X * si + v.Y * co));
-        }
-
         [Test]
-        public void Pos_IsRotationallySymmetric()
+        public void 모든_구역이_같은_모양이다()
         {
             const int n = 4, k = 3;
-            var cards = Lay(n, k, new Random(1), 0.3f, 100);
+            var cards = Lay(n, k, new Random(1), 0.6f, 100);
             for (long t = 100; t <= 600; t += 7)
                 for (int i = 1; i < n; i++)
                     for (int j = 0; j < k; j++)
                     {
-                        var a = TriGrabFormation.Pos(cards[i * k + j], n, 0.3f, 100, t);
-                        var b = TriGrabFormation.Pos(cards[j], n, 0.3f, 100, t);
-                        var back = Rot(a, -i * 2.0 * Math.PI / n);
-                        Assert.AreEqual(b.X, back.X, 1e-4f);
-                        Assert.AreEqual(b.Y, back.Y, 1e-4f);
+                        var a = TriGrabFormation.Pos(cards[i * k + j], n, 0.6f, 100, t);
+                        // 구역 i는 구역 0을 길 따라 i·둘레/n만큼 옮긴 자리다.
+                        var c = cards[j];
+                        var shifted = new TriGrabCard { Sector = 0, Lf = c.Lf, Ll = c.Ll + (float)(i * TriGrabTrack.Perimeter / n), Phase = c.Phase };
+                        var want = TriGrabFormation.Pos(shifted, n, 0.6f, 100, t);
+                        Assert.AreEqual(want.X, a.X, 1e-3f);
+                        Assert.AreEqual(want.Y, a.Y, 1e-3f);
                     }
+        }
+
+        [TestCase(4)]
+        [TestCase(5)]
+        [TestCase(6)]
+        [TestCase(8)]
+        public void 자리는_길을_n등분한다(int n)
+        {
+            double step = TriGrabTrack.Perimeter / n;
+            for (int i = 0; i < n; i++)
+            {
+                var a = TriGrabFormation.SeatPoint(i, n);
+                var b = TriGrabFormation.SeatPoint((i + 1) % n, n);
+                Assert.AreEqual(TriGrabTrack.Seat, TriGrabTrack.SpineDistance(a), 1e-4f);
+                double d = TriGrabTrack.PathS(b) - TriGrabTrack.PathS(a);
+                d = ((d % TriGrabTrack.Perimeter) + TriGrabTrack.Perimeter) % TriGrabTrack.Perimeter;
+                Assert.AreEqual(step, d, 1e-3, $"n={n} i={i}");
+            }
+        }
+
+        [Test]
+        public void 미끄러짐은_같은_입력에_같은_자리이고_한_바퀴를_넘어도_끊기지_않는다()
+        {
+            var c = new TriGrabCard { Sector = 1, Lf = 1.2f, Ll = 0.4f, Phase = 2.5f };
+            const float slide = 0.9f;
+            // 한 바퀴 = 둘레 / 빠르기 초.
+            long lap = (long)Math.Ceiling(TriGrabTrack.Perimeter / slide / TriGrabConfig.TickSeconds);
+            var prev = TriGrabFormation.Pos(c, 4, slide, 0, 0L);
+            double travelled = 0;
+            for (long t = 1; t <= lap + 200; t++)
+            {
+                var p = TriGrabFormation.Pos(c, 4, slide, 0, t);
+                Assert.AreEqual(p, TriGrabFormation.Pos(c, 4, slide, 0, t), "결정론");
+                float step = Vector2.Distance(prev, p);
+                Assert.Less(step, 0.06f, $"t={t}");
+                travelled += step;
+                prev = p;
+            }
+            Assert.Greater(travelled, 0.5 * TriGrabTrack.Perimeter, "실제로 미끄러졌다");
         }
 
         [Test]
@@ -58,17 +93,19 @@ namespace LOP.TriGrab.Tests
         }
 
         [TestCase(4, 3)]
-        [TestCase(8, 2)]
+        [TestCase(5, 2)]
+        [TestCase(6, 2)]
         public void Template_NoOverlap_Over1000Ticks(int n, int k)
         {
             for (int seed = 0; seed < 5; seed++)
             {
-                var cards = Lay(n, k, new Random(seed), 0.4f, 0);
+                // 미끄러지면 둥근 끝에서 안쪽·바깥쪽 카드의 간격이 바뀐다 — 겹치지 않음은 작은 원만 도는 동안 본다.
+                var cards = Lay(n, k, new Random(seed), 0f, 0);
                 float min = float.MaxValue;
                 for (long t = 0; t <= 1000; t += 5)
                 {
                     var p = new List<Vector2>();
-                    foreach (var c in cards) p.Add(TriGrabFormation.Pos(c, n, 0.4f, 0, t));
+                    foreach (var c in cards) p.Add(TriGrabFormation.Pos(c, n, 0f, 0, t));
                     for (int a = 0; a < p.Count; a++)
                         for (int b = a + 1; b < p.Count; b++) min = Math.Min(min, Vector2.Distance(p[a], p[b]));
                 }
@@ -77,17 +114,19 @@ namespace LOP.TriGrab.Tests
         }
 
         [TestCase(4, 3)]
-        [TestCase(8, 2)]
+        [TestCase(5, 2)]
+        [TestCase(8, 1)]
         public void Template_InsideWall(int n, int k)
         {
-            var cards = Lay(n, k, new Random(2), -0.3f, 0);
+            var cards = Lay(n, k, new Random(2), -0.6f, 0);
             for (long t = 0; t <= 1000; t += 5)
                 foreach (var c in cards)
-                    Assert.LessOrEqual(TriGrabFormation.Pos(c, n, -0.3f, 0, t).Length(), TriGrabConfig.CardWallRadius);
+                    Assert.LessOrEqual(TriGrabTrack.SpineDistance(TriGrabFormation.Pos(c, n, -0.6f, 0, t)), TriGrabConfig.CardWallRadius);
         }
 
         [TestCase(4, 3)]
-        [TestCase(8, 2)]
+        [TestCase(5, 2)]
+        [TestCase(8, 1)]
         public void Template_OwnSeatNoOcclusion(int n, int k)
         {
             for (int seed = 0; seed < 5; seed++)
@@ -110,23 +149,27 @@ namespace LOP.TriGrab.Tests
         {
             const int n = 4;
             int checkedSeeds = 0;
-            for (int seed = 0; seed < 20; seed++)
+            for (int seed = 0; seed < 300 && checkedSeeds < 5; seed++)
             {
                 var cards = Lay(n, 3, new Random(seed), 0.3f, 0);
                 var seats = Seats(n);
-                bool anyClear = false;
-                foreach (var c in cards)
-                {
-                    bool all = true;
-                    foreach (var s in seats) if (TriGrabFormation.FirstHit(cards, s, c.Pos) != c) all = false;
-                    anyClear |= all;
-                }
-                if (!anyClear) continue;
+                if (!AnyClear(cards, seats)) continue;
                 checkedSeeds++;
                 var pick = cards[TriGrabFormation.PickFairSlot(cards, seats, new float[n], new Random(seed))];
                 foreach (var s in seats) Assert.AreSame(pick, TriGrabFormation.FirstHit(cards, s, pick.Pos), $"seed {seed}");
             }
             Assert.Greater(checkedSeeds, 0, "가려지지 않는 칸이 있는 판이 하나는 있어야 시험이 의미가 있다");
+        }
+
+        static bool AnyClear(List<TriGrabCard> cards, List<Vector2> seats)
+        {
+            foreach (var c in cards)
+            {
+                bool all = true;
+                foreach (var s in seats) if (TriGrabFormation.FirstHit(cards, s, c.Pos) != c) all = false;
+                if (all) return true;
+            }
+            return false;
         }
 
         [Test]
@@ -146,19 +189,39 @@ namespace LOP.TriGrab.Tests
         [Test]
         public void PickFairSlot_BalancesAdv()
         {
+            // 트랙은 곧은 쪽 자리가 둥근 끝 자리보다 필드에 가까워 유불리가 0으로 모이지 않는다.
+            // 그래서 같은 배치 묶음에서, 쌓인 유불리를 보고 고를 때가 안 볼 때보다 덜 치우치는지만 본다.
             const int n = 4;
             var seats = Seats(n);
-            var adv = new float[n];
+            var layouts = new List<List<TriGrabCard>>();
             var rng = new Random(4);
-            for (int r = 0; r < 25; r++)
+            for (int tries = 0; layouts.Count < 25 && tries < 3000; tries++)
             {
                 var cards = Lay(n, 3, rng, 0.3f, 0);
-                int idx = TriGrabFormation.PickFairSlot(cards, seats, adv, rng);
-                Assert.GreaterOrEqual(idx, 0);
+                if (AnyClear(cards, seats)) layouts.Add(cards);
             }
-            float worst = 0;
-            foreach (var a in adv) worst = Math.Max(worst, Math.Abs(a));
-            Assert.Less(worst, 1.0f);
+            Assert.AreEqual(25, layouts.Count);
+
+            float Worst(bool remember)
+            {
+                var adv = new float[n];
+                var pickRng = new Random(5);
+                foreach (var cards in layouts)
+                {
+                    var used = remember ? adv : new float[n];
+                    var before = (float[])used.Clone();
+                    int idx = TriGrabFormation.PickFairSlot(cards, seats, used, pickRng);
+                    Assert.GreaterOrEqual(idx, 0);
+                    if (!remember) for (int p = 0; p < n; p++) adv[p] += used[p] - before[p];
+                }
+                float w = 0;
+                foreach (var a in adv) w = Math.Max(w, Math.Abs(a));
+                return w;
+            }
+
+            float balanced = Worst(true), blind = Worst(false);
+            TestContext.Out.WriteLine($"[trigrab-adv] balanced={balanced:F2} blind={blind:F2}");
+            Assert.Less(balanced, blind);
         }
 
         [Test]

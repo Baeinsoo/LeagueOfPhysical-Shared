@@ -17,7 +17,8 @@ namespace LOP.TriGrab
         const float RangeFactor = 0.9f;
         const float LaneMargin = 0.5f;
         const float StrafeFlipSeconds = 1.2f;
-        const float AroundAngle = 0.9f;
+        // 카드 쪽 길 위 거리가 이보다 멀면 길을 따라 돈다(시안 SEAT × 0.9).
+        const double AroundDistance = TriGrabTrack.Seat * 0.9;
 
         readonly Random _rng;
         int _rest;
@@ -118,7 +119,7 @@ namespace LOP.TriGrab
             {
                 float flight = Math.Min(Vector2.Distance(q, pos), TriGrabConfig.HookRange) / TriGrabConfig.HookOutSpeed;
                 double arrive = tick + flight / TriGrabConfig.TickSeconds;
-                q = TriGrabFormation.Pos(c, s.SeatCount, s.FormOmega, s.RoundStartTick, arrive);
+                q = TriGrabFormation.Pos(c, s.SeatCount, s.FormSlide, s.RoundStartTick, arrive);
             }
             return q;
         }
@@ -137,7 +138,7 @@ namespace LOP.TriGrab
                 {
                     float along0 = Math.Max(0f, Vector2.Dot(p - pos, u));
                     double pass = tick + along0 / TriGrabConfig.HookOutSpeed / TriGrabConfig.TickSeconds;
-                    p = TriGrabFormation.Pos(o, s.SeatCount, s.FormOmega, s.RoundStartTick, pass);
+                    p = TriGrabFormation.Pos(o, s.SeatCount, s.FormSlide, s.RoundStartTick, pass);
                 }
                 var rel = p - pos;
                 float along = Vector2.Dot(rel, u);
@@ -148,28 +149,23 @@ namespace LOP.TriGrab
             return false;
         }
 
-        static Vector2 Tangent(Vector2 pos)
-        {
-            float pa = (float)Math.Atan2(pos.Y, pos.X);
-            return new Vector2(-(float)Math.Sin(pa), (float)Math.Cos(pa));
-        }
+        static Vector2 Tangent(Vector2 pos) => TriGrabTrack.Tangent(TriGrabTrack.PathS(pos));
 
         static int Ticks(float seconds) => (int)Math.Round(seconds / TriGrabConfig.TickSeconds);
 
-        // 카드 쪽 각도가 크게 다르면 둘레길을 따라 돌고, 가까워지면 둘레길 안쪽 가장자리의 카드 앞으로 곧장 간다.
+        // 카드 쪽 길 위 거리가 멀면 길을 따라 돌고, 가까워지면 길 안쪽 가장자리의 카드 앞으로 곧장 간다(시안 botThink).
         static Vector2 WalkAround(Vector2 pos, Vector2 cardPos)
         {
             float lane = TriGrabConfig.LaneMin + LaneMargin;
-            float ca = (float)Math.Atan2(cardPos.Y, cardPos.X), pa = (float)Math.Atan2(pos.Y, pos.X);
-            float df = WrapAngle(ca - pa);
-            if (Math.Abs(df) > AroundAngle)
+            double sc = TriGrabTrack.PathS(cardPos), sp = TriGrabTrack.PathS(pos);
+            double df = TriGrabTrack.WrapDelta(sc - sp);
+            if (Math.Abs(df) > AroundDistance)
             {
-                float sign = df >= 0f ? 1f : -1f;
-                float rad = Math.Max(-1f, Math.Min(1f, (lane - pos.Length()) / 0.8f));
-                var radial = new Vector2((float)Math.Cos(pa), (float)Math.Sin(pa));
-                return Limit(Tangent(pos) * sign + radial * rad);
+                float sign = df >= 0 ? 1f : -1f;
+                float rad = Math.Max(-1f, Math.Min(1f, (lane - TriGrabTrack.SpineDistance(pos)) / 0.8f));
+                return Limit(TriGrabTrack.Tangent(sp) * sign + TriGrabTrack.Outward(pos) * rad);
             }
-            var goal = new Vector2((float)Math.Cos(ca), (float)Math.Sin(ca)) * lane;
+            var goal = TriGrabTrack.Point(sc, lane);
             return Limit((goal - pos) / 0.5f);
         }
 
@@ -177,14 +173,6 @@ namespace LOP.TriGrab
         {
             float l = v.Length();
             return l > 1f ? v / l : v;
-        }
-
-        static float WrapAngle(float a)
-        {
-            const float TwoPi = (float)(Math.PI * 2.0);
-            while (a > Math.PI) a -= TwoPi;
-            while (a < -Math.PI) a += TwoPi;
-            return a;
         }
     }
 }

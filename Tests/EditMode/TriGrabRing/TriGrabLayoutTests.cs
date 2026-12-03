@@ -1,0 +1,112 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using NUnit.Framework;
+
+namespace LOP.TriGrab.Tests
+{
+    /// <summary>트랙 판에서 주문마다 깔리는 배치. 몸은 모두 자기 자리에 서 있다.</summary>
+    public class TriGrabLayoutTests
+    {
+        // 판 하나를 끝까지 돌리며 주문마다 (정답 수, 정답이 모든 자리에서 첫 닿음인가, 모든 카드가 카드 벽 안인가)를 센다.
+        static (int rounds, int bad, int fallbacks, int failures) Play(int n, int seed)
+        {
+            var m = new TriGrabMatch(seed);
+            for (int i = 0; i < n; i++) m.AddPlayer("p" + i);
+            Vector2 Body(string id) => TriGrabFormation.SeatPoint(m.State.PlayerOrder.IndexOf(id), n);
+            long t = 0;
+            int lastRound = -1, rounds = 0, bad = 0;
+            m.Start(t, Body);
+            while (m.State.Phase != TriGrabPhase.Over && t < 20000)
+            {
+                if (m.State.Phase == TriGrabPhase.Prep && m.State.Round != lastRound)
+                {
+                    lastRound = m.State.Round;
+                    rounds++;
+                    TriGrabCard ok = null;
+                    int oks = 0;
+                    foreach (var c in m.State.Cards)
+                    {
+                        if (c.Ok) { ok = c; oks++; }
+                        Assert.Less(TriGrabTrack.SpineDistance(c.Pos), TriGrabConfig.CardWallRadius, $"n={n} seed={seed} 카드가 필드 밖");
+                    }
+                    bool clear = oks == 1;
+                    for (int i = 0; i < n && clear; i++)
+                        if (TriGrabFormation.FirstHit(m.State.Cards, TriGrabFormation.SeatPoint(i, n), ok.Pos) != ok) clear = false;
+                    if (!clear) bad++;
+                }
+                t++;
+                m.Tick(t, Body);
+            }
+            return (rounds, bad, m.SlotFallbacks, m.LayoutFailures);
+        }
+
+        [TestCase(4)]
+        [TestCase(5)]
+        public void 네다섯명은_200주문_내내_칸을_줄이지_않고_정답이_모든_자리에서_첫_닿음(int n)
+        {
+            int rounds = 0, bad = 0, fb = 0, fail = 0;
+            for (int seed = 0; seed < 8; seed++)
+            {
+                var r = Play(n, seed);
+                rounds += r.rounds; bad += r.bad; fb += r.fallbacks; fail += r.failures;
+            }
+            Assert.AreEqual(200, rounds);
+            Assert.AreEqual(0, bad, "정답 없는/가려진 주문");
+            Assert.AreEqual(0, fb, "칸 1로 줄임");
+            Assert.AreEqual(0, fail, "배치 실패");
+        }
+
+        [TestCase(6)]
+        [TestCase(8)]
+        public void 여섯여덟명도_칸을_줄여서라도_정답_있는_주문만_낸다(int n)
+        {
+            int rounds = 0, bad = 0, fb = 0, fail = 0;
+            for (int seed = 0; seed < 2; seed++)
+            {
+                var r = Play(n, seed);
+                rounds += r.rounds; bad += r.bad; fb += r.fallbacks; fail += r.failures;
+            }
+            TestContext.Out.WriteLine($"[trigrab-layout] n={n} rounds={rounds} fallback={fb} failures={fail}");
+            Assert.AreEqual(50, rounds);
+            Assert.AreEqual(0, bad, "정답 없는/가려진 주문");
+        }
+
+        static List<string> Order(int seed, int n)
+        {
+            var m = new TriGrabMatch(seed);
+            for (int i = 0; i < n; i++) m.AddPlayer("p" + i);
+            m.ShuffleSeats();
+            return new List<string>(m.State.PlayerOrder);
+        }
+
+        [Test]
+        public void 자리_섞기는_씨앗이_같으면_같고_다르면_달라진다()
+        {
+            CollectionAssert.AreEqual(Order(5, 6), Order(5, 6));
+            var first = Order(0, 6);
+            bool anyDiff = false;
+            for (int seed = 1; seed < 10; seed++)
+                if (!first.SequenceEqualTo(Order(seed, 6))) anyDiff = true;
+            Assert.IsTrue(anyDiff, "씨앗이 다르면 다른 순서가 나온다");
+            bool moved = false;
+            for (int seed = 0; seed < 10; seed++)
+            {
+                var o = Order(seed, 6);
+                for (int i = 0; i < 6; i++) if (o[i] != "p" + i) moved = true;
+            }
+            Assert.IsTrue(moved, "실제로 섞인다");
+            CollectionAssert.AreEquivalent(new[] { "p0", "p1", "p2", "p3", "p4", "p5" }, Order(3, 6));
+        }
+    }
+
+    static class ListCompare
+    {
+        public static bool SequenceEqualTo(this List<string> a, List<string> b)
+        {
+            if (a.Count != b.Count) return false;
+            for (int i = 0; i < a.Count; i++) if (a[i] != b[i]) return false;
+            return true;
+        }
+    }
+}
