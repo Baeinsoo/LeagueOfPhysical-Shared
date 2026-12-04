@@ -16,6 +16,8 @@ namespace LOP.TriGrab.Brick
         public const int MatchCapTicks = 9000;
         public const int EndGraceTicks = 150;
         public const int MinPlayersWithBots = 4;
+        /// <summary>서버에 늦게 닿은 쓸기를 몇 틱까지 쓴 틱 그대로 받아 주나(200 ms). 더 늦으면 버린다.</summary>
+        public const int LateSwipeTicks = 10;
         public static readonly string[] JunkEmojis = { "🍌", "🧦", "🚽" };
     }
 }

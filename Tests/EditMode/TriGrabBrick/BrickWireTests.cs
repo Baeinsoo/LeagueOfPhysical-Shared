@@ -27,7 +27,7 @@ namespace LOP.Tests.TriGrabBrick
             BrickMatch.InsertJunk(a, 2);
             a.Queue[a.Idx + 1].Hp = 1;
             a.StunUntilTick = 250; a.Streak = 3; a.Hits = 7; a.Miss = 2; a.Sent = 1;
-            a.LastDir = 2; a.LastOk = true; a.LastTick = 240;
+            a.LastDir = 2; a.LastOk = true; a.LastTick = 240; a.InputTick = 258;
             var b = m.Get("b");
             b.Idx = b.Queue.Count; b.DoneTick = 500;
             m.Incoming.Add(new BrickIncoming { From = "a", To = "c", Emoji = 2, LandTick = 300 });
@@ -60,6 +60,7 @@ namespace LOP.Tests.TriGrabBrick
                 Assert.AreEqual(x.LastDir, y.LastDir);
                 Assert.AreEqual(x.LastOk, y.LastOk);
                 Assert.AreEqual(x.LastTick, y.LastTick);
+                Assert.AreEqual(x.InputTick, y.InputTick);
                 Assert.AreEqual(x.Queue.Count, y.Queue.Count);
                 for (int k = 0; k < x.Queue.Count; k++)
                 {

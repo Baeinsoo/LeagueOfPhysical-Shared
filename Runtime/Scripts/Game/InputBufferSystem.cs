@@ -37,6 +37,7 @@ namespace LOP
             {
                 buffer.Commands.Remove(tick);
                 buffer.LastProcessedSequence = command.SequenceNumber;
+                if (tick > buffer.LastSeenTick) buffer.LastSeenTick = tick;
                 buffer.Current = command;
 
                 buffer.LastReceived = command;
@@ -96,13 +97,21 @@ namespace LOP
             buffer.Current = command;
         }
 
-        /// <summary>지정 틱보다 오래된 커맨드를 버린다(서버 jitter buffer — 지각/처리불가). 버린 개수를 반환.</summary>
+        /// <summary>
+        /// 지정 틱보다 오래된 커맨드를 버린다(서버 jitter buffer — 지각/처리불가). 버린 개수를 반환.
+        /// 버린 것은 이번 틱 동안 <see cref="InputBuffer.LateCommands"/>에 남겨 둔다 — 이동처럼 이어지는 입력은
+        /// 늦으면 쓸모가 없지만, 쏘기처럼 한 번만 실리는 입력은 버리면 그 행동이 통째로 사라지기 때문이다.
+        /// 받아 줄지는 각 모드가 정한다.
+        /// </summary>
         public int PruneBefore(InputBuffer buffer, long tick)
         {
+            buffer.LateCommands.Clear();
             var stale = buffer.Commands.Keys.Where(k => k < tick).ToList();
             foreach (var key in stale)
             {
+                buffer.LateCommands.Add(new KeyValuePair<long, InputCommand>(key, buffer.Commands[key]));
                 buffer.Commands.Remove(key);
+                if (key > buffer.LastSeenTick) buffer.LastSeenTick = key;
             }
             return stale.Count;
         }

@@ -118,6 +118,31 @@ namespace LOP.Tests.TriGrabBrick
             Assert.IsFalse(mine.Queue[2].Junk);
         }
 
+        // 클라가 잠깐 멈추면 쓸기가 서버에 늦게 닿는다. 서버는 그 틱을 이미 지났으므로 그동안 보낸 상태의 tick은
+        // 쓸기 틱보다 크다. 서버가 아직 못 본 쓸기(InputTick 뒤)는 다시 얹어야 깨진 벽돌이 되돌아오지 않는다.
+        [Test]
+        public void Reconcile_SwipeServerHasNotSeenYet_IsReplayedEvenIfStateTickIsLater()
+        {
+            var (m, server, mine) = Make();
+            server.InputTick = 100;
+            var swipes = new List<(long tick, int dir)> { (104, server.Queue[0].Answer) };
+            BrickPrediction.Reconcile(mine, server, 110, swipes);
+            Assert.AreEqual(1, swipes.Count, "서버가 104를 아직 못 봤다");
+            Assert.AreEqual(1, mine.Idx, "깬 벽돌이 그대로다");
+        }
+
+        [Test]
+        public void Reconcile_SwipeServerHasSeen_IsDropped()
+        {
+            var (m, server, mine) = Make();
+            server.InputTick = 104;
+            var swipes = new List<(long tick, int dir)> { (104, server.Queue[0].Answer), (106, server.Queue[0].Answer) };
+            BrickPrediction.Reconcile(mine, server, 110, swipes);
+            Assert.AreEqual(1, swipes.Count, "104는 서버가 봤다(받았든 버렸든) - 서버 상태가 답이다");
+            Assert.AreEqual(106, swipes[0].tick);
+            Assert.AreEqual(1, mine.Idx, "106만 다시 얹었다(서버 상태 Idx 0 위에서 첫 칸)");
+        }
+
         [Test]
         public void Reconcile_Over_DropsSwipes_AndDoesNotReplay()
         {

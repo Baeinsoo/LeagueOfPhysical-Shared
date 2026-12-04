@@ -30,6 +30,15 @@ namespace LOP
         /// <summary>연속으로 예측해 메운 틱 수. 진짜 커맨드가 오면 0으로 돌아간다.</summary>
         public int PredictedTicks { get; set; }
 
+        /// <summary>
+        /// 이번 틱에 늦게 와서 버린 커맨드(틱 순). 서버만 채운다(<see cref="InputBufferSystem.PruneBefore"/>).
+        /// 한 번만 실리는 입력(쏘기 등)을 늦게라도 받아 주는 모드가 같은 틱 안에서 읽는다 — 다음 틱엔 비워진다.
+        /// </summary>
+        public List<KeyValuePair<long, InputCommand>> LateCommands { get; } = new List<KeyValuePair<long, InputCommand>>();
+
+        /// <summary>서버가 본 커맨드 중 가장 늦은 틱(제때 소비했거나 늦어서 버렸거나). 아직 없으면 -1. 서버만 채운다.</summary>
+        public long LastSeenTick { get; set; } = -1;
+
         /// <summary>입력 도착 타이밍 통계(Phase 4 서버 피드백). 서버만 채운다 — 클라는 사용 안 함.</summary>
         public GameFramework.Netcode.InputTimingTracker TimingTracker { get; } = new GameFramework.Netcode.InputTimingTracker();
     }
