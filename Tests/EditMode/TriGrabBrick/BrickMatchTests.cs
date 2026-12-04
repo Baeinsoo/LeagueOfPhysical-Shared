@@ -274,5 +274,17 @@ namespace LOP.Tests.TriGrabBrick
                 }
             }
         }
+
+        [Test]
+        public void Swipe_AtOrAfterEndTick_Ignored()
+        {
+            var m = Make(2);
+            m.Start(0);
+            m.Restore(BrickPhase.Live, 0, 100, m.Version);
+            int idx = m.Get("p1").Idx;
+            Assert.AreEqual(BrickSwipeResult.Ignored, m.TrySwipe("p1", m.Get("p1").Current.Answer, 100));
+            Assert.AreEqual(idx, m.Get("p1").Idx);
+            Assert.AreNotEqual(BrickSwipeResult.Ignored, m.TrySwipe("p1", m.Get("p1").Current.Answer, 99));
+        }
     }
 }

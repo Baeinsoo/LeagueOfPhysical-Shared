@@ -16,9 +16,9 @@ namespace LOP.TriGrab.Brick
         const double TrapMul = 2.2;
         const double CongruentMul = 0.3;
 
-        readonly Random _rng;
+        BrickRng _rng;
 
-        public BrickBotBrain(uint seed) { _rng = new Random(unchecked((int)seed)); }
+        public BrickBotBrain(uint seed) { _rng = new BrickRng(seed); }
 
         /// <summary>다음 쓸기를 할 틱.</summary>
         public long NextSwipeTick(BrickPlayer p, long now, bool first)
@@ -35,7 +35,9 @@ namespace LOP.TriGrab.Brick
                     sec += LayoutChangeDelay * (0.7 + _rng.NextDouble() * 0.6);
             }
             if (first) sec += FirstDelay;
-            return now + Math.Max(1, (long)Math.Round(sec / BrickConfig.TickSeconds));
+            long tick = now + Math.Max(1, (long)Math.Round(sec / BrickConfig.TickSeconds));
+            // 기절 중에는 쓸기가 무시되니 풀린 뒤로 미룬다
+            return Math.Max(tick, p.StunUntilTick);
         }
 
         /// <summary>쓸 방향. 함정(글자와 색이 다른 벽돌)에서 더 자주 틀린다. 방해 벽돌은 아무 쪽이나.</summary>

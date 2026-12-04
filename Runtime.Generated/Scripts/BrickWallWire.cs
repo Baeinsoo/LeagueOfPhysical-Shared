@@ -33,6 +33,7 @@ namespace LOP.TriGrab
             return msg;
         }
 
+        // 복원한 판은 표시·예측용일 뿐 권위가 아니다(방해 난수는 복원하지 않는다).
         public static BrickMatch FromWire(BrickWallStateToC w)
         {
             var m = new BrickMatch(w.Seed, w.Height);
