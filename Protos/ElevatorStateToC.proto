@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+// 엘리베이터 판의 짐 하나. holder가 빈 값이면 바닥에 있다.
+message ElevatorBoxWire
+{
+	int32 id = 1;
+	float x = 2;
+	float z = 3;
+	int32 weight = 4;
+	int32 floor = 5;
+	string holder = 6;
+}
+
+// 엘리베이터 한 대. last_result: 0 없음 · 1 출발 · 2 정원 초과
+message ElevatorCarWire
+{
+	int32 index = 1;
+	int32 floor = 2;
+	int32 cycle = 3;
+	int32 load = 4;
+	int32 last_result = 5;
+	int64 last_close_tick = 6;
+	int32 last_scored = 7;
+}
+
+// 플레이어 한 명. carried_box_id -1 = 빈손
+message ElevatorPlayerWire
+{
+	string entity_id = 1;
+	int32 seat = 2;
+	int32 score = 3;
+	int32 carried_box_id = 4;
+	int64 freeze_until_tick = 5;
+	int32 delivered = 6;
+	int32 last_gain = 7;
+	int64 last_gain_tick = 8;
+}
+
+// 엘리베이터 판 상태(서버 → 클라). 바뀔 때만 + 판이 도는 동안 0.5초마다 다시. reliable.
+// @auto_generate
+message ElevatorStateToC
+{
+	int32 version = 1;
+	int32 phase = 2;
+	int64 start_tick = 3;
+	int64 end_tick = 4;
+	uint32 seed = 5;
+	int32 capacity = 6;
+	int64 tick = 7;
+	repeated ElevatorCarWire cars = 8;
+	repeated ElevatorBoxWire boxes = 9;
+	repeated ElevatorPlayerWire players = 10;
+}
