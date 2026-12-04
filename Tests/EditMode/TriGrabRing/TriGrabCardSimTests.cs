@@ -47,6 +47,45 @@ namespace LOP.TriGrab.Tests
         }
 
         [Test]
+        public void FiveCardsBurstFromCenter_NoOverlap_NoEscape_1000Ticks()
+        {
+            var rng = new Random(3);
+            int n = TriGrabConfig.CardsOnDisc;
+            var cards = new List<TriGrabCard>();
+            float ringR = (TriGrabConfig.CardBumpRadius * 2f + 0.02f) / (2f * (float)Math.Sin(Math.PI / n));
+            for (int i = 0; i < n; i++)
+            {
+                float a = i * (float)(Math.PI * 2 / n);
+                var pos = new Vector2((float)Math.Cos(a), (float)Math.Sin(a)) * ringR;
+                cards.Add(new TriGrabCard { Id = i, Pos = pos, Vel = TriGrabCardSim.OutwardDirection(pos, rng) * TriGrabConfig.CardBurstSpeed });
+            }
+            float minDist = 2 * TriGrabConfig.CardBumpRadius - 0.01f, worstPair = float.MaxValue, worstR = 0f;
+            for (int t = 0; t < 1000; t++)
+            {
+                TriGrabCardSim.Step(cards, NoMoles, t, TriGrabConfig.TickSeconds, rng);
+                for (int i = 0; i < n; i++)
+                {
+                    worstR = Math.Max(worstR, cards[i].Pos.Length());
+                    for (int j = i + 1; j < n; j++) worstPair = Math.Min(worstPair, Vector2.Distance(cards[i].Pos, cards[j].Pos));
+                }
+            }
+            Assert.GreaterOrEqual(worstPair, minDist);
+            Assert.LessOrEqual(worstR, TriGrabConfig.CardWallRadius + 0.001f);
+        }
+
+        [Test]
+        public void CenterSpot_KeepsClearOfStandingMole()
+        {
+            var mole = new TriGrabMole { Pos = new Vector2(0.2f, 0f), SpawnTick = 0, StandTicks = 1000 };
+            Assert.IsTrue(TriGrabCardSim.TryCenterSpot(new List<TriGrabCard>(), new[] { mole }, 50, new Random(1), out var p));
+            float need = TriGrabConfig.CardBumpRadius + TriGrabConfig.MoleRadius;
+            Assert.GreaterOrEqual(Vector2.Distance(p, mole.Pos), need, "두더지 위에 태어나지 않는다");
+            var rising = new TriGrabMole { Pos = new Vector2(0f, 0f), SpawnTick = 48, StandTicks = 1000 };
+            Assert.IsTrue(TriGrabCardSim.TryCenterSpot(new List<TriGrabCard>(), new[] { rising }, 50, new Random(1), out var q));
+            Assert.GreaterOrEqual(Vector2.Distance(q, rising.Pos), need, "솟는 중인 두더지도 피한다");
+        }
+
+        [Test]
         public void SpeedRelaxesTo1_4()
         {
             var c = new TriGrabCard { Pos = Vector2.Zero, Vel = new Vector2(0.2f, 0f) };
