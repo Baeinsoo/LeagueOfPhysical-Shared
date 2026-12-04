@@ -96,6 +96,12 @@ namespace LOP.TriGrab.Brick
             Version++;
         }
 
+        /// <summary>와이어에서 받은 진행 상태로 덮는다(클라 복원용).</summary>
+        public void Restore(BrickPhase phase, long startTick, long endTick, int version)
+        {
+            Phase = phase; StartTick = startTick; EndTick = endTick; Version = version;
+        }
+
         public void Start(long tick)
         {
             Phase = BrickPhase.Live;
