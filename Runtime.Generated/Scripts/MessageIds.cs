@@ -31,5 +31,6 @@ namespace LOP
         // 26은 옛 TriGrabStateToC(회전판)가 쓰던 번호다. 다른 ID가 밀리지 않게 비워 둔다.
         public const ushort TriGrabRingStateToC            = 27;
         public const ushort TriGrabCardsToC                = 28;
+        public const ushort ElevatorStateToC               = 30;
     }
 }

@@ -9,6 +9,7 @@ namespace LOP
         {
             MessageFactory.RegisterCreator(MessageIds.ArcheryStateToC, () => new ArcheryStateToC());
             MessageFactory.RegisterCreator(MessageIds.DodgeStateToC, () => new DodgeStateToC());
+            MessageFactory.RegisterCreator(MessageIds.ElevatorStateToC, () => new ElevatorStateToC());
             MessageFactory.RegisterCreator(MessageIds.EntityDespawnToC, () => new EntityDespawnToC());
             MessageFactory.RegisterCreator(MessageIds.EntityInputsToC, () => new EntityInputsToC());
             MessageFactory.RegisterCreator(MessageIds.EntitySnapsToC, () => new EntitySnapsToC());
