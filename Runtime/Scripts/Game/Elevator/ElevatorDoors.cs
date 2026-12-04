@@ -18,7 +18,11 @@ namespace LOP.Elevator
             _doors[0] = door0;
             _doors[1] = door1;
             Bound = door0 != null && door1 != null;
-            if (!Bound) return;
+            if (!Bound)
+            {
+                if (door0 != null || door1 != null) Debug.LogWarning("[Elevator] 문 콜라이더가 하나만 묶였다 — 문 없이 돈다");
+                return;
+            }
             door0.enabled = true;
             door1.enabled = true;
         }
@@ -30,7 +34,8 @@ namespace LOP.Elevator
             for (int car = 0; car < _doors.Length; car++)
             {
                 if (_doors[car] == null) continue;
-                _doors[car].enabled = ElevatorCycle.DoorClosed(car, tick, startTick);
+                bool closed = ElevatorCycle.DoorClosed(car, tick, startTick);
+                if (_doors[car].enabled != closed) _doors[car].enabled = closed;
             }
         }
     }

@@ -33,6 +33,10 @@ namespace LOP.Elevator
             return p;
         }
 
+        /// <summary>
+        /// 시작 틱은 세상에 하나여야 한다 — 문(<see cref="ElevatorWorld"/>)은 world.GameplayStartTick으로 열리고 닫히므로
+        /// 서버는 <c>match.Start(world.GameplayStartTick)</c>로 같은 값을 넘긴다(<see cref="ElevatorWorld.CheckStart"/>로 확인).
+        /// </summary>
         public void Start(long startTick)
         {
             if (_state.Phase != ElevatorPhase.Waiting) return;

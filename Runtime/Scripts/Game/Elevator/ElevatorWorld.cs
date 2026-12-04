@@ -27,6 +27,18 @@ namespace LOP
             _bridge = motionBridge;
         }
 
+        /// <summary>
+        /// 판 엔진의 시작 틱이 이 월드의 GameplayStartTick과 같은지 본다. 다르면 문이 엔진의 닫힘 처리와 어긋난다.
+        /// 서버가 시작 직후 한 번 부른다. 맞으면 true.
+        /// </summary>
+        public bool CheckStart(LOP.Elevator.ElevatorMatch match)
+        {
+            bool ok = match.State.StartTick == GameplayStartTick;
+            if (!ok)
+                UnityEngine.Debug.LogError($"[Elevator] 시작 틱 불일치 — 엔진 {match.State.StartTick}, 월드 {GameplayStartTick}");
+            return ok;
+        }
+
         protected override void Mutation(long tick, float deltaTime)
         {
             _doors.Pose(tick, GameplayStartTick);

@@ -83,6 +83,31 @@ namespace LOP.Elevator.Tests
         [Test]
         public void ExistingIds_Unchanged()
         {
+            // 26(비움)·29(미사용)는 없다. 나머지는 번호가 밀리지 않았는지 전부 못 박는다.
+            Assert.AreEqual(1, MessageIds.WorldEventBatchToC);
+            Assert.AreEqual(2, MessageIds.MatchEndedToC);
+            Assert.AreEqual(3, MessageIds.PanchigiStrikeToS);
+            Assert.AreEqual(4, MessageIds.EntityDespawnToC);
+            Assert.AreEqual(5, MessageIds.EntitySnapsToC);
+            Assert.AreEqual(6, MessageIds.EntitySpawnToC);
+            Assert.AreEqual(7, MessageIds.GameInfoToC);
+            Assert.AreEqual(8, MessageIds.GameInfoToS);
+            Assert.AreEqual(9, MessageIds.InputSequenceToC);
+            Assert.AreEqual(10, MessageIds.InputCommandToS);
+            Assert.AreEqual(11, MessageIds.StatAllocationToC);
+            Assert.AreEqual(12, MessageIds.StatAllocationToS);
+            Assert.AreEqual(13, MessageIds.UserEntitySnapToC);
+            Assert.AreEqual(14, MessageIds.InputTimingToC);
+            Assert.AreEqual(15, MessageIds.PanchigiStateToC);
+            Assert.AreEqual(16, MessageIds.MatchStartToC);
+            Assert.AreEqual(17, MessageIds.MatchReadyToS);
+            Assert.AreEqual(18, MessageIds.EntityInputsToC);
+            Assert.AreEqual(19, MessageIds.ArcheryStateToC);
+            Assert.AreEqual(20, MessageIds.DodgeStateToC);
+            Assert.AreEqual(21, MessageIds.PlayerPresenceToC);
+            Assert.AreEqual(22, MessageIds.LeaveMatchToC);
+            Assert.AreEqual(23, MessageIds.LeaveMatchToS);
+            Assert.AreEqual(24, MessageIds.MountedArcheryStateToC);
             Assert.AreEqual(25, MessageIds.KnockbackStateToC);
             Assert.AreEqual(27, MessageIds.TriGrabRingStateToC);
             Assert.AreEqual(28, MessageIds.TriGrabCardsToC);

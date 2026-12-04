@@ -73,9 +73,23 @@ namespace LOP.Tests
         public void World_BeforeStart_DoorsClosed()
         {
             var (world, bridge, door) = Make();
+            door.enabled = false;
             world.GameplayStartTick = long.MaxValue;
             world.Tick(10, 0.02f);
             Assert.That(door.enabled, Is.True);
+        }
+
+        [Test]
+        public void CheckStart_DetectsMismatch()
+        {
+            var (world, _, _) = Make();
+            var m = new ElevatorMatch(1); m.AddPlayer("a");
+            m.Start(0);
+            Assert.IsTrue(world.CheckStart(m));
+            var m2 = new ElevatorMatch(1); m2.AddPlayer("a");
+            m2.Start(5);
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("시작 틱 불일치"));
+            Assert.IsFalse(world.CheckStart(m2));
         }
 
         [Test]

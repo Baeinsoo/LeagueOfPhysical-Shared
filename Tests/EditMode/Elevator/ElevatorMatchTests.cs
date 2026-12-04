@@ -432,6 +432,7 @@ namespace LOP.Elevator.Tests
             for (int i = 0; i < 8; i++) big.AddPlayer("x" + i);
             Assert.Throws<System.InvalidOperationException>(() => big.AddPlayer("x8"));
             Assert.AreEqual(Vector2.Zero, ElevatorRules.ClampMove(new Vector2(float.NaN, 1f), 0));
+            Assert.AreEqual(Vector2.Zero, ElevatorRules.ClampMove(new Vector2(float.PositiveInfinity, 1f), 0));
         }
     }
 }

@@ -13,6 +13,7 @@ namespace LOP.Elevator
     {
         public const string MapSceneName = "FlapWangMap";
         public const string RootName = "ElevatorArena";
+        /// <summary>맵의 바닥 평면 루트 이름. 클라가 겉모습을 입힐 때 쓴다(지금은 클라만 읽는다).</summary>
         public const string MapFloorRootName = "Plane";
         public const float WallHeight = 1.5f, CarWallHeight = 2.4f, WallThickness = 0.5f;
 
