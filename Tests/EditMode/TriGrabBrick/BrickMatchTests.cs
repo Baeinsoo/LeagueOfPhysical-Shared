@@ -286,5 +286,52 @@ namespace LOP.Tests.TriGrabBrick
             Assert.AreEqual(idx, m.Get("p1").Idx);
             Assert.AreNotEqual(BrickSwipeResult.Ignored, m.TrySwipe("p1", m.Get("p1").Current.Answer, 99));
         }
+
+        [Test]
+        public void Junk_SkipsInactiveLeader_GoesToNextBest()
+        {
+            var m = Make(3); m.Start(0);
+            // p1이 1등(남은 수 가장 적음)이지만 나갔다
+            var p1 = m.Get("p1");
+            for (int i = 0; i < 6; i++) p1.Idx++;
+            m.SetActive("p1", false);
+            long t = 1;
+            for (int i = 0; i < BrickConfig.JunkEvery; i++) Hit(m, "p0", ref t);
+            Assert.AreEqual(1, m.Incoming.Count);
+            Assert.AreEqual("p2", m.Incoming[0].To, "나간 1등 대신 다음 사람에게");
+        }
+
+        [Test]
+        public void Junk_ActiveLeader_StillTargeted_PositiveControl()
+        {
+            var m = Make(3); m.Start(0);
+            for (int i = 0; i < 6; i++) m.Get("p1").Idx++;
+            long t = 1;
+            for (int i = 0; i < BrickConfig.JunkEvery; i++) Hit(m, "p0", ref t);
+            Assert.AreEqual("p1", m.Incoming[0].To);
+        }
+
+        [Test]
+        public void Over_WhenEveryActivePlayerDone_EvenIfAbsentOneIsNot()
+        {
+            var m = Make(3, 2); m.Start(0);
+            m.SetActive("p2", false);
+            long t = 1;
+            foreach (var id in new[] { "p0", "p1" })
+                while (!m.Get(id).Done) Hit(m, id, ref t);
+            m.Tick(t);
+            Assert.AreEqual(BrickPhase.Over, m.Phase);
+        }
+
+        [Test]
+        public void NotOver_WhenActivePlayerStillPlaying()
+        {
+            var m = Make(3, 2); m.Start(0);
+            m.SetActive("p2", false);
+            long t = 1;
+            while (!m.Get("p0").Done) Hit(m, "p0", ref t);
+            m.Tick(t);
+            Assert.AreEqual(BrickPhase.Live, m.Phase);
+        }
     }
 }
