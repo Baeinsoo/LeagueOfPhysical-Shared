@@ -34,8 +34,8 @@ namespace LOP.Elevator.Tests
 
         [Test] public void AfterMatchEnd_Closed()
         {
-            // 4200은 차 0의 열림 구간(주기 7 시작)이라 끝 처리가 없으면 Open이 나온다.
-            Assert.AreEqual(ElevatorCarPhase.Open, ElevatorCycle.PhaseAt(0, Start + 4499 - 200, Start));
+            // 3600~3999는 차 0의 마지막 열림(주기 6, 닫힘 4000)이다.
+            Assert.AreEqual(ElevatorCarPhase.Open, ElevatorCycle.PhaseAt(0, Start + 3999, Start));
             Assert.AreEqual(ElevatorCarPhase.Closed, ElevatorCycle.PhaseAt(0, Start + 4500, Start));
             Assert.AreEqual(ElevatorCarPhase.Closed, ElevatorCycle.PhaseAt(1, Start + 4800, Start));
         }
@@ -53,6 +53,20 @@ namespace LOP.Elevator.Tests
             Assert.AreEqual(Start + 300 + 1200 + 400, ElevatorCycle.CloseTick(1, 2, Start));
             Assert.AreEqual(Start + 300 + 1200, ElevatorCycle.OpenTick(1, 2, Start));
             Assert.AreEqual(Start + 400, ElevatorCycle.CloseTick(0, 0, Start));
+        }
+
+        [Test] public void LastCycle_ThatWouldCloseAfterMatchEnd_NeverOpens()
+        {
+            // 차 0 주기 7은 4200에 열려 4600에 닫히지만 판은 4500에 끝난다 — 열지 않는다(타도 출발이 없다).
+            Assert.IsTrue(ElevatorCycle.Opens(0, 6, Start));
+            Assert.IsFalse(ElevatorCycle.Opens(0, 7, Start));
+            Assert.IsTrue(ElevatorCycle.Opens(1, 6, Start));    // 3900 열림, 4300 닫힘
+            Assert.IsFalse(ElevatorCycle.Opens(1, 7, Start));   // 4500 열림
+            Assert.AreEqual(ElevatorCarPhase.Arriving, ElevatorCycle.PhaseAt(0, Start + 4200, Start));
+            Assert.AreEqual(ElevatorCarPhase.Arriving, ElevatorCycle.PhaseAt(0, Start + 4499, Start));
+            Assert.AreEqual(-1, ElevatorCycle.TicksToClose(0, Start + 4250, Start));
+            Assert.IsTrue(ElevatorCycle.DoorClosed(0, Start + 4250, Start));   // 닫힌 문 그대로
+            Assert.AreEqual(ElevatorCarPhase.Open, ElevatorCycle.PhaseAt(1, Start + 4299, Start));  // 2호기는 마지막 기회가 있다
         }
     }
 }

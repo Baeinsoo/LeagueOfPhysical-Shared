@@ -11,6 +11,7 @@ namespace LOP.Elevator
         ElevatorRng _rng;
         int _nextBoxId;
         long _lastTick = long.MinValue;
+        readonly HashSet<string> _inactive = new HashSet<string>();
 
         public ElevatorMatch(uint seed)
         {
@@ -51,8 +52,39 @@ namespace LOP.Elevator
             _state.Version++;
         }
 
+        /// <summary>
+        /// 판 도중 나간 사람은 끈다. 그 사람의 짐은 다음 Tick에 발밑 바닥에 놓이고, 칸의 승객·짐 합에서 빠진다(정원을 차지하지 않는다).
+        /// 몸은 남고 점수도 남는다. 돌아오면 다시 켠다.
+        /// </summary>
+        public void SetActive(string entityId, bool active)
+        {
+            if (active) _inactive.Remove(entityId);
+            else if (_state.Players.ContainsKey(entityId)) _inactive.Add(entityId);
+        }
+
+        void DropInactiveBoxes(Func<string, Vector2> bodyXz)
+        {
+            if (_inactive.Count == 0) return;
+            foreach (var id in _state.PlayerOrder)
+            {
+                if (!_inactive.Contains(id)) continue;
+                var p = _state.Players[id];
+                if (p.CarriedBoxId < 0) continue;
+                var held = _state.Box(p.CarriedBoxId);
+                var pos = bodyXz(id);
+                if (held != null)
+                {
+                    held.Holder = "";
+                    held.Pos = new Vector2(pos.X, Math.Min(pos.Y, ElevatorLayout.DropMaxZ));
+                }
+                p.CarriedBoxId = -1;
+                _state.Version++;
+            }
+        }
+
         public bool TryGrab(string entityId, Vector2 bodyPos, long tick)
         {
+            if (_inactive.Contains(entityId)) return false;
             if (_state.Phase != ElevatorPhase.Live) return false;
             if (!_state.Players.TryGetValue(entityId, out var p)) return false;
             if (!ElevatorRules.CanGrab(p, bodyPos, tick, _state.StartTick)) return false;
@@ -100,6 +132,8 @@ namespace LOP.Elevator
             if (_state.Phase != ElevatorPhase.Live) return;
             if (tick <= _lastTick) return;
 
+            DropInactiveBoxes(bodyXz);
+
             long start = _state.StartTick;
             var ejected = new HashSet<string>();
             long last = Math.Min(tick, _state.EndTick - 1);
@@ -116,6 +150,7 @@ namespace LOP.Elevator
                 {
                     int cycle = ElevatorCycle.CycleAt(c, u, start);
                     if (cycle < 1 || u != ElevatorCycle.OpenTick(c, cycle, start)) continue;
+                    if (!ElevatorCycle.Opens(c, cycle, start)) continue;
                     var car = _state.Cars[c];
                     car.Cycle = cycle;
                     car.Floor = RandomFloorOtherThan(_state.Cars[1 - c].Floor);
@@ -140,7 +175,7 @@ namespace LOP.Elevator
                 foreach (var id in _state.PlayerOrder)
                 {
                     if (ejected.Contains(id)) continue;
-                    if (ElevatorLayout.InCar(c, bodyXz(id))) load += _state.CarriedWeight(id);
+                    if (!_inactive.Contains(id) && ElevatorLayout.InCar(c, bodyXz(id))) load += _state.CarriedWeight(id);
                 }
                 if (load != _state.Cars[c].Load)
                 {
@@ -157,7 +192,7 @@ namespace LOP.Elevator
             int load = 0;
             foreach (var id in _state.PlayerOrder)
             {
-                if (!ElevatorLayout.InCar(c, bodyXz(id))) continue;
+                if (_inactive.Contains(id) || !ElevatorLayout.InCar(c, bodyXz(id))) continue;
                 riders.Add(id);
                 load += _state.CarriedWeight(id);
             }

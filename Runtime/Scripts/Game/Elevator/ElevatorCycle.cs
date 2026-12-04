@@ -12,8 +12,16 @@ namespace LOP.Elevator
             if (tick < startTick || tick >= startTick + ElevatorConfig.MatchTicks) return ElevatorCarPhase.Closed;
             long t = tick - startTick - OffsetTicks(car);
             if (t < 0) return ElevatorCarPhase.Arriving;
+            if (!Opens(car, (int)(t / ElevatorConfig.CycleTicks), startTick)) return ElevatorCarPhase.Arriving;
             return t % ElevatorConfig.CycleTicks < ElevatorConfig.OpenTicks ? ElevatorCarPhase.Open : ElevatorCarPhase.Closed;
         }
+
+        /// <summary>
+        /// 이 주기에 문이 열리나. 닫힘 틱이 판 끝(포함) 이후면 열지 않는다 — 타도 출발이 없는 칸에 짐 든 사람을 태우지 않게.
+        /// 열리지 않는 주기엔 칸이 "곧 도착"으로 남는다.
+        /// </summary>
+        public static bool Opens(int car, int cycle, long startTick)
+            => CloseTick(car, cycle, startTick) < startTick + ElevatorConfig.MatchTicks;
 
         public static int CycleAt(int car, long tick, long startTick)
         {

@@ -17,10 +17,18 @@ namespace LOP.Elevator
         public const string MapFloorRootName = "Plane";
         public const float WallHeight = 1.5f, CarWallHeight = 2.4f, WallThickness = 0.5f;
 
-        /// <summary>맵이 아직이면 false — 다음에 다시 부른다.</summary>
-        public static bool Apply(ElevatorDoors doors)
+        /// <summary>맵 행의 씬 경로("…/FlapWangMap.unity")에서 씬 이름을 뽑는다. 비었으면 기본 상수.</summary>
+        public static string SceneNameFromPath(string scenePath)
         {
-            var map = SceneManager.GetSceneByName(MapSceneName);
+            if (string.IsNullOrWhiteSpace(scenePath)) return MapSceneName;
+            string name = System.IO.Path.GetFileNameWithoutExtension(scenePath);
+            return string.IsNullOrEmpty(name) ? MapSceneName : name;
+        }
+
+        /// <summary>맵이 아직이면 false — 다음에 다시 부른다. 씬 이름은 현재 맵 행에서 뽑아 넘기고, 없으면 기본 상수를 쓴다.</summary>
+        public static bool Apply(ElevatorDoors doors, string mapSceneName = null)
+        {
+            var map = SceneManager.GetSceneByName(string.IsNullOrEmpty(mapSceneName) ? MapSceneName : mapSceneName);
             if (!map.IsValid() || !map.isLoaded) return false;
             var root = Fit(map.GetRootGameObjects(), doors);
             if (root != null && root.scene != map) SceneManager.MoveGameObjectToScene(root, map);

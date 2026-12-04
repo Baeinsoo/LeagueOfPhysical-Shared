@@ -434,5 +434,64 @@ namespace LOP.Elevator.Tests
             Assert.AreEqual(Vector2.Zero, ElevatorRules.ClampMove(new Vector2(float.NaN, 1f), 0));
             Assert.AreEqual(Vector2.Zero, ElevatorRules.ClampMove(new Vector2(float.PositiveInfinity, 1f), 0));
         }
+
+        [Test] public void LastCycle_AfterLastRealClose_CarDoesNotReopen()
+        {
+            var m = Make(1, 2);
+            for (long t = Start; t <= Start + 4499; t++) Tick(m, t);
+            Assert.AreEqual(6, m.State.Cars[0].Cycle);   // 4200의 주기 7은 열리지 않는다
+            Assert.AreEqual(6, m.State.Cars[1].Cycle);
+        }
+
+        [Test] public void Inactive_DropsBoxAtFeet_Once_AndCannotGrab()
+        {
+            var m = Make(1, 2);
+            Carry(m, "p0", 900, 3, m.State.Cars[0].Floor);
+            _pos["p0"] = new Vector2(2f, 3.9f);          // z가 놓기 한도(3.6)를 넘는 자리 — 한도로 자른다
+            m.SetActive("p0", false);
+            int v = m.State.Version;
+            Tick(m, Start + 20);
+            Assert.AreEqual(-1, m.State.Players["p0"].CarriedBoxId);
+            var box = m.State.Box(900);
+            Assert.IsFalse(box.Held);
+            Assert.AreEqual(2f, box.Pos.X, 1e-4f);
+            Assert.AreEqual(ElevatorLayout.DropMaxZ, box.Pos.Y, 1e-4f);
+            Assert.Greater(m.State.Version, v);
+            Assert.IsFalse(m.TryGrab("p0", box.Pos, Start + 21));
+            m.SetActive("p0", true);
+            Assert.IsTrue(m.TryGrab("p0", box.Pos, Start + 22));   // 양성 대조: 돌아오면 다시 든다
+        }
+
+        [Test] public void Inactive_InCar_NotRider_NotLoad_NotEjected()
+        {
+            var m = Make(1, 3);   // 정원 7
+            int floor = m.State.Cars[0].Floor;
+            Carry(m, "p0", 900, 4, floor);
+            Carry(m, "p1", 901, 4, floor);
+            _pos["p2"] = InCar0;
+            m.SetActive("p1", false);
+            Tick(m, Start + 20);
+            Assert.AreEqual(-1, m.State.Players["p1"].CarriedBoxId);   // 나간 사람 짐은 바닥으로
+            Assert.AreEqual(4, m.State.Cars[0].Load);                  // p0만
+            Tick(m, Close0);
+            Assert.AreEqual(ElevatorCloseResult.Departed, m.State.Cars[0].LastResult);
+            Assert.AreEqual(0, _ej.Count);
+            Assert.AreEqual(4, m.State.Players["p0"].Score + m.State.Players["p1"].Score + m.State.Players["p2"].Score);
+            Assert.AreEqual(0, m.State.Players["p1"].Score);
+        }
+
+        [Test] public void Inactive_InOverloadedCar_NotEjected_ActiveRidersAre()
+        {
+            var m = Make(1, 3);   // 정원 7
+            int floor = m.State.Cars[0].Floor;
+            Carry(m, "p0", 900, 4, floor);
+            Carry(m, "p1", 901, 4, floor);
+            _pos["p2"] = InCar0;   // 나간 빈손 — 초과 때 같이 튕겨 나가면 안 된다
+            m.SetActive("p2", false);
+            Tick(m, Close0);
+            Assert.AreEqual(ElevatorCloseResult.Overload, m.State.Cars[0].LastResult);
+            CollectionAssert.AreEquivalent(new[] { "p0", "p1" }, _ej.Select(e => e.EntityId).ToArray());
+            Assert.AreEqual(0, m.State.Players["p2"].FreezeUntilTick);
+        }
     }
 }
