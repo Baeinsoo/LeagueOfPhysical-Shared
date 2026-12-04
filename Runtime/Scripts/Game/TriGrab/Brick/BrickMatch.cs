@@ -112,6 +112,7 @@ namespace LOP.TriGrab.Brick
         public BrickSwipeResult TrySwipe(string entityId, int dir, long tick)
         {
             if (Phase != BrickPhase.Live) return BrickSwipeResult.Ignored;
+            if (EndTick >= 0 && tick >= EndTick) return BrickSwipeResult.Ignored;
             var p = Get(entityId);
             if (p == null) return BrickSwipeResult.Ignored;
 

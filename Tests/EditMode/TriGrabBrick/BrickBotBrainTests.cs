@@ -65,6 +65,15 @@ namespace LOP.Tests.TriGrabBrick
         }
 
         [Test]
+        public void NextSwipeTick_NeverBeforeStunEnds()
+        {
+            var p = NewPlayer();
+            p.StunUntilTick = 500;
+            var brain = new BrickBotBrain(2);
+            for (int i = 0; i < 50; i++) Assert.GreaterOrEqual(brain.NextSwipeTick(p, 100, false), 500);
+        }
+
+        [Test]
         public void TrapWrongRate_HigherThanCongruent()
         {
             var brain = new BrickBotBrain(9);
