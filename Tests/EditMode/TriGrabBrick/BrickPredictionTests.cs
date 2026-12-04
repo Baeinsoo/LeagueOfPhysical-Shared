@@ -83,5 +83,59 @@ namespace LOP.Tests.TriGrabBrick
             Assert.AreEqual(1, mine.Idx);
             Assert.AreEqual(1, mine.Hits);
         }
+
+        [Test]
+        public void Reconcile_IncomingJunkToMe_LandsInServerOrder()
+        {
+            var (m, server, mine) = Make();
+            m.Incoming.Add(new BrickIncoming { From = "other", To = "me", Emoji = 1, LandTick = 100 });
+            int a0 = server.Queue[0].Answer, a1 = server.Queue[1].Answer;
+            var swipes = new List<(long tick, int dir)> { (98, a0), (101, a1) };
+            var pending = BrickPrediction.Reconcile(mine, server, 50, swipes, m.Incoming);
+            Assert.AreEqual(0, pending.Count, "착지 뒤 쓸기가 있어 모두 쓰였다");
+
+            // 실제 서버: 98 쓸기 -> 100 착지 -> 101 쓸기
+            m.TrySwipe("me", a0, 98);
+            m.Tick(100);
+            m.TrySwipe("me", a1, 101);
+            Assert.AreEqual(server.Idx, mine.Idx);
+            Assert.AreEqual(server.Queue.Count, mine.Queue.Count);
+            for (int i = 0; i < server.Queue.Count; i++)
+                Assert.AreEqual(server.Queue[i].Junk, mine.Queue[i].Junk, "방해 벽돌 자리 " + i);
+        }
+
+        [Test]
+        public void Reconcile_IncomingJunk_NotYetLandedBeforeLastSwipe_StaysPending()
+        {
+            var (m, server, mine) = Make();
+            m.Incoming.Add(new BrickIncoming { From = "other", To = "me", Emoji = 1, LandTick = 100 });
+            m.Incoming.Add(new BrickIncoming { From = "other", To = "other", Emoji = 1, LandTick = 60 });
+            var swipes = new List<(long tick, int dir)> { (80, server.Queue[0].Answer) };
+            var pending = BrickPrediction.Reconcile(mine, server, 50, swipes, m.Incoming);
+            Assert.AreEqual(1, pending.Count, "남의 방해는 거르고, 내 방해는 아직 착지 전");
+            Assert.AreEqual(100, pending[0].LandTick);
+            Assert.AreEqual(1, mine.Idx);
+            Assert.IsFalse(mine.Queue[2].Junk);
+        }
+
+        [Test]
+        public void Reconcile_Over_DropsSwipes_AndDoesNotReplay()
+        {
+            var (m, server, mine) = Make();
+            var swipes = new List<(long tick, int dir)> { (30, server.Queue[0].Answer) };
+            BrickPrediction.Reconcile(mine, server, 20, swipes, null, over: true);
+            Assert.AreEqual(0, swipes.Count);
+            Assert.AreEqual(0, mine.Idx);
+        }
+
+        [Test]
+        public void Reconcile_SwipeAtOrAfterEndTick_NotReplayed()
+        {
+            var (m, server, mine) = Make();
+            var swipes = new List<(long tick, int dir)> { (30, server.Queue[0].Answer), (60, 0) };
+            BrickPrediction.Reconcile(mine, server, 20, swipes, null, false, 50);
+            Assert.AreEqual(1, swipes.Count);
+            Assert.AreEqual(1, mine.Idx);
+        }
     }
 }

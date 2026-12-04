@@ -17,6 +17,8 @@ namespace LOP.TriGrab.Brick
         public long DoneTick = -1;
         public int LastDir = -1;
         public bool LastOk;
+        /// <summary>자리를 지키는 중인가. 나간 사람은 방해 벽돌 대상과 "모두 완주" 판정에서 빠진다.</summary>
+        public bool Active = true;
         public long LastTick = -1;
 
         public int Remaining => Queue.Count - Idx;
@@ -34,6 +36,7 @@ namespace LOP.TriGrab.Brick
             StunUntilTick = o.StunUntilTick;
             Streak = o.Streak; Hits = o.Hits; Miss = o.Miss; Sent = o.Sent;
             DoneTick = o.DoneTick;
+            Active = o.Active;
             LastDir = o.LastDir; LastOk = o.LastOk; LastTick = o.LastTick;
         }
     }
@@ -76,6 +79,12 @@ namespace LOP.TriGrab.Brick
             _players.Add(p);
             Version++;
             return p;
+        }
+
+        public void SetActive(string entityId, bool active)
+        {
+            var p = Get(entityId);
+            if (p != null) p.Active = active;
         }
 
         public BrickPlayer Get(string entityId)
@@ -143,8 +152,14 @@ namespace LOP.TriGrab.Brick
                 Version++;
             }
 
-            bool allDone = _players.Count > 0;
-            foreach (var p in _players) if (!p.Done) { allDone = false; break; }
+            bool anyActive = false, allDone = true;
+            foreach (var p in _players)
+            {
+                if (!p.Active) continue;
+                anyActive = true;
+                if (!p.Done) { allDone = false; break; }
+            }
+            allDone = allDone && anyActive;
             if (allDone
                 || (EndTick >= 0 && tick >= EndTick)
                 || (StartTick >= 0 && tick - StartTick >= BrickConfig.MatchCapTicks))
@@ -209,7 +224,7 @@ namespace LOP.TriGrab.Brick
             BrickPlayer target = null;
             foreach (var p in _players)
             {
-                if (p == from || p.Done) continue;
+                if (p == from || p.Done || !p.Active) continue;
                 if (target == null || p.Remaining < target.Remaining
                     || (p.Remaining == target.Remaining && p.Seat < target.Seat)) target = p;
             }
