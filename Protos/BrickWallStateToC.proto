@@ -24,6 +24,8 @@ message BrickPlayerWire
 	bool last_ok = 11;
 	int64 last_tick = 12;
 	repeated BrickJunkWire junks = 13;
+	// 서버가 이 선수의 입력을 어느 틱 것까지 봤나(받았든 늦어서 버렸든). 클라는 이 틱 뒤의 내 쓸기만 다시 얹는다.
+	int64 input_tick = 14;
 }
 
 // 날아가는 중인 방해

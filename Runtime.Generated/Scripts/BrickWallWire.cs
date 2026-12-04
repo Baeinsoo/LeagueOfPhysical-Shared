@@ -20,6 +20,7 @@ namespace LOP.TriGrab
                     EntityId = p.EntityId, Seat = p.Seat, Idx = p.Idx,
                     StunUntilTick = p.StunUntilTick, Streak = p.Streak, Hits = p.Hits, Miss = p.Miss, Sent = p.Sent,
                     DoneTick = p.DoneTick, LastDir = p.LastDir, LastOk = p.LastOk, LastTick = p.LastTick,
+                    InputTick = p.InputTick,
                 };
                 for (int i = 0; i < p.Queue.Count; i++)
                 {
@@ -54,6 +55,7 @@ namespace LOP.TriGrab
                 p.Streak = pw.Streak; p.Hits = pw.Hits; p.Miss = pw.Miss; p.Sent = pw.Sent;
                 p.DoneTick = pw.DoneTick;
                 p.LastDir = pw.LastDir; p.LastOk = pw.LastOk; p.LastTick = pw.LastTick;
+                p.InputTick = pw.InputTick;
             }
             foreach (var iw in w.Incoming)
                 m.Incoming.Add(new BrickIncoming { From = iw.From, To = iw.To, Emoji = iw.Emoji, LandTick = iw.LandTick });

@@ -9,14 +9,17 @@ namespace LOP.TriGrab.Brick
         /// 서버 순서는 한 틱 안에서 "쓸기 먼저, 착지는 그 틱의 Tick에서"다. 그래서 틱 t의 쓸기 앞에는 착지 틱이 t보다
         /// 작은 방해만 끼운다. 쓸기에 쓰이지 않고 남은 방해(아직 착지 전이거나 뒤따르는 쓸기가 없는 것)를 돌려준다.
         /// 서버 단계가 Over거나 끝 틱 이후인 쓸기는 다시 얹지 않고 버린다.
+        /// 어느 쓸기를 서버가 이미 반영했는지는 상태의 틱이 아니라 서버가 본 내 입력 틱(<see cref="BrickPlayer.InputTick"/>)으로
+        /// 가른다 — 입력이 늦게 닿으면 서버는 그 틱을 지난 뒤에 받아 처리하므로, 그 사이 상태의 틱은 쓸기 틱보다 크다.
         /// </summary>
         public static List<BrickIncoming> Reconcile(BrickPlayer mine, BrickPlayer server, long serverTick,
             List<(long tick, int dir)> localSwipes, IReadOnlyList<BrickIncoming> incoming = null,
             bool over = false, long endTick = -1)
         {
             mine.CopyFrom(server);
+            long seen = server.InputTick >= 0 ? server.InputTick : serverTick;
             for (int i = localSwipes.Count - 1; i >= 0; i--)
-                if (localSwipes[i].tick <= serverTick || over || (endTick >= 0 && localSwipes[i].tick >= endTick))
+                if (localSwipes[i].tick <= seen || over || (endTick >= 0 && localSwipes[i].tick >= endTick))
                     localSwipes.RemoveAt(i);
 
             var pending = new List<BrickIncoming>();

@@ -20,6 +20,8 @@ namespace LOP.TriGrab.Brick
         /// <summary>자리를 지키는 중인가. 나간 사람은 방해 벽돌 대상과 "모두 완주" 판정에서 빠진다.</summary>
         public bool Active = true;
         public long LastTick = -1;
+        /// <summary>서버가 이 선수의 입력을 어느 틱 것까지 봤나(받았든 늦어서 버렸든). 클라 보정이 이 틱 이하의 내 쓸기는 다시 얹지 않는다.</summary>
+        public long InputTick = -1;
 
         public int Remaining => Queue.Count - Idx;
         public BrickCell Current => Idx < Queue.Count ? Queue[Idx] : null;
@@ -38,6 +40,7 @@ namespace LOP.TriGrab.Brick
             DoneTick = o.DoneTick;
             Active = o.Active;
             LastDir = o.LastDir; LastOk = o.LastOk; LastTick = o.LastTick;
+            InputTick = o.InputTick;
         }
     }
 

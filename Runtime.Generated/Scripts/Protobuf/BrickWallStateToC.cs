@@ -23,25 +23,25 @@ public static partial class BrickWallStateToCReflection {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
           "ChdCcmlja1dhbGxTdGF0ZVRvQy5wcm90byI2Cg1Ccmlja0p1bmtXaXJlEgoK",
-          "AmF0GAEgASgFEg0KBWVtb2ppGAIgASgFEgoKAmhwGAMgASgFIvoBCg9Ccmlj",
+          "AmF0GAEgASgFEg0KBWVtb2ppGAIgASgFEgoKAmhwGAMgASgFIo4CCg9Ccmlj",
           "a1BsYXllcldpcmUSEQoJZW50aXR5X2lkGAEgASgJEgwKBHNlYXQYAiABKAUS",
           "CwoDaWR4GAMgASgFEhcKD3N0dW5fdW50aWxfdGljaxgEIAEoAxIOCgZzdHJl",
           "YWsYBSABKAUSDAoEaGl0cxgGIAEoBRIMCgRtaXNzGAcgASgFEgwKBHNlbnQY",
           "CCABKAUSEQoJZG9uZV90aWNrGAkgASgDEhAKCGxhc3RfZGlyGAogASgFEg8K",
           "B2xhc3Rfb2sYCyABKAgSEQoJbGFzdF90aWNrGAwgASgDEh0KBWp1bmtzGA0g",
-          "AygLMg4uQnJpY2tKdW5rV2lyZSJPChFCcmlja0luY29taW5nV2lyZRIMCgRm",
-          "cm9tGAEgASgJEgoKAnRvGAIgASgJEg0KBWVtb2ppGAMgASgFEhEKCWxhbmRf",
-          "dGljaxgEIAEoAyLOAQoRQnJpY2tXYWxsU3RhdGVUb0MSDwoHdmVyc2lvbhgB",
-          "IAEoBRINCgVwaGFzZRgCIAEoBRISCgpzdGFydF90aWNrGAMgASgDEhAKCGVu",
-          "ZF90aWNrGAQgASgDEgwKBHNlZWQYBSABKA0SDgoGaGVpZ2h0GAYgASgFEgwK",
-          "BHRpY2sYByABKAMSIQoHcGxheWVycxgIIAMoCzIQLkJyaWNrUGxheWVyV2ly",
-          "ZRIkCghpbmNvbWluZxgJIAMoCzISLkJyaWNrSW5jb21pbmdXaXJlYgZwcm90",
-          "bzM="));
+          "AygLMg4uQnJpY2tKdW5rV2lyZRISCgppbnB1dF90aWNrGA4gASgDIk8KEUJy",
+          "aWNrSW5jb21pbmdXaXJlEgwKBGZyb20YASABKAkSCgoCdG8YAiABKAkSDQoF",
+          "ZW1vamkYAyABKAUSEQoJbGFuZF90aWNrGAQgASgDIs4BChFCcmlja1dhbGxT",
+          "dGF0ZVRvQxIPCgd2ZXJzaW9uGAEgASgFEg0KBXBoYXNlGAIgASgFEhIKCnN0",
+          "YXJ0X3RpY2sYAyABKAMSEAoIZW5kX3RpY2sYBCABKAMSDAoEc2VlZBgFIAEo",
+          "DRIOCgZoZWlnaHQYBiABKAUSDAoEdGljaxgHIAEoAxIhCgdwbGF5ZXJzGAgg",
+          "AygLMhAuQnJpY2tQbGF5ZXJXaXJlEiQKCGluY29taW5nGAkgAygLMhIuQnJp",
+          "Y2tJbmNvbWluZ1dpcmViBnByb3RvMw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
           new pbr::GeneratedClrTypeInfo(typeof(global::BrickJunkWire), global::BrickJunkWire.Parser, new[]{ "At", "Emoji", "Hp" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::BrickPlayerWire), global::BrickPlayerWire.Parser, new[]{ "EntityId", "Seat", "Idx", "StunUntilTick", "Streak", "Hits", "Miss", "Sent", "DoneTick", "LastDir", "LastOk", "LastTick", "Junks" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::BrickPlayerWire), global::BrickPlayerWire.Parser, new[]{ "EntityId", "Seat", "Idx", "StunUntilTick", "Streak", "Hits", "Miss", "Sent", "DoneTick", "LastDir", "LastOk", "LastTick", "Junks", "InputTick" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::BrickIncomingWire), global::BrickIncomingWire.Parser, new[]{ "From", "To", "Emoji", "LandTick" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::BrickWallStateToC), global::BrickWallStateToC.Parser, new[]{ "Version", "Phase", "StartTick", "EndTick", "Seed", "Height", "Tick", "Players", "Incoming" }, null, null, null, null)
         }));
@@ -373,6 +373,7 @@ public sealed partial class BrickPlayerWire : pb::IMessage<BrickPlayerWire>
     lastOk_ = other.lastOk_;
     lastTick_ = other.lastTick_;
     junks_ = other.junks_.Clone();
+    inputTick_ = other.inputTick_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -540,6 +541,21 @@ public sealed partial class BrickPlayerWire : pb::IMessage<BrickPlayerWire>
     get { return junks_; }
   }
 
+  /// <summary>Field number for the "input_tick" field.</summary>
+  public const int InputTickFieldNumber = 14;
+  private long inputTick_;
+  /// <summary>
+  /// 서버가 이 선수의 입력을 어느 틱 것까지 봤나(받았든 늦어서 버렸든). 클라는 이 틱 뒤의 내 쓸기만 다시 얹는다.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public long InputTick {
+    get { return inputTick_; }
+    set {
+      inputTick_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -568,6 +584,7 @@ public sealed partial class BrickPlayerWire : pb::IMessage<BrickPlayerWire>
     if (LastOk != other.LastOk) return false;
     if (LastTick != other.LastTick) return false;
     if(!junks_.Equals(other.junks_)) return false;
+    if (InputTick != other.InputTick) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -588,6 +605,7 @@ public sealed partial class BrickPlayerWire : pb::IMessage<BrickPlayerWire>
     if (LastOk != false) hash ^= LastOk.GetHashCode();
     if (LastTick != 0L) hash ^= LastTick.GetHashCode();
     hash ^= junks_.GetHashCode();
+    if (InputTick != 0L) hash ^= InputTick.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -655,6 +673,10 @@ public sealed partial class BrickPlayerWire : pb::IMessage<BrickPlayerWire>
       output.WriteInt64(LastTick);
     }
     junks_.WriteTo(output, _repeated_junks_codec);
+    if (InputTick != 0L) {
+      output.WriteRawTag(112);
+      output.WriteInt64(InputTick);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -714,6 +736,10 @@ public sealed partial class BrickPlayerWire : pb::IMessage<BrickPlayerWire>
       output.WriteInt64(LastTick);
     }
     junks_.WriteTo(ref output, _repeated_junks_codec);
+    if (InputTick != 0L) {
+      output.WriteRawTag(112);
+      output.WriteInt64(InputTick);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -761,6 +787,9 @@ public sealed partial class BrickPlayerWire : pb::IMessage<BrickPlayerWire>
       size += 1 + pb::CodedOutputStream.ComputeInt64Size(LastTick);
     }
     size += junks_.CalculateSize(_repeated_junks_codec);
+    if (InputTick != 0L) {
+      size += 1 + pb::CodedOutputStream.ComputeInt64Size(InputTick);
+    }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
     }
@@ -810,6 +839,9 @@ public sealed partial class BrickPlayerWire : pb::IMessage<BrickPlayerWire>
       LastTick = other.LastTick;
     }
     junks_.Add(other.junks_);
+    if (other.InputTick != 0L) {
+      InputTick = other.InputTick;
+    }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
 
@@ -881,6 +913,10 @@ public sealed partial class BrickPlayerWire : pb::IMessage<BrickPlayerWire>
           junks_.AddEntriesFrom(input, _repeated_junks_codec);
           break;
         }
+        case 112: {
+          InputTick = input.ReadInt64();
+          break;
+        }
       }
     }
   #endif
@@ -950,6 +986,10 @@ public sealed partial class BrickPlayerWire : pb::IMessage<BrickPlayerWire>
         }
         case 106: {
           junks_.AddEntriesFrom(ref input, _repeated_junks_codec);
+          break;
+        }
+        case 112: {
+          InputTick = input.ReadInt64();
           break;
         }
       }
