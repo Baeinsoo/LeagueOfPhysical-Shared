@@ -294,5 +294,144 @@ namespace LOP.Elevator.Tests
             var r = m.Placements();
             Assert.AreEqual(new[] { ("p0", 1), ("p2", 1), ("p1", 3) }, r.ToArray());
         }
+        [Test] public void Tick_SameTickTwice_ChangesNothing()
+        {
+            var m = Make(1, 3);
+            m.State.Capacity = 4;
+            Carry(m, "p0", 900, 3, 2); Carry(m, "p1", 901, 3, 2);
+            Tick(m, Close0 - 1);
+            Tick(m, Close0);
+            Assert.AreEqual(2, _ej.Count);
+            int v = m.State.Version; long freeze = m.State.Players["p0"].FreezeUntilTick;
+            _pos["p0"] = InCar0; _pos["p1"] = InCar0;
+            Tick(m, Close0);
+            Tick(m, Close0 - 5);
+            Assert.AreEqual(0, _ej.Count);
+            Assert.AreEqual(v, m.State.Version);
+            Assert.AreEqual(freeze, m.State.Players["p0"].FreezeUntilTick);
+        }
+
+        [Test] public void Tick_SkippedCloseTick_StillClosesOnce()
+        {
+            var m = Make(1, 2);
+            Carry(m, "p0", 900, 4, m.State.Cars[0].Floor);
+            Tick(m, Close0 - 1);
+            Tick(m, Close0 + 2);
+            Assert.AreEqual(ElevatorCloseResult.Departed, m.State.Cars[0].LastResult);
+            Assert.AreEqual(4, m.State.Players["p0"].Score);
+            Assert.AreEqual(Close0, m.State.Cars[0].LastCloseTick);
+            Tick(m, Close0 + 3);
+            Assert.AreEqual(4, m.State.Players["p0"].Score);
+        }
+
+        [Test] public void Grab_Tie_LowerId_AndExactRadiusInclusive()
+        {
+            var m = Make(1, 2);
+            m.State.Boxes.Clear();
+            PutBox(m, 52, new Vector2(1f, 0f), 2, 2);
+            PutBox(m, 51, new Vector2(-1f, 0f), 2, 2);
+            Assert.IsTrue(m.TryGrab("p0", Hall, Start + 10));
+            Assert.AreEqual(51, m.State.Players["p0"].CarriedBoxId);
+
+            var m2 = Make(1, 2);
+            m2.State.Boxes.Clear();
+            PutBox(m2, 60, new Vector2(1.001f, 0f), 2, 2);
+            Assert.IsFalse(m2.TryGrab("p0", Hall, Start + 10));
+        }
+
+        [Test] public void Car1_CloseAndReopen()
+        {
+            var m = Make(3, 2);
+            var inCar1 = new Vector2(5f, 5.5f);
+            m.State.Boxes.Clear();
+            PutBox(m, 900, Hall, 3, m.State.Cars[1].Floor);
+            Assert.IsTrue(m.TryGrab("p0", Hall, Start + 10));
+            _pos["p0"] = inCar1;
+            long close1 = Start + 700, open1 = Start + 900;
+            Tick(m, close1);
+            Assert.AreEqual(ElevatorCloseResult.Departed, m.State.Cars[1].LastResult);
+            Assert.AreEqual(3, m.State.Players["p0"].Score);
+            Assert.AreEqual(close1, m.State.Cars[1].LastCloseTick);
+            Tick(m, open1);
+            Assert.AreEqual(1, m.State.Cars[1].Cycle);
+            Assert.AreEqual(ElevatorCloseResult.None, m.State.Cars[1].LastResult);
+            Assert.AreNotEqual(m.State.Cars[0].Floor, m.State.Cars[1].Floor);
+        }
+
+        [Test] public void Overload_EjectedRiders_NotCountedInLoad()
+        {
+            var m = Make(1, 3);
+            m.State.Capacity = 4;
+            Carry(m, "p0", 900, 3, 2); Carry(m, "p1", 901, 3, 2);
+            Tick(m, Close0 - 1);
+            Assert.AreEqual(6, m.State.Cars[0].Load);
+            Tick(m, Close0);
+            Assert.AreEqual(2, _ej.Count);
+            Assert.AreEqual(0, m.State.Cars[0].Load);
+        }
+
+        [Test] public void SameSeed_SameFloorsAndBoxes_OverThreeCycles()
+        {
+            var a = Make(11, 3); var b = Make(11, 3);
+            var floorsA = new List<int>();
+            for (long t = Start; t <= Start + 1900; t++)
+            {
+                Tick(a, t); Tick(b, t);
+                if ((t - Start) % 100 == 0) { floorsA.Add(a.State.Cars[0].Floor * 10 + a.State.Cars[1].Floor); }
+                Assert.AreEqual(a.State.Cars[0].Floor, b.State.Cars[0].Floor);
+                Assert.AreEqual(a.State.Cars[1].Floor, b.State.Cars[1].Floor);
+            }
+            Assert.AreEqual(a.State.Boxes.Select(x => (x.Id, x.Pos, x.Floor, x.Weight)).ToArray(),
+                            b.State.Boxes.Select(x => (x.Id, x.Pos, x.Floor, x.Weight)).ToArray());
+            Assert.AreEqual(3, a.State.Cars[0].Cycle);
+            Assert.Greater(floorsA.Distinct().Count(), 1);
+        }
+
+        [Test] public void Rng_KnownVector_Mulberry32()
+        {
+            var r = new ElevatorRng(0);
+            Assert.AreEqual(1144304738u, r.NextU());
+            Assert.AreEqual(1416247u, r.NextU());
+            Assert.AreEqual(958946056u, r.NextU());
+            var r2 = new ElevatorRng(12345);
+            Assert.AreEqual(4207900869u, r2.NextU());
+        }
+
+        [Test] public void Over_BumpsVersionOnce()
+        {
+            var m = Make(1, 2);
+            Tick(m, Start + 4499);
+            int v = m.State.Version;
+            Tick(m, Start + 4500);
+            Assert.AreEqual(v + 1, m.State.Version);
+            Tick(m, Start + 4500);
+            Tick(m, Start + 4501);
+            Assert.AreEqual(v + 1, m.State.Version);
+        }
+
+        [Test] public void Reopen_ReRollsFloor_ForSomeSeed()
+        {
+            bool changed = false;
+            for (uint seed = 1; seed <= 20; seed++)
+            {
+                var m = Make(seed, 2);
+                int before = m.State.Cars[0].Floor;
+                Tick(m, Start + 600);
+                Assert.AreNotEqual(m.State.Cars[1].Floor, m.State.Cars[0].Floor);
+                if (m.State.Cars[0].Floor != before) changed = true;
+            }
+            Assert.IsTrue(changed);
+        }
+
+        [Test] public void Start_OnlyFromWaiting_AddPlayerCapped_ClampNaN()
+        {
+            var m = Make(1, 2);
+            m.Start(5000);
+            Assert.AreEqual(Start, m.State.StartTick);
+            var big = new ElevatorMatch(1);
+            for (int i = 0; i < 8; i++) big.AddPlayer("x" + i);
+            Assert.Throws<System.InvalidOperationException>(() => big.AddPlayer("x8"));
+            Assert.AreEqual(Vector2.Zero, ElevatorRules.ClampMove(new Vector2(float.NaN, 1f), 0));
+        }
     }
 }

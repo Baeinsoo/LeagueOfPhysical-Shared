@@ -10,6 +10,7 @@ namespace LOP.Elevator
         readonly ElevatorMatchState _state = new ElevatorMatchState();
         ElevatorRng _rng;
         int _nextBoxId;
+        long _lastTick = long.MinValue;
 
         public ElevatorMatch(uint seed)
         {
@@ -19,9 +20,13 @@ namespace LOP.Elevator
 
         public ElevatorMatchState State => _state;
 
+        public const int MaxPlayers = 8;
+
+        /// <summary>8명을 넘기면 InvalidOperationException.</summary>
         public ElevatorPlayer AddPlayer(string entityId)
         {
             if (_state.Players.TryGetValue(entityId, out var existing)) return existing;
+            if (_state.PlayerOrder.Count >= MaxPlayers) throw new InvalidOperationException("플레이어는 최대 " + MaxPlayers + "명이다.");
             var p = new ElevatorPlayer { EntityId = entityId, Seat = _state.PlayerOrder.Count };
             _state.Players[entityId] = p;
             _state.PlayerOrder.Add(entityId);
@@ -30,6 +35,8 @@ namespace LOP.Elevator
 
         public void Start(long startTick)
         {
+            if (_state.Phase != ElevatorPhase.Waiting) return;
+            _lastTick = startTick - 1;
             _state.StartTick = startTick;
             _state.EndTick = startTick + ElevatorConfig.MatchTicks;
             _state.Capacity = ElevatorConfig.CapacityFor(_state.PlayerOrder.Count);
@@ -60,12 +67,14 @@ namespace LOP.Elevator
             }
 
             ElevatorBox best = null;
-            float bestSq = ElevatorConfig.PickupRadius * ElevatorConfig.PickupRadius;
+            float bestSq = 0f;
+            float radiusSq = ElevatorConfig.PickupRadius * ElevatorConfig.PickupRadius;
             foreach (var b in _state.Boxes)
             {
                 if (b.Held) continue;
                 float sq = Vector2.DistanceSquared(b.Pos, bodyPos);
-                if (sq <= bestSq && (best == null || sq < bestSq))
+                if (sq > radiusSq) continue;
+                if (best == null || sq < bestSq || (sq == bestSq && b.Id < best.Id))
                 {
                     best = b;
                     bestSq = sq;
@@ -78,37 +87,47 @@ namespace LOP.Elevator
             return true;
         }
 
+        /// <summary>
+        /// 매 틱 한 번 부른다. 같은 틱·지난 틱은 무시하고, 틱이 건너뛰어졌으면 놓친 닫힘·열림을 순서대로 처리한다.
+        /// bodyXz는 PlayerOrder의 모든 플레이어에 대해 자리를 돌려줘야 한다.
+        /// </summary>
         public void Tick(long tick, Func<string, Vector2> bodyXz, List<ElevatorEjection> ejections)
         {
             if (_state.Phase != ElevatorPhase.Live) return;
+            if (tick <= _lastTick) return;
+
+            long start = _state.StartTick;
+            var ejected = new HashSet<string>();
+            long last = Math.Min(tick, _state.EndTick - 1);
+            for (long u = _lastTick + 1; u <= last; u++)
+            {
+                for (int c = 0; c < ElevatorConfig.Cars; c++)
+                {
+                    int cycle = ElevatorCycle.CycleAt(c, u, start);
+                    if (cycle < 0 || u != ElevatorCycle.CloseTick(c, cycle, start)) continue;
+                    CloseCar(c, u, bodyXz, ejections, ejected);
+                }
+
+                for (int c = 0; c < ElevatorConfig.Cars; c++)
+                {
+                    int cycle = ElevatorCycle.CycleAt(c, u, start);
+                    if (cycle < 1 || u != ElevatorCycle.OpenTick(c, cycle, start)) continue;
+                    var car = _state.Cars[c];
+                    car.Cycle = cycle;
+                    car.Floor = RandomFloorOtherThan(_state.Cars[1 - c].Floor);
+                    car.LastResult = ElevatorCloseResult.None;
+                    car.LastScored = 0;
+                    TopUpBoxes();
+                    _state.Version++;
+                }
+            }
+            _lastTick = tick;
+
             if (tick >= _state.EndTick)
             {
                 _state.Phase = ElevatorPhase.Over;
                 _state.Version++;
                 return;
-            }
-
-            long start = _state.StartTick;
-            var ejected = new HashSet<string>();
-
-            for (int c = 0; c < ElevatorConfig.Cars; c++)
-            {
-                int cycle = ElevatorCycle.CycleAt(c, tick, start);
-                if (cycle < 0 || tick != ElevatorCycle.CloseTick(c, cycle, start)) continue;
-                CloseCar(c, tick, bodyXz, ejections, ejected);
-            }
-
-            for (int c = 0; c < ElevatorConfig.Cars; c++)
-            {
-                int cycle = ElevatorCycle.CycleAt(c, tick, start);
-                if (cycle < 1 || tick != ElevatorCycle.OpenTick(c, cycle, start)) continue;
-                var car = _state.Cars[c];
-                car.Cycle = cycle;
-                car.Floor = RandomFloorOtherThan(_state.Cars[1 - c].Floor);
-                car.LastResult = ElevatorCloseResult.None;
-                car.LastScored = 0;
-                TopUpBoxes();
-                _state.Version++;
             }
 
             for (int c = 0; c < ElevatorConfig.Cars; c++)

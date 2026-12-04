@@ -10,15 +10,22 @@ namespace LOP.Elevator
         const int GrabRestTicks = 20;
         const long LastSecondTicks = 50;
         const float Arrive = 0.12f;
-        const double NoticeChance = 0.032;
+        const float FrontZone = 1.5f;
         const float WaitZ = 2.6f, ApproachZ = 3.0f, SeatZ = 5.6f, SeatSpacing = 0.63f;
 
         ElevatorRng _rng;
         long _nextGrabTick;
-        // 정원이 모자란 걸 한 번 알아채면, 해결될 때까지 계속 안다.
+        readonly float _noticeChance;
+        // 문 앞에서 정원 눈치를 한 번 보고 나면 그 짐으로는 다시 굴리지 않는다.
+        bool _decided;
         bool _aware;
 
-        public ElevatorBotBrain(uint seed) { _rng = new ElevatorRng(seed); }
+        /// <param name="noticeChance">문 앞에서 정원이 모자란 걸 알아챌 확률. 느림 0.5 · 보통 0.8 · 빠름 1.0.</param>
+        public ElevatorBotBrain(uint seed, float noticeChance = 0.8f)
+        {
+            _rng = new ElevatorRng(seed);
+            _noticeChance = noticeChance;
+        }
 
         public void Think(string botId, Vector2 pos, long tick, ElevatorMatchState s, out Vector2 move, out bool grab)
         {
@@ -40,6 +47,7 @@ namespace LOP.Elevator
             move = Vector2.Zero;
             grab = false;
             _aware = false;
+            _decided = false;
 
             ElevatorBox best = null;
             float bestScore = 0f, bestDist = 0f;
@@ -61,7 +69,7 @@ namespace LOP.Elevator
             grab = false;
 
             int c = CarOfFloor(s, held.Floor);
-            if (c < 0) { grab = canGrab; _aware = false; return; }
+            if (c < 0) { grab = canGrab; return; }
 
             float centerX = ElevatorLayout.Car(c).CenterX;
             bool inside = ElevatorLayout.InCar(c, pos);
@@ -74,14 +82,15 @@ namespace LOP.Elevator
                 return;
             }
 
-            int remaining = s.Capacity - s.Cars[c].Load + (inside ? held.Weight : 0);
-            if (remaining >= held.Weight) _aware = false;
-            else if (!_aware && _rng.NextDouble() < NoticeChance) _aware = true;
-
+            // 문 앞에 닿았을 때 딱 한 번만 정원을 살핀다. 못 알아채면 그대로 탄다.
+            if (!inside && !_decided && pos.Y >= ElevatorLayout.DoorLineZ - FrontZone)
+            {
+                _decided = true;
+                if (s.Capacity - s.Cars[c].Load < held.Weight && _rng.NextDouble() < _noticeChance) _aware = true;
+            }
             if (_aware)
             {
-                if (inside) move = Toward(pos, new Vector2(centerX, WaitZ));
-                else grab = canGrab;
+                grab = canGrab;
                 return;
             }
 

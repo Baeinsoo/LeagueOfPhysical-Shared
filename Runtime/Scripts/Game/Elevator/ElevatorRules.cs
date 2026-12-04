@@ -18,7 +18,8 @@ namespace LOP.Elevator
         {
             float max = ElevatorConfig.SpeedFactor(carriedKg);
             float len = move.Length();
-            if (len <= max) return move;
+            if (float.IsNaN(len)) return Vector2.Zero;
+            if (!(len > max)) return move;
             return move / len * max;
         }
 

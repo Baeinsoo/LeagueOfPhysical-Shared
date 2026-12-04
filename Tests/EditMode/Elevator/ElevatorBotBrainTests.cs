@@ -40,23 +40,22 @@ namespace LOP.Elevator.Tests
         [Test]
         public void SameSeed_SameDecisions()
         {
-            List<string> Run(uint seed)
+            // 문 앞에서 정원을 못 맞추는 짐으로 시드마다 한 번씩 굴린다.
+            List<bool> Run()
             {
-                var s = Make(4);
-                Hold(s, "b0", AddBox(s, 1, Vector2.Zero, 5, 3));
-                s.Cars[0].Load = 5;
-                var brain = new ElevatorBotBrain(seed);
-                var log = new List<string>();
-                for (long t = 120; t < 420; t++)
+                var log = new List<bool>();
+                for (uint seed = 1; seed <= 40; seed++)
                 {
-                    brain.Think("b0", new Vector2(-5f, 5.5f), t, s, out var mv, out var g);
-                    log.Add($"{mv.X:F3},{mv.Y:F3},{g}");
+                    var s = Make(4);
+                    Hold(s, "b0", AddBox(s, 1, Vector2.Zero, 5, 3));
+                    new ElevatorBotBrain(seed, 0.5f).Think("b0", new Vector2(-5.3f, 2.7f), 150, s, out _, out var g);
+                    log.Add(g);
                 }
                 return log;
             }
-            var a = Run(42);
-            Assert.AreEqual(a, Run(42));
-            Assert.IsTrue(a.Any(x => x.Split(',')[1].StartsWith("-1.0") || x.Split(',')[1].StartsWith("-0.99")), "알아채고 나가는 틱이 있어야 이 비교가 의미가 있다");
+            var a = Run();
+            Assert.AreEqual(a, Run());
+            Assert.IsTrue(a.Contains(true) && a.Contains(false), "시드에 따라 갈리는 판정이라야 비교가 의미가 있다");
         }
 
         [Test]
@@ -121,29 +120,38 @@ namespace LOP.Elevator.Tests
         }
 
         [Test]
-        public void Overloaded_EventuallyLeavesOrDrops()
+        public void Overloaded_AtDoorFront_NoticesOnce()
         {
-            bool EverInside(int cap, Vector2 pos, Func<Vector2, bool> moveOk)
+            var front = new Vector2(-5.3f, 2.7f);
+            // 눈치 빠름(1.0): 문 앞에서 내려놓는다. 정원이 넉넉하면 안 놓는다.
+            var s = Make(4); Hold(s, "b0", AddBox(s, 1, Vector2.Zero, 5, 3));
+            new ElevatorBotBrain(7, 1.0f).Think("b0", front, 150, s, out _, out var grab);
+            Assert.IsTrue(grab);
+            var roomy = Make(13); Hold(roomy, "b0", AddBox(roomy, 1, Vector2.Zero, 5, 3));
+            new ElevatorBotBrain(7, 1.0f).Think("b0", front, 150, roomy, out var mv, out grab);
+            Assert.IsFalse(grab);
+            Assert.Greater(mv.Y, 0f);
+            // 눈치 없음(0): 알아채지 못하고 탄다.
+            var blind = Make(4); Hold(blind, "b0", AddBox(blind, 1, Vector2.Zero, 5, 3));
+            var brain = new ElevatorBotBrain(7, 0f);
+            for (long t = 150; t < 160; t++)
             {
-                var s = Make(cap);
-                Hold(s, "b0", AddBox(s, 1, Vector2.Zero, 5, 3));
-                s.Cars[0].Load = ElevatorLayout.InCar(0, pos) ? 5 : 0;
-                var brain = new ElevatorBotBrain(7);
-                for (long t = 120; t < 440; t++)
-                {
-                    brain.Think("b0", pos, t, s, out var mv, out var g);
-                    if (g || moveOk(mv)) return true;
-                }
-                return false;
+                brain.Think("b0", front, t, blind, out mv, out grab);
+                Assert.IsFalse(grab);
             }
-            // 안: 정원 4 < 짐 5. 문 앞(아래, -z)으로 나간다. 같은 자리·정원 넉넉하면 안 나간다.
-            var inside = new Vector2(-5.3f, 5.5f);
-            Assert.IsTrue(EverInside(4, inside, mv => mv.Y < 0));
-            Assert.IsFalse(EverInside(13, inside, mv => mv.Y < 0));
-            // 밖: 내려놓는다. 넉넉하면 놓지 않는다.
-            var outside = new Vector2(-5.3f, 2.0f);
-            Assert.IsTrue(EverInside(4, outside, mv => false));
-            Assert.IsFalse(EverInside(13, outside, mv => false));
+            Assert.Greater(mv.Y, 0f);
+        }
+
+        [Test]
+        public void Overloaded_FarFromDoor_DoesNotRollYet()
+        {
+            var s = Make(4); Hold(s, "b0", AddBox(s, 1, Vector2.Zero, 5, 3));
+            var brain = new ElevatorBotBrain(7, 1.0f);
+            for (long t = 120; t < 300; t++)
+            {
+                brain.Think("b0", new Vector2(-5.3f, 0f), t, s, out _, out var grab);
+                Assert.IsFalse(grab, "걸어오는 동안엔 눈치를 보지 않는다");
+            }
         }
 
         [Test]
@@ -165,26 +173,33 @@ namespace LOP.Elevator.Tests
         [TestCase(3u)]
         public void FourBots_FullMatch_ScoresAboveZero(uint seed)
         {
-            var (score, _, over) = RunMatch(seed, 7);
+            var (score, _, over) = RunMatch(seed, 7, 0.8f);
             Assert.AreEqual(ElevatorPhase.Over, over);
             Assert.Greater(score, 0);
         }
 
-        // 봇은 정원을 틱마다 3.2%로 알아채서 넘치는 일이 드물다. 정원을 빠듯하게 줄이고 여러 판을 합쳐 본다.
         [Test]
-        public void FourBots_TightCapacity_OverloadHappensAtLeastOnce()
+        public void FourBots_DefaultSkill_OverloadsOnMostSeeds()
         {
-            int total = 0;
-            for (uint seed = 1; seed <= 8; seed++)
-            {
-                var (_, overloads, over) = RunMatch(seed, 3);
-                Assert.AreEqual(ElevatorPhase.Over, over);
-                total += overloads;
-            }
-            Assert.Greater(total, 0);
+            int seedsWith = 0; const int N = 20;
+            for (uint seed = 1; seed <= N; seed++)
+                if (RunMatch(seed, 7, 0.8f).overloads > 0) seedsWith++;
+            Assert.GreaterOrEqual(seedsWith, N * 6 / 10, "봇이 정원 초과를 자주 내야 한다: " + seedsWith + "/" + N);
         }
 
-        static (int score, int overloads, ElevatorPhase phase) RunMatch(uint seed, int capacity)
+        [Test]
+        public void FourBots_FullSkill_OverloadsOnlyFromSimultaneousArrivals()
+        {
+            int def = 0, sharp = 0;
+            for (uint seed = 1; seed <= 20; seed++)
+            {
+                def += RunMatch(seed, 7, 0.8f).overloads;
+                sharp += RunMatch(seed, 7, 1.0f).overloads;
+            }
+            Assert.Less(sharp, def);
+        }
+
+        static (int score, int overloads, ElevatorPhase phase) RunMatch(uint seed, int capacity, float notice = 0.8f)
         {
             var m = new ElevatorMatch(seed);
             var ids = new[] { "b0", "b1", "b2", "b3" };
@@ -194,7 +209,7 @@ namespace LOP.Elevator.Tests
             {
                 m.AddPlayer(ids[i]);
                 pos[ids[i]] = ElevatorLayout.SeatPosition(i);
-                brains[ids[i]] = new ElevatorBotBrain(seed * 31u + (uint)i);
+                brains[ids[i]] = new ElevatorBotBrain(seed * 31u + (uint)i, notice);
             }
             m.Start(Start);
             var s = m.State;
