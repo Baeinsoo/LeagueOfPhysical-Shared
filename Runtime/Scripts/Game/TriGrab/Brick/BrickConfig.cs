@@ -22,8 +22,9 @@ namespace LOP.TriGrab.Brick
         public const int LateSwipeTicks = 10;
         /// <summary>출발 뒤 입장 연출이 도는 틱(2.6초). 이 동안은 쓸어도 받지 않는다.</summary>
         public const int IntroTicks = 130;
-        /// <summary>판을 여는 틱 = 출발 틱 + 입장 연출. 서버와 클라 예측이 같은 값을 본다.</summary>
-        public static long MatchStartTick(long gameplayStartTick) => gameplayStartTick + IntroTicks;
+        /// <summary>판을 여는 틱 = 출발 틱 + 입장 연출. 서버와 클라 예측이 같은 값을 본다. 출발 틱을 아직 모르면(long.MaxValue) 넘치지 않고 그대로 MaxValue.</summary>
+        public static long MatchStartTick(long gameplayStartTick) =>
+            gameplayStartTick >= long.MaxValue - IntroTicks ? long.MaxValue : gameplayStartTick + IntroTicks;
         public static readonly string[] JunkEmojis = { "🍌", "🧦", "🚽" };
     }
 }

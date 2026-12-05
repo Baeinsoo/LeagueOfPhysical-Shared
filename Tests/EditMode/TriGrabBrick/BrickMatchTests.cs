@@ -96,6 +96,14 @@ namespace LOP.Tests.TriGrabBrick
         }
 
         [Test]
+        public void MatchStartTick_UnsetStart_StaysMaxValue_NoOverflow()
+        {
+            Assert.AreEqual(long.MaxValue, BrickConfig.MatchStartTick(long.MaxValue));
+            Assert.AreEqual(long.MaxValue, BrickConfig.MatchStartTick(long.MaxValue - BrickConfig.IntroTicks));
+            Assert.AreEqual(long.MaxValue - 1, BrickConfig.MatchStartTick(long.MaxValue - BrickConfig.IntroTicks - 1));
+        }
+
+        [Test]
         public void MatchStartTick_AddsIntroTicks()
         {
             Assert.AreEqual(130, BrickConfig.IntroTicks);
