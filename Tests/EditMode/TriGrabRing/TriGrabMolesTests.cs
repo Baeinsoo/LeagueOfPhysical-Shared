@@ -70,8 +70,7 @@ namespace LOP.TriGrab.Tests
                 {
                     if (known.Contains(m.Id)) continue;
                     spawned++;
-                    float r = m.Pos.Length();
-                    Assert.GreaterOrEqual(r, 1.0f - 1e-4f);
+                    float r = TriGrabTrack.SpineDistance(m.Pos);
                     Assert.LessOrEqual(r, TriGrabConfig.CardWallRadius - 0.4f + 1e-4f);
                     foreach (var c in cards)
                         Assert.Greater(Vector2.Distance(c.Pos, m.Pos), 0.64f + 0.42f + 0.1f);

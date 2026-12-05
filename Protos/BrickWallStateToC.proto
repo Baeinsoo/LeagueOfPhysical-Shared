@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+// 벽 허물기: 선수 큐 안의 방해 벽돌 한 칸(큐 안 자리 `at`).
+message BrickJunkWire
+{
+	int32 at = 1;
+	int32 emoji = 2;
+	int32 hp = 3;
+}
+
+message BrickPlayerWire
+{
+	string entity_id = 1;
+	int32 seat = 2;
+	int32 idx = 3;
+	int64 stun_until_tick = 4;
+	int32 streak = 5;
+	int32 hits = 6;
+	int32 miss = 7;
+	int32 sent = 8;
+	// 완주 전에는 -1
+	int64 done_tick = 9;
+	int32 last_dir = 10;
+	bool last_ok = 11;
+	int64 last_tick = 12;
+	repeated BrickJunkWire junks = 13;
+	// 서버가 이 선수의 입력을 어느 틱 것까지 봤나(받았든 늦어서 버렸든). 클라는 이 틱 뒤의 내 쓸기만 다시 얹는다.
+	int64 input_tick = 14;
+}
+
+// 날아가는 중인 방해
+message BrickIncomingWire
+{
+	string from = 1;
+	string to = 2;
+	int32 emoji = 3;
+	int64 land_tick = 4;
+}
+
+// 벽 허물기 판 상태 전체(서버 → 클라). 바뀔 때만 reliable로 간다.
+// 벽돌 순서는 보내지 않는다(seed·height로 양쪽이 다시 짓고, 방해 칸만 junks로 얹는다).
+// @auto_generate
+message BrickWallStateToC
+{
+	// 받는 쪽은 자기가 가진 판본보다 작으면 버린다.
+	int32 version = 1;
+	int32 phase = 2;
+	int64 start_tick = 3;
+	int64 end_tick = 4;
+	uint32 seed = 5;
+	int32 height = 6;
+	int64 tick = 7;
+	repeated BrickPlayerWire players = 8;
+	repeated BrickIncomingWire incoming = 9;
+}

@@ -61,6 +61,40 @@ namespace LOP.Tests
             Assert.IsTrue(buffer.Commands.ContainsKey(8));
         }
 
+        [Test]
+        public void PruneBefore_KeepsThisTicksLateCommands_InTickOrder()
+        {
+            system.Enqueue(buffer, 5, new InputCommand { SequenceNumber = 0, Fire = true, AimYaw = 90f });
+            system.Enqueue(buffer, 6, Cmd(1));
+            system.Enqueue(buffer, 8, Cmd(2));
+
+            system.PruneBefore(buffer, 7);
+            Assert.That(buffer.LateCommands.Count, Is.EqualTo(2), "늦어서 버린 것은 이번 틱 동안 읽을 수 있다");
+            Assert.That(buffer.LateCommands[0].Key, Is.EqualTo(5));
+            Assert.IsTrue(buffer.LateCommands[0].Value.Fire);
+            Assert.That(buffer.LateCommands[1].Key, Is.EqualTo(6));
+
+            system.PruneBefore(buffer, 8);
+            Assert.That(buffer.LateCommands.Count, Is.EqualTo(0), "다음 틱엔 비운다");
+        }
+
+        [Test]
+        public void LastSeenTick_FollowsConsumedAndLateCommands_NotMisses()
+        {
+            Assert.That(buffer.LastSeenTick, Is.EqualTo(-1));
+            system.Enqueue(buffer, 10, Cmd(0));
+            system.Consume(buffer, 10);
+            Assert.That(buffer.LastSeenTick, Is.EqualTo(10), "제때 소비한 틱");
+
+            system.Consume(buffer, 11);
+            Assert.That(buffer.LastSeenTick, Is.EqualTo(10), "빈 틱은 본 것이 아니다");
+
+            system.Enqueue(buffer, 12, Cmd(1));
+            system.Enqueue(buffer, 13, Cmd(2));
+            system.PruneBefore(buffer, 15);
+            Assert.That(buffer.LastSeenTick, Is.EqualTo(13), "늦게 와서 버린 것도 본 것이다");
+        }
+
         //  입력 예측 — 유실로 빈 틱을 마지막으로 받은 커맨드로 메운다.
         //  0으로 메우면 "제동하라"는 능동적으로 틀린 지시가 된다(한 틱은 20ms라, 그 사이 손을 뗐을
         //  확률보다 계속 누르고 있을 확률이 압도적이다).

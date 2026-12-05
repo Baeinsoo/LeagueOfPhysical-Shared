@@ -87,10 +87,10 @@ namespace LOP.TriGrab
                 for (int i = 0; i < onDisc.Count; i++)
                 {
                     var c = onDisc[i];
-                    float r = c.Pos.Length();
-                    if (r <= wall) continue;
-                    var n = c.Pos / r;
-                    c.Pos = n * wall;
+                    var p = c.Pos;
+                    if (!TriGrabTrack.Clamp(ref p, wall)) continue;
+                    var n = TriGrabTrack.Outward(p);
+                    c.Pos = p;
                     float vn = Vector2.Dot(c.Vel, n);
                     if (vn > 0f)
                     {
@@ -101,15 +101,23 @@ namespace LOP.TriGrab
             }
         }
 
+        /// <summary>가운데 선분에서 maxR 안을 감싸는 상자 안의 고른 무작위 점. 트랙 밖일 수 있으니 부른 쪽이 거른다.</summary>
+        public static Vector2 RandomInField(Random rng, float maxR)
+        {
+            double x = (rng.NextDouble() * 2 - 1) * (TriGrabTrack.HalfLength + maxR);
+            double y = (rng.NextDouble() * 2 - 1) * maxR;
+            return new Vector2((float)x, (float)y);
+        }
+
         /// <summary>다른 카드와 겹치지 않는 자리를 찾는다. 앞쪽 시도는 넉넉한 간격, 모자라면 좁힌다.</summary>
         public static bool TryFreeSpot(IList<TriGrabCard> onDisc, Random rng, out Vector2 spot)
         {
             float baseGap = TriGrabConfig.CardBumpRadius * 2f;
             for (int k = 0; k < SpotTries; k++)
             {
-                float a = (float)(rng.NextDouble() * Math.PI * 2);
-                float r = (float)Math.Sqrt(rng.NextDouble()) * (TriGrabConfig.CardWallRadius - SpotEdgeMargin);
-                var p = new Vector2((float)Math.Cos(a) * r, (float)Math.Sin(a) * r);
+                float maxR = TriGrabConfig.CardWallRadius - SpotEdgeMargin;
+                var p = RandomInField(rng, maxR);
+                if (TriGrabTrack.SpineDistance(p) >= maxR) continue;
                 float gap = baseGap + (k < SpotStrictTries ? SpotGap : SpotLooseGap);
                 bool ok = true;
                 for (int i = 0; i < onDisc.Count && ok; i++)

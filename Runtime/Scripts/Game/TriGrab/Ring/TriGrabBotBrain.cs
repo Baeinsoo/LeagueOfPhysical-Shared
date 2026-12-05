@@ -4,27 +4,24 @@ using System.Numerics;
 namespace LOP.TriGrab
 {
     /// <summary>
-    /// 봇 한 마리의 두뇌(시안 botThink·predict·rayFirst, 실력 "보통").
-    /// 목표·기다림·옆걸음 방향을 직접 들고 있으니 봇마다 하나씩 만든다.
+    /// 봇 한 마리의 두뇌(시안 botThink, 실력 "보통"). 목표·쉬는 시간·옆걸음 방향을 직접 들고 있으니 봇마다 하나씩 만든다.
+    /// 카드는 대형 식으로 움직이므로 손이 닿을 때쯤의 자리를 식으로 앞질러 겨눈다.
     /// </summary>
     public sealed class TriGrabBotBrain
     {
-        const float ReactSeconds = 1.0f, ReactJitter = 0.35f;
-        const float NextSeconds = 0.65f, NextJitter = 0.3f;
+        /// <summary>잡기가 시작된 뒤 카드를 알아보는 데 걸리는 틱(0.5초).</summary>
+        const int SeeTicks = 25;
+        const int RestMaxTicks = 15;
         const float TrapChance = 0.18f;
         const float AimErrorDegrees = 4f;
         const float RangeFactor = 0.9f;
         const float LaneMargin = 0.5f;
         const float StrafeFlipSeconds = 1.2f;
-        const float RayStep = 0.2f;
-        const float RayMargin = 0.5f;
-        const float MoleLaneMargin = 0.25f;
-        const float MoleMinHeight = 0.2f;
-        const float AroundAngle = 0.9f;
+        // 카드 쪽 길 위 거리가 이보다 멀면 길을 따라 돈다(시안 SEAT × 0.9).
+        const double AroundDistance = TriGrabTrack.Seat * 0.9;
 
         readonly Random _rng;
-        int _wait = -1;
-        bool _first;
+        int _rest;
         TriGrabCard _target;
         int _side;
         int _strafeTicks;
@@ -42,38 +39,34 @@ namespace LOP.TriGrab
             {
                 _round = s.Round;
                 _target = null;
-                _first = false;
-                _wait = -1;
+                _rest = 0;
+                _strafeTicks = 0;
             }
-            if (_wait < 0) _wait = Ticks(ReactSeconds + (float)_rng.NextDouble() * ReactJitter);
-            if (_wait > 0) { _wait--; return; }
+            if (tick - s.LiveStartTick < SeeTicks) return;
+            if (_rest > 0) { _rest--; return; }
 
-            if (_target == null || !Takeable(_target, s, id, tick))
+            if (_target == null || !Takeable(_target))
             {
-                PickTarget(pos, tick, s, id);
+                PickTarget(pos, s);
                 return;
             }
 
             var c = _target;
-            float d = Vector2.Distance(pos, c.Pos);
-            if (d > TriGrabConfig.HookRange * RangeFactor)
+            var q = Lead(c, pos, tick, s);
+            if (Vector2.Distance(pos, q) > TriGrabConfig.HookRange * RangeFactor)
             {
-                move = WalkAround(pos, c.Pos);
+                move = WalkAround(pos, q);
                 return;
             }
 
             if (!CanFire(id, tick, s)) return;
 
-            var q = Predict(c, pos);
             var toQ = q - pos;
             float qd = toQ.Length();
             if (qd < 1e-4f) return;
             var u = toQ / qd;
 
-            if (MoleInTheWay(pos, u, qd, tick, s)) return;
-
-            var blocker = RayFirst(pos, u, tick, s);
-            if (blocker != null && blocker != c)
+            if (Blocked(c, pos, u, qd, tick, s))
             {
                 if (_side == 0) _side = _rng.Next(2) == 0 ? 1 : -1;
                 _strafeTicks++;
@@ -84,33 +77,30 @@ namespace LOP.TriGrab
 
             float jitter = ((float)_rng.NextDouble() - 0.5f) * 2f * AimErrorDegrees;
             fireYawDegrees = TriGrabMath.YawFromDir(u) + jitter;
+            _target = null;
+            _rest = _rng.Next(RestMaxTicks + 1);
         }
 
-        void PickTarget(Vector2 pos, long tick, TriGrabMatchState s, string id)
+        // 정답을 노리되 18%는 함정에 성급히 손이 나간다.
+        void PickTarget(Vector2 pos, TriGrabMatchState s)
         {
-            bool wantTrap = _rng.NextDouble() < TrapChance;
             TriGrabCard best = null, bestTrap = null;
             float bestD = float.MaxValue, bestTrapD = float.MaxValue;
             for (int i = 0; i < s.Cards.Count; i++)
             {
                 var c = s.Cards[i];
-                if (!Takeable(c, s, id, tick)) continue;
+                if (!Takeable(c)) continue;
                 float d = Vector2.Distance(pos, c.Pos);
                 if (c.Ok) { if (d < bestD) { bestD = d; best = c; } }
-                else if (TriGrabCards.IsTrap(c.Word, c.Ink, c.Fill, s.Rule) && d < bestTrapD) { bestTrapD = d; bestTrap = c; }
+                else if (TriGrabCards.IsTrap(TriGrabCards.FaceOf(c), s.Rule) && d < bestTrapD) { bestTrapD = d; bestTrap = c; }
             }
-            var pick = wantTrap && bestTrap != null ? bestTrap : best;
-            if (pick == null) return;
-            _target = pick;
-            if (_first) _wait = Ticks(NextSeconds + (float)_rng.NextDouble() * NextJitter);
-            _first = true;
+            bool slip = _rng.NextDouble() < TrapChance;
+            _target = slip && bestTrap != null ? bestTrap : best;
+            if (_target != null) _rest = _rng.Next(RestMaxTicks + 1);
         }
 
-        // 이미 사라졌거나 누가 끌고 가거나 아직 덜 솟은 카드는 노리지 않는다.
-        static bool Takeable(TriGrabCard c, TriGrabMatchState s, string id, long tick)
-        {
-            return !c.Gone && c.CarriedBy == null && TriGrabCards.PopK(c, tick) >= 0.5f && s.Cards.Contains(c);
-        }
+        // 이미 사라졌거나 누가 끌고 가는 카드는 노리지 않는다.
+        static bool Takeable(TriGrabCard c) => !c.Gone && c.CarriedBy == null;
 
         static bool CanFire(string id, long tick, TriGrabMatchState s)
         {
@@ -120,42 +110,62 @@ namespace LOP.TriGrab
             return true;
         }
 
-        // 카드가 미끄러지므로 손이 닿을 때쯤 카드가 있을 자리를 노린다(벽 반사는 무시).
-        static Vector2 Predict(TriGrabCard c, Vector2 pos)
+        // 손이 닿을 틱의 카드 자리를 대형 식으로 구한다(손 속도로 거리를 나눈 시간, 몇 번 되풀이해 수렴).
+        static Vector2 Lead(TriGrabCard c, Vector2 pos, long tick, TriGrabMatchState s)
         {
+            if (s.SeatCount <= 0) return c.Pos;
             var q = c.Pos;
-            for (int k = 0; k < 2; k++)
+            for (int k = 0; k < 3; k++)
             {
-                float time = Math.Min(Vector2.Distance(q, pos), TriGrabConfig.HookRange) / TriGrabConfig.HookOutSpeed;
-                q = c.Pos + c.Vel * time;
+                float flight = Math.Min(Vector2.Distance(q, pos), TriGrabConfig.HookRange) / TriGrabConfig.HookOutSpeed;
+                double arrive = tick + flight / TriGrabConfig.TickSeconds;
+                q = TriGrabFormation.Pos(c, s.SeatCount, s.FormSlide, s.RoundStartTick, arrive);
             }
-            float r = q.Length();
-            if (r > TriGrabConfig.CardWallRadius) q *= TriGrabConfig.CardWallRadius / r;
             return q;
         }
 
-        static Vector2 Tangent(Vector2 pos)
+        // 손이 날아가는 동안 다른 카드가 손길(흔들림 폭 포함)에 걸리는지. 카드가 지나갈 때쯤의 자리를 식으로 구한다.
+        static bool Blocked(TriGrabCard target, Vector2 pos, Vector2 u, float len, long tick, TriGrabMatchState s)
         {
-            float pa = (float)Math.Atan2(pos.Y, pos.X);
-            return new Vector2(-(float)Math.Sin(pa), (float)Math.Cos(pa));
+            float reach = TriGrabConfig.CoinRadius + TriGrabConfig.HookSlack;
+            float spread = (float)Math.Tan(AimErrorDegrees * Math.PI / 180.0);
+            for (int i = 0; i < s.Cards.Count; i++)
+            {
+                var o = s.Cards[i];
+                if (o == target || !Takeable(o)) continue;
+                var p = o.Pos;
+                for (int k = 0; k < 2 && s.SeatCount > 0; k++)
+                {
+                    float along0 = Math.Max(0f, Vector2.Dot(p - pos, u));
+                    double pass = tick + along0 / TriGrabConfig.HookOutSpeed / TriGrabConfig.TickSeconds;
+                    p = TriGrabFormation.Pos(o, s.SeatCount, s.FormSlide, s.RoundStartTick, pass);
+                }
+                var rel = p - pos;
+                float along = Vector2.Dot(rel, u);
+                if (along <= 0f || along > len + reach) continue;
+                float side = Math.Abs(rel.X * u.Y - rel.Y * u.X);
+                if (side < reach + along * spread) return true;
+            }
+            return false;
         }
+
+        static Vector2 Tangent(Vector2 pos) => TriGrabTrack.Tangent(TriGrabTrack.PathS(pos));
 
         static int Ticks(float seconds) => (int)Math.Round(seconds / TriGrabConfig.TickSeconds);
 
-        // 카드 쪽 각도가 크게 다르면 둘레길을 따라 돌고, 가까워지면 둘레길 안쪽 가장자리의 카드 앞으로 곧장 간다.
+        // 카드 쪽 길 위 거리가 멀면 길을 따라 돌고, 가까워지면 길 안쪽 가장자리의 카드 앞으로 곧장 간다(시안 botThink).
         static Vector2 WalkAround(Vector2 pos, Vector2 cardPos)
         {
             float lane = TriGrabConfig.LaneMin + LaneMargin;
-            float ca = (float)Math.Atan2(cardPos.Y, cardPos.X), pa = (float)Math.Atan2(pos.Y, pos.X);
-            float df = WrapAngle(ca - pa);
-            if (Math.Abs(df) > AroundAngle)
+            double sc = TriGrabTrack.PathS(cardPos), sp = TriGrabTrack.PathS(pos);
+            double df = TriGrabTrack.WrapDelta(sc - sp);
+            if (Math.Abs(df) > AroundDistance)
             {
-                float sign = df >= 0f ? 1f : -1f;
-                float rad = Math.Max(-1f, Math.Min(1f, (lane - pos.Length()) / 0.8f));
-                var radial = new Vector2((float)Math.Cos(pa), (float)Math.Sin(pa));
-                return Limit(Tangent(pos) * sign + radial * rad);
+                float sign = df >= 0 ? 1f : -1f;
+                float rad = Math.Max(-1f, Math.Min(1f, (lane - TriGrabTrack.SpineDistance(pos)) / 0.8f));
+                return Limit(TriGrabTrack.Tangent(sp) * sign + TriGrabTrack.Outward(pos) * rad);
             }
-            var goal = new Vector2((float)Math.Cos(ca), (float)Math.Sin(ca)) * lane;
+            var goal = TriGrabTrack.Point(sc, lane);
             return Limit((goal - pos) / 0.5f);
         }
 
@@ -163,50 +173,6 @@ namespace LOP.TriGrab
         {
             float l = v.Length();
             return l > 1f ? v / l : v;
-        }
-
-        static float WrapAngle(float a)
-        {
-            const float TwoPi = (float)(Math.PI * 2.0);
-            while (a > Math.PI) a -= TwoPi;
-            while (a < -Math.PI) a += TwoPi;
-            return a;
-        }
-
-        // 서 있는 두더지가 손 길(몸→노린 자리) 위에 있으면 기다린다.
-        static bool MoleInTheWay(Vector2 pos, Vector2 u, float qd, long tick, TriGrabMatchState s)
-        {
-            for (int i = 0; i < s.Moles.Count; i++)
-            {
-                var m = s.Moles[i];
-                var rel = m.Pos - pos;
-                float along = Vector2.Dot(rel, u);
-                float side = Math.Abs(rel.X * u.Y - rel.Y * u.X);
-                if (along > 0f && along < qd && side < TriGrabConfig.MoleRadius + MoleLaneMargin && m.HeightAt(tick) > MoleMinHeight)
-                    return true;
-            }
-            return false;
-        }
-
-        // 지금 자리 그대로 이 방향으로 뻗으면 처음 닿을 카드.
-        static TriGrabCard RayFirst(Vector2 pos, Vector2 u, long tick, TriGrabMatchState s)
-        {
-            float reach = TriGrabConfig.CoinRadius + RayMargin;
-            for (float l = 0f; l <= TriGrabConfig.HookRange; l += RayStep)
-            {
-                var tip = pos + u * l;
-                TriGrabCard best = null;
-                float bestD = float.MaxValue;
-                for (int i = 0; i < s.Cards.Count; i++)
-                {
-                    var c = s.Cards[i];
-                    if (c.Gone || c.CarriedBy != null || TriGrabCards.PopK(c, tick) < 0.5f) continue;
-                    float d = Vector2.Distance(c.Pos, tip);
-                    if (d < reach && d < bestD) { bestD = d; best = c; }
-                }
-                if (best != null) return best;
-            }
-            return null;
         }
     }
 }

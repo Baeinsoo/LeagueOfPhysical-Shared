@@ -20,6 +20,11 @@ namespace LOP.TriGrab
                 LiveStartTick = s.LiveStartTick,
                 Quota = s.Quota,
                 OkSpawned = s.OkSpawned,
+                FormOmega = s.FormOmega,
+                RoundStartTick = s.RoundStartTick,
+                SeatCount = s.SeatCount,
+                RuleWordType = (int)s.Rule.WordType,
+                RuleLurePic = s.Rule.LurePic,
             };
 
             foreach (var c in s.Cards)
@@ -28,6 +33,7 @@ namespace LOP.TriGrab
                 {
                     Id = c.Id, Word = c.Word, Ink = c.Ink, Fill = c.Fill, Ok = c.Ok,
                     BornTick = c.BornTick, CarriedBy = c.CarriedBy ?? "", Gone = c.Gone,
+                    Pic = c.Pic, WordType = (int)c.WordType, Sector = c.Sector, Lf = c.Lf, Ll = c.Ll, Phase = c.Phase,
                 });
             }
 
@@ -78,7 +84,8 @@ namespace LOP.TriGrab
             return msg;
         }
 
-        /// <summary>원판 위 카드와 끌려가는 카드의 자리. 사라진(Gone) 카드는 뺀다.</summary>
+        /// <summary>옛 카드 자리 메시지용(서버는 더 보내지 않는다 — 클라가 식으로 계산).</summary>
+        /// <remarks>원판 위 카드와 끌려가는 카드의 자리. 사라진(Gone) 카드는 뺀다.</remarks>
         public static TriGrabCardsToC CardsToWire(TriGrabMatchState s, long tick)
         {
             var msg = new TriGrabCardsToC { Tick = tick };
