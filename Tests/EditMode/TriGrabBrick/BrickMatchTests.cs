@@ -74,16 +74,53 @@ namespace LOP.Tests.TriGrabBrick
         static void FiveStreak(BrickMatch m, string id, ref long t) { for (int i = 0; i < 5; i++) Hit(m, id, ref t); }
 
         [Test]
+        public void FiveStreak_DoesNotSendJunk_WhenDisabled()
+        {
+            Assert.IsFalse(BrickConfig.JunkEnabled);
+            var m = Make(3); m.Start(0);
+            long t = 1;
+            FiveStreak(m, "p0", ref t);
+            m.Tick(t + BrickConfig.JunkFlightTicks + 5);
+            Assert.AreEqual(0, m.Incoming.Count);
+            Assert.AreEqual(0, m.Get("p0").Sent);
+            Assert.AreEqual(0, m.Get("p1").Queue.Count(c => c.Junk));
+        }
+
+        [Test]
+        public void Streak_StillCounts()
+        {
+            var m = Make(2); m.Start(0);
+            long t = 1;
+            for (int i = 0; i < 7; i++) Hit(m, "p0", ref t);
+            Assert.AreEqual(7, m.Get("p0").Streak);
+        }
+
+        [Test]
+        public void MatchStartTick_UnsetStart_StaysMaxValue_NoOverflow()
+        {
+            Assert.AreEqual(long.MaxValue, BrickConfig.MatchStartTick(long.MaxValue));
+            Assert.AreEqual(long.MaxValue, BrickConfig.MatchStartTick(long.MaxValue - BrickConfig.IntroTicks));
+            Assert.AreEqual(long.MaxValue - 1, BrickConfig.MatchStartTick(long.MaxValue - BrickConfig.IntroTicks - 1));
+        }
+
+        [Test]
+        public void MatchStartTick_AddsIntroTicks()
+        {
+            Assert.AreEqual(130, BrickConfig.IntroTicks);
+            Assert.AreEqual(1000 + BrickConfig.IntroTicks, BrickConfig.MatchStartTick(1000));
+        }
+
+        [Test]
         public void Junk_FiveStreak_SendsToLeader_NotSelf_NotDone()
         {
             var m = Make(3); m.Start(0);
             long t = 1;
             Hit(m, "p1", ref t); Hit(m, "p1", ref t); // p1이 앞선다
             FiveStreak(m, "p0", ref t);
+            m.SendJunk(m.Get("p0"), t - 1);
             Assert.AreEqual(1, m.Incoming.Count);
             Assert.AreEqual("p1", m.Incoming[0].To);
             Assert.AreEqual("p0", m.Incoming[0].From);
-            Assert.AreEqual(0, m.Get("p0").Streak);
             Assert.AreEqual(1, m.Get("p0").Sent);
 
             // 완주자는 받지 않는다: 두 사람 판에서 상대가 이미 완주
@@ -93,6 +130,7 @@ namespace LOP.Tests.TriGrabBrick
             Assert.IsTrue(m2.Get("p1").Done);
             m2.Incoming.Clear(); // p1이 보낸 방해는 따로 치운다
             for (int i = 0; i < 5; i++) Hit(m2, "p0", ref t2);
+            m2.SendJunk(m2.Get("p0"), t2 - 1);
             Assert.AreEqual(0, m2.Incoming.Count);
             Assert.AreEqual(0, m2.Get("p0").Sent);
         }
@@ -104,6 +142,7 @@ namespace LOP.Tests.TriGrabBrick
             long t = 1;
             FiveStreak(m, "p0", ref t);
             long sent = t - 1;
+            m.SendJunk(m.Get("p0"), sent);
             var q = m.Get("p1");
             int idx = q.Idx, count = q.Queue.Count;
             m.Tick(sent + 39);
@@ -297,6 +336,7 @@ namespace LOP.Tests.TriGrabBrick
             m.SetActive("p1", false);
             long t = 1;
             for (int i = 0; i < BrickConfig.JunkEvery; i++) Hit(m, "p0", ref t);
+            m.SendJunk(m.Get("p0"), t - 1);
             Assert.AreEqual(1, m.Incoming.Count);
             Assert.AreEqual("p2", m.Incoming[0].To, "나간 1등 대신 다음 사람에게");
         }
@@ -308,6 +348,7 @@ namespace LOP.Tests.TriGrabBrick
             for (int i = 0; i < 6; i++) m.Get("p1").Idx++;
             long t = 1;
             for (int i = 0; i < BrickConfig.JunkEvery; i++) Hit(m, "p0", ref t);
+            m.SendJunk(m.Get("p0"), t - 1);
             Assert.AreEqual("p1", m.Incoming[0].To);
         }
 

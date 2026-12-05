@@ -133,7 +133,7 @@ namespace LOP.TriGrab.Brick
             if (r == BrickSwipeResult.Ignored) return r;
             Version++;
 
-            if (r == BrickSwipeResult.Hit && streakBefore + 1 >= BrickConfig.JunkEvery)
+            if (BrickConfig.JunkEnabled && r == BrickSwipeResult.Hit && streakBefore + 1 >= BrickConfig.JunkEvery)
                 SendJunk(p, tick);
 
             if ((r == BrickSwipeResult.Hit || r == BrickSwipeResult.JunkBroke) && p.Done && EndTick < 0)
@@ -196,7 +196,7 @@ namespace LOP.TriGrab.Brick
                 p.LastOk = true;
                 p.Streak++;
                 p.Hits++;
-                if (p.Streak >= BrickConfig.JunkEvery) p.Streak = 0;
+                if (BrickConfig.JunkEnabled && p.Streak >= BrickConfig.JunkEvery) p.Streak = 0;
                 Knock(p, tick);
                 return BrickSwipeResult.Hit;
             }
@@ -221,7 +221,8 @@ namespace LOP.TriGrab.Brick
             if (p.Idx >= p.Queue.Count) p.DoneTick = tick;
         }
 
-        void SendJunk(BrickPlayer from, long tick)
+        /// <summary>방해 상자를 1등에게 보낸다. 부르는 쪽이 JunkEnabled로 막는다(시험은 직접 부른다).</summary>
+        public void SendJunk(BrickPlayer from, long tick)
         {
             // 1등 = 보낸 사람 제외, 미완주 중 남은 수가 가장 적은 사람. 같으면 자리 번호가 작은 쪽
             BrickPlayer target = null;
