@@ -129,6 +129,32 @@ namespace LOP.Tests
         }
 
         [Test]
+        public void 넉백_맞음_사건은_탄_방향을_싣는다()
+        {
+            var wire = WorldEventWire.ToWire(new KnockbackHitEvent("s", 40, "v", new Vector2(0.6f, -0.8f)));
+            var back = (KnockbackHitEvent)WorldEventWire.FromWire(wire);
+            Assert.AreEqual("s", back.shooterId);
+            Assert.AreEqual(40, back.fireTick);
+            Assert.AreEqual("v", back.victimId);
+            Assert.AreEqual(0.6f, back.direction.x, 1e-6f);
+            Assert.AreEqual(-0.8f, back.direction.y, 1e-6f);
+        }
+
+        [Test]
+        public void 넉백_줍기_사건은_와이어를_왕복한다()
+        {
+            var wire = WorldEventWire.ToWire(new KnockbackPickupEvent("p", KnockbackPickupSource.Item, 4, new Vector2(1.5f, -3f), 77));
+            Assert.AreEqual(WorldEventToC.EventOneofCase.KnockbackPickup, wire.EventCase);
+            var back = (KnockbackPickupEvent)WorldEventWire.FromWire(wire);
+            Assert.AreEqual("p", back.actorId);
+            Assert.AreEqual(KnockbackPickupSource.Item, back.source);
+            Assert.AreEqual(4, back.itemKind);
+            Assert.AreEqual(1.5f, back.position.x, 1e-6f);
+            Assert.AreEqual(-3f, back.position.y, 1e-6f);
+            Assert.AreEqual(77, back.id);
+        }
+
+        [Test]
         public void 넉백_필살기_사건은_와이어를_왕복한다()
         {
             var wire = WorldEventWire.ToWire(new KnockbackSuperEvent("e2", 100, 115, new Vector2(-4f, 6.5f), true));

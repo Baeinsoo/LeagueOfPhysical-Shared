@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+// 폴리모픽 래퍼 안에 담기는 payload — top-level 패킷 아님.
+// 누가 무엇을 주웠다/깼다는 연출용 알림. 손에 든 것의 진실원본은 EntitySnap(장착)·KnockbackStateToC다.
+message KnockbackPickupToC
+{
+	string actor_id  = 1;   // 주운 사람(캡슐은 깬 사람)
+	int32  source    = 2;   // 1 아이템, 2 상자, 3 캡슐(KnockbackPickupSource)
+	int32  item_kind = 3;   // 아이템 종류(KnockbackItemKind). 캡슐은 0
+	float  x         = 4;
+	float  z         = 5;
+	int32  id        = 6;   // 아이템·상자·캡슐 번호
+}
