@@ -44,11 +44,14 @@ namespace LOP
             float yaw = input.AimYaw * Mathf.Deg2Rad;
             var direction = new Vector2(Mathf.Sin(yaw), Mathf.Cos(yaw));
             var origin = new Vector2(transform.Position.X, transform.Position.Z) + direction * MuzzleOffset;
-            shot = new KnockbackShot(body.Id, tick, origin, direction, gun.HasBomb);
+            var loadout = body.Get<KnockbackLoadout>();
+            //  사거리 스탯이 없으면 0을 실어 옛 탄과 같게 둔다.
+            float range = loadout != null && loadout.RangeLevel > 0 ? config.ShotRangeFor(loadout) : 0f;
+            shot = new KnockbackShot(body.Id, tick, origin, direction, gun.HasBomb, range);
             gun.HasBomb = false;
 
             // 가득 차 있다가 처음 줄어든 순간에만 충전 시계를 시작한다(이미 돌고 있으면 그대로).
-            if (gun.Ammo == config.AmmoMax)
+            if (gun.Ammo == config.AmmoMaxFor(loadout))
             {
                 gun.NextReloadTick = tick + config.Ticks(config.ReloadSeconds);
             }
@@ -70,7 +73,7 @@ namespace LOP
                 return;
             }
             gun.Ammo++;
-            gun.NextReloadTick = gun.Ammo >= config.AmmoMax
+            gun.NextReloadTick = gun.Ammo >= config.AmmoMaxFor(body.Get<KnockbackLoadout>())
                 ? long.MaxValue
                 : gun.NextReloadTick + config.Ticks(config.ReloadSeconds);
         }

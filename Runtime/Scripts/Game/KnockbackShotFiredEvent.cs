@@ -8,6 +8,7 @@ namespace LOP
         long fireTick,
         Vector2 origin,
         Vector2 direction,
-        bool isBomb = false
+        bool isBomb = false,
+        float range = 0f   // 0이면 설정 사거리
     ) : GameFramework.World.WorldEvent;
 }
