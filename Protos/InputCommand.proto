@@ -35,4 +35,6 @@ message InputCommand {
   bool fire = 17;
   // CardRush: 카드 잡기. 누른 틱에만 참인 이산 액션(jump·dash·fire와 같은 짝)
   bool grab = 18;
+  // Knockback: 필살기. 누른 틱에만 참인 이산 액션(fire와 같은 짝)
+  bool super = 19;
 }

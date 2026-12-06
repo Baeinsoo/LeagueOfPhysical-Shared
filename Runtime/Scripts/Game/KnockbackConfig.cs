@@ -53,6 +53,38 @@ namespace LOP
         /// <summary>마지막 금이 간 뒤 칸이 무너지기까지(깜박이는 예고 시간).</summary>
         public float CrackCollapseSeconds { get; }
 
+        /// <summary>true면 캡슐·아이템·필살기가 나오는 맵. 떨어지는 상자는 안 나온다.</summary>
+        public bool ItemsEnabled { get; }
+        /// <summary>원 단계 끝 반지름에 곱하는 값(넓은 원판 맵).</summary>
+        public float ZoneRadiusScale { get; }
+        public int CapsuleStartCount { get; }
+        public float CapsuleWaveFirstSeconds { get; }
+        public float CapsuleWaveIntervalSeconds { get; }
+        public float CapsuleWaveLastSeconds { get; }
+        public int CapsuleWaveCount { get; }
+        public float CapsuleRadius { get; }
+        /// <summary>깨진 캡슐이 꽝일 확률(0~1).</summary>
+        public float CapsuleEmptyChance { get; }
+        public int ItemWeightSpeed { get; }
+        public int ItemWeightRange { get; }
+        public int ItemWeightAmmo { get; }
+        public int ItemWeightOneUp { get; }
+        public int ItemWeightBomb { get; }
+        public float ItemPickupRadius { get; }
+        public float ItemLifeSeconds { get; }
+        /// <summary>속도 한 단계에 걷기 목표 속도가 오르는 비율(0.06 = +6%).</summary>
+        public float SpeedPerLevel { get; }
+        /// <summary>사거리 한 단계에 오르는 탄 사거리(m).</summary>
+        public float RangePerLevel { get; }
+        public int SuperGainHit { get; }
+        public int SuperGainBomb { get; }
+        public int SuperGainHurt { get; }
+        public float SuperRadius { get; }
+        public float SuperWindupSeconds { get; }
+        public float SuperSpeedScale { get; }
+        /// <summary>되살아남이 원판 가장자리에서 안쪽으로 들여 세우는 거리(m).</summary>
+        public float OneUpInset { get; }
+
         //  시뮬 틱 간격. 초를 틱으로 바꿀 때 클·서가 같은 값을 쓴다.
         public const float TickInterval = 0.02f;
 
@@ -87,8 +119,63 @@ namespace LOP
                                float blastRadius = 2.5f,
                                int crackEnabled = 0,
                                int crackHitsToCollapse = 2,
-                               float crackCollapseSeconds = 1f)
+                               float crackCollapseSeconds = 1f,
+                               int itemsEnabled = 0,
+                               float zoneRadiusScale = 1f,
+                               int capsuleStartCount = 6,
+                               float capsuleWaveFirstSeconds = 20f,
+                               float capsuleWaveIntervalSeconds = 15f,
+                               float capsuleWaveLastSeconds = 65f,
+                               int capsuleWaveCount = 2,
+                               float capsuleRadius = 0.55f,
+                               float capsuleEmptyChance = 0.2f,
+                               int itemWeightSpeed = 35,
+                               int itemWeightRange = 35,
+                               int itemWeightAmmo = 12,
+                               int itemWeightOneUp = 15,
+                               int itemWeightBomb = 15,
+                               float itemPickupRadius = 0.95f,
+                               float itemLifeSeconds = 12f,
+                               float speedPerLevel = 0.06f,
+                               float rangePerLevel = 1f,
+                               int superGainHit = 34,
+                               int superGainBomb = 15,
+                               int superGainHurt = 10,
+                               float superRadius = 3.2f,
+                               float superWindupSeconds = 0.3f,
+                               float superSpeedScale = 1.25f,
+                               float oneUpInset = 3f)
         {
+            if (itemsEnabled != 0 && itemsEnabled != 1)
+            {
+                Debug.LogError($"TbKnockbackConfig items_enabled는 0 또는 1이어야 한다: {itemsEnabled} - 0(끔)으로 처리한다");
+                itemsEnabled = 0;
+            }
+            ItemsEnabled = itemsEnabled == 1;
+            ZoneRadiusScale = PositiveOrDefault(zoneRadiusScale, 1f, "zone_radius_scale");
+            CapsuleStartCount = capsuleStartCount;
+            CapsuleWaveFirstSeconds = capsuleWaveFirstSeconds;
+            CapsuleWaveIntervalSeconds = PositiveOrDefault(capsuleWaveIntervalSeconds, 15f, "capsule_wave_interval_seconds");
+            CapsuleWaveLastSeconds = capsuleWaveLastSeconds;
+            CapsuleWaveCount = capsuleWaveCount;
+            CapsuleRadius = PositiveOrDefault(capsuleRadius, 0.55f, "capsule_radius");
+            CapsuleEmptyChance = Mathf.Clamp01(capsuleEmptyChance);
+            ItemWeightSpeed = itemWeightSpeed;
+            ItemWeightRange = itemWeightRange;
+            ItemWeightAmmo = itemWeightAmmo;
+            ItemWeightOneUp = itemWeightOneUp;
+            ItemWeightBomb = itemWeightBomb;
+            ItemPickupRadius = PositiveOrDefault(itemPickupRadius, 0.95f, "item_pickup_radius");
+            ItemLifeSeconds = PositiveOrDefault(itemLifeSeconds, 12f, "item_life_seconds");
+            SpeedPerLevel = speedPerLevel;
+            RangePerLevel = rangePerLevel;
+            SuperGainHit = superGainHit;
+            SuperGainBomb = superGainBomb;
+            SuperGainHurt = superGainHurt;
+            SuperRadius = PositiveOrDefault(superRadius, 3.2f, "super_radius");
+            SuperWindupSeconds = superWindupSeconds;
+            SuperSpeedScale = PositiveOrDefault(superSpeedScale, 1.25f, "super_speed_scale");
+            OneUpInset = oneUpInset;
             if (crackEnabled != 0 && crackEnabled != 1)
             {
                 Debug.LogError($"TbKnockbackConfig crack_enabled는 0 또는 1이어야 한다: {crackEnabled} - 0(끔)으로 처리한다");
@@ -173,10 +260,35 @@ namespace LOP
         public long MatchDurationTicks(float tickInterval)
             => (long)System.Math.Round(MatchDurationSeconds / tickInterval);
 
+        public int CapsuleWaveFirstTicks => Ticks(CapsuleWaveFirstSeconds);
+        public int CapsuleWaveIntervalTicks => Ticks(CapsuleWaveIntervalSeconds);
+        public int CapsuleWaveLastTicks => Ticks(CapsuleWaveLastSeconds);
+        public int ItemLifeTicks => Ticks(ItemLifeSeconds);
+        public int SuperWindupTicks => Ticks(SuperWindupSeconds);
+
+        /// <summary>탄 칸 최대. 스탯이 없으면(옛 맵) 설정값 그대로.</summary>
+        public int AmmoMaxFor(KnockbackLoadout loadout) => AmmoMax + (loadout?.AmmoBonus ?? 0);
+
+        /// <summary>걷기 목표 속도. 위험 지대 감속은 이동 시스템이 이 위에 곱한다.</summary>
+        public float MoveSpeedFor(KnockbackLoadout loadout) => ScaledMoveSpeed(MoveSpeed, loadout, SpeedPerLevel);
+
+        /// <summary>새로 쏘는 탄의 사거리.</summary>
+        public float ShotRangeFor(KnockbackLoadout loadout) => ShotRange + (loadout?.RangeLevel ?? 0) * RangePerLevel;
+
+        /// <summary>사거리 스탯이 다 오른 탄의 사거리. 지운 탄 기록을 언제까지 들고 있을지 정할 때 쓴다.</summary>
+        public float MaxShotRange => ShotRange + KnockbackLoadout.MaxRangeLevel * System.Math.Max(0f, RangePerLevel);
+
+        //  설정과 이동 시스템이 같은 식을 쓰게 한 곳에 둔다.
+        internal static float ScaledMoveSpeed(float moveSpeed, KnockbackLoadout loadout, float speedPerLevel)
+            => moveSpeed * (1f + (loadout?.SpeedLevel ?? 0) * speedPerLevel);
+
         public KnockbackFloor CreateFloor() => new KnockbackFloor(ArenaRadius, TileSize, HoleRadius, EdgeMode == 1, Ticks(SuddenDeathSeconds), CrackEnabled ? CrackCollapseTicks : 0);
 
         //  바닥은 월드와 이동 시스템이 같은 한 개를 나눠 쓴다(칸이 무너지면 둘이 같은 상태를 봐야 한다).
-        public KnockbackMoveSystem CreateMoveSystem(KnockbackFloor floor, GameFramework.Physics.ICollisionQuery query, int layerMask)
-            => new KnockbackMoveSystem(floor, query, layerMask, MoveSpeed, MoveGain, StunGain, HazardSpeedScale);
+        //  캡슐 목록도 마찬가지 — 이동 시스템이 가진 한 개를 월드가 그대로 내보인다(KnockbackWorld.Capsules).
+        public KnockbackMoveSystem CreateMoveSystem(KnockbackFloor floor, GameFramework.Physics.ICollisionQuery query, int layerMask,
+                                                    KnockbackCapsules capsules = null)
+            => new KnockbackMoveSystem(floor, query, layerMask, MoveSpeed, MoveGain, StunGain, HazardSpeedScale,
+                                       capsules ?? new KnockbackCapsules(CapsuleRadius), SpeedPerLevel);
     }
 }

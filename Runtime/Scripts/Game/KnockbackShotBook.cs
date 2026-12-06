@@ -58,6 +58,11 @@ namespace LOP
         /// </summary>
         public int RemoveBlocked(long tick, System.Action<long, List<UnityEngine.Vector2>> collectStanding, float pillarRadius,
                                  KnockbackConfig cfg, float dt)
+            => RemoveBlocked(tick, collectStanding, pillarRadius, cfg, dt, null);
+
+        /// <summary>위와 같고, 지운 탄을 <paramref name="removedInto"/>에 더한다(null이면 버린다).</summary>
+        public int RemoveBlocked(long tick, System.Action<long, List<UnityEngine.Vector2>> collectStanding, float pillarRadius,
+                                 KnockbackConfig cfg, float dt, List<KnockbackShot> removedInto)
         {
             if (shots.Count == 0)
             {
@@ -96,6 +101,10 @@ namespace LOP
                 }
             }
 
+            if (removedInto != null)
+            {
+                foreach (int i in blocked) removedInto.Add(shots[i]);
+            }
             int index = 0;
             return shots.RemoveAll(_ => blocked.Contains(index++));
         }

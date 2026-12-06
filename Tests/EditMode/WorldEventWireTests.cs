@@ -127,5 +127,28 @@ namespace LOP.Tests
             Assert.AreEqual(-2f, back.position.y, 1e-6f);
             Assert.AreEqual(321, back.tick);
         }
+
+        [Test]
+        public void 넉백_필살기_사건은_와이어를_왕복한다()
+        {
+            var wire = WorldEventWire.ToWire(new KnockbackSuperEvent("e2", 100, 115, new Vector2(-4f, 6.5f), true));
+            Assert.AreEqual(WorldEventToC.EventOneofCase.KnockbackSuper, wire.EventCase);
+            var back = (KnockbackSuperEvent)WorldEventWire.FromWire(wire);
+
+            Assert.AreEqual("e2", back.userId);
+            Assert.AreEqual(100, back.startTick);
+            Assert.AreEqual(115, back.slamTick);
+            Assert.AreEqual(-4f, back.position.x, 1e-6f);
+            Assert.AreEqual(6.5f, back.position.y, 1e-6f);
+            Assert.IsTrue(back.cancelled);
+        }
+
+        [Test]
+        public void 넉백_탄_사거리는_와이어를_왕복한다()
+        {
+            var wire = WorldEventWire.ToWire(new KnockbackShotFiredEvent("e3", 50, Vector2.zero, Vector2.up, false, 15f));
+            var back = (KnockbackShotFiredEvent)WorldEventWire.FromWire(wire);
+            Assert.AreEqual(15f, back.range, 1e-6f);
+        }
     }
 }

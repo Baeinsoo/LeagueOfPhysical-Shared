@@ -29,19 +29,27 @@ public static partial class KnockbackStateToCReflection {
           "a29fY2hhaW4YBiABKAgiSQoSS25vY2tiYWNrQ3JhdGVXaXJlEgoKAmlkGAEg",
           "ASgFEhEKCWxhbmRfdGljaxgCIAEoAxIJCgF4GAMgASgCEgkKAXoYBCABKAIi",
           "SQoSS25vY2tiYWNrQ3JhY2tXaXJlEgwKBHRpbGUYASABKAUSDgoGY3JhY2tz",
-          "GAIgASgFEhUKDWNvbGxhcHNlX3RpY2sYAyABKAMi1AEKEUtub2NrYmFja1N0",
-          "YXRlVG9DEg8KB3ZlcnNpb24YASABKAUSJQoHcGxheWVycxgCIAMoCzIULktu",
-          "b2NrYmFja1BsYXllcldpcmUSKgoLem9uZV9zdGFnZXMYAyADKAsyFS5Nb3Vu",
-          "dGVkWm9uZVN0YWdlV2lyZRISCgp0ZWFtX2NvdW50GAQgASgFEiIKBWNyYXRl",
-          "GAUgASgLMhMuS25vY2tiYWNrQ3JhdGVXaXJlEiMKBmNyYWNrcxgGIAMoCzIT",
-          "Lktub2NrYmFja0NyYWNrV2lyZWIGcHJvdG8z"));
+          "GAIgASgFEhUKDWNvbGxhcHNlX3RpY2sYAyABKAMiYQoUS25vY2tiYWNrQ2Fw",
+          "c3VsZVdpcmUSCgoCaWQYASABKAUSCQoBeBgCIAEoAhIJCgF6GAMgASgCEhIK",
+          "CnNwYXduX3RpY2sYBCABKAMSEwoLYnJva2VuX3RpY2sYBSABKAMiawoRS25v",
+          "Y2tiYWNrSXRlbVdpcmUSCgoCaWQYASABKAUSDAoEa2luZBgCIAEoBRIJCgF4",
+          "GAMgASgCEgkKAXoYBCABKAISEQoJZHJvcF90aWNrGAUgASgDEhMKC2V4cGly",
+          "ZV90aWNrGAYgASgDIqACChFLbm9ja2JhY2tTdGF0ZVRvQxIPCgd2ZXJzaW9u",
+          "GAEgASgFEiUKB3BsYXllcnMYAiADKAsyFC5Lbm9ja2JhY2tQbGF5ZXJXaXJl",
+          "EioKC3pvbmVfc3RhZ2VzGAMgAygLMhUuTW91bnRlZFpvbmVTdGFnZVdpcmUS",
+          "EgoKdGVhbV9jb3VudBgEIAEoBRIiCgVjcmF0ZRgFIAEoCzITLktub2NrYmFj",
+          "a0NyYXRlV2lyZRIjCgZjcmFja3MYBiADKAsyEy5Lbm9ja2JhY2tDcmFja1dp",
+          "cmUSJwoIY2Fwc3VsZXMYByADKAsyFS5Lbm9ja2JhY2tDYXBzdWxlV2lyZRIh",
+          "CgVpdGVtcxgIIAMoCzISLktub2NrYmFja0l0ZW1XaXJlYgZwcm90bzM="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::MountedArcheryStateToCReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
           new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackPlayerWire), global::KnockbackPlayerWire.Parser, new[]{ "EntityId", "EliminatedTick", "DamagePercent", "Team", "KoBy", "KoChain" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackCrateWire), global::KnockbackCrateWire.Parser, new[]{ "Id", "LandTick", "X", "Z" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackCrackWire), global::KnockbackCrackWire.Parser, new[]{ "Tile", "Cracks", "CollapseTick" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackStateToC), global::KnockbackStateToC.Parser, new[]{ "Version", "Players", "ZoneStages", "TeamCount", "Crate", "Cracks" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackCapsuleWire), global::KnockbackCapsuleWire.Parser, new[]{ "Id", "X", "Z", "SpawnTick", "BrokenTick" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackItemWire), global::KnockbackItemWire.Parser, new[]{ "Id", "Kind", "X", "Z", "DropTick", "ExpireTick" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackStateToC), global::KnockbackStateToC.Parser, new[]{ "Version", "Players", "ZoneStages", "TeamCount", "Crate", "Cracks", "Capsules", "Items" }, null, null, null, null)
         }));
   }
   #endregion
@@ -1037,6 +1045,744 @@ public sealed partial class KnockbackCrackWire : pb::IMessage<KnockbackCrackWire
 }
 
 /// <summary>
+/// 원판 위 뽑기 캡슐 하나. 번호는 1부터, 캡슐마다 다르다.
+/// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+public sealed partial class KnockbackCapsuleWire : pb::IMessage<KnockbackCapsuleWire>
+#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    , pb::IBufferMessage
+#endif
+{
+  private static readonly pb::MessageParser<KnockbackCapsuleWire> _parser = new pb::MessageParser<KnockbackCapsuleWire>(() => new KnockbackCapsuleWire());
+  private pb::UnknownFieldSet _unknownFields;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pb::MessageParser<KnockbackCapsuleWire> Parser { get { return _parser; } }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pbr::MessageDescriptor Descriptor {
+    get { return global::KnockbackStateToCReflection.Descriptor.MessageTypes[3]; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  pbr::MessageDescriptor pb::IMessage.Descriptor {
+    get { return Descriptor; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public KnockbackCapsuleWire() {
+    OnConstruction();
+  }
+
+  partial void OnConstruction();
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public KnockbackCapsuleWire(KnockbackCapsuleWire other) : this() {
+    id_ = other.id_;
+    x_ = other.x_;
+    z_ = other.z_;
+    spawnTick_ = other.spawnTick_;
+    brokenTick_ = other.brokenTick_;
+    _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public KnockbackCapsuleWire Clone() {
+    return new KnockbackCapsuleWire(this);
+  }
+
+  /// <summary>Field number for the "id" field.</summary>
+  public const int IdFieldNumber = 1;
+  private int id_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int Id {
+    get { return id_; }
+    set {
+      id_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "x" field.</summary>
+  public const int XFieldNumber = 2;
+  private float x_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public float X {
+    get { return x_; }
+    set {
+      x_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "z" field.</summary>
+  public const int ZFieldNumber = 3;
+  private float z_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public float Z {
+    get { return z_; }
+    set {
+      z_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "spawn_tick" field.</summary>
+  public const int SpawnTickFieldNumber = 4;
+  private long spawnTick_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public long SpawnTick {
+    get { return spawnTick_; }
+    set {
+      spawnTick_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "broken_tick" field.</summary>
+  public const int BrokenTickFieldNumber = 5;
+  private long brokenTick_;
+  /// <summary>
+  /// 깨진 틱. 아직 안 깨졌으면 -1
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public long BrokenTick {
+    get { return brokenTick_; }
+    set {
+      brokenTick_ = value;
+    }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override bool Equals(object other) {
+    return Equals(other as KnockbackCapsuleWire);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool Equals(KnockbackCapsuleWire other) {
+    if (ReferenceEquals(other, null)) {
+      return false;
+    }
+    if (ReferenceEquals(other, this)) {
+      return true;
+    }
+    if (Id != other.Id) return false;
+    if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(X, other.X)) return false;
+    if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Z, other.Z)) return false;
+    if (SpawnTick != other.SpawnTick) return false;
+    if (BrokenTick != other.BrokenTick) return false;
+    return Equals(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override int GetHashCode() {
+    int hash = 1;
+    if (Id != 0) hash ^= Id.GetHashCode();
+    if (X != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(X);
+    if (Z != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Z);
+    if (SpawnTick != 0L) hash ^= SpawnTick.GetHashCode();
+    if (BrokenTick != 0L) hash ^= BrokenTick.GetHashCode();
+    if (_unknownFields != null) {
+      hash ^= _unknownFields.GetHashCode();
+    }
+    return hash;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override string ToString() {
+    return pb::JsonFormatter.ToDiagnosticString(this);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void WriteTo(pb::CodedOutputStream output) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    output.WriteRawMessage(this);
+  #else
+    if (Id != 0) {
+      output.WriteRawTag(8);
+      output.WriteInt32(Id);
+    }
+    if (X != 0F) {
+      output.WriteRawTag(21);
+      output.WriteFloat(X);
+    }
+    if (Z != 0F) {
+      output.WriteRawTag(29);
+      output.WriteFloat(Z);
+    }
+    if (SpawnTick != 0L) {
+      output.WriteRawTag(32);
+      output.WriteInt64(SpawnTick);
+    }
+    if (BrokenTick != 0L) {
+      output.WriteRawTag(40);
+      output.WriteInt64(BrokenTick);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(output);
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+    if (Id != 0) {
+      output.WriteRawTag(8);
+      output.WriteInt32(Id);
+    }
+    if (X != 0F) {
+      output.WriteRawTag(21);
+      output.WriteFloat(X);
+    }
+    if (Z != 0F) {
+      output.WriteRawTag(29);
+      output.WriteFloat(Z);
+    }
+    if (SpawnTick != 0L) {
+      output.WriteRawTag(32);
+      output.WriteInt64(SpawnTick);
+    }
+    if (BrokenTick != 0L) {
+      output.WriteRawTag(40);
+      output.WriteInt64(BrokenTick);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(ref output);
+    }
+  }
+  #endif
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int CalculateSize() {
+    int size = 0;
+    if (Id != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeInt32Size(Id);
+    }
+    if (X != 0F) {
+      size += 1 + 4;
+    }
+    if (Z != 0F) {
+      size += 1 + 4;
+    }
+    if (SpawnTick != 0L) {
+      size += 1 + pb::CodedOutputStream.ComputeInt64Size(SpawnTick);
+    }
+    if (BrokenTick != 0L) {
+      size += 1 + pb::CodedOutputStream.ComputeInt64Size(BrokenTick);
+    }
+    if (_unknownFields != null) {
+      size += _unknownFields.CalculateSize();
+    }
+    return size;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(KnockbackCapsuleWire other) {
+    if (other == null) {
+      return;
+    }
+    if (other.Id != 0) {
+      Id = other.Id;
+    }
+    if (other.X != 0F) {
+      X = other.X;
+    }
+    if (other.Z != 0F) {
+      Z = other.Z;
+    }
+    if (other.SpawnTick != 0L) {
+      SpawnTick = other.SpawnTick;
+    }
+    if (other.BrokenTick != 0L) {
+      BrokenTick = other.BrokenTick;
+    }
+    _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(pb::CodedInputStream input) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    input.ReadRawMessage(this);
+  #else
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+          break;
+        case 8: {
+          Id = input.ReadInt32();
+          break;
+        }
+        case 21: {
+          X = input.ReadFloat();
+          break;
+        }
+        case 29: {
+          Z = input.ReadFloat();
+          break;
+        }
+        case 32: {
+          SpawnTick = input.ReadInt64();
+          break;
+        }
+        case 40: {
+          BrokenTick = input.ReadInt64();
+          break;
+        }
+      }
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+          break;
+        case 8: {
+          Id = input.ReadInt32();
+          break;
+        }
+        case 21: {
+          X = input.ReadFloat();
+          break;
+        }
+        case 29: {
+          Z = input.ReadFloat();
+          break;
+        }
+        case 32: {
+          SpawnTick = input.ReadInt64();
+          break;
+        }
+        case 40: {
+          BrokenTick = input.ReadInt64();
+          break;
+        }
+      }
+    }
+  }
+  #endif
+
+}
+
+/// <summary>
+/// 캡슐에서 나와 바닥에 떨어진 아이템. kind: 1 속도, 2 사거리, 3 탄 +1, 4 되살아남, 5 폭탄
+/// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+public sealed partial class KnockbackItemWire : pb::IMessage<KnockbackItemWire>
+#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    , pb::IBufferMessage
+#endif
+{
+  private static readonly pb::MessageParser<KnockbackItemWire> _parser = new pb::MessageParser<KnockbackItemWire>(() => new KnockbackItemWire());
+  private pb::UnknownFieldSet _unknownFields;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pb::MessageParser<KnockbackItemWire> Parser { get { return _parser; } }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pbr::MessageDescriptor Descriptor {
+    get { return global::KnockbackStateToCReflection.Descriptor.MessageTypes[4]; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  pbr::MessageDescriptor pb::IMessage.Descriptor {
+    get { return Descriptor; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public KnockbackItemWire() {
+    OnConstruction();
+  }
+
+  partial void OnConstruction();
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public KnockbackItemWire(KnockbackItemWire other) : this() {
+    id_ = other.id_;
+    kind_ = other.kind_;
+    x_ = other.x_;
+    z_ = other.z_;
+    dropTick_ = other.dropTick_;
+    expireTick_ = other.expireTick_;
+    _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public KnockbackItemWire Clone() {
+    return new KnockbackItemWire(this);
+  }
+
+  /// <summary>Field number for the "id" field.</summary>
+  public const int IdFieldNumber = 1;
+  private int id_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int Id {
+    get { return id_; }
+    set {
+      id_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "kind" field.</summary>
+  public const int KindFieldNumber = 2;
+  private int kind_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int Kind {
+    get { return kind_; }
+    set {
+      kind_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "x" field.</summary>
+  public const int XFieldNumber = 3;
+  private float x_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public float X {
+    get { return x_; }
+    set {
+      x_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "z" field.</summary>
+  public const int ZFieldNumber = 4;
+  private float z_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public float Z {
+    get { return z_; }
+    set {
+      z_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "drop_tick" field.</summary>
+  public const int DropTickFieldNumber = 5;
+  private long dropTick_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public long DropTick {
+    get { return dropTick_; }
+    set {
+      dropTick_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "expire_tick" field.</summary>
+  public const int ExpireTickFieldNumber = 6;
+  private long expireTick_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public long ExpireTick {
+    get { return expireTick_; }
+    set {
+      expireTick_ = value;
+    }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override bool Equals(object other) {
+    return Equals(other as KnockbackItemWire);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool Equals(KnockbackItemWire other) {
+    if (ReferenceEquals(other, null)) {
+      return false;
+    }
+    if (ReferenceEquals(other, this)) {
+      return true;
+    }
+    if (Id != other.Id) return false;
+    if (Kind != other.Kind) return false;
+    if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(X, other.X)) return false;
+    if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Z, other.Z)) return false;
+    if (DropTick != other.DropTick) return false;
+    if (ExpireTick != other.ExpireTick) return false;
+    return Equals(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override int GetHashCode() {
+    int hash = 1;
+    if (Id != 0) hash ^= Id.GetHashCode();
+    if (Kind != 0) hash ^= Kind.GetHashCode();
+    if (X != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(X);
+    if (Z != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Z);
+    if (DropTick != 0L) hash ^= DropTick.GetHashCode();
+    if (ExpireTick != 0L) hash ^= ExpireTick.GetHashCode();
+    if (_unknownFields != null) {
+      hash ^= _unknownFields.GetHashCode();
+    }
+    return hash;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override string ToString() {
+    return pb::JsonFormatter.ToDiagnosticString(this);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void WriteTo(pb::CodedOutputStream output) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    output.WriteRawMessage(this);
+  #else
+    if (Id != 0) {
+      output.WriteRawTag(8);
+      output.WriteInt32(Id);
+    }
+    if (Kind != 0) {
+      output.WriteRawTag(16);
+      output.WriteInt32(Kind);
+    }
+    if (X != 0F) {
+      output.WriteRawTag(29);
+      output.WriteFloat(X);
+    }
+    if (Z != 0F) {
+      output.WriteRawTag(37);
+      output.WriteFloat(Z);
+    }
+    if (DropTick != 0L) {
+      output.WriteRawTag(40);
+      output.WriteInt64(DropTick);
+    }
+    if (ExpireTick != 0L) {
+      output.WriteRawTag(48);
+      output.WriteInt64(ExpireTick);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(output);
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+    if (Id != 0) {
+      output.WriteRawTag(8);
+      output.WriteInt32(Id);
+    }
+    if (Kind != 0) {
+      output.WriteRawTag(16);
+      output.WriteInt32(Kind);
+    }
+    if (X != 0F) {
+      output.WriteRawTag(29);
+      output.WriteFloat(X);
+    }
+    if (Z != 0F) {
+      output.WriteRawTag(37);
+      output.WriteFloat(Z);
+    }
+    if (DropTick != 0L) {
+      output.WriteRawTag(40);
+      output.WriteInt64(DropTick);
+    }
+    if (ExpireTick != 0L) {
+      output.WriteRawTag(48);
+      output.WriteInt64(ExpireTick);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(ref output);
+    }
+  }
+  #endif
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int CalculateSize() {
+    int size = 0;
+    if (Id != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeInt32Size(Id);
+    }
+    if (Kind != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeInt32Size(Kind);
+    }
+    if (X != 0F) {
+      size += 1 + 4;
+    }
+    if (Z != 0F) {
+      size += 1 + 4;
+    }
+    if (DropTick != 0L) {
+      size += 1 + pb::CodedOutputStream.ComputeInt64Size(DropTick);
+    }
+    if (ExpireTick != 0L) {
+      size += 1 + pb::CodedOutputStream.ComputeInt64Size(ExpireTick);
+    }
+    if (_unknownFields != null) {
+      size += _unknownFields.CalculateSize();
+    }
+    return size;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(KnockbackItemWire other) {
+    if (other == null) {
+      return;
+    }
+    if (other.Id != 0) {
+      Id = other.Id;
+    }
+    if (other.Kind != 0) {
+      Kind = other.Kind;
+    }
+    if (other.X != 0F) {
+      X = other.X;
+    }
+    if (other.Z != 0F) {
+      Z = other.Z;
+    }
+    if (other.DropTick != 0L) {
+      DropTick = other.DropTick;
+    }
+    if (other.ExpireTick != 0L) {
+      ExpireTick = other.ExpireTick;
+    }
+    _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(pb::CodedInputStream input) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    input.ReadRawMessage(this);
+  #else
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+          break;
+        case 8: {
+          Id = input.ReadInt32();
+          break;
+        }
+        case 16: {
+          Kind = input.ReadInt32();
+          break;
+        }
+        case 29: {
+          X = input.ReadFloat();
+          break;
+        }
+        case 37: {
+          Z = input.ReadFloat();
+          break;
+        }
+        case 40: {
+          DropTick = input.ReadInt64();
+          break;
+        }
+        case 48: {
+          ExpireTick = input.ReadInt64();
+          break;
+        }
+      }
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+          break;
+        case 8: {
+          Id = input.ReadInt32();
+          break;
+        }
+        case 16: {
+          Kind = input.ReadInt32();
+          break;
+        }
+        case 29: {
+          X = input.ReadFloat();
+          break;
+        }
+        case 37: {
+          Z = input.ReadFloat();
+          break;
+        }
+        case 40: {
+          DropTick = input.ReadInt64();
+          break;
+        }
+        case 48: {
+          ExpireTick = input.ReadInt64();
+          break;
+        }
+      }
+    }
+  }
+  #endif
+
+}
+
+/// <summary>
 /// 넉백 판 상태 전체(서버 → 클라). 사건이 아니라 상태로 보낸다 — 끊겼다 돌아온 사람도 받는 즉시 맞춰진다.
 /// @auto_generate
 /// </summary>
@@ -1055,7 +1801,7 @@ public sealed partial class KnockbackStateToC : pb::IMessage<KnockbackStateToC>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public static pbr::MessageDescriptor Descriptor {
-    get { return global::KnockbackStateToCReflection.Descriptor.MessageTypes[3]; }
+    get { return global::KnockbackStateToCReflection.Descriptor.MessageTypes[5]; }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1081,6 +1827,8 @@ public sealed partial class KnockbackStateToC : pb::IMessage<KnockbackStateToC>
     teamCount_ = other.teamCount_;
     crate_ = other.crate_ != null ? other.crate_.Clone() : null;
     cracks_ = other.cracks_.Clone();
+    capsules_ = other.capsules_.Clone();
+    items_ = other.items_.Clone();
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -1174,6 +1922,34 @@ public sealed partial class KnockbackStateToC : pb::IMessage<KnockbackStateToC>
     get { return cracks_; }
   }
 
+  /// <summary>Field number for the "capsules" field.</summary>
+  public const int CapsulesFieldNumber = 7;
+  private static readonly pb::FieldCodec<global::KnockbackCapsuleWire> _repeated_capsules_codec
+      = pb::FieldCodec.ForMessage(58, global::KnockbackCapsuleWire.Parser);
+  private readonly pbc::RepeatedField<global::KnockbackCapsuleWire> capsules_ = new pbc::RepeatedField<global::KnockbackCapsuleWire>();
+  /// <summary>
+  /// 뽑기 캡슐(아이템 맵만). 깨진 것도 남겨 깨진 틱을 알린다.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public pbc::RepeatedField<global::KnockbackCapsuleWire> Capsules {
+    get { return capsules_; }
+  }
+
+  /// <summary>Field number for the "items" field.</summary>
+  public const int ItemsFieldNumber = 8;
+  private static readonly pb::FieldCodec<global::KnockbackItemWire> _repeated_items_codec
+      = pb::FieldCodec.ForMessage(66, global::KnockbackItemWire.Parser);
+  private readonly pbc::RepeatedField<global::KnockbackItemWire> items_ = new pbc::RepeatedField<global::KnockbackItemWire>();
+  /// <summary>
+  /// 바닥에 떨어져 아직 아무도 안 주운 아이템.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public pbc::RepeatedField<global::KnockbackItemWire> Items {
+    get { return items_; }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -1195,6 +1971,8 @@ public sealed partial class KnockbackStateToC : pb::IMessage<KnockbackStateToC>
     if (TeamCount != other.TeamCount) return false;
     if (!object.Equals(Crate, other.Crate)) return false;
     if(!cracks_.Equals(other.cracks_)) return false;
+    if(!capsules_.Equals(other.capsules_)) return false;
+    if(!items_.Equals(other.items_)) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -1208,6 +1986,8 @@ public sealed partial class KnockbackStateToC : pb::IMessage<KnockbackStateToC>
     if (TeamCount != 0) hash ^= TeamCount.GetHashCode();
     if (crate_ != null) hash ^= Crate.GetHashCode();
     hash ^= cracks_.GetHashCode();
+    hash ^= capsules_.GetHashCode();
+    hash ^= items_.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -1241,6 +2021,8 @@ public sealed partial class KnockbackStateToC : pb::IMessage<KnockbackStateToC>
       output.WriteMessage(Crate);
     }
     cracks_.WriteTo(output, _repeated_cracks_codec);
+    capsules_.WriteTo(output, _repeated_capsules_codec);
+    items_.WriteTo(output, _repeated_items_codec);
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -1266,6 +2048,8 @@ public sealed partial class KnockbackStateToC : pb::IMessage<KnockbackStateToC>
       output.WriteMessage(Crate);
     }
     cracks_.WriteTo(ref output, _repeated_cracks_codec);
+    capsules_.WriteTo(ref output, _repeated_capsules_codec);
+    items_.WriteTo(ref output, _repeated_items_codec);
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -1288,6 +2072,8 @@ public sealed partial class KnockbackStateToC : pb::IMessage<KnockbackStateToC>
       size += 1 + pb::CodedOutputStream.ComputeMessageSize(Crate);
     }
     size += cracks_.CalculateSize(_repeated_cracks_codec);
+    size += capsules_.CalculateSize(_repeated_capsules_codec);
+    size += items_.CalculateSize(_repeated_items_codec);
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
     }
@@ -1315,6 +2101,8 @@ public sealed partial class KnockbackStateToC : pb::IMessage<KnockbackStateToC>
       Crate.MergeFrom(other.Crate);
     }
     cracks_.Add(other.cracks_);
+    capsules_.Add(other.capsules_);
+    items_.Add(other.items_);
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
 
@@ -1361,6 +2149,14 @@ public sealed partial class KnockbackStateToC : pb::IMessage<KnockbackStateToC>
           cracks_.AddEntriesFrom(input, _repeated_cracks_codec);
           break;
         }
+        case 58: {
+          capsules_.AddEntriesFrom(input, _repeated_capsules_codec);
+          break;
+        }
+        case 66: {
+          items_.AddEntriesFrom(input, _repeated_items_codec);
+          break;
+        }
       }
     }
   #endif
@@ -1405,6 +2201,14 @@ public sealed partial class KnockbackStateToC : pb::IMessage<KnockbackStateToC>
         }
         case 50: {
           cracks_.AddEntriesFrom(ref input, _repeated_cracks_codec);
+          break;
+        }
+        case 58: {
+          capsules_.AddEntriesFrom(ref input, _repeated_capsules_codec);
+          break;
+        }
+        case 66: {
+          items_.AddEntriesFrom(ref input, _repeated_items_codec);
           break;
         }
       }

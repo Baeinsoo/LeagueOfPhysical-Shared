@@ -24,7 +24,7 @@ public static partial class EntitySnapReflection {
         string.Concat(
           "ChBFbnRpdHlTbmFwLnByb3RvGhJQcm90b1ZlY3RvcjMucHJvdG8aHVByb3Rv",
           "TW90aW9uQ29udHJpYnV0aW9uLnByb3RvGhdQcm90b0FjdGl2ZUVmZmVjdC5w",
-          "cm90byLQDQoKRW50aXR5U25hcBIRCgllbnRpdHlfaWQYASABKAkSHwoIcG9z",
+          "cm90byLlDgoKRW50aXR5U25hcBIRCgllbnRpdHlfaWQYASABKAkSHwoIcG9z",
           "aXRpb24YAiABKAsyDS5Qcm90b1ZlY3RvcjMSHwoIcm90YXRpb24YAyABKAsy",
           "DS5Qcm90b1ZlY3RvcjMSHwoIdmVsb2NpdHkYBCABKAsyDS5Qcm90b1ZlY3Rv",
           "cjMSDgoGbWF4X0hQGAUgASgFEhIKCmN1cnJlbnRfSFAYBiABKAUSNgoUbW90",
@@ -61,13 +61,16 @@ public static partial class EntitySnapReflection {
           "Y3VzaGlvbl9yZWFkeV90aWNrGEAgASgDEh4KFnN0b3JtX2Nsb3VkX3JlYWR5",
           "X3RpY2sYQSABKAMSHQoVc3Rvcm1fZ3VsbF9yZWFkeV90aWNrGEIgASgDEiAK",
           "GHN0b3JtX3VwZHJhZnRfcmVhZHlfdGljaxhDIAEoAxIbChNzdG9ybV9sYXN0",
-          "X2hpdF9raW5kGEQgASgFEhsKE3N0b3JtX2xhc3RfaGl0X3RpY2sYRSABKANK",
-          "BAgMEA1KBAgNEA5KBAggECFKBAghECJKBAgiECNKBAgkECVKBAgpECpiBnBy",
-          "b3RvMw=="));
+          "X2hpdF9raW5kGEQgASgFEhsKE3N0b3JtX2xhc3RfaGl0X3RpY2sYRSABKAMS",
+          "HQoVa25vY2tiYWNrX3NwZWVkX2xldmVsGEYgASgFEh0KFWtub2NrYmFja19y",
+          "YW5nZV9sZXZlbBhHIAEoBRIcChRrbm9ja2JhY2tfYW1tb19ib251cxhIIAEo",
+          "BRIYChBrbm9ja2JhY2tfb25lX3VwGEkgASgIEh0KFWtub2NrYmFja19zdXBl",
+          "cl9nYXVnZRhKIAEoBUoECAwQDUoECA0QDkoECCAQIUoECCEQIkoECCIQI0oE",
+          "CCQQJUoECCkQKmIGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::ProtoVector3Reflection.Descriptor, global::ProtoMotionContributionReflection.Descriptor, global::ProtoActiveEffectReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::EntitySnap), global::EntitySnap.Parser, new[]{ "EntityId", "Position", "Rotation", "Velocity", "MaxHP", "CurrentHP", "MotionContributions", "Grounded", "ActiveAbilityId", "AbilityEndTick", "StatusEffects", "StunEndTick", "InvulnEndTick", "PostureAxis", "Gliding", "Stamina", "EmergencyRemaining", "DashEndTick", "DashCharge", "TeleportCount", "FinishPlacement", "Score", "FlapCombo", "KnockbackEndTick", "DamagePercent", "KnockbackAmmo", "KnockbackNextReloadTick", "KnockbackCooldownEndTick", "KnockbackHasBomb", "CardStunEndTick", "CardSpinStartTick", "CardPosMm", "CardUseCount", "CardDashStartTick", "CardObstacleIndex", "CardObstacleTick", "CardZoneIndex", "CardZoneTick", "CardObstacleEvent", "CardObstacleEventTick", "CardZoneEvent", "CardZoneEventTick", "CardFinishTick", "CardCleanStreak", "CardWhiffTick", "CardLockTick", "CardExpireTick", "CardJumpStartTick", "CardShotTick", "CardShotFromMm", "CardRollStartTick", "StormStunEndTick", "StormLiftEndTick", "StormEjectX", "StormEjectZ", "StormGullOnHeadEndTick", "StormCushionReadyTick", "StormCloudReadyTick", "StormGullReadyTick", "StormUpdraftReadyTick", "StormLastHitKind", "StormLastHitTick" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::EntitySnap), global::EntitySnap.Parser, new[]{ "EntityId", "Position", "Rotation", "Velocity", "MaxHP", "CurrentHP", "MotionContributions", "Grounded", "ActiveAbilityId", "AbilityEndTick", "StatusEffects", "StunEndTick", "InvulnEndTick", "PostureAxis", "Gliding", "Stamina", "EmergencyRemaining", "DashEndTick", "DashCharge", "TeleportCount", "FinishPlacement", "Score", "FlapCombo", "KnockbackEndTick", "DamagePercent", "KnockbackAmmo", "KnockbackNextReloadTick", "KnockbackCooldownEndTick", "KnockbackHasBomb", "CardStunEndTick", "CardSpinStartTick", "CardPosMm", "CardUseCount", "CardDashStartTick", "CardObstacleIndex", "CardObstacleTick", "CardZoneIndex", "CardZoneTick", "CardObstacleEvent", "CardObstacleEventTick", "CardZoneEvent", "CardZoneEventTick", "CardFinishTick", "CardCleanStreak", "CardWhiffTick", "CardLockTick", "CardExpireTick", "CardJumpStartTick", "CardShotTick", "CardShotFromMm", "CardRollStartTick", "StormStunEndTick", "StormLiftEndTick", "StormEjectX", "StormEjectZ", "StormGullOnHeadEndTick", "StormCushionReadyTick", "StormCloudReadyTick", "StormGullReadyTick", "StormUpdraftReadyTick", "StormLastHitKind", "StormLastHitTick", "KnockbackSpeedLevel", "KnockbackRangeLevel", "KnockbackAmmoBonus", "KnockbackOneUp", "KnockbackSuperGauge" }, null, null, null, null)
         }));
   }
   #endregion
@@ -171,6 +174,11 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     stormUpdraftReadyTick_ = other.stormUpdraftReadyTick_;
     stormLastHitKind_ = other.stormLastHitKind_;
     stormLastHitTick_ = other.stormLastHitTick_;
+    knockbackSpeedLevel_ = other.knockbackSpeedLevel_;
+    knockbackRangeLevel_ = other.knockbackRangeLevel_;
+    knockbackAmmoBonus_ = other.knockbackAmmoBonus_;
+    knockbackOneUp_ = other.knockbackOneUp_;
+    knockbackSuperGauge_ = other.knockbackSuperGauge_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -1061,6 +1069,72 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
   }
 
+  /// <summary>Field number for the "knockback_speed_level" field.</summary>
+  public const int KnockbackSpeedLevelFieldNumber = 70;
+  private int knockbackSpeedLevel_;
+  /// <summary>
+  /// Knockback 아이템: 판 안에서 쌓인 스탯·스킬·필살기 게이지. 서버가 바꾸고, 예측(속도·사거리·탄 칸·되살아남)이 이 값을 쓴다.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int KnockbackSpeedLevel {
+    get { return knockbackSpeedLevel_; }
+    set {
+      knockbackSpeedLevel_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "knockback_range_level" field.</summary>
+  public const int KnockbackRangeLevelFieldNumber = 71;
+  private int knockbackRangeLevel_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int KnockbackRangeLevel {
+    get { return knockbackRangeLevel_; }
+    set {
+      knockbackRangeLevel_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "knockback_ammo_bonus" field.</summary>
+  public const int KnockbackAmmoBonusFieldNumber = 72;
+  private int knockbackAmmoBonus_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int KnockbackAmmoBonus {
+    get { return knockbackAmmoBonus_; }
+    set {
+      knockbackAmmoBonus_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "knockback_one_up" field.</summary>
+  public const int KnockbackOneUpFieldNumber = 73;
+  private bool knockbackOneUp_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool KnockbackOneUp {
+    get { return knockbackOneUp_; }
+    set {
+      knockbackOneUp_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "knockback_super_gauge" field.</summary>
+  public const int KnockbackSuperGaugeFieldNumber = 74;
+  private int knockbackSuperGauge_;
+  /// <summary>
+  /// 0~100
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int KnockbackSuperGauge {
+    get { return knockbackSuperGauge_; }
+    set {
+      knockbackSuperGauge_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -1138,6 +1212,11 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (StormUpdraftReadyTick != other.StormUpdraftReadyTick) return false;
     if (StormLastHitKind != other.StormLastHitKind) return false;
     if (StormLastHitTick != other.StormLastHitTick) return false;
+    if (KnockbackSpeedLevel != other.KnockbackSpeedLevel) return false;
+    if (KnockbackRangeLevel != other.KnockbackRangeLevel) return false;
+    if (KnockbackAmmoBonus != other.KnockbackAmmoBonus) return false;
+    if (KnockbackOneUp != other.KnockbackOneUp) return false;
+    if (KnockbackSuperGauge != other.KnockbackSuperGauge) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -1207,6 +1286,11 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (StormUpdraftReadyTick != 0L) hash ^= StormUpdraftReadyTick.GetHashCode();
     if (StormLastHitKind != 0) hash ^= StormLastHitKind.GetHashCode();
     if (StormLastHitTick != 0L) hash ^= StormLastHitTick.GetHashCode();
+    if (KnockbackSpeedLevel != 0) hash ^= KnockbackSpeedLevel.GetHashCode();
+    if (KnockbackRangeLevel != 0) hash ^= KnockbackRangeLevel.GetHashCode();
+    if (KnockbackAmmoBonus != 0) hash ^= KnockbackAmmoBonus.GetHashCode();
+    if (KnockbackOneUp != false) hash ^= KnockbackOneUp.GetHashCode();
+    if (KnockbackSuperGauge != 0) hash ^= KnockbackSuperGauge.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -1467,6 +1551,26 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
       output.WriteRawTag(168, 4);
       output.WriteInt64(StormLastHitTick);
     }
+    if (KnockbackSpeedLevel != 0) {
+      output.WriteRawTag(176, 4);
+      output.WriteInt32(KnockbackSpeedLevel);
+    }
+    if (KnockbackRangeLevel != 0) {
+      output.WriteRawTag(184, 4);
+      output.WriteInt32(KnockbackRangeLevel);
+    }
+    if (KnockbackAmmoBonus != 0) {
+      output.WriteRawTag(192, 4);
+      output.WriteInt32(KnockbackAmmoBonus);
+    }
+    if (KnockbackOneUp != false) {
+      output.WriteRawTag(200, 4);
+      output.WriteBool(KnockbackOneUp);
+    }
+    if (KnockbackSuperGauge != 0) {
+      output.WriteRawTag(208, 4);
+      output.WriteInt32(KnockbackSuperGauge);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -1719,6 +1823,26 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
       output.WriteRawTag(168, 4);
       output.WriteInt64(StormLastHitTick);
     }
+    if (KnockbackSpeedLevel != 0) {
+      output.WriteRawTag(176, 4);
+      output.WriteInt32(KnockbackSpeedLevel);
+    }
+    if (KnockbackRangeLevel != 0) {
+      output.WriteRawTag(184, 4);
+      output.WriteInt32(KnockbackRangeLevel);
+    }
+    if (KnockbackAmmoBonus != 0) {
+      output.WriteRawTag(192, 4);
+      output.WriteInt32(KnockbackAmmoBonus);
+    }
+    if (KnockbackOneUp != false) {
+      output.WriteRawTag(200, 4);
+      output.WriteBool(KnockbackOneUp);
+    }
+    if (KnockbackSuperGauge != 0) {
+      output.WriteRawTag(208, 4);
+      output.WriteInt32(KnockbackSuperGauge);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -1910,6 +2034,21 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
     if (StormLastHitTick != 0L) {
       size += 2 + pb::CodedOutputStream.ComputeInt64Size(StormLastHitTick);
+    }
+    if (KnockbackSpeedLevel != 0) {
+      size += 2 + pb::CodedOutputStream.ComputeInt32Size(KnockbackSpeedLevel);
+    }
+    if (KnockbackRangeLevel != 0) {
+      size += 2 + pb::CodedOutputStream.ComputeInt32Size(KnockbackRangeLevel);
+    }
+    if (KnockbackAmmoBonus != 0) {
+      size += 2 + pb::CodedOutputStream.ComputeInt32Size(KnockbackAmmoBonus);
+    }
+    if (KnockbackOneUp != false) {
+      size += 2 + 1;
+    }
+    if (KnockbackSuperGauge != 0) {
+      size += 2 + pb::CodedOutputStream.ComputeInt32Size(KnockbackSuperGauge);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -2113,6 +2252,21 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
     if (other.StormLastHitTick != 0L) {
       StormLastHitTick = other.StormLastHitTick;
+    }
+    if (other.KnockbackSpeedLevel != 0) {
+      KnockbackSpeedLevel = other.KnockbackSpeedLevel;
+    }
+    if (other.KnockbackRangeLevel != 0) {
+      KnockbackRangeLevel = other.KnockbackRangeLevel;
+    }
+    if (other.KnockbackAmmoBonus != 0) {
+      KnockbackAmmoBonus = other.KnockbackAmmoBonus;
+    }
+    if (other.KnockbackOneUp != false) {
+      KnockbackOneUp = other.KnockbackOneUp;
+    }
+    if (other.KnockbackSuperGauge != 0) {
+      KnockbackSuperGauge = other.KnockbackSuperGauge;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -2390,6 +2544,26 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
           StormLastHitTick = input.ReadInt64();
           break;
         }
+        case 560: {
+          KnockbackSpeedLevel = input.ReadInt32();
+          break;
+        }
+        case 568: {
+          KnockbackRangeLevel = input.ReadInt32();
+          break;
+        }
+        case 576: {
+          KnockbackAmmoBonus = input.ReadInt32();
+          break;
+        }
+        case 584: {
+          KnockbackOneUp = input.ReadBool();
+          break;
+        }
+        case 592: {
+          KnockbackSuperGauge = input.ReadInt32();
+          break;
+        }
       }
     }
   #endif
@@ -2664,6 +2838,26 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
         }
         case 552: {
           StormLastHitTick = input.ReadInt64();
+          break;
+        }
+        case 560: {
+          KnockbackSpeedLevel = input.ReadInt32();
+          break;
+        }
+        case 568: {
+          KnockbackRangeLevel = input.ReadInt32();
+          break;
+        }
+        case 576: {
+          KnockbackAmmoBonus = input.ReadInt32();
+          break;
+        }
+        case 584: {
+          KnockbackOneUp = input.ReadBool();
+          break;
+        }
+        case 592: {
+          KnockbackSuperGauge = input.ReadInt32();
           break;
         }
       }

@@ -81,4 +81,10 @@ message EntitySnap
 	int64 storm_updraft_ready_tick = 67;
 	int32 storm_last_hit_kind = 68;    // StormHazardKind — 연출용
 	int64 storm_last_hit_tick = 69;    // -1 = 아직 없음
+	// Knockback 아이템: 판 안에서 쌓인 스탯·스킬·필살기 게이지. 서버가 바꾸고, 예측(속도·사거리·탄 칸·되살아남)이 이 값을 쓴다.
+	int32 knockback_speed_level = 70;
+	int32 knockback_range_level = 71;
+	int32 knockback_ammo_bonus = 72;
+	bool knockback_one_up = 73;
+	int32 knockback_super_gauge = 74;  // 0~100
 }

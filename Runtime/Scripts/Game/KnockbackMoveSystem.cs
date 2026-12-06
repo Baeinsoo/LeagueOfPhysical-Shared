@@ -23,9 +23,17 @@ namespace LOP
         readonly float moveGain;
         readonly float stunGain;
         readonly float hazardSpeedScale;
+        readonly float speedPerLevel;
+        readonly System.Collections.Generic.List<Vector2> aliveCapsules = new System.Collections.Generic.List<Vector2>();
 
-        public KnockbackMoveSystem(KnockbackFloor floor, ICollisionQuery query, int layerMask, float moveSpeed, float moveGain, float stunGain, float hazardSpeedScale = 1f)
+        /// <summary>몸을 막는 캡슐 목록. 월드가 같은 한 개를 탄 막기에 쓴다.</summary>
+        public KnockbackCapsules Capsules { get; }
+
+        public KnockbackMoveSystem(KnockbackFloor floor, ICollisionQuery query, int layerMask, float moveSpeed, float moveGain, float stunGain, float hazardSpeedScale = 1f,
+                                   KnockbackCapsules capsules = null, float speedPerLevel = 0f)
         {
+            Capsules = capsules ?? new KnockbackCapsules(0.55f);
+            this.speedPerLevel = speedPerLevel;
             this.floor = floor;
             this.query = query;
             this.layerMask = layerMask;
@@ -57,7 +65,8 @@ namespace LOP
                 var horizontal = new Vector2(input?.Horizontal ?? 0f, input?.Vertical ?? 0f);
                 float gain = stunned ? stunGain : moveGain;
                 // 위험 지대에 서 있으면 목표 속도가 느려진다(몸 중심 기준).
-                float speed = floor.InHazard(pos.x, pos.z, tick) ? moveSpeed * hazardSpeedScale : moveSpeed;
+                float baseSpeed = KnockbackConfig.ScaledMoveSpeed(moveSpeed, entity.Get<KnockbackLoadout>(), speedPerLevel);
+                float speed = floor.InHazard(pos.x, pos.z, tick) ? baseSpeed * hazardSpeedScale : baseSpeed;
                 var next = KnockbackMotor.Step(new Vector2(vel.x, vel.z), horizontal, speed, gain, dt);
                 vel.x = next.x;
                 vel.z = next.y;
@@ -71,6 +80,13 @@ namespace LOP
             float z = moved.position.z;
             float y = pos.y;
             float vy = vel.y;
+            float hx = moved.velocity.x;
+            float hz = moved.velocity.z;
+            //  떨어지는 몸은 캡슐 아래로 빠졌으니 막지 않는다.
+            if (y >= StandMinY)
+            {
+                PushOutOfCapsules(ref x, ref z, ref hx, ref hz, body.Radius, tick);
+            }
 
             bool standing = y >= StandMinY && floor.IsSolid(x, z, tick) && vy <= 0f;
             if (standing)
@@ -85,15 +101,53 @@ namespace LOP
             }
 
             ground.IsGrounded = standing;
-            float hx = moved.velocity.x;
-            float hz = moved.velocity.z;
             if (hx * hx + hz * hz > FaceMinSpeed * FaceMinSpeed)
             {
                 float yaw = Mathf.Atan2(hx, hz) * Mathf.Rad2Deg;
                 transform.Rotation = Quaternion.Euler(0f, yaw, 0f).ToNumerics();
             }
             transform.Position = new Vector3(x, y, z).ToNumerics();
-            velocity.Linear = new Vector3(moved.velocity.x, vy, moved.velocity.z).ToNumerics();
+            velocity.Linear = new Vector3(hx, vy, hz).ToNumerics();
+        }
+
+        //  캡슐은 PhysX 콜라이더가 아니라 틱마다 있나 없나가 정해지는 사실이라, 콜라이더를 켜고 끄지 않고 여기서 원으로 민다.
+        //  겹친 만큼 바깥으로 밀고, 캡슐 쪽으로 가던 속도만 없앤다(옆으로 미끄러지는 건 남는다).
+        private void PushOutOfCapsules(ref float x, ref float z, ref float vx, ref float vz, float bodyRadius, long tick)
+        {
+            Capsules.CollectAliveCenters(tick, aliveCapsules);
+            float reach = Capsules.Radius + bodyRadius;
+            for (int i = 0; i < aliveCapsules.Count; i++)
+            {
+                float dx = x - aliveCapsules[i].x;
+                float dz = z - aliveCapsules[i].y;
+                float d2 = dx * dx + dz * dz;
+                if (d2 >= reach * reach)
+                {
+                    continue;
+                }
+
+                float d = Mathf.Sqrt(d2);
+                float nx, nz;
+                if (d > 1e-6f)
+                {
+                    nx = dx / d;
+                    nz = dz / d;
+                }
+                else
+                {
+                    //  정확히 한가운데면 정해진 쪽(+x)으로 — 클·서가 같은 답을 내게.
+                    nx = 1f;
+                    nz = 0f;
+                }
+                x = aliveCapsules[i].x + nx * reach;
+                z = aliveCapsules[i].y + nz * reach;
+                float into = vx * nx + vz * nz;
+                if (into < 0f)
+                {
+                    vx -= nx * into;
+                    vz -= nz * into;
+                }
+            }
         }
     }
 }
