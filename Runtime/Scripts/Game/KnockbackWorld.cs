@@ -122,6 +122,8 @@ namespace LOP
 
         //  서버가 확정해 지운 탄(맞음). 되감기가 저장본에서 되살리지 못하게 키를 기억해 둔다.
         private readonly HashSet<(string shooterId, long fireTick)> removedShots = new HashSet<(string, long)>();
+        //  캡슐에 막혀 장부에서 뺀 탄. 캡슐 깨진 틱이 나중에 앞당겨지면 돌려놓는다(Mutation 참고).
+        private readonly List<KnockbackShot> capsuleBlockedShots = new List<KnockbackShot>();
 
         //  내 몸이 맞았다고 예측해 장부에서 뺀 남의 탄과 그 틱. 되감기 상태다 — 그 틱보다 앞으로 되감으면
         //  탄을 장부로 돌려놓아, 재생이 같은 자리에서 다시 맞힌다(라이브 == 재생).
@@ -235,6 +237,17 @@ namespace LOP
             bodyCollision.Resolve(movers, standing);
             ApplyChainHits(tick);
 
+            //  캡슐에 막혀 뺀 탄을 먼저 돌려놓는다. 클라는 캡슐이 깨진 걸 늦게 알아서, 깨진 틱이 앞당겨지면
+            //  막힌 적이 없던 탄이 된다(서버에선 계속 날아갔다). 아래 막기가 아직 막히는 탄만 다시 뺀다.
+            foreach (var held in capsuleBlockedShots)
+            {
+                if (removedShots.Contains((held.ShooterId, held.FireTick)) == false)
+                {
+                    Shots.Add(held);
+                }
+            }
+            capsuleBlockedShots.Clear();
+
             //  앞 틱 선분으로 지운다 — 그 틱의 서버 판정은 이미 끝났으니 순서가 결과를 바꾸지 않는다.
             if (pillars != null)
             {
@@ -242,10 +255,11 @@ namespace LOP
             }
             if (Capsules.All.Count > 0)
             {
-                Shots.RemoveBlocked(tick - 1, Capsules.CollectAliveCenters, Capsules.Radius, config, deltaTime);
+                Shots.RemoveBlocked(tick - 1, Capsules.CollectAliveCenters, Capsules.Radius, config, deltaTime, capsuleBlockedShots);
             }
 
             Shots.RemoveSpent(tick, config.ShotSpeed, config.ShotRange, deltaTime);
+            capsuleBlockedShots.RemoveAll(s => s.IsSpent(tick, config.ShotSpeed, config.ShotRange, deltaTime));
             //  지운 탄의 사거리는 모르니, 가장 긴 사거리로 다 날아갔을 때까지 기억한다.
             removedShots.RemoveWhere(k => new KnockbackShot(k.shooterId, k.fireTick, UnityEngine.Vector2.zero, UnityEngine.Vector2.right)
                 .IsSpent(tick, config.ShotSpeed, config.MaxShotRange, deltaTime));
@@ -772,6 +786,8 @@ namespace LOP
                     Shots.Add(shot);
                 }
             }
+            //  되감은 틱 뒤에 쏜 내 탄은 재생이 다시 쏜다 — 막힌 탄 목록에 남겨 두면 재생이 안 쏜 탄이 되살아난다.
+            capsuleBlockedShots.RemoveAll(s => s.FireTick > tick && IsSimulatedShooter(s.ShooterId));
             //  되감은 틱 뒤에 내 몸을 맞혔다고 예측한 남의 탄은 아직 날아가는 중이었다 — 장부로 돌려놓아 재생이 다시 판정하게 한다.
             if (predictedHits.Count > 0)
             {

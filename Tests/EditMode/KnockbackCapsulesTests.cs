@@ -125,6 +125,33 @@ namespace LOP.Tests
             Assert.Greater(Z(body), 2f);
         }
 
+        [Test]
+        public void Capsules_ShotBlockedByCapsuleComesBack_WhenServerSaysItBrokeEarlier()
+        {
+            //  클라는 캡슐이 깨진 걸 왕복 시간만큼 늦게 안다. 그 사이 캡슐에 막혀 뺀 탄은,
+            //  서버가 "그 전에 깨졌다"를 알리면 다시 날아가야 한다(서버에선 계속 날아갔다).
+            var body = NewBody("a", 0f, -10f);
+            var world = MakeWorld(body);
+            world.Capsules.Add(1, new Vector2(2.3f, 0f), 0);
+            Assert.IsTrue(world.IngestRemoteShot(new KnockbackShot("s", 0, Vector2.zero, new Vector2(1f, 0f))));
+            for (long t = 1; t <= 6; t++) world.Tick(t, Dt);
+            Assert.AreEqual(0, world.Shots.Shots.Count, "산 캡슐에 막혀 빠진다");
+
+            world.Capsules.SetBroken(1, 2);
+            world.Tick(7, Dt);
+            Assert.AreEqual(1, world.Shots.Shots.Count, "틱 2에 이미 깨졌으니 막힌 적이 없다");
+
+            //  음성 대조 — 캡슐이 막은 뒤에 깨졌으면 그대로 빠져 있다.
+            var body2 = NewBody("b", 0f, -10f);
+            var world2 = MakeWorld(body2);
+            world2.Capsules.Add(1, new Vector2(2.3f, 0f), 0);
+            world2.IngestRemoteShot(new KnockbackShot("s", 0, Vector2.zero, new Vector2(1f, 0f)));
+            for (long t = 1; t <= 6; t++) world2.Tick(t, Dt);
+            world2.Capsules.SetBroken(1, 6);
+            world2.Tick(7, Dt);
+            Assert.AreEqual(0, world2.Shots.Shots.Count);
+        }
+
         //  30 m/s x 0.02 = 틱당 0.6 m. 틱 3이면 1.2 에서 1.8 구간을 지난다.
         static KnockbackShot Shot(string shooter) => new KnockbackShot(shooter, 0, Vector2.zero, new Vector2(1f, 0f));
 
