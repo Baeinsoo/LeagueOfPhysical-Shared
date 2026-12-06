@@ -22,13 +22,14 @@ public static partial class KnockbackHitToCReflection {
   static KnockbackHitToCReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "ChVLbm9ja2JhY2tIaXRUb0MucHJvdG8iSwoPS25vY2tiYWNrSGl0VG9DEhIK",
+          "ChVLbm9ja2JhY2tIaXRUb0MucHJvdG8iaQoPS25vY2tiYWNrSGl0VG9DEhIK",
           "CnNob290ZXJfaWQYASABKAkSEQoJZmlyZV90aWNrGAIgASgDEhEKCXZpY3Rp",
-          "bV9pZBgDIAEoCWIGcHJvdG8z"));
+          "bV9pZBgDIAEoCRINCgVkaXJfeBgEIAEoAhINCgVkaXJfehgFIAEoAmIGcHJv",
+          "dG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackHitToC), global::KnockbackHitToC.Parser, new[]{ "ShooterId", "FireTick", "VictimId" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackHitToC), global::KnockbackHitToC.Parser, new[]{ "ShooterId", "FireTick", "VictimId", "DirX", "DirZ" }, null, null, null, null)
         }));
   }
   #endregion
@@ -77,6 +78,8 @@ public sealed partial class KnockbackHitToC : pb::IMessage<KnockbackHitToC>
     shooterId_ = other.shooterId_;
     fireTick_ = other.fireTick_;
     victimId_ = other.victimId_;
+    dirX_ = other.dirX_;
+    dirZ_ = other.dirZ_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -122,6 +125,33 @@ public sealed partial class KnockbackHitToC : pb::IMessage<KnockbackHitToC>
     }
   }
 
+  /// <summary>Field number for the "dir_x" field.</summary>
+  public const int DirXFieldNumber = 4;
+  private float dirX_;
+  /// <summary>
+  /// 맞은 몸을 민 방향(평면, 단위 벡터). 직접 맞음은 탄이 날던 방향, 폭탄은 터진 곳 → 몸.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public float DirX {
+    get { return dirX_; }
+    set {
+      dirX_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "dir_z" field.</summary>
+  public const int DirZFieldNumber = 5;
+  private float dirZ_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public float DirZ {
+    get { return dirZ_; }
+    set {
+      dirZ_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -140,6 +170,8 @@ public sealed partial class KnockbackHitToC : pb::IMessage<KnockbackHitToC>
     if (ShooterId != other.ShooterId) return false;
     if (FireTick != other.FireTick) return false;
     if (VictimId != other.VictimId) return false;
+    if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(DirX, other.DirX)) return false;
+    if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(DirZ, other.DirZ)) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -150,6 +182,8 @@ public sealed partial class KnockbackHitToC : pb::IMessage<KnockbackHitToC>
     if (ShooterId.Length != 0) hash ^= ShooterId.GetHashCode();
     if (FireTick != 0L) hash ^= FireTick.GetHashCode();
     if (VictimId.Length != 0) hash ^= VictimId.GetHashCode();
+    if (DirX != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(DirX);
+    if (DirZ != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(DirZ);
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -180,6 +214,14 @@ public sealed partial class KnockbackHitToC : pb::IMessage<KnockbackHitToC>
       output.WriteRawTag(26);
       output.WriteString(VictimId);
     }
+    if (DirX != 0F) {
+      output.WriteRawTag(37);
+      output.WriteFloat(DirX);
+    }
+    if (DirZ != 0F) {
+      output.WriteRawTag(45);
+      output.WriteFloat(DirZ);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -202,6 +244,14 @@ public sealed partial class KnockbackHitToC : pb::IMessage<KnockbackHitToC>
       output.WriteRawTag(26);
       output.WriteString(VictimId);
     }
+    if (DirX != 0F) {
+      output.WriteRawTag(37);
+      output.WriteFloat(DirX);
+    }
+    if (DirZ != 0F) {
+      output.WriteRawTag(45);
+      output.WriteFloat(DirZ);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -220,6 +270,12 @@ public sealed partial class KnockbackHitToC : pb::IMessage<KnockbackHitToC>
     }
     if (VictimId.Length != 0) {
       size += 1 + pb::CodedOutputStream.ComputeStringSize(VictimId);
+    }
+    if (DirX != 0F) {
+      size += 1 + 4;
+    }
+    if (DirZ != 0F) {
+      size += 1 + 4;
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -241,6 +297,12 @@ public sealed partial class KnockbackHitToC : pb::IMessage<KnockbackHitToC>
     }
     if (other.VictimId.Length != 0) {
       VictimId = other.VictimId;
+    }
+    if (other.DirX != 0F) {
+      DirX = other.DirX;
+    }
+    if (other.DirZ != 0F) {
+      DirZ = other.DirZ;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -273,6 +335,14 @@ public sealed partial class KnockbackHitToC : pb::IMessage<KnockbackHitToC>
           VictimId = input.ReadString();
           break;
         }
+        case 37: {
+          DirX = input.ReadFloat();
+          break;
+        }
+        case 45: {
+          DirZ = input.ReadFloat();
+          break;
+        }
       }
     }
   #endif
@@ -302,6 +372,14 @@ public sealed partial class KnockbackHitToC : pb::IMessage<KnockbackHitToC>
         }
         case 26: {
           VictimId = input.ReadString();
+          break;
+        }
+        case 37: {
+          DirX = input.ReadFloat();
+          break;
+        }
+        case 45: {
+          DirZ = input.ReadFloat();
           break;
         }
       }

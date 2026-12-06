@@ -101,6 +101,8 @@ namespace LOP
                             ShooterId = kh.shooterId,
                             FireTick  = kh.fireTick,
                             VictimId  = kh.victimId,
+                            DirX      = kh.direction.x,
+                            DirZ      = kh.direction.y,
                         }
                     };
                 case KnockbackBlastEvent kb:
@@ -112,6 +114,19 @@ namespace LOP
                             X         = kb.position.x,
                             Z         = kb.position.y,
                             Tick      = kb.tick,
+                        }
+                    };
+                case KnockbackPickupEvent kp:
+                    return new WorldEventToC
+                    {
+                        KnockbackPickup = new KnockbackPickupToC
+                        {
+                            ActorId  = kp.actorId ?? "",
+                            Source   = (int)kp.source,
+                            ItemKind = kp.itemKind,
+                            X        = kp.position.x,
+                            Z        = kp.position.y,
+                            Id       = kp.id,
                         }
                     };
                 case KnockbackSuperEvent su:
@@ -186,7 +201,15 @@ namespace LOP
                     return new KnockbackHitEvent(
                         shooterId: rec.KnockbackHit.ShooterId,
                         fireTick:  rec.KnockbackHit.FireTick,
-                        victimId:  rec.KnockbackHit.VictimId);
+                        victimId:  rec.KnockbackHit.VictimId,
+                        direction: new Vector2(rec.KnockbackHit.DirX, rec.KnockbackHit.DirZ));
+                case WorldEventToC.EventOneofCase.KnockbackPickup:
+                    return new KnockbackPickupEvent(
+                        actorId:  rec.KnockbackPickup.ActorId,
+                        source:   (KnockbackPickupSource)rec.KnockbackPickup.Source,
+                        itemKind: rec.KnockbackPickup.ItemKind,
+                        position: new Vector2(rec.KnockbackPickup.X, rec.KnockbackPickup.Z),
+                        id:       rec.KnockbackPickup.Id);
                 case WorldEventToC.EventOneofCase.KnockbackBlast:
                     return new KnockbackBlastEvent(
                         shooterId: rec.KnockbackBlast.ShooterId,

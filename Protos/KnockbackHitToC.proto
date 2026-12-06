@@ -7,4 +7,7 @@ message KnockbackHitToC
 	string shooter_id = 1;
 	int64  fire_tick  = 2;
 	string victim_id  = 3;
+	// 맞은 몸을 민 방향(평면, 단위 벡터). 직접 맞음은 탄이 날던 방향, 폭탄은 터진 곳 → 몸.
+	float  dir_x      = 4;
+	float  dir_z      = 5;
 }

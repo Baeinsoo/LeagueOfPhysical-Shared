@@ -27,21 +27,22 @@ public static partial class WorldEventToCReflection {
           "dG8aE0FyY2hlcnlIaXRUb0MucHJvdG8aG0FyY2hlcnlSb3VuZFJlc3VsdFRv",
           "Qy5wcm90bxoWS25vY2tiYWNrU2hvdFRvQy5wcm90bxoVS25vY2tiYWNrSGl0",
           "VG9DLnByb3RvGhdLbm9ja2JhY2tCbGFzdFRvQy5wcm90bxoXS25vY2tiYWNr",
-          "U3VwZXJUb0MucHJvdG8irAMKDVdvcmxkRXZlbnRUb0MSIQoGZGFtYWdlGAEg",
-          "ASgLMg8uRGFtYWdlRXZlbnRUb0NIABIxChFhYmlsaXR5X2FjdGl2YXRlZBgC",
-          "IAEoCzIULkFiaWxpdHlBY3RpdmF0ZWRUb0NIABInCgxhcmNoZXJ5X3Nob3QY",
-          "AyABKAsyDy5BcmNoZXJ5U2hvdFRvQ0gAEiUKC2FyY2hlcnlfaGl0GAQgASgL",
-          "Mg4uQXJjaGVyeUhpdFRvQ0gAEjYKFGFyY2hlcnlfcm91bmRfcmVzdWx0GAUg",
-          "ASgLMhYuQXJjaGVyeVJvdW5kUmVzdWx0VG9DSAASKwoOa25vY2tiYWNrX3No",
-          "b3QYBiABKAsyES5Lbm9ja2JhY2tTaG90VG9DSAASKQoNa25vY2tiYWNrX2hp",
-          "dBgHIAEoCzIQLktub2NrYmFja0hpdFRvQ0gAEi0KD2tub2NrYmFja19ibGFz",
-          "dBgIIAEoCzISLktub2NrYmFja0JsYXN0VG9DSAASLQoPa25vY2tiYWNrX3N1",
-          "cGVyGAkgASgLMhIuS25vY2tiYWNrU3VwZXJUb0NIAEIHCgVldmVudGIGcHJv",
-          "dG8z"));
+          "U3VwZXJUb0MucHJvdG8aGEtub2NrYmFja1BpY2t1cFRvQy5wcm90byLdAwoN",
+          "V29ybGRFdmVudFRvQxIhCgZkYW1hZ2UYASABKAsyDy5EYW1hZ2VFdmVudFRv",
+          "Q0gAEjEKEWFiaWxpdHlfYWN0aXZhdGVkGAIgASgLMhQuQWJpbGl0eUFjdGl2",
+          "YXRlZFRvQ0gAEicKDGFyY2hlcnlfc2hvdBgDIAEoCzIPLkFyY2hlcnlTaG90",
+          "VG9DSAASJQoLYXJjaGVyeV9oaXQYBCABKAsyDi5BcmNoZXJ5SGl0VG9DSAAS",
+          "NgoUYXJjaGVyeV9yb3VuZF9yZXN1bHQYBSABKAsyFi5BcmNoZXJ5Um91bmRS",
+          "ZXN1bHRUb0NIABIrCg5rbm9ja2JhY2tfc2hvdBgGIAEoCzIRLktub2NrYmFj",
+          "a1Nob3RUb0NIABIpCg1rbm9ja2JhY2tfaGl0GAcgASgLMhAuS25vY2tiYWNr",
+          "SGl0VG9DSAASLQoPa25vY2tiYWNrX2JsYXN0GAggASgLMhIuS25vY2tiYWNr",
+          "Qmxhc3RUb0NIABItCg9rbm9ja2JhY2tfc3VwZXIYCSABKAsyEi5Lbm9ja2Jh",
+          "Y2tTdXBlclRvQ0gAEi8KEGtub2NrYmFja19waWNrdXAYCiABKAsyEy5Lbm9j",
+          "a2JhY2tQaWNrdXBUb0NIAEIHCgVldmVudGIGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-        new pbr::FileDescriptor[] { global::DamageEventToCReflection.Descriptor, global::AbilityActivatedToCReflection.Descriptor, global::ArcheryShotToCReflection.Descriptor, global::ArcheryHitToCReflection.Descriptor, global::ArcheryRoundResultToCReflection.Descriptor, global::KnockbackShotToCReflection.Descriptor, global::KnockbackHitToCReflection.Descriptor, global::KnockbackBlastToCReflection.Descriptor, global::KnockbackSuperToCReflection.Descriptor, },
+        new pbr::FileDescriptor[] { global::DamageEventToCReflection.Descriptor, global::AbilityActivatedToCReflection.Descriptor, global::ArcheryShotToCReflection.Descriptor, global::ArcheryHitToCReflection.Descriptor, global::ArcheryRoundResultToCReflection.Descriptor, global::KnockbackShotToCReflection.Descriptor, global::KnockbackHitToCReflection.Descriptor, global::KnockbackBlastToCReflection.Descriptor, global::KnockbackSuperToCReflection.Descriptor, global::KnockbackPickupToCReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::WorldEventToC), global::WorldEventToC.Parser, new[]{ "Damage", "AbilityActivated", "ArcheryShot", "ArcheryHit", "ArcheryRoundResult", "KnockbackShot", "KnockbackHit", "KnockbackBlast", "KnockbackSuper" }, new[]{ "Event" }, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::WorldEventToC), global::WorldEventToC.Parser, new[]{ "Damage", "AbilityActivated", "ArcheryShot", "ArcheryHit", "ArcheryRoundResult", "KnockbackShot", "KnockbackHit", "KnockbackBlast", "KnockbackSuper", "KnockbackPickup" }, new[]{ "Event" }, null, null, null)
         }));
   }
   #endregion
@@ -114,6 +115,9 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
         break;
       case EventOneofCase.KnockbackSuper:
         KnockbackSuper = other.KnockbackSuper.Clone();
+        break;
+      case EventOneofCase.KnockbackPickup:
+        KnockbackPickup = other.KnockbackPickup.Clone();
         break;
     }
 
@@ -234,6 +238,18 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
     }
   }
 
+  /// <summary>Field number for the "knockback_pickup" field.</summary>
+  public const int KnockbackPickupFieldNumber = 10;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public global::KnockbackPickupToC KnockbackPickup {
+    get { return eventCase_ == EventOneofCase.KnockbackPickup ? (global::KnockbackPickupToC) event_ : null; }
+    set {
+      event_ = value;
+      eventCase_ = value == null ? EventOneofCase.None : EventOneofCase.KnockbackPickup;
+    }
+  }
+
   private object event_;
   /// <summary>Enum of possible cases for the "event" oneof.</summary>
   public enum EventOneofCase {
@@ -247,6 +263,7 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
     KnockbackHit = 7,
     KnockbackBlast = 8,
     KnockbackSuper = 9,
+    KnockbackPickup = 10,
   }
   private EventOneofCase eventCase_ = EventOneofCase.None;
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -286,6 +303,7 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
     if (!object.Equals(KnockbackHit, other.KnockbackHit)) return false;
     if (!object.Equals(KnockbackBlast, other.KnockbackBlast)) return false;
     if (!object.Equals(KnockbackSuper, other.KnockbackSuper)) return false;
+    if (!object.Equals(KnockbackPickup, other.KnockbackPickup)) return false;
     if (EventCase != other.EventCase) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
@@ -303,6 +321,7 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
     if (eventCase_ == EventOneofCase.KnockbackHit) hash ^= KnockbackHit.GetHashCode();
     if (eventCase_ == EventOneofCase.KnockbackBlast) hash ^= KnockbackBlast.GetHashCode();
     if (eventCase_ == EventOneofCase.KnockbackSuper) hash ^= KnockbackSuper.GetHashCode();
+    if (eventCase_ == EventOneofCase.KnockbackPickup) hash ^= KnockbackPickup.GetHashCode();
     hash ^= (int) eventCase_;
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
@@ -358,6 +377,10 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
       output.WriteRawTag(74);
       output.WriteMessage(KnockbackSuper);
     }
+    if (eventCase_ == EventOneofCase.KnockbackPickup) {
+      output.WriteRawTag(82);
+      output.WriteMessage(KnockbackPickup);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -404,6 +427,10 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
       output.WriteRawTag(74);
       output.WriteMessage(KnockbackSuper);
     }
+    if (eventCase_ == EventOneofCase.KnockbackPickup) {
+      output.WriteRawTag(82);
+      output.WriteMessage(KnockbackPickup);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -440,6 +467,9 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
     }
     if (eventCase_ == EventOneofCase.KnockbackSuper) {
       size += 1 + pb::CodedOutputStream.ComputeMessageSize(KnockbackSuper);
+    }
+    if (eventCase_ == EventOneofCase.KnockbackPickup) {
+      size += 1 + pb::CodedOutputStream.ComputeMessageSize(KnockbackPickup);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -507,6 +537,12 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
           KnockbackSuper = new global::KnockbackSuperToC();
         }
         KnockbackSuper.MergeFrom(other.KnockbackSuper);
+        break;
+      case EventOneofCase.KnockbackPickup:
+        if (KnockbackPickup == null) {
+          KnockbackPickup = new global::KnockbackPickupToC();
+        }
+        KnockbackPickup.MergeFrom(other.KnockbackPickup);
         break;
     }
 
@@ -610,6 +646,15 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
           KnockbackSuper = subBuilder;
           break;
         }
+        case 82: {
+          global::KnockbackPickupToC subBuilder = new global::KnockbackPickupToC();
+          if (eventCase_ == EventOneofCase.KnockbackPickup) {
+            subBuilder.MergeFrom(KnockbackPickup);
+          }
+          input.ReadMessage(subBuilder);
+          KnockbackPickup = subBuilder;
+          break;
+        }
       }
     }
   #endif
@@ -708,6 +753,15 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
           }
           input.ReadMessage(subBuilder);
           KnockbackSuper = subBuilder;
+          break;
+        }
+        case 82: {
+          global::KnockbackPickupToC subBuilder = new global::KnockbackPickupToC();
+          if (eventCase_ == EventOneofCase.KnockbackPickup) {
+            subBuilder.MergeFrom(KnockbackPickup);
+          }
+          input.ReadMessage(subBuilder);
+          KnockbackPickup = subBuilder;
           break;
         }
       }
