@@ -26,20 +26,22 @@ public static partial class WorldEventToCReflection {
           "QWJpbGl0eUFjdGl2YXRlZFRvQy5wcm90bxoUQXJjaGVyeVNob3RUb0MucHJv",
           "dG8aE0FyY2hlcnlIaXRUb0MucHJvdG8aG0FyY2hlcnlSb3VuZFJlc3VsdFRv",
           "Qy5wcm90bxoWS25vY2tiYWNrU2hvdFRvQy5wcm90bxoVS25vY2tiYWNrSGl0",
-          "VG9DLnByb3RvGhdLbm9ja2JhY2tCbGFzdFRvQy5wcm90byL9AgoNV29ybGRF",
-          "dmVudFRvQxIhCgZkYW1hZ2UYASABKAsyDy5EYW1hZ2VFdmVudFRvQ0gAEjEK",
-          "EWFiaWxpdHlfYWN0aXZhdGVkGAIgASgLMhQuQWJpbGl0eUFjdGl2YXRlZFRv",
-          "Q0gAEicKDGFyY2hlcnlfc2hvdBgDIAEoCzIPLkFyY2hlcnlTaG90VG9DSAAS",
-          "JQoLYXJjaGVyeV9oaXQYBCABKAsyDi5BcmNoZXJ5SGl0VG9DSAASNgoUYXJj",
-          "aGVyeV9yb3VuZF9yZXN1bHQYBSABKAsyFi5BcmNoZXJ5Um91bmRSZXN1bHRU",
-          "b0NIABIrCg5rbm9ja2JhY2tfc2hvdBgGIAEoCzIRLktub2NrYmFja1Nob3RU",
-          "b0NIABIpCg1rbm9ja2JhY2tfaGl0GAcgASgLMhAuS25vY2tiYWNrSGl0VG9D",
-          "SAASLQoPa25vY2tiYWNrX2JsYXN0GAggASgLMhIuS25vY2tiYWNrQmxhc3RU",
-          "b0NIAEIHCgVldmVudGIGcHJvdG8z"));
+          "VG9DLnByb3RvGhdLbm9ja2JhY2tCbGFzdFRvQy5wcm90bxoXS25vY2tiYWNr",
+          "U3VwZXJUb0MucHJvdG8irAMKDVdvcmxkRXZlbnRUb0MSIQoGZGFtYWdlGAEg",
+          "ASgLMg8uRGFtYWdlRXZlbnRUb0NIABIxChFhYmlsaXR5X2FjdGl2YXRlZBgC",
+          "IAEoCzIULkFiaWxpdHlBY3RpdmF0ZWRUb0NIABInCgxhcmNoZXJ5X3Nob3QY",
+          "AyABKAsyDy5BcmNoZXJ5U2hvdFRvQ0gAEiUKC2FyY2hlcnlfaGl0GAQgASgL",
+          "Mg4uQXJjaGVyeUhpdFRvQ0gAEjYKFGFyY2hlcnlfcm91bmRfcmVzdWx0GAUg",
+          "ASgLMhYuQXJjaGVyeVJvdW5kUmVzdWx0VG9DSAASKwoOa25vY2tiYWNrX3No",
+          "b3QYBiABKAsyES5Lbm9ja2JhY2tTaG90VG9DSAASKQoNa25vY2tiYWNrX2hp",
+          "dBgHIAEoCzIQLktub2NrYmFja0hpdFRvQ0gAEi0KD2tub2NrYmFja19ibGFz",
+          "dBgIIAEoCzISLktub2NrYmFja0JsYXN0VG9DSAASLQoPa25vY2tiYWNrX3N1",
+          "cGVyGAkgASgLMhIuS25vY2tiYWNrU3VwZXJUb0NIAEIHCgVldmVudGIGcHJv",
+          "dG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-        new pbr::FileDescriptor[] { global::DamageEventToCReflection.Descriptor, global::AbilityActivatedToCReflection.Descriptor, global::ArcheryShotToCReflection.Descriptor, global::ArcheryHitToCReflection.Descriptor, global::ArcheryRoundResultToCReflection.Descriptor, global::KnockbackShotToCReflection.Descriptor, global::KnockbackHitToCReflection.Descriptor, global::KnockbackBlastToCReflection.Descriptor, },
+        new pbr::FileDescriptor[] { global::DamageEventToCReflection.Descriptor, global::AbilityActivatedToCReflection.Descriptor, global::ArcheryShotToCReflection.Descriptor, global::ArcheryHitToCReflection.Descriptor, global::ArcheryRoundResultToCReflection.Descriptor, global::KnockbackShotToCReflection.Descriptor, global::KnockbackHitToCReflection.Descriptor, global::KnockbackBlastToCReflection.Descriptor, global::KnockbackSuperToCReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::WorldEventToC), global::WorldEventToC.Parser, new[]{ "Damage", "AbilityActivated", "ArcheryShot", "ArcheryHit", "ArcheryRoundResult", "KnockbackShot", "KnockbackHit", "KnockbackBlast" }, new[]{ "Event" }, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::WorldEventToC), global::WorldEventToC.Parser, new[]{ "Damage", "AbilityActivated", "ArcheryShot", "ArcheryHit", "ArcheryRoundResult", "KnockbackShot", "KnockbackHit", "KnockbackBlast", "KnockbackSuper" }, new[]{ "Event" }, null, null, null)
         }));
   }
   #endregion
@@ -109,6 +111,9 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
         break;
       case EventOneofCase.KnockbackBlast:
         KnockbackBlast = other.KnockbackBlast.Clone();
+        break;
+      case EventOneofCase.KnockbackSuper:
+        KnockbackSuper = other.KnockbackSuper.Clone();
         break;
     }
 
@@ -217,6 +222,18 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
     }
   }
 
+  /// <summary>Field number for the "knockback_super" field.</summary>
+  public const int KnockbackSuperFieldNumber = 9;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public global::KnockbackSuperToC KnockbackSuper {
+    get { return eventCase_ == EventOneofCase.KnockbackSuper ? (global::KnockbackSuperToC) event_ : null; }
+    set {
+      event_ = value;
+      eventCase_ = value == null ? EventOneofCase.None : EventOneofCase.KnockbackSuper;
+    }
+  }
+
   private object event_;
   /// <summary>Enum of possible cases for the "event" oneof.</summary>
   public enum EventOneofCase {
@@ -229,6 +246,7 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
     KnockbackShot = 6,
     KnockbackHit = 7,
     KnockbackBlast = 8,
+    KnockbackSuper = 9,
   }
   private EventOneofCase eventCase_ = EventOneofCase.None;
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -267,6 +285,7 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
     if (!object.Equals(KnockbackShot, other.KnockbackShot)) return false;
     if (!object.Equals(KnockbackHit, other.KnockbackHit)) return false;
     if (!object.Equals(KnockbackBlast, other.KnockbackBlast)) return false;
+    if (!object.Equals(KnockbackSuper, other.KnockbackSuper)) return false;
     if (EventCase != other.EventCase) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
@@ -283,6 +302,7 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
     if (eventCase_ == EventOneofCase.KnockbackShot) hash ^= KnockbackShot.GetHashCode();
     if (eventCase_ == EventOneofCase.KnockbackHit) hash ^= KnockbackHit.GetHashCode();
     if (eventCase_ == EventOneofCase.KnockbackBlast) hash ^= KnockbackBlast.GetHashCode();
+    if (eventCase_ == EventOneofCase.KnockbackSuper) hash ^= KnockbackSuper.GetHashCode();
     hash ^= (int) eventCase_;
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
@@ -334,6 +354,10 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
       output.WriteRawTag(66);
       output.WriteMessage(KnockbackBlast);
     }
+    if (eventCase_ == EventOneofCase.KnockbackSuper) {
+      output.WriteRawTag(74);
+      output.WriteMessage(KnockbackSuper);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -376,6 +400,10 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
       output.WriteRawTag(66);
       output.WriteMessage(KnockbackBlast);
     }
+    if (eventCase_ == EventOneofCase.KnockbackSuper) {
+      output.WriteRawTag(74);
+      output.WriteMessage(KnockbackSuper);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -409,6 +437,9 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
     }
     if (eventCase_ == EventOneofCase.KnockbackBlast) {
       size += 1 + pb::CodedOutputStream.ComputeMessageSize(KnockbackBlast);
+    }
+    if (eventCase_ == EventOneofCase.KnockbackSuper) {
+      size += 1 + pb::CodedOutputStream.ComputeMessageSize(KnockbackSuper);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -470,6 +501,12 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
           KnockbackBlast = new global::KnockbackBlastToC();
         }
         KnockbackBlast.MergeFrom(other.KnockbackBlast);
+        break;
+      case EventOneofCase.KnockbackSuper:
+        if (KnockbackSuper == null) {
+          KnockbackSuper = new global::KnockbackSuperToC();
+        }
+        KnockbackSuper.MergeFrom(other.KnockbackSuper);
         break;
     }
 
@@ -564,6 +601,15 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
           KnockbackBlast = subBuilder;
           break;
         }
+        case 74: {
+          global::KnockbackSuperToC subBuilder = new global::KnockbackSuperToC();
+          if (eventCase_ == EventOneofCase.KnockbackSuper) {
+            subBuilder.MergeFrom(KnockbackSuper);
+          }
+          input.ReadMessage(subBuilder);
+          KnockbackSuper = subBuilder;
+          break;
+        }
       }
     }
   #endif
@@ -653,6 +699,15 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
           }
           input.ReadMessage(subBuilder);
           KnockbackBlast = subBuilder;
+          break;
+        }
+        case 74: {
+          global::KnockbackSuperToC subBuilder = new global::KnockbackSuperToC();
+          if (eventCase_ == EventOneofCase.KnockbackSuper) {
+            subBuilder.MergeFrom(KnockbackSuper);
+          }
+          input.ReadMessage(subBuilder);
+          KnockbackSuper = subBuilder;
           break;
         }
       }

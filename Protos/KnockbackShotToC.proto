@@ -11,4 +11,5 @@ message KnockbackShotToC
 	float  dir_x      = 5;
 	float  dir_z      = 6;
 	bool   is_bomb    = 7;   // 충격파 폭탄 탄이면 true
+	float  range      = 8;   // 이 탄의 사거리(m). 0이면 설정 사거리
 }

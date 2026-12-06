@@ -35,6 +35,28 @@ message KnockbackCrackWire
 	int64 collapse_tick = 3;
 }
 
+// 원판 위 뽑기 캡슐 하나. 번호는 1부터, 캡슐마다 다르다.
+message KnockbackCapsuleWire
+{
+	int32 id = 1;
+	float x = 2;
+	float z = 3;
+	int64 spawn_tick = 4;
+	// 깨진 틱. 아직 안 깨졌으면 -1
+	int64 broken_tick = 5;
+}
+
+// 캡슐에서 나와 바닥에 떨어진 아이템. kind: 1 속도, 2 사거리, 3 탄 +1, 4 되살아남, 5 폭탄
+message KnockbackItemWire
+{
+	int32 id = 1;
+	int32 kind = 2;
+	float x = 3;
+	float z = 4;
+	int64 drop_tick = 5;
+	int64 expire_tick = 6;
+}
+
 // 넉백 판 상태 전체(서버 → 클라). 사건이 아니라 상태로 보낸다 — 끊겼다 돌아온 사람도 받는 즉시 맞춰진다.
 // @auto_generate
 message KnockbackStateToC
@@ -50,4 +72,8 @@ message KnockbackStateToC
 	KnockbackCrateWire crate = 5;
 	// 금이 가기 시작한 칸들(금 가는 바닥 맵만).
 	repeated KnockbackCrackWire cracks = 6;
+	// 뽑기 캡슐(아이템 맵만). 깨진 것도 남겨 깨진 틱을 알린다.
+	repeated KnockbackCapsuleWire capsules = 7;
+	// 바닥에 떨어져 아직 아무도 안 주운 아이템.
+	repeated KnockbackItemWire items = 8;
 }

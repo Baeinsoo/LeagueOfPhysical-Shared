@@ -8,6 +8,7 @@ import "ArcheryRoundResultToC.proto";
 import "KnockbackShotToC.proto";
 import "KnockbackHitToC.proto";
 import "KnockbackBlastToC.proto";
+import "KnockbackSuperToC.proto";
 
 // 폴리모픽 래퍼 — top-level 패킷 아님(@auto_generate 없음). WorldEventBatchToC 안에 담긴다.
 // 새 WorldEvent 타입 = oneof에 한 줄 추가.
@@ -23,5 +24,6 @@ message WorldEventToC
 		KnockbackShotToC      knockback_shot         = 6;
 		KnockbackHitToC       knockback_hit          = 7;
 		KnockbackBlastToC     knockback_blast        = 8;
+		KnockbackSuperToC     knockback_super        = 9;
 	}
 }

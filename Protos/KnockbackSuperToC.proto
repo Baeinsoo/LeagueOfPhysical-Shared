@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+// 폴리모픽 래퍼 안에 담기는 payload — top-level 패킷 아님.
+// 필살기(내 주변 밀어내기)를 들었다·터졌다는 연출용 알림. 누가 얼마나 밀렸는지는 EntitySnap이 진실원본이다.
+message KnockbackSuperToC
+{
+	string user_id    = 1;
+	int64  start_tick = 2;
+	int64  slam_tick  = 3;   // 이 틱에 터진다
+	float  x          = 4;   // 터진 자리(드는 중 알림이면 든 자리)
+	float  z          = 5;
+	bool   cancelled  = 6;   // 드는 사이 날려지거나 떨어져 터지지 않았다
+}

@@ -22,18 +22,18 @@ public static partial class InputCommandReflection {
   static InputCommandReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "ChJJbnB1dENvbW1hbmQucHJvdG8itgIKDElucHV0Q29tbWFuZBIXCg9zZXF1",
+          "ChJJbnB1dENvbW1hbmQucHJvdG8ixQIKDElucHV0Q29tbWFuZBIXCg9zZXF1",
           "ZW5jZV9udW1iZXIYASABKAMSEgoKaG9yaXpvbnRhbBgCIAEoAhIQCgh2ZXJ0",
           "aWNhbBgDIAEoAhIMCgRqdW1wGAQgASgIEhIKCmFiaWxpdHlfaWQYBiABKAUS",
           "DwoHcG9zdHVyZRgHIAEoAhINCgVnbGlkZRgIIAEoCBIOCgZwb3NpbmcYCSAB",
           "KAgSDAoEZGFzaBgKIAEoCBIPCgdhaW1feWF3GAsgASgCEhEKCWFpbV9waXRj",
           "aBgMIAEoAhIPCgdkcmF3aW5nGA0gASgIEg8KB3JlbGVhc2UYDiABKAgSEgoK",
           "ZHJhd19yYXRpbxgPIAEoAhIRCgl2aWV3X3RpY2sYECABKAMSDAoEZmlyZRgR",
-          "IAEoCBIMCgRncmFiGBIgASgIYgZwcm90bzM="));
+          "IAEoCBIMCgRncmFiGBIgASgIEg0KBXN1cGVyGBMgASgIYgZwcm90bzM="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::InputCommand), global::InputCommand.Parser, new[]{ "SequenceNumber", "Horizontal", "Vertical", "Jump", "AbilityId", "Posture", "Glide", "Posing", "Dash", "AimYaw", "AimPitch", "Drawing", "Release", "DrawRatio", "ViewTick", "Fire", "Grab" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::InputCommand), global::InputCommand.Parser, new[]{ "SequenceNumber", "Horizontal", "Vertical", "Jump", "AbilityId", "Posture", "Glide", "Posing", "Dash", "AimYaw", "AimPitch", "Drawing", "Release", "DrawRatio", "ViewTick", "Fire", "Grab", "Super" }, null, null, null, null)
         }));
   }
   #endregion
@@ -92,6 +92,7 @@ public sealed partial class InputCommand : pb::IMessage<InputCommand>
     viewTick_ = other.viewTick_;
     fire_ = other.fire_;
     grab_ = other.grab_;
+    super_ = other.super_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -346,6 +347,21 @@ public sealed partial class InputCommand : pb::IMessage<InputCommand>
     }
   }
 
+  /// <summary>Field number for the "super" field.</summary>
+  public const int SuperFieldNumber = 19;
+  private bool super_;
+  /// <summary>
+  /// Knockback: 필살기. 누른 틱에만 참인 이산 액션(fire와 같은 짝)
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool Super {
+    get { return super_; }
+    set {
+      super_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -378,6 +394,7 @@ public sealed partial class InputCommand : pb::IMessage<InputCommand>
     if (ViewTick != other.ViewTick) return false;
     if (Fire != other.Fire) return false;
     if (Grab != other.Grab) return false;
+    if (Super != other.Super) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -402,6 +419,7 @@ public sealed partial class InputCommand : pb::IMessage<InputCommand>
     if (ViewTick != 0L) hash ^= ViewTick.GetHashCode();
     if (Fire != false) hash ^= Fire.GetHashCode();
     if (Grab != false) hash ^= Grab.GetHashCode();
+    if (Super != false) hash ^= Super.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -488,6 +506,10 @@ public sealed partial class InputCommand : pb::IMessage<InputCommand>
       output.WriteRawTag(144, 1);
       output.WriteBool(Grab);
     }
+    if (Super != false) {
+      output.WriteRawTag(152, 1);
+      output.WriteBool(Super);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -566,6 +588,10 @@ public sealed partial class InputCommand : pb::IMessage<InputCommand>
       output.WriteRawTag(144, 1);
       output.WriteBool(Grab);
     }
+    if (Super != false) {
+      output.WriteRawTag(152, 1);
+      output.WriteBool(Super);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -625,6 +651,9 @@ public sealed partial class InputCommand : pb::IMessage<InputCommand>
       size += 2 + 1;
     }
     if (Grab != false) {
+      size += 2 + 1;
+    }
+    if (Super != false) {
       size += 2 + 1;
     }
     if (_unknownFields != null) {
@@ -689,6 +718,9 @@ public sealed partial class InputCommand : pb::IMessage<InputCommand>
     }
     if (other.Grab != false) {
       Grab = other.Grab;
+    }
+    if (other.Super != false) {
+      Super = other.Super;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -777,6 +809,10 @@ public sealed partial class InputCommand : pb::IMessage<InputCommand>
           Grab = input.ReadBool();
           break;
         }
+        case 152: {
+          Super = input.ReadBool();
+          break;
+        }
       }
     }
   #endif
@@ -862,6 +898,10 @@ public sealed partial class InputCommand : pb::IMessage<InputCommand>
         }
         case 144: {
           Grab = input.ReadBool();
+          break;
+        }
+        case 152: {
+          Super = input.ReadBool();
           break;
         }
       }
