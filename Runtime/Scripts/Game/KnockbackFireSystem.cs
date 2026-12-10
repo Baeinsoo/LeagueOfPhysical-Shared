@@ -7,8 +7,8 @@ namespace LOP
     /// </summary>
     public sealed class KnockbackFireSystem
     {
-        // 탄이 몸 안에서 시작하지 않게 몸 앞으로 이만큼 내민다.
-        const float MuzzleOffset = 0.7f;
+        /// <summary>탄이 몸 안에서 시작하지 않게 몸 앞으로 내미는 거리(m). 자동 조준이 닿는 거리를 잴 때도 쓴다.</summary>
+        public const float MuzzleOffset = 0.7f;
 
         readonly KnockbackConfig config;
 
