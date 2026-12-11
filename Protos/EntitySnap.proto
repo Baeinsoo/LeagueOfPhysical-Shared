@@ -88,4 +88,6 @@ message EntitySnap
 	int32 knockback_super_gauge = 74;  // 0~100
 	// Knockback: 들고 있는 스킬 하나(KnockbackSkill — 0 없음, 1 폭탄, 2 산탄, 3 방패). 예측이 다음 발사·맞음을 이 값으로 정한다.
 	int32 knockback_skill = 75;
+	// Skydive: 서버가 확정한 저장 발판 번호 + 1. 0 = 없음(스카이다이브 몸에만 싣는다).
+	int32 save_pad_id = 76;
 }
