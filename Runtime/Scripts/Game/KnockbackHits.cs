@@ -7,6 +7,14 @@ namespace LOP
     public static class KnockbackHits
     {
         /// <summary>탄이 그 틱에 지나온 선분(쏜 틱이면 원점 → 이번 자리). 서버 판정과 클라 기둥 막기가 같은 선분을 쓰게 한 곳에 둔다.</summary>
+        /// <summary>
+        /// 같은 산탄(쏜 사람·쏜 틱이 같은 갈래들)은 한 몸을 한 번만 민다. 이 몸이 그 산탄에 이미 맞았으면 true —
+        /// 그 갈래는 몸을 지나간다. 기억은 부르는 쪽(서버 맞음 판정)이 들고, 맞을 때 (쏜 사람, 쏜 틱, 맞은 몸)을 넣는다.
+        /// </summary>
+        public static bool AlreadyHitByVolley(System.Collections.Generic.HashSet<(string shooterId, long fireTick, string victimId)> memory,
+                                              in KnockbackShot shot, string victimId)
+            => memory != null && memory.Contains((shot.ShooterId, shot.FireTick, victimId));
+
         public static void Segment(in KnockbackShot shot, long tick, KnockbackConfig cfg, float dt, out Vector2 from, out Vector2 to)
         {
             from = tick == shot.FireTick ? shot.Origin : shot.PositionWithinRange(tick - 1, cfg.ShotSpeed, cfg.ShotRange, dt);

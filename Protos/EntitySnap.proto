@@ -45,7 +45,7 @@ message EntitySnap
 	int32 knockback_ammo = 28;
 	int64 knockback_next_reload_tick = 29;   // 가득이면 long.MaxValue 그대로 싣는다(0이 아니다)
 	int64 knockback_cooldown_end_tick = 30;
-	bool knockback_has_bomb = 31;            // Knockback: 충격파 폭탄을 들고 있나
+	reserved 31, 73;                         // 옛 knockback_has_bomb·knockback_one_up — 스킬 칸(75)으로 합쳐졌다
 	int64 card_stun_end_tick = 35;    // CardRush: 기절(꽈당·으악)이 끝나는 절대 틱. 0 = 없음. 이 컴포넌트가 없는 게임에선 0이 나가고 아무도 안 읽는다
 	int64 card_spin_start_tick = 37;  // CardRush: 돌리기를 다시 시작할 수 있는 틱 = 마지막 사용 + 쿨다운. 0 = 아직 안 씀
 	int32 card_pos_mm = 38;           // CardRush: 출발선에서 간 거리(mm)
@@ -81,10 +81,11 @@ message EntitySnap
 	int64 storm_updraft_ready_tick = 67;
 	int32 storm_last_hit_kind = 68;    // StormHazardKind — 연출용
 	int64 storm_last_hit_tick = 69;    // -1 = 아직 없음
-	// Knockback 아이템: 판 안에서 쌓인 스탯·스킬·필살기 게이지. 서버가 바꾸고, 예측(속도·사거리·탄 칸·되살아남)이 이 값을 쓴다.
+	// Knockback 아이템: 판 안에서 쌓인 스탯·필살기 게이지. 서버가 바꾸고, 예측(속도·사거리·탄 칸)이 이 값을 쓴다.
 	int32 knockback_speed_level = 70;
 	int32 knockback_range_level = 71;
 	int32 knockback_ammo_bonus = 72;
-	bool knockback_one_up = 73;
 	int32 knockback_super_gauge = 74;  // 0~100
+	// Knockback: 들고 있는 스킬 하나(KnockbackSkill — 0 없음, 1 폭탄, 2 산탄, 3 방패). 예측이 다음 발사·맞음을 이 값으로 정한다.
+	int32 knockback_skill = 75;
 }

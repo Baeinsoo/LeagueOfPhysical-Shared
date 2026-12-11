@@ -16,9 +16,12 @@ namespace LOP
         public readonly bool IsBomb;
         //  쏜 순간의 사거리(사거리 스탯이 오르면 길다). 0이면 설정 사거리 — 옛 와이어·옛 맵이 그대로 돈다.
         public readonly float Range;
+        //  갈래: 0 가운데(보통 탄은 늘 0), 1·2 산탄 양옆. 같은 틱에 쏜 산탄 세 발을 가른다.
+        public readonly int Lane;
 
-        public KnockbackShot(string shooterId, long fireTick, Vector2 origin, Vector2 direction, bool isBomb = false, float range = 0f)
+        public KnockbackShot(string shooterId, long fireTick, Vector2 origin, Vector2 direction, bool isBomb = false, float range = 0f, int lane = 0)
         {
+            Lane = lane;
             IsBomb = isBomb;
             Range = range > 0f ? range : 0f;
             ShooterId = shooterId;
@@ -26,6 +29,9 @@ namespace LOP
             Origin = origin;
             Direction = direction.sqrMagnitude > 0f ? direction.normalized : Vector2.right;
         }
+
+        /// <summary>탄 하나를 가리키는 열쇠 (쏜 사람, 발사 틱, 갈래).</summary>
+        public (string shooterId, long fireTick, int lane) Key => (ShooterId, FireTick, Lane);
 
         public float RangeOr(KnockbackConfig cfg) => RangeOr(cfg.ShotRange);
 

@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+// 폴리모픽 래퍼 안에 담기는 payload — top-level 패킷 아님.
+// 방패가 밀림 한 번을 막았다는 연출용 알림. 스킬 칸의 진실원본은 EntitySnap.knockback_skill이다.
+message KnockbackShieldBlockToC
+{
+	string blocker_id = 1;   // 막은 몸
+	string shooter_id = 2;   // 밀려던 쪽(탄·폭탄을 쏜 사람, 필살기를 쓴 사람)
+	int64  fire_tick  = 3;   // 탄 열쇠(필살기면 0)
+	int32  lane       = 4;
+	float  dir_x      = 5;   // 밀려던 방향(평면, 단위 벡터)
+	float  dir_z      = 6;
+	bool   super      = 7;   // 필살기를 막았으면 true
+}

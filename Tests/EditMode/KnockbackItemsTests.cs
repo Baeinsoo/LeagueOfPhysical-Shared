@@ -137,104 +137,40 @@ namespace LOP.Tests
             Assert.AreEqual(long.MaxValue, gun.NextReloadTick, "3에서 멈춘다");
         }
 
-        // 반지름 32 원판, z축 위 마지막 칸은 30~31.5 m. 31.5를 넘는 순간 발밑이 없다.
         [Test]
-        public void OneUp_ReturnsInsideOnce()
+        public void SkillOf_MapsKinds()
         {
-            var cfg = Cfg(arena: 32f);
-            var loadout = new KnockbackLoadout { OneUp = true };
-            var body = NewBody(cfg, "a", 0f, 30f, loadout);
-            var world = MakeWorld(cfg, body);
-            var ground = body.Get<GroundState>();
-            body.Get<KnockbackBody>().KnockbackEndTick = 1000;   // 날아가는 중이었다고 친다
-
-            long usedTick = 0;
-            for (long t = 1; t <= 60 && usedTick == 0; t++)
-            {
-                body.Get<GameFramework.World.Velocity>().Linear = new System.Numerics.Vector3(0f, 0f, 8f);
-                world.Tick(t, Dt);
-                if (world.OneUpUsedThisTick.Contains("a")) { usedTick = t; }
-            }
-            Assert.Greater(usedTick, 0, "원판 밖으로 나가는 틱에 쓰였어야 한다");
-            Assert.AreEqual(0f, Pos(body).X, 1e-4f);
-            Assert.AreEqual(29f, Pos(body).Z, 1e-4f, "같은 방향 원판 반지름 - 3 m 자리");
-            Assert.AreEqual(0f, Pos(body).Y, 1e-6f);
-            Assert.IsTrue(ground.IsGrounded);
-            Assert.AreEqual(-3f, Vel(body).Z, 1e-4f, "중심 쪽 3 m/s");
-            Assert.AreEqual(0f, Vel(body).Y, 1e-6f);
-            Assert.IsFalse(loadout.OneUp, "한 번 쓰면 사라진다");
-            Assert.LessOrEqual(body.Get<KnockbackBody>().KnockbackEndTick, usedTick, "날림은 끝난 것으로");
-
-            world.Tick(usedTick + 1, Dt);
-            Assert.AreEqual(0, world.OneUpUsedThisTick.Count, "틱마다 비운다");
-
-            for (long t = usedTick + 2; t <= usedTick + 120; t++) { Walk(world, body, t, 0f, 1f); }
-            Assert.Less(Pos(body).Y, -1f, "두 번째엔 떨어진다");
+            Assert.AreEqual(KnockbackSkill.Bomb, KnockbackItemKinds.SkillOf(KnockbackItemKind.Bomb));
+            Assert.AreEqual(KnockbackSkill.Spread, KnockbackItemKinds.SkillOf(KnockbackItemKind.Spread));
+            Assert.AreEqual(KnockbackSkill.Shield, KnockbackItemKinds.SkillOf(KnockbackItemKind.Shield));
+            Assert.AreEqual(KnockbackSkill.None, KnockbackItemKinds.SkillOf(KnockbackItemKind.Speed));
+            Assert.AreEqual(6, (int)KnockbackItemKind.Spread);
+            Assert.AreEqual(7, (int)KnockbackItemKind.Shield);
         }
 
         [Test]
-        public void OneUp_NotUsedOnInnerCollapse()
+        public void SkillSlot_SavedAndRestored()
         {
-            var cfg = Cfg(arena: 32f);
-            var loadout = new KnockbackLoadout { OneUp = true };
-            var body = NewBody(cfg, "a", 0.7f, 10.7f, loadout);
+            var cfg = Cfg();
+            var body = NewBody(cfg, "a", 0f, 0f, new KnockbackLoadout());
+            var gun = body.Get<KnockbackGun>();
             var world = MakeWorld(cfg, body);
-            world.Floor.SetCollapseTick(world.Floor.TileIndexAt(0.7f, 10.7f), 5);
-            for (long t = 1; t <= 40; t++) { Walk(world, body, t, 0f, 0f); }
-            Assert.Less(Pos(body).Y, -1f, "안쪽 칸이 무너지면 그냥 떨어진다");
-            Assert.IsTrue(loadout.OneUp, "쓰이지 않는다");
-        }
+            gun.Skill = KnockbackSkill.Shield;
+            world.Tick(10, Dt);
+            world.SaveState(10);
 
-        [Test]
-        public void OneUp_LiveEqualsReplay()
-        {
-            var cfg = Cfg(arena: 32f);
-            var loadout = new KnockbackLoadout { OneUp = true };
-            var body = NewBody(cfg, "a", 3f, 29f, loadout);
-            var world = MakeWorld(cfg, body);
-            const long SaveTick = 3;
-            const long End = 40;
-
-            void Step(long t)
-            {
-                Walk(world, body, t, 0.3f, 1f);
-                world.SaveState(t);
-            }
-
-            long usedLive = 0;
-            for (long t = 1; t <= End; t++)
-            {
-                Step(t);
-                if (world.OneUpUsedThisTick.Count > 0) { usedLive = t; }
-            }
-            Assert.Greater(usedLive, SaveTick, "저장 뒤에 쓰였어야 시험이 의미 있다");
-            var pos1 = Pos(body);
-            var vel1 = Vel(body);
-
-            Assert.IsTrue(world.LoadState(SaveTick));
-            Assert.IsTrue(loadout.OneUp, "되감으면 되살아남이 돌아온다");
-            long usedReplay = 0;
-            for (long t = SaveTick + 1; t <= End; t++)
-            {
-                Step(t);
-                if (world.OneUpUsedThisTick.Count > 0) { usedReplay = t; }
-            }
-            Assert.AreEqual(usedLive, usedReplay);
-            Assert.IsFalse(loadout.OneUp);
-            var pos2 = Pos(body);
-            var vel2 = Vel(body);
-            Assert.AreEqual(pos1.X, pos2.X, 1e-5f);
-            Assert.AreEqual(pos1.Y, pos2.Y, 1e-5f);
-            Assert.AreEqual(pos1.Z, pos2.Z, 1e-5f);
-            Assert.AreEqual(vel1.X, vel2.X, 1e-5f);
-            Assert.AreEqual(vel1.Z, vel2.Z, 1e-5f);
+            gun.Skill = KnockbackSkill.None;
+            Assert.IsTrue(world.TryGetSaved(10, "a", out var saved));
+            Assert.AreEqual(KnockbackSkill.Shield, saved.Skill);
+            Assert.IsTrue(world.LoadState(10));
+            Assert.AreEqual(KnockbackSkill.Shield, gun.Skill);
         }
 
         [Test]
         public void SaveLoad_RestoresLoadout()
         {
             var cfg = Cfg();
-            var loadout = new KnockbackLoadout { SpeedLevel = 1, RangeLevel = 2, AmmoBonus = 1, OneUp = true, SuperGauge = 34 };
+            var loadout = new KnockbackLoadout { SpeedLevel = 1, RangeLevel = 2, AmmoBonus = 1, SuperGauge = 34 };
             var body = NewBody(cfg, "a", 0f, 0f, loadout);
             var world = MakeWorld(cfg, body);
             world.Tick(1, Dt);
@@ -243,7 +179,6 @@ namespace LOP.Tests
             loadout.SpeedLevel = 3;
             loadout.RangeLevel = 0;
             loadout.AmmoBonus = 0;
-            loadout.OneUp = false;
             loadout.SuperGauge = 100;
 
             Assert.IsTrue(world.TryGetSaved(1, "a", out var saved));
@@ -252,7 +187,6 @@ namespace LOP.Tests
             Assert.AreEqual(1, loadout.SpeedLevel);
             Assert.AreEqual(2, loadout.RangeLevel);
             Assert.AreEqual(1, loadout.AmmoBonus);
-            Assert.IsTrue(loadout.OneUp);
             Assert.AreEqual(34, loadout.SuperGauge);
         }
 
@@ -265,7 +199,11 @@ namespace LOP.Tests
             Assert.IsFalse(cfg.ItemsEnabled);
             Assert.AreEqual(1f, cfg.ZoneRadiusScale);
             Assert.AreEqual(0.55f, cfg.CapsuleRadius, 1e-6f);
-            Assert.AreEqual(3f, cfg.OneUpInset, 1e-6f);
+            Assert.AreEqual(12, cfg.ItemWeightBomb);
+            Assert.AreEqual(12, cfg.ItemWeightSpread);
+            Assert.AreEqual(12, cfg.ItemWeightShield);
+            Assert.AreEqual(15f, cfg.SpreadAngleDegrees, 1e-6f);
+            Assert.AreEqual(15, cfg.ItemOverflowGauge);
             Assert.AreEqual(34, cfg.SuperGainHit);
         }
     }

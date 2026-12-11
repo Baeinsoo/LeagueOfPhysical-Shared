@@ -10,4 +10,5 @@ message KnockbackHitToC
 	// 맞은 몸을 민 방향(평면, 단위 벡터). 직접 맞음은 탄이 날던 방향, 폭탄은 터진 곳 → 몸.
 	float  dir_x      = 4;
 	float  dir_z      = 5;
+	int32  lane       = 6;   // 맞힌 탄의 갈래(KnockbackShotToC.lane)
 }

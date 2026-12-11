@@ -22,6 +22,17 @@ namespace LOP
             body.KnockbackEndTick = StunEndTick(body, tick, config);
         }
 
+        /// <summary>방패를 들고 있으면 써 버리고 true — 그 밀림(탄·폭발·필살기)은 통째로 막는다.</summary>
+        public static bool TryShieldBlock(KnockbackGun gun)
+        {
+            if (gun == null || gun.Skill != KnockbackSkill.Shield)
+            {
+                return false;
+            }
+            gun.Skill = KnockbackSkill.None;
+            return true;
+        }
+
         /// <summary>지금 위험도로 날리면 언제까지 날려지는지. 탄에 맞을 때와 몸에 부딪힐 때가 같은 식을 쓴다.</summary>
         public static long StunEndTick(KnockbackBody body, long tick, KnockbackConfig config)
             => tick + config.Ticks(config.StunBase + body.DamagePercent * config.StunScale);

@@ -7,8 +7,8 @@ namespace LOP
         //  탄이 가득이면 충전할 게 없어 long.MaxValue
         public long NextReloadTick = long.MaxValue;
         public long CooldownEndTick;
-        //  충격파 폭탄을 들고 있다. 다음 한 발이 폭탄이 되고, 쏘면 사라진다.
-        public bool HasBomb;
+        //  스킬 칸(폭탄·산탄·방패 중 하나). 아이템 없는 맵의 상자 폭탄도 여기 든다 — 그 몸엔 KnockbackLoadout이 없다.
+        public KnockbackSkill Skill;
 
         public KnockbackGun(int ammoMax)
         {

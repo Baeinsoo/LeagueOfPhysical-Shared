@@ -12,4 +12,5 @@ message KnockbackShotToC
 	float  dir_z      = 6;
 	bool   is_bomb    = 7;   // 충격파 폭탄 탄이면 true
 	float  range      = 8;   // 이 탄의 사거리(m). 0이면 설정 사거리
+	int32  lane       = 9;   // 갈래: 0 가운데(보통 탄은 늘 0), 1·2 산탄 양옆. (shooter_id, fire_tick, lane)이 탄 하나
 }

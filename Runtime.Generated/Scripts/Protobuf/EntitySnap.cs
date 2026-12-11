@@ -24,7 +24,7 @@ public static partial class EntitySnapReflection {
         string.Concat(
           "ChBFbnRpdHlTbmFwLnByb3RvGhJQcm90b1ZlY3RvcjMucHJvdG8aHVByb3Rv",
           "TW90aW9uQ29udHJpYnV0aW9uLnByb3RvGhdQcm90b0FjdGl2ZUVmZmVjdC5w",
-          "cm90byLlDgoKRW50aXR5U25hcBIRCgllbnRpdHlfaWQYASABKAkSHwoIcG9z",
+          "cm90byLUDgoKRW50aXR5U25hcBIRCgllbnRpdHlfaWQYASABKAkSHwoIcG9z",
           "aXRpb24YAiABKAsyDS5Qcm90b1ZlY3RvcjMSHwoIcm90YXRpb24YAyABKAsy",
           "DS5Qcm90b1ZlY3RvcjMSHwoIdmVsb2NpdHkYBCABKAsyDS5Qcm90b1ZlY3Rv",
           "cjMSDgoGbWF4X0hQGAUgASgFEhIKCmN1cnJlbnRfSFAYBiABKAUSNgoUbW90",
@@ -40,37 +40,37 @@ public static partial class EntitySnapReflection {
           "BRISCgpmbGFwX2NvbWJvGBkgASgFEhoKEmtub2NrYmFja19lbmRfdGljaxga",
           "IAEoAxIWCg5kYW1hZ2VfcGVyY2VudBgbIAEoBRIWCg5rbm9ja2JhY2tfYW1t",
           "bxgcIAEoBRIiChprbm9ja2JhY2tfbmV4dF9yZWxvYWRfdGljaxgdIAEoAxIj",
-          "Chtrbm9ja2JhY2tfY29vbGRvd25fZW5kX3RpY2sYHiABKAMSGgoSa25vY2ti",
-          "YWNrX2hhc19ib21iGB8gASgIEhoKEmNhcmRfc3R1bl9lbmRfdGljaxgjIAEo",
-          "AxIcChRjYXJkX3NwaW5fc3RhcnRfdGljaxglIAEoAxITCgtjYXJkX3Bvc19t",
-          "bRgmIAEoBRIWCg5jYXJkX3VzZV9jb3VudBgnIAEoBRIcChRjYXJkX2Rhc2hf",
-          "c3RhcnRfdGljaxgoIAEoAxIbChNjYXJkX29ic3RhY2xlX2luZGV4GCogASgF",
-          "EhoKEmNhcmRfb2JzdGFjbGVfdGljaxgrIAEoAxIXCg9jYXJkX3pvbmVfaW5k",
-          "ZXgYLCABKAUSFgoOY2FyZF96b25lX3RpY2sYLSABKAMSGwoTY2FyZF9vYnN0",
-          "YWNsZV9ldmVudBguIAEoBRIgChhjYXJkX29ic3RhY2xlX2V2ZW50X3RpY2sY",
-          "LyABKAMSFwoPY2FyZF96b25lX2V2ZW50GDAgASgFEhwKFGNhcmRfem9uZV9l",
-          "dmVudF90aWNrGDEgASgDEhgKEGNhcmRfZmluaXNoX3RpY2sYMiABKAMSGQoR",
-          "Y2FyZF9jbGVhbl9zdHJlYWsYMyABKAUSFwoPY2FyZF93aGlmZl90aWNrGDQg",
-          "ASgDEhYKDmNhcmRfbG9ja190aWNrGDUgASgDEhgKEGNhcmRfZXhwaXJlX3Rp",
-          "Y2sYNiABKAMSHAoUY2FyZF9qdW1wX3N0YXJ0X3RpY2sYNyABKAMSFgoOY2Fy",
-          "ZF9zaG90X3RpY2sYOCABKAMSGQoRY2FyZF9zaG90X2Zyb21fbW0YOSABKAUS",
-          "HAoUY2FyZF9yb2xsX3N0YXJ0X3RpY2sYOiABKAMSGwoTc3Rvcm1fc3R1bl9l",
-          "bmRfdGljaxg7IAEoAxIbChNzdG9ybV9saWZ0X2VuZF90aWNrGDwgASgDEhUK",
-          "DXN0b3JtX2VqZWN0X3gYPSABKAISFQoNc3Rvcm1fZWplY3Rfehg+IAEoAhIj",
-          "ChtzdG9ybV9ndWxsX29uX2hlYWRfZW5kX3RpY2sYPyABKAMSIAoYc3Rvcm1f",
-          "Y3VzaGlvbl9yZWFkeV90aWNrGEAgASgDEh4KFnN0b3JtX2Nsb3VkX3JlYWR5",
-          "X3RpY2sYQSABKAMSHQoVc3Rvcm1fZ3VsbF9yZWFkeV90aWNrGEIgASgDEiAK",
-          "GHN0b3JtX3VwZHJhZnRfcmVhZHlfdGljaxhDIAEoAxIbChNzdG9ybV9sYXN0",
-          "X2hpdF9raW5kGEQgASgFEhsKE3N0b3JtX2xhc3RfaGl0X3RpY2sYRSABKAMS",
-          "HQoVa25vY2tiYWNrX3NwZWVkX2xldmVsGEYgASgFEh0KFWtub2NrYmFja19y",
-          "YW5nZV9sZXZlbBhHIAEoBRIcChRrbm9ja2JhY2tfYW1tb19ib251cxhIIAEo",
-          "BRIYChBrbm9ja2JhY2tfb25lX3VwGEkgASgIEh0KFWtub2NrYmFja19zdXBl",
-          "cl9nYXVnZRhKIAEoBUoECAwQDUoECA0QDkoECCAQIUoECCEQIkoECCIQI0oE",
-          "CCQQJUoECCkQKmIGcHJvdG8z"));
+          "Chtrbm9ja2JhY2tfY29vbGRvd25fZW5kX3RpY2sYHiABKAMSGgoSY2FyZF9z",
+          "dHVuX2VuZF90aWNrGCMgASgDEhwKFGNhcmRfc3Bpbl9zdGFydF90aWNrGCUg",
+          "ASgDEhMKC2NhcmRfcG9zX21tGCYgASgFEhYKDmNhcmRfdXNlX2NvdW50GCcg",
+          "ASgFEhwKFGNhcmRfZGFzaF9zdGFydF90aWNrGCggASgDEhsKE2NhcmRfb2Jz",
+          "dGFjbGVfaW5kZXgYKiABKAUSGgoSY2FyZF9vYnN0YWNsZV90aWNrGCsgASgD",
+          "EhcKD2NhcmRfem9uZV9pbmRleBgsIAEoBRIWCg5jYXJkX3pvbmVfdGljaxgt",
+          "IAEoAxIbChNjYXJkX29ic3RhY2xlX2V2ZW50GC4gASgFEiAKGGNhcmRfb2Jz",
+          "dGFjbGVfZXZlbnRfdGljaxgvIAEoAxIXCg9jYXJkX3pvbmVfZXZlbnQYMCAB",
+          "KAUSHAoUY2FyZF96b25lX2V2ZW50X3RpY2sYMSABKAMSGAoQY2FyZF9maW5p",
+          "c2hfdGljaxgyIAEoAxIZChFjYXJkX2NsZWFuX3N0cmVhaxgzIAEoBRIXCg9j",
+          "YXJkX3doaWZmX3RpY2sYNCABKAMSFgoOY2FyZF9sb2NrX3RpY2sYNSABKAMS",
+          "GAoQY2FyZF9leHBpcmVfdGljaxg2IAEoAxIcChRjYXJkX2p1bXBfc3RhcnRf",
+          "dGljaxg3IAEoAxIWCg5jYXJkX3Nob3RfdGljaxg4IAEoAxIZChFjYXJkX3No",
+          "b3RfZnJvbV9tbRg5IAEoBRIcChRjYXJkX3JvbGxfc3RhcnRfdGljaxg6IAEo",
+          "AxIbChNzdG9ybV9zdHVuX2VuZF90aWNrGDsgASgDEhsKE3N0b3JtX2xpZnRf",
+          "ZW5kX3RpY2sYPCABKAMSFQoNc3Rvcm1fZWplY3RfeBg9IAEoAhIVCg1zdG9y",
+          "bV9lamVjdF96GD4gASgCEiMKG3N0b3JtX2d1bGxfb25faGVhZF9lbmRfdGlj",
+          "axg/IAEoAxIgChhzdG9ybV9jdXNoaW9uX3JlYWR5X3RpY2sYQCABKAMSHgoW",
+          "c3Rvcm1fY2xvdWRfcmVhZHlfdGljaxhBIAEoAxIdChVzdG9ybV9ndWxsX3Jl",
+          "YWR5X3RpY2sYQiABKAMSIAoYc3Rvcm1fdXBkcmFmdF9yZWFkeV90aWNrGEMg",
+          "ASgDEhsKE3N0b3JtX2xhc3RfaGl0X2tpbmQYRCABKAUSGwoTc3Rvcm1fbGFz",
+          "dF9oaXRfdGljaxhFIAEoAxIdChVrbm9ja2JhY2tfc3BlZWRfbGV2ZWwYRiAB",
+          "KAUSHQoVa25vY2tiYWNrX3JhbmdlX2xldmVsGEcgASgFEhwKFGtub2NrYmFj",
+          "a19hbW1vX2JvbnVzGEggASgFEh0KFWtub2NrYmFja19zdXBlcl9nYXVnZRhK",
+          "IAEoBRIXCg9rbm9ja2JhY2tfc2tpbGwYSyABKAVKBAgMEA1KBAgNEA5KBAgg",
+          "ECFKBAghECJKBAgiECNKBAgkECVKBAgpECpKBAgfECBKBAhJEEpiBnByb3Rv",
+          "Mw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::ProtoVector3Reflection.Descriptor, global::ProtoMotionContributionReflection.Descriptor, global::ProtoActiveEffectReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::EntitySnap), global::EntitySnap.Parser, new[]{ "EntityId", "Position", "Rotation", "Velocity", "MaxHP", "CurrentHP", "MotionContributions", "Grounded", "ActiveAbilityId", "AbilityEndTick", "StatusEffects", "StunEndTick", "InvulnEndTick", "PostureAxis", "Gliding", "Stamina", "EmergencyRemaining", "DashEndTick", "DashCharge", "TeleportCount", "FinishPlacement", "Score", "FlapCombo", "KnockbackEndTick", "DamagePercent", "KnockbackAmmo", "KnockbackNextReloadTick", "KnockbackCooldownEndTick", "KnockbackHasBomb", "CardStunEndTick", "CardSpinStartTick", "CardPosMm", "CardUseCount", "CardDashStartTick", "CardObstacleIndex", "CardObstacleTick", "CardZoneIndex", "CardZoneTick", "CardObstacleEvent", "CardObstacleEventTick", "CardZoneEvent", "CardZoneEventTick", "CardFinishTick", "CardCleanStreak", "CardWhiffTick", "CardLockTick", "CardExpireTick", "CardJumpStartTick", "CardShotTick", "CardShotFromMm", "CardRollStartTick", "StormStunEndTick", "StormLiftEndTick", "StormEjectX", "StormEjectZ", "StormGullOnHeadEndTick", "StormCushionReadyTick", "StormCloudReadyTick", "StormGullReadyTick", "StormUpdraftReadyTick", "StormLastHitKind", "StormLastHitTick", "KnockbackSpeedLevel", "KnockbackRangeLevel", "KnockbackAmmoBonus", "KnockbackOneUp", "KnockbackSuperGauge" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::EntitySnap), global::EntitySnap.Parser, new[]{ "EntityId", "Position", "Rotation", "Velocity", "MaxHP", "CurrentHP", "MotionContributions", "Grounded", "ActiveAbilityId", "AbilityEndTick", "StatusEffects", "StunEndTick", "InvulnEndTick", "PostureAxis", "Gliding", "Stamina", "EmergencyRemaining", "DashEndTick", "DashCharge", "TeleportCount", "FinishPlacement", "Score", "FlapCombo", "KnockbackEndTick", "DamagePercent", "KnockbackAmmo", "KnockbackNextReloadTick", "KnockbackCooldownEndTick", "CardStunEndTick", "CardSpinStartTick", "CardPosMm", "CardUseCount", "CardDashStartTick", "CardObstacleIndex", "CardObstacleTick", "CardZoneIndex", "CardZoneTick", "CardObstacleEvent", "CardObstacleEventTick", "CardZoneEvent", "CardZoneEventTick", "CardFinishTick", "CardCleanStreak", "CardWhiffTick", "CardLockTick", "CardExpireTick", "CardJumpStartTick", "CardShotTick", "CardShotFromMm", "CardRollStartTick", "StormStunEndTick", "StormLiftEndTick", "StormEjectX", "StormEjectZ", "StormGullOnHeadEndTick", "StormCushionReadyTick", "StormCloudReadyTick", "StormGullReadyTick", "StormUpdraftReadyTick", "StormLastHitKind", "StormLastHitTick", "KnockbackSpeedLevel", "KnockbackRangeLevel", "KnockbackAmmoBonus", "KnockbackSuperGauge", "KnockbackSkill" }, null, null, null, null)
         }));
   }
   #endregion
@@ -140,7 +140,6 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     knockbackAmmo_ = other.knockbackAmmo_;
     knockbackNextReloadTick_ = other.knockbackNextReloadTick_;
     knockbackCooldownEndTick_ = other.knockbackCooldownEndTick_;
-    knockbackHasBomb_ = other.knockbackHasBomb_;
     cardStunEndTick_ = other.cardStunEndTick_;
     cardSpinStartTick_ = other.cardSpinStartTick_;
     cardPosMm_ = other.cardPosMm_;
@@ -177,8 +176,8 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     knockbackSpeedLevel_ = other.knockbackSpeedLevel_;
     knockbackRangeLevel_ = other.knockbackRangeLevel_;
     knockbackAmmoBonus_ = other.knockbackAmmoBonus_;
-    knockbackOneUp_ = other.knockbackOneUp_;
     knockbackSuperGauge_ = other.knockbackSuperGauge_;
+    knockbackSkill_ = other.knockbackSkill_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -579,21 +578,6 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     get { return knockbackCooldownEndTick_; }
     set {
       knockbackCooldownEndTick_ = value;
-    }
-  }
-
-  /// <summary>Field number for the "knockback_has_bomb" field.</summary>
-  public const int KnockbackHasBombFieldNumber = 31;
-  private bool knockbackHasBomb_;
-  /// <summary>
-  /// Knockback: 충격파 폭탄을 들고 있나
-  /// </summary>
-  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public bool KnockbackHasBomb {
-    get { return knockbackHasBomb_; }
-    set {
-      knockbackHasBomb_ = value;
     }
   }
 
@@ -1073,7 +1057,7 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
   public const int KnockbackSpeedLevelFieldNumber = 70;
   private int knockbackSpeedLevel_;
   /// <summary>
-  /// Knockback 아이템: 판 안에서 쌓인 스탯·스킬·필살기 게이지. 서버가 바꾸고, 예측(속도·사거리·탄 칸·되살아남)이 이 값을 쓴다.
+  /// Knockback 아이템: 판 안에서 쌓인 스탯·필살기 게이지. 서버가 바꾸고, 예측(속도·사거리·탄 칸)이 이 값을 쓴다.
   /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -1108,18 +1092,6 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
   }
 
-  /// <summary>Field number for the "knockback_one_up" field.</summary>
-  public const int KnockbackOneUpFieldNumber = 73;
-  private bool knockbackOneUp_;
-  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public bool KnockbackOneUp {
-    get { return knockbackOneUp_; }
-    set {
-      knockbackOneUp_ = value;
-    }
-  }
-
   /// <summary>Field number for the "knockback_super_gauge" field.</summary>
   public const int KnockbackSuperGaugeFieldNumber = 74;
   private int knockbackSuperGauge_;
@@ -1132,6 +1104,21 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     get { return knockbackSuperGauge_; }
     set {
       knockbackSuperGauge_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "knockback_skill" field.</summary>
+  public const int KnockbackSkillFieldNumber = 75;
+  private int knockbackSkill_;
+  /// <summary>
+  /// Knockback: 들고 있는 스킬 하나(KnockbackSkill — 0 없음, 1 폭탄, 2 산탄, 3 방패). 예측이 다음 발사·맞음을 이 값으로 정한다.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int KnockbackSkill {
+    get { return knockbackSkill_; }
+    set {
+      knockbackSkill_ = value;
     }
   }
 
@@ -1178,7 +1165,6 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (KnockbackAmmo != other.KnockbackAmmo) return false;
     if (KnockbackNextReloadTick != other.KnockbackNextReloadTick) return false;
     if (KnockbackCooldownEndTick != other.KnockbackCooldownEndTick) return false;
-    if (KnockbackHasBomb != other.KnockbackHasBomb) return false;
     if (CardStunEndTick != other.CardStunEndTick) return false;
     if (CardSpinStartTick != other.CardSpinStartTick) return false;
     if (CardPosMm != other.CardPosMm) return false;
@@ -1215,8 +1201,8 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (KnockbackSpeedLevel != other.KnockbackSpeedLevel) return false;
     if (KnockbackRangeLevel != other.KnockbackRangeLevel) return false;
     if (KnockbackAmmoBonus != other.KnockbackAmmoBonus) return false;
-    if (KnockbackOneUp != other.KnockbackOneUp) return false;
     if (KnockbackSuperGauge != other.KnockbackSuperGauge) return false;
+    if (KnockbackSkill != other.KnockbackSkill) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -1252,7 +1238,6 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (KnockbackAmmo != 0) hash ^= KnockbackAmmo.GetHashCode();
     if (KnockbackNextReloadTick != 0L) hash ^= KnockbackNextReloadTick.GetHashCode();
     if (KnockbackCooldownEndTick != 0L) hash ^= KnockbackCooldownEndTick.GetHashCode();
-    if (KnockbackHasBomb != false) hash ^= KnockbackHasBomb.GetHashCode();
     if (CardStunEndTick != 0L) hash ^= CardStunEndTick.GetHashCode();
     if (CardSpinStartTick != 0L) hash ^= CardSpinStartTick.GetHashCode();
     if (CardPosMm != 0) hash ^= CardPosMm.GetHashCode();
@@ -1289,8 +1274,8 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (KnockbackSpeedLevel != 0) hash ^= KnockbackSpeedLevel.GetHashCode();
     if (KnockbackRangeLevel != 0) hash ^= KnockbackRangeLevel.GetHashCode();
     if (KnockbackAmmoBonus != 0) hash ^= KnockbackAmmoBonus.GetHashCode();
-    if (KnockbackOneUp != false) hash ^= KnockbackOneUp.GetHashCode();
     if (KnockbackSuperGauge != 0) hash ^= KnockbackSuperGauge.GetHashCode();
+    if (KnockbackSkill != 0) hash ^= KnockbackSkill.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -1415,10 +1400,6 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
       output.WriteRawTag(240, 1);
       output.WriteInt64(KnockbackCooldownEndTick);
     }
-    if (KnockbackHasBomb != false) {
-      output.WriteRawTag(248, 1);
-      output.WriteBool(KnockbackHasBomb);
-    }
     if (CardStunEndTick != 0L) {
       output.WriteRawTag(152, 2);
       output.WriteInt64(CardStunEndTick);
@@ -1563,13 +1544,13 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
       output.WriteRawTag(192, 4);
       output.WriteInt32(KnockbackAmmoBonus);
     }
-    if (KnockbackOneUp != false) {
-      output.WriteRawTag(200, 4);
-      output.WriteBool(KnockbackOneUp);
-    }
     if (KnockbackSuperGauge != 0) {
       output.WriteRawTag(208, 4);
       output.WriteInt32(KnockbackSuperGauge);
+    }
+    if (KnockbackSkill != 0) {
+      output.WriteRawTag(216, 4);
+      output.WriteInt32(KnockbackSkill);
     }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
@@ -1687,10 +1668,6 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
       output.WriteRawTag(240, 1);
       output.WriteInt64(KnockbackCooldownEndTick);
     }
-    if (KnockbackHasBomb != false) {
-      output.WriteRawTag(248, 1);
-      output.WriteBool(KnockbackHasBomb);
-    }
     if (CardStunEndTick != 0L) {
       output.WriteRawTag(152, 2);
       output.WriteInt64(CardStunEndTick);
@@ -1835,13 +1812,13 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
       output.WriteRawTag(192, 4);
       output.WriteInt32(KnockbackAmmoBonus);
     }
-    if (KnockbackOneUp != false) {
-      output.WriteRawTag(200, 4);
-      output.WriteBool(KnockbackOneUp);
-    }
     if (KnockbackSuperGauge != 0) {
       output.WriteRawTag(208, 4);
       output.WriteInt32(KnockbackSuperGauge);
+    }
+    if (KnockbackSkill != 0) {
+      output.WriteRawTag(216, 4);
+      output.WriteInt32(KnockbackSkill);
     }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
@@ -1932,9 +1909,6 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
     if (KnockbackCooldownEndTick != 0L) {
       size += 2 + pb::CodedOutputStream.ComputeInt64Size(KnockbackCooldownEndTick);
-    }
-    if (KnockbackHasBomb != false) {
-      size += 2 + 1;
     }
     if (CardStunEndTick != 0L) {
       size += 2 + pb::CodedOutputStream.ComputeInt64Size(CardStunEndTick);
@@ -2044,11 +2018,11 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (KnockbackAmmoBonus != 0) {
       size += 2 + pb::CodedOutputStream.ComputeInt32Size(KnockbackAmmoBonus);
     }
-    if (KnockbackOneUp != false) {
-      size += 2 + 1;
-    }
     if (KnockbackSuperGauge != 0) {
       size += 2 + pb::CodedOutputStream.ComputeInt32Size(KnockbackSuperGauge);
+    }
+    if (KnockbackSkill != 0) {
+      size += 2 + pb::CodedOutputStream.ComputeInt32Size(KnockbackSkill);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -2150,9 +2124,6 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
     if (other.KnockbackCooldownEndTick != 0L) {
       KnockbackCooldownEndTick = other.KnockbackCooldownEndTick;
-    }
-    if (other.KnockbackHasBomb != false) {
-      KnockbackHasBomb = other.KnockbackHasBomb;
     }
     if (other.CardStunEndTick != 0L) {
       CardStunEndTick = other.CardStunEndTick;
@@ -2262,11 +2233,11 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (other.KnockbackAmmoBonus != 0) {
       KnockbackAmmoBonus = other.KnockbackAmmoBonus;
     }
-    if (other.KnockbackOneUp != false) {
-      KnockbackOneUp = other.KnockbackOneUp;
-    }
     if (other.KnockbackSuperGauge != 0) {
       KnockbackSuperGauge = other.KnockbackSuperGauge;
+    }
+    if (other.KnockbackSkill != 0) {
+      KnockbackSkill = other.KnockbackSkill;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -2406,10 +2377,6 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
         }
         case 240: {
           KnockbackCooldownEndTick = input.ReadInt64();
-          break;
-        }
-        case 248: {
-          KnockbackHasBomb = input.ReadBool();
           break;
         }
         case 280: {
@@ -2556,12 +2523,12 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
           KnockbackAmmoBonus = input.ReadInt32();
           break;
         }
-        case 584: {
-          KnockbackOneUp = input.ReadBool();
-          break;
-        }
         case 592: {
           KnockbackSuperGauge = input.ReadInt32();
+          break;
+        }
+        case 600: {
+          KnockbackSkill = input.ReadInt32();
           break;
         }
       }
@@ -2704,10 +2671,6 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
           KnockbackCooldownEndTick = input.ReadInt64();
           break;
         }
-        case 248: {
-          KnockbackHasBomb = input.ReadBool();
-          break;
-        }
         case 280: {
           CardStunEndTick = input.ReadInt64();
           break;
@@ -2852,12 +2815,12 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
           KnockbackAmmoBonus = input.ReadInt32();
           break;
         }
-        case 584: {
-          KnockbackOneUp = input.ReadBool();
-          break;
-        }
         case 592: {
           KnockbackSuperGauge = input.ReadInt32();
+          break;
+        }
+        case 600: {
+          KnockbackSkill = input.ReadInt32();
           break;
         }
       }

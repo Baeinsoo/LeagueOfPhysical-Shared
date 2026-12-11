@@ -40,11 +40,6 @@ namespace LOP
         /// <summary>뽑기 캡슐 사실 목록. 이동 시스템과 같은 한 개다 — 몸 막기와 탄 막기가 같은 캡슐을 본다.</summary>
         public KnockbackCapsules Capsules => moveSystem.Capsules;
 
-        private readonly List<string> oneUpUsedThisTick = new List<string>();
-
-        /// <summary>이번 틱에 되살아남을 쓴 몸. 서버가 연출·기록용으로 읽는다. 되감기 저장 대상이 아니다.</summary>
-        public IReadOnlyList<string> OneUpUsedThisTick => oneUpUsedThisTick;
-
         public KnockbackWorld(GameFramework.World.EntityRegistry entityRegistry,
                               GameFramework.World.WorldEventBuffer eventBuffer,
                               KnockbackMoveSystem moveSystem,
@@ -84,7 +79,7 @@ namespace LOP
         public bool IngestRemoteShot(in KnockbackShot shot, long confirmedTick, out long? replayFrom)
         {
             replayFrom = null;
-            var key = (shot.ShooterId, shot.FireTick);
+            var key = shot.Key;
             //  예측으로 이미 맞아 장부에서 빠진 탄이 다시 오면(재전송) 또 넣으면 두 번 맞는다.
             if (removedShots.Contains(key) || predictedHits.ContainsKey(key))
             {
@@ -121,31 +116,56 @@ namespace LOP
         }
 
         //  서버가 확정해 지운 탄(맞음). 되감기가 저장본에서 되살리지 못하게 키를 기억해 둔다.
-        private readonly HashSet<(string shooterId, long fireTick)> removedShots = new HashSet<(string, long)>();
+        private readonly HashSet<(string shooterId, long fireTick, int lane)> removedShots = new HashSet<(string, long, int)>();
         //  캡슐에 막혀 장부에서 뺀 탄. 캡슐 깨진 틱이 나중에 앞당겨지면 돌려놓는다(Mutation 참고).
         private readonly List<KnockbackShot> capsuleBlockedShots = new List<KnockbackShot>();
 
         //  내 몸이 맞았다고 예측해 장부에서 뺀 남의 탄과 그 틱. 되감기 상태다 — 그 틱보다 앞으로 되감으면
         //  탄을 장부로 돌려놓아, 재생이 같은 자리에서 다시 맞힌다(라이브 == 재생).
-        private readonly Dictionary<(string shooterId, long fireTick), (KnockbackShot shot, long hitTick)> predictedHits
-            = new Dictionary<(string, long), (KnockbackShot, long)>();
+        private readonly Dictionary<(string shooterId, long fireTick, int lane), (KnockbackShot shot, long hitTick)> predictedHits
+            = new Dictionary<(string, long, int), (KnockbackShot, long)>();
+
+        //  내 몸 예측 맞음 중 방패가 막은 것: 막은 몸과 밀렸을 방향. predictedHits에 열쇠가 남아 있는 것만 유효하다(되감기가 같이 지운다).
+        private readonly Dictionary<(string shooterId, long fireTick, int lane), (string blockerId, UnityEngine.Vector2 direction)> predictedBlocks
+            = new Dictionary<(string, long, int), (string, UnityEngine.Vector2)>();
+
+        /// <summary>내 몸이 남의 탄을 방패로 막았다고 예측한 것(아직 유효한 것). 연출이 서버 확인 전에 "막음!"을 띄울 때 쓴다.</summary>
+        public void CollectPredictedShieldBlocks(List<(string blockerId, KnockbackShot shot, UnityEngine.Vector2 direction)> into)
+        {
+            into.Clear();
+            foreach (var pair in predictedBlocks)
+            {
+                if (predictedHits.TryGetValue(pair.Key, out var hit))
+                {
+                    into.Add((pair.Value.blockerId, hit.shot, pair.Value.direction));
+                }
+            }
+        }
+
+        //  서버가 "내 몸을 맞혔다"고 확인한 산탄(쏜 사람·쏜 틱). 예측하지 못한 갈래가 맞혔어도 다른 갈래가 또 밀지 않게 한다.
+        private readonly HashSet<(string shooterId, long fireTick, int lane)> confirmedVolleyHits = new HashSet<(string, long, int)>();
 
         //  예측을 판단할 근거(되감을 저장 상태)가 없는 남의 탄. 서버 결과를 기다린다.
-        private readonly HashSet<(string shooterId, long fireTick)> unpredictedShots = new HashSet<(string, long)>();
+        private readonly HashSet<(string shooterId, long fireTick, int lane)> unpredictedShots = new HashSet<(string, long, int)>();
 
         /// <summary>서버가 확정해 지운 탄을 장부에서 뺀다.</summary>
         /// <param name="hitOwnBody">
         /// 서버가 "이 탄이 내 몸(예측하는 몸)을 맞혔다"고 알렸으면 true. 그때는 예측 기록을 남겨, 맞은 틱보다 앞으로
         /// 되감는 서버 스냅 재생이 같은 맞음을 다시 넣게 한다(서버가 확인한 맞음을 재생이 지우지 않게).
         /// </param>
-        public bool RemoveShot(string shooterId, long fireTick, bool hitOwnBody = false)
+        public bool RemoveShot(string shooterId, long fireTick, int lane, bool hitOwnBody = false)
         {
-            removedShots.Add((shooterId, fireTick));
-            if (hitOwnBody == false)
+            removedShots.Add((shooterId, fireTick, lane));
+            if (hitOwnBody)
             {
-                predictedHits.Remove((shooterId, fireTick));
+                confirmedVolleyHits.Add((shooterId, fireTick, lane));
             }
-            return Shots.Remove(shooterId, fireTick);
+            else
+            {
+                predictedHits.Remove((shooterId, fireTick, lane));
+                predictedBlocks.Remove((shooterId, fireTick, lane));
+            }
+            return Shots.Remove(shooterId, fireTick, lane);
         }
 
         /// <summary>
@@ -174,7 +194,6 @@ namespace LOP
         protected override void Mutation(long tick, float deltaTime)
         {
             chainHitsThisTick.Clear();
-            oneUpUsedThisTick.Clear();
             //  기둥 몸을 이 틱 모양으로 세운다 — 이동의 충돌 검사(SyncTransforms 뒤)보다 앞이어야 한다.
             pillarColliders?.Apply(tick);
 
@@ -202,11 +221,17 @@ namespace LOP
 
                 fireSystem.Reload(entity, tick);
                 //  서버가 맞았다고 지운 탄은 되감기 재생이 같은 입력으로 다시 쏘아도 장부에 넣지 않는다(탄 수는 쏜 대로 준다).
-                if (fireSystem.TryFire(entity, tick, out var shot)
-                    && removedShots.Contains((shot.ShooterId, shot.FireTick)) == false
-                    && Shots.Add(shot))
+                firedScratch.Clear();
+                if (fireSystem.TryFire(entity, tick, firedScratch) == false)
                 {
-                    EventBuffer.Append(new KnockbackShotFiredEvent(shot.ShooterId, shot.FireTick, shot.Origin, shot.Direction, shot.IsBomb, shot.Range));
+                    continue;
+                }
+                foreach (var shot in firedScratch)
+                {
+                    if (removedShots.Contains(shot.Key) == false && Shots.Add(shot))
+                    {
+                        EventBuffer.Append(new KnockbackShotFiredEvent(shot.ShooterId, shot.FireTick, shot.Origin, shot.Direction, shot.IsBomb, shot.Range, shot.Lane));
+                    }
                 }
             }
 
@@ -220,13 +245,7 @@ namespace LOP
 
                 motionBridge.Depenetrate(entity);
                 motionBridge.Separate(entity);
-                var ground = entity.Get<GameFramework.World.GroundState>();
-                bool wasGrounded = ground != null && ground.IsGrounded;
                 moveSystem.Tick(entity, tick, deltaTime);
-                if (wasGrounded && ground.IsGrounded == false)
-                {
-                    TryOneUp(entity, tick);
-                }
                 motionBridge.PushMotion(entity);
             }
 
@@ -241,7 +260,7 @@ namespace LOP
             //  막힌 적이 없던 탄이 된다(서버에선 계속 날아갔다). 아래 막기가 아직 막히는 탄만 다시 뺀다.
             foreach (var held in capsuleBlockedShots)
             {
-                if (removedShots.Contains((held.ShooterId, held.FireTick)) == false)
+                if (removedShots.Contains(held.Key) == false)
                 {
                     Shots.Add(held);
                 }
@@ -270,7 +289,8 @@ namespace LOP
         private readonly List<(string id, UnityEngine.Vector2 position, int team)> ownHitBlastBody = new List<(string, UnityEngine.Vector2, int)>(1);
         private readonly KnockbackShot[] ownHitShot = new KnockbackShot[1];
         private readonly List<(KnockbackShot shot, string victimId)> ownHitFound = new List<(KnockbackShot, string)>(1);
-        private readonly List<(string, long)> ownHitKeys = new List<(string, long)>();
+        private readonly List<(string, long, int)> ownHitKeys = new List<(string, long, int)>();
+        private readonly List<KnockbackShot> firedScratch = new List<KnockbackShot>(3);
 
         //  내 몸이 남의 탄에 맞는 것을 미리 적용한다(클라만 — 서버는 KnockbackHitSystem이 판정한다).
         //  서버가 이동이 다 끝난 뒤(End) 맞음을 넣으므로 같은 자리인 Detection에서, 서버와 같은 식으로 한다.
@@ -320,10 +340,19 @@ namespace LOP
 
                     if (TryOwnHitDirection(shot, entity.Id, position, tick, deltaTime, out var direction))
                     {
-                        KnockbackRules.ApplyHit(body, velocity, direction, tick, config, deltaTime);
+                        //  방패는 서버와 같은 자리에서 쓴다 — 막으면 밀지 않고, 탄은 맞은 것처럼 지운다.
+                        if (KnockbackRules.TryShieldBlock(entity.Get<KnockbackGun>()))
+                        {
+                            EventBuffer.Append(new KnockbackShieldBlockEvent(entity.Id, shot.ShooterId, shot.FireTick, shot.Lane, direction));
+                            predictedBlocks[shot.Key] = (entity.Id, direction);
+                        }
+                        else
+                        {
+                            KnockbackRules.ApplyHit(body, velocity, direction, tick, config, deltaTime);
+                        }
                     }
-                    Shots.Remove(shot.ShooterId, shot.FireTick);
-                    predictedHits[(shot.ShooterId, shot.FireTick)] = (shot, tick);
+                    Shots.Remove(shot.ShooterId, shot.FireTick, shot.Lane);
+                    predictedHits[shot.Key] = (shot, tick);
                 }
             }
         }
@@ -350,7 +379,7 @@ namespace LOP
         private bool HitsOwnBody(in KnockbackShot shot, string bodyId, UnityEngine.Vector2 position, long tick, float deltaTime)
         {
             if (shot.ShooterId == bodyId || tick < shot.FireTick
-                || unpredictedShots.Contains((shot.ShooterId, shot.FireTick)))
+                || unpredictedShots.Contains(shot.Key) || VolleyAlreadyHitMe(shot, tick))
             {
                 return false;
             }
@@ -409,6 +438,7 @@ namespace LOP
                 for (int i = 0; i < ownHitKeys.Count; i++)
                 {
                     predictedHits.Remove(ownHitKeys[i]);
+                    predictedBlocks.Remove(ownHitKeys[i]);
                 }
             }
             if (unpredictedShots.Count > 0)
@@ -425,6 +455,10 @@ namespace LOP
                 {
                     unpredictedShots.Remove(ownHitKeys[i]);
                 }
+            }
+            if (confirmedVolleyHits.Count > 0)
+            {
+                confirmedVolleyHits.RemoveWhere(k => k.fireTick < oldest);
             }
         }
 
@@ -510,47 +544,6 @@ namespace LOP
             }
             return false;
         }
-
-        //  되살아남(spec §2.4): 서 있다가 원판 바깥 가장자리 밖으로 발밑이 없어진 첫 틱에 저절로 쓴다.
-        //  "바깥 가장자리 밖" = 그 자리에 칸 자체가 없고 원판 가장자리 칸 줄에 있음. 칸이 무너져서(서든데스·금) 떨어질 땐 칸이
-        //  있으므로 쓰이지 않는다. 가장자리 칸은 원판 반지름보다 안쪽에서 끝날 수 있어 반지름만으로 재지 않는다.
-        //  같은 이동 결과에서 같은 식으로 정하므로 클라 예측과 서버가 같은 틱·같은 자리에서 쓴다.
-        private void TryOneUp(GameFramework.World.Entity entity, long tick)
-        {
-            var loadout = entity.Get<KnockbackLoadout>();
-            var transform = entity.Get<GameFramework.World.Transform>();
-            var velocity = entity.Get<GameFramework.World.Velocity>();
-            var ground = entity.Get<GameFramework.World.GroundState>();
-            if (loadout == null || loadout.OneUp == false || transform == null || velocity == null || ground == null)
-            {
-                return;
-            }
-
-            float x = transform.Position.X;
-            float z = transform.Position.Z;
-            float distance = (float)System.Math.Sqrt(x * x + z * z);
-            if (distance < config.ArenaRadius - config.TileSize || Floor.TileIndexAt(x, z) >= 0)
-            {
-                return;
-            }
-
-            float nx = x / distance;
-            float nz = z / distance;
-            float back = config.ArenaRadius - config.OneUpInset;
-            transform.Position = new System.Numerics.Vector3(nx * back, 0f, nz * back);
-            velocity.Linear = new System.Numerics.Vector3(-nx * OneUpReturnSpeed, 0f, -nz * OneUpReturnSpeed);
-            ground.IsGrounded = true;
-            var body = entity.Get<KnockbackBody>();
-            if (body != null)
-            {
-                body.KnockbackEndTick = System.Math.Min(body.KnockbackEndTick, tick);
-            }
-            loadout.OneUp = false;
-            oneUpUsedThisTick.Add(entity.Id);
-        }
-
-        //  되살아난 몸이 중심 쪽으로 받는 속도(m/s). 값을 바꿔 보게 되면 그때 표로 뺀다.
-        private const float OneUpReturnSpeed = 3f;
 
         //  위험 지대에 서 있는 몸의 위험도를 올린다. 소수 누적 없이 틱 번호로 정해 되감아도 같다.
         private void AddHazardDamage(long tick)
@@ -708,11 +701,10 @@ namespace LOP
                     Ammo = gun != null ? gun.Ammo : 0,
                     NextReloadTick = gun != null ? gun.NextReloadTick : long.MaxValue,
                     CooldownEndTick = gun != null ? gun.CooldownEndTick : 0,
-                    HasBomb = gun != null && gun.HasBomb,
+                    Skill = gun != null ? gun.Skill : KnockbackSkill.None,
                     SpeedLevel = loadout != null ? loadout.SpeedLevel : 0,
                     RangeLevel = loadout != null ? loadout.RangeLevel : 0,
                     AmmoBonus = loadout != null ? loadout.AmmoBonus : 0,
-                    OneUp = loadout != null && loadout.OneUp,
                     SuperGauge = loadout != null ? loadout.SuperGauge : 0,
                 };
             }
@@ -746,7 +738,7 @@ namespace LOP
                     gun.Ammo = s.Ammo;
                     gun.NextReloadTick = s.NextReloadTick;
                     gun.CooldownEndTick = s.CooldownEndTick;
-                    gun.HasBomb = s.HasBomb;
+                    gun.Skill = s.Skill;
                 }
                 var body = entity.Get<KnockbackBody>();
                 if (body != null)
@@ -760,7 +752,6 @@ namespace LOP
                     loadout.SpeedLevel = s.SpeedLevel;
                     loadout.RangeLevel = s.RangeLevel;
                     loadout.AmmoBonus = s.AmmoBonus;
-                    loadout.OneUp = s.OneUp;
                     loadout.SuperGauge = s.SuperGauge;
                 }
             }
@@ -781,7 +772,7 @@ namespace LOP
             }
             foreach (var shot in state.Shots)
             {
-                if (IsSimulatedShooter(shot.ShooterId) && removedShots.Contains((shot.ShooterId, shot.FireTick)) == false)
+                if (IsSimulatedShooter(shot.ShooterId) && removedShots.Contains(shot.Key) == false)
                 {
                     Shots.Add(shot);
                 }
@@ -803,9 +794,43 @@ namespace LOP
                 foreach (var key in ownHitKeys)
                 {
                     predictedHits.Remove(key);
+                    predictedBlocks.Remove(key);
                 }
             }
             return true;
+        }
+
+        //  같은 산탄(쏜 사람·쏜 틱이 같은 갈래들)은 한 몸을 한 번만 민다. 내 몸에 맞았다고 예측한 기록이 곧 그 기억이다 —
+        //  되감기가 맞은 틱보다 앞으로 가면 그 기록이 장부로 돌아가므로(LoadGameState), 따로 저장하지 않아도 라이브 == 재생이다.
+        //  예측하지 못한 갈래는 그 기록에 없다: 서버가 맞혔다고 확인했거나, 맞았는지 서버만 아는 갈래가 있으면
+        //  같은 산탄의 다른 갈래도 예측하지 않는다(서버 결과를 기다린다).
+        private bool VolleyAlreadyHitMe(in KnockbackShot shot, long tick)
+        {
+            if (OtherLaneIn(confirmedVolleyHits, shot) || OtherLaneIn(unpredictedShots, shot))
+            {
+                return true;
+            }
+            foreach (var pair in predictedHits)
+            {
+                if (pair.Key.fireTick == shot.FireTick && pair.Key.lane != shot.Lane && pair.Value.hitTick <= tick
+                    && pair.Key.shooterId == shot.ShooterId)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool OtherLaneIn(HashSet<(string shooterId, long fireTick, int lane)> keys, in KnockbackShot shot)
+        {
+            foreach (var key in keys)
+            {
+                if (key.fireTick == shot.FireTick && key.lane != shot.Lane && key.shooterId == shot.ShooterId)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private bool IsSimulatedShooter(string shooterId)
@@ -849,11 +874,10 @@ namespace LOP
         public int Ammo;
         public long NextReloadTick;
         public long CooldownEndTick;
-        public bool HasBomb;
+        public KnockbackSkill Skill;
         public int SpeedLevel;
         public int RangeLevel;
         public int AmmoBonus;
-        public bool OneUp;
         public int SuperGauge;
     }
 }
