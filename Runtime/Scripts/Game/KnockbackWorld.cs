@@ -40,11 +40,6 @@ namespace LOP
         /// <summary>뽑기 캡슐 사실 목록. 이동 시스템과 같은 한 개다 — 몸 막기와 탄 막기가 같은 캡슐을 본다.</summary>
         public KnockbackCapsules Capsules => moveSystem.Capsules;
 
-        private readonly List<string> oneUpUsedThisTick = new List<string>();
-
-        /// <summary>이번 틱에 되살아남을 쓴 몸. 서버가 연출·기록용으로 읽는다. 되감기 저장 대상이 아니다.</summary>
-        public IReadOnlyList<string> OneUpUsedThisTick => oneUpUsedThisTick;
-
         public KnockbackWorld(GameFramework.World.EntityRegistry entityRegistry,
                               GameFramework.World.WorldEventBuffer eventBuffer,
                               KnockbackMoveSystem moveSystem,
@@ -174,7 +169,6 @@ namespace LOP
         protected override void Mutation(long tick, float deltaTime)
         {
             chainHitsThisTick.Clear();
-            oneUpUsedThisTick.Clear();
             //  기둥 몸을 이 틱 모양으로 세운다 — 이동의 충돌 검사(SyncTransforms 뒤)보다 앞이어야 한다.
             pillarColliders?.Apply(tick);
 
@@ -220,13 +214,7 @@ namespace LOP
 
                 motionBridge.Depenetrate(entity);
                 motionBridge.Separate(entity);
-                var ground = entity.Get<GameFramework.World.GroundState>();
-                bool wasGrounded = ground != null && ground.IsGrounded;
                 moveSystem.Tick(entity, tick, deltaTime);
-                if (wasGrounded && ground.IsGrounded == false)
-                {
-                    TryOneUp(entity, tick);
-                }
                 motionBridge.PushMotion(entity);
             }
 
@@ -511,47 +499,6 @@ namespace LOP
             return false;
         }
 
-        //  되살아남(spec §2.4): 서 있다가 원판 바깥 가장자리 밖으로 발밑이 없어진 첫 틱에 저절로 쓴다.
-        //  "바깥 가장자리 밖" = 그 자리에 칸 자체가 없고 원판 가장자리 칸 줄에 있음. 칸이 무너져서(서든데스·금) 떨어질 땐 칸이
-        //  있으므로 쓰이지 않는다. 가장자리 칸은 원판 반지름보다 안쪽에서 끝날 수 있어 반지름만으로 재지 않는다.
-        //  같은 이동 결과에서 같은 식으로 정하므로 클라 예측과 서버가 같은 틱·같은 자리에서 쓴다.
-        private void TryOneUp(GameFramework.World.Entity entity, long tick)
-        {
-            var loadout = entity.Get<KnockbackLoadout>();
-            var transform = entity.Get<GameFramework.World.Transform>();
-            var velocity = entity.Get<GameFramework.World.Velocity>();
-            var ground = entity.Get<GameFramework.World.GroundState>();
-            if (loadout == null || loadout.OneUp == false || transform == null || velocity == null || ground == null)
-            {
-                return;
-            }
-
-            float x = transform.Position.X;
-            float z = transform.Position.Z;
-            float distance = (float)System.Math.Sqrt(x * x + z * z);
-            if (distance < config.ArenaRadius - config.TileSize || Floor.TileIndexAt(x, z) >= 0)
-            {
-                return;
-            }
-
-            float nx = x / distance;
-            float nz = z / distance;
-            float back = config.ArenaRadius - config.OneUpInset;
-            transform.Position = new System.Numerics.Vector3(nx * back, 0f, nz * back);
-            velocity.Linear = new System.Numerics.Vector3(-nx * OneUpReturnSpeed, 0f, -nz * OneUpReturnSpeed);
-            ground.IsGrounded = true;
-            var body = entity.Get<KnockbackBody>();
-            if (body != null)
-            {
-                body.KnockbackEndTick = System.Math.Min(body.KnockbackEndTick, tick);
-            }
-            loadout.OneUp = false;
-            oneUpUsedThisTick.Add(entity.Id);
-        }
-
-        //  되살아난 몸이 중심 쪽으로 받는 속도(m/s). 값을 바꿔 보게 되면 그때 표로 뺀다.
-        private const float OneUpReturnSpeed = 3f;
-
         //  위험 지대에 서 있는 몸의 위험도를 올린다. 소수 누적 없이 틱 번호로 정해 되감아도 같다.
         private void AddHazardDamage(long tick)
         {
@@ -708,11 +655,10 @@ namespace LOP
                     Ammo = gun != null ? gun.Ammo : 0,
                     NextReloadTick = gun != null ? gun.NextReloadTick : long.MaxValue,
                     CooldownEndTick = gun != null ? gun.CooldownEndTick : 0,
-                    HasBomb = gun != null && gun.HasBomb,
+                    Skill = gun != null ? gun.Skill : KnockbackSkill.None,
                     SpeedLevel = loadout != null ? loadout.SpeedLevel : 0,
                     RangeLevel = loadout != null ? loadout.RangeLevel : 0,
                     AmmoBonus = loadout != null ? loadout.AmmoBonus : 0,
-                    OneUp = loadout != null && loadout.OneUp,
                     SuperGauge = loadout != null ? loadout.SuperGauge : 0,
                 };
             }
@@ -746,7 +692,7 @@ namespace LOP
                     gun.Ammo = s.Ammo;
                     gun.NextReloadTick = s.NextReloadTick;
                     gun.CooldownEndTick = s.CooldownEndTick;
-                    gun.HasBomb = s.HasBomb;
+                    gun.Skill = s.Skill;
                 }
                 var body = entity.Get<KnockbackBody>();
                 if (body != null)
@@ -760,7 +706,6 @@ namespace LOP
                     loadout.SpeedLevel = s.SpeedLevel;
                     loadout.RangeLevel = s.RangeLevel;
                     loadout.AmmoBonus = s.AmmoBonus;
-                    loadout.OneUp = s.OneUp;
                     loadout.SuperGauge = s.SuperGauge;
                 }
             }
@@ -849,11 +794,10 @@ namespace LOP
         public int Ammo;
         public long NextReloadTick;
         public long CooldownEndTick;
-        public bool HasBomb;
+        public KnockbackSkill Skill;
         public int SpeedLevel;
         public int RangeLevel;
         public int AmmoBonus;
-        public bool OneUp;
         public int SuperGauge;
     }
 }

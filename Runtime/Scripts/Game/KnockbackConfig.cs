@@ -68,8 +68,13 @@ namespace LOP
         public int ItemWeightSpeed { get; }
         public int ItemWeightRange { get; }
         public int ItemWeightAmmo { get; }
-        public int ItemWeightOneUp { get; }
         public int ItemWeightBomb { get; }
+        public int ItemWeightSpread { get; }
+        public int ItemWeightShield { get; }
+        /// <summary>산탄 양옆 갈래가 겨눈 방향에서 벌어지는 각(도).</summary>
+        public float SpreadAngleDegrees { get; }
+        /// <summary>장착할 수 없는 아이템(최대 스탯·찬 스킬 칸)을 주우면 오르는 필살기 게이지.</summary>
+        public int ItemOverflowGauge { get; }
         public float ItemPickupRadius { get; }
         public float ItemLifeSeconds { get; }
         /// <summary>속도 한 단계에 걷기 목표 속도가 오르는 비율(0.06 = +6%).</summary>
@@ -82,8 +87,6 @@ namespace LOP
         public float SuperRadius { get; }
         public float SuperWindupSeconds { get; }
         public float SuperSpeedScale { get; }
-        /// <summary>되살아남이 원판 가장자리에서 안쪽으로 들여 세우는 거리(m).</summary>
-        public float OneUpInset { get; }
 
         //  시뮬 틱 간격. 초를 틱으로 바꿀 때 클·서가 같은 값을 쓴다.
         public const float TickInterval = 0.02f;
@@ -132,8 +135,7 @@ namespace LOP
                                int itemWeightSpeed = 35,
                                int itemWeightRange = 35,
                                int itemWeightAmmo = 12,
-                               int itemWeightOneUp = 15,
-                               int itemWeightBomb = 15,
+                               int itemWeightBomb = 12,
                                float itemPickupRadius = 0.95f,
                                float itemLifeSeconds = 12f,
                                float speedPerLevel = 0.06f,
@@ -144,7 +146,10 @@ namespace LOP
                                float superRadius = 3.2f,
                                float superWindupSeconds = 0.3f,
                                float superSpeedScale = 1.25f,
-                               float oneUpInset = 3f)
+                               int itemWeightSpread = 12,
+                               int itemWeightShield = 12,
+                               float spreadAngleDegrees = 15f,
+                               int itemOverflowGauge = 15)
         {
             if (itemsEnabled != 0 && itemsEnabled != 1)
             {
@@ -163,7 +168,6 @@ namespace LOP
             ItemWeightSpeed = itemWeightSpeed;
             ItemWeightRange = itemWeightRange;
             ItemWeightAmmo = itemWeightAmmo;
-            ItemWeightOneUp = itemWeightOneUp;
             ItemWeightBomb = itemWeightBomb;
             ItemPickupRadius = PositiveOrDefault(itemPickupRadius, 0.95f, "item_pickup_radius");
             ItemLifeSeconds = PositiveOrDefault(itemLifeSeconds, 12f, "item_life_seconds");
@@ -175,7 +179,10 @@ namespace LOP
             SuperRadius = PositiveOrDefault(superRadius, 3.2f, "super_radius");
             SuperWindupSeconds = superWindupSeconds;
             SuperSpeedScale = PositiveOrDefault(superSpeedScale, 1.25f, "super_speed_scale");
-            OneUpInset = oneUpInset;
+            ItemWeightSpread = itemWeightSpread;
+            ItemWeightShield = itemWeightShield;
+            SpreadAngleDegrees = spreadAngleDegrees;
+            ItemOverflowGauge = itemOverflowGauge;
             if (crackEnabled != 0 && crackEnabled != 1)
             {
                 Debug.LogError($"TbKnockbackConfig crack_enabled는 0 또는 1이어야 한다: {crackEnabled} - 0(끔)으로 처리한다");

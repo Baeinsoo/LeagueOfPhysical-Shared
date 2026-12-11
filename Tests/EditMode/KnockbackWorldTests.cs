@@ -366,7 +366,7 @@ namespace LOP.Tests
             var (world, body) = Make(0f);
             var gun = body.Get<KnockbackGun>();
             const long SaveTick = 10;
-            gun.HasBomb = true;
+            gun.Skill = KnockbackSkill.Bomb;
 
             void Step(long t)
             {
@@ -377,16 +377,16 @@ namespace LOP.Tests
             }
 
             for (long t = 1; t <= 20; t++) { Step(t); }
-            Assert.IsFalse(gun.HasBomb, "쏘고 나면 폭탄이 없어진다");
+            Assert.AreEqual(KnockbackSkill.None, gun.Skill, "쏘고 나면 폭탄이 없어진다");
             Assert.IsTrue(world.Shots.Shots[0].IsBomb, "첫 발이 폭탄");
 
             Assert.IsTrue(world.LoadState(SaveTick));
-            Assert.IsTrue(gun.HasBomb, "저장 때는 아직 들고 있었다");
+            Assert.AreEqual(KnockbackSkill.Bomb, gun.Skill, "저장 때는 아직 들고 있었다");
             Assert.IsTrue(world.TryGetSaved(SaveTick, "body-1", out var savedBody));
-            Assert.IsTrue(savedBody.HasBomb);
+            Assert.AreEqual(KnockbackSkill.Bomb, savedBody.Skill);
 
             for (long t = SaveTick + 1; t <= 20; t++) { Step(t); }
-            Assert.IsFalse(gun.HasBomb);
+            Assert.AreEqual(KnockbackSkill.None, gun.Skill);
             Assert.IsTrue(world.Shots.Shots[0].IsBomb);
         }
 
