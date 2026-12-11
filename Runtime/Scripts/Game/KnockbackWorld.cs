@@ -315,7 +315,15 @@ namespace LOP
 
                     if (TryOwnHitDirection(shot, entity.Id, position, tick, deltaTime, out var direction))
                     {
-                        KnockbackRules.ApplyHit(body, velocity, direction, tick, config, deltaTime);
+                        //  방패는 서버와 같은 자리에서 쓴다 — 막으면 밀지 않고, 탄은 맞은 것처럼 지운다.
+                        if (KnockbackRules.TryShieldBlock(entity.Get<KnockbackGun>()))
+                        {
+                            EventBuffer.Append(new KnockbackShieldBlockEvent(entity.Id, shot.ShooterId, shot.FireTick, shot.Lane, direction));
+                        }
+                        else
+                        {
+                            KnockbackRules.ApplyHit(body, velocity, direction, tick, config, deltaTime);
+                        }
                     }
                     Shots.Remove(shot.ShooterId, shot.FireTick, shot.Lane);
                     predictedHits[shot.Key] = (shot, tick);

@@ -46,5 +46,19 @@ namespace LOP.Tests
             Assert.AreEqual(1.0f, vel.Linear.Z, 1e-3f);
             Assert.AreEqual(3f, vel.Linear.Y, 1e-4f);
         }
-    }
+    
+        [Test]
+        public void TryShieldBlock_ConsumesOnlyShield()
+        {
+            var gun = new KnockbackGun(3) { Skill = KnockbackSkill.Shield };
+            Assert.IsTrue(KnockbackRules.TryShieldBlock(gun));
+            Assert.AreEqual(KnockbackSkill.None, gun.Skill);
+            gun.Skill = KnockbackSkill.Bomb;
+            Assert.IsFalse(KnockbackRules.TryShieldBlock(gun));
+            Assert.AreEqual(KnockbackSkill.Bomb, gun.Skill);
+            gun.Skill = KnockbackSkill.None;
+            Assert.IsFalse(KnockbackRules.TryShieldBlock(gun));
+            Assert.IsFalse(KnockbackRules.TryShieldBlock(null));
+        }
+}
 }

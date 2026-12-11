@@ -534,5 +534,69 @@ namespace LOP.Tests
             Run(world, expected - 2, now);
             Assert.AreEqual(12, body.DamagePercent, "처음부터 다시 해도 한 번");
         }
+
+        static int ShieldBlocks(KnockbackWorld world)
+        {
+            int n = 0;
+            foreach (var e in world.EventBuffer.Snapshot) { if (e is KnockbackShieldBlockEvent) n++; }
+            return n;
+        }
+
+        [Test]
+        public void OwnHit_ShieldBlocks_NoKnockback()
+        {
+            long expected = ExpectedHitTick(new Vector2(5f, 0f));
+            var (world, me, _) = ClientWorld();
+            me.Get<KnockbackGun>().Skill = KnockbackSkill.Shield;
+            world.IngestRemoteShot(Shot());
+            int blocks = 0;
+            for (long t = 1; t <= expected + 3; t++)
+            {
+                world.EventBuffer.Clear();
+                world.Tick(t, Dt);
+                world.SaveState(t);
+                blocks += ShieldBlocks(world);
+            }
+
+            var body = me.Get<KnockbackBody>();
+            Assert.AreEqual(0, body.DamagePercent);
+            Assert.AreEqual(long.MinValue, body.KnockbackEndTick);
+            Assert.AreEqual(0f, me.Get<GameFramework.World.Velocity>().Linear.X, 1e-4f);
+            Assert.AreEqual(KnockbackSkill.None, me.Get<KnockbackGun>().Skill);
+            Assert.AreEqual(1, blocks, "막음 사건은 한 번");
+            Assert.AreEqual(0, world.Shots.Shots.Count, "막은 탄은 사라진다");
+        }
+
+        [Test]
+        public void OwnHit_ShieldThenSecondShot_Lands()
+        {
+            long expected = ExpectedHitTick(new Vector2(5f, 0f));
+            var (world, me, _) = ClientWorld();
+            me.Get<KnockbackGun>().Skill = KnockbackSkill.Shield;
+            world.IngestRemoteShot(Shot());
+            world.IngestRemoteShot(new KnockbackShot("foe", FireTick + 20, Vector2.zero, Vector2.right));
+            Run(world, 1, expected + 40);
+            Assert.AreEqual(12, me.Get<KnockbackBody>().DamagePercent, "둘째 탄은 정상으로 민다");
+        }
+
+        [Test]
+        public void OwnHit_ShieldBlock_LiveEqualsReplay()
+        {
+            long expected = ExpectedHitTick(new Vector2(5f, 0f));
+            long now = expected + 8;
+            var (world, me, _) = ClientWorld();
+            me.Get<KnockbackGun>().Skill = KnockbackSkill.Shield;
+            world.IngestRemoteShot(Shot());
+            Run(world, 1, now);
+            var pos = me.Get<GameFramework.World.Transform>().Position;
+            Assert.AreEqual(KnockbackSkill.None, me.Get<KnockbackGun>().Skill);
+
+            Assert.IsTrue(world.LoadState(expected - 3));
+            Assert.AreEqual(KnockbackSkill.Shield, me.Get<KnockbackGun>().Skill, "막기 전으로 돌아가면 방패가 있다");
+            Run(world, expected - 2, now);
+            Assert.AreEqual(KnockbackSkill.None, me.Get<KnockbackGun>().Skill);
+            Assert.AreEqual(0, me.Get<KnockbackBody>().DamagePercent);
+            Assert.AreEqual(pos, me.Get<GameFramework.World.Transform>().Position);
+        }
 }
 }
