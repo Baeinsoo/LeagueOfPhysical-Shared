@@ -112,7 +112,12 @@ namespace LOP
         /// 시뮬은 틱 판(<see cref="CountCrossed(float,float,float,float,float,long,float,List{ValueTuple{float,float}})"/>), 화면은 <see cref="CountCrossedVisual"/>를 쓴다.
         /// </summary>
         public int CountCrossed(float x0, float y0, float x1, float y1, float reachY, List<(float x, float y)> hits = null)
-            => CountWith(x0, y0, x1, y1, reachY, hits, set => 0f);
+            => CountCrossed(x0, y0, x1, y1, FlappyMoteReach.BodyOnly(reachY), hits);
+
+        /// <summary>틱 없는 판, 몸통·머리 닿는 거리를 따로 준다.</summary>
+        public int CountCrossed(float x0, float y0, float x1, float y1, in FlappyMoteReach reach,
+                                List<(float x, float y)> hits = null)
+            => CountWith(x0, y0, x1, y1, reach, hits, set => 0f);
 
         /// <summary>
         /// 시뮬용: 움직이는 무더기는 틱 <paramref name="tick"/>의 높이로 본다. <paramref name="hits"/>에는 원래 자리를 담는다
@@ -120,13 +125,27 @@ namespace LOP
         /// </summary>
         public int CountCrossed(float x0, float y0, float x1, float y1, float reachY, long tick, float tickSeconds,
                                 List<(float x, float y)> hits = null)
-            => CountWith(x0, y0, x1, y1, reachY, hits, set => set.OffsetAt(tick, tickSeconds));
+            => CountCrossed(x0, y0, x1, y1, FlappyMoteReach.BodyOnly(reachY), tick, tickSeconds, hits);
+
+        /// <summary>시뮬용, 몸통·머리 닿는 거리를 따로 준다.</summary>
+        public int CountCrossed(float x0, float y0, float x1, float y1, in FlappyMoteReach reach, long tick, float tickSeconds,
+                                List<(float x, float y)> hits = null)
+            => CountWith(x0, y0, x1, y1, reach, hits, set => set.OffsetAt(tick, tickSeconds));
 
         /// <summary>화면용: 움직이는 무더기는 지금 그려진 오프셋(<see cref="FlappyMoteSet.VisualOffset"/>)으로 본다.</summary>
         public int CountCrossedVisual(float x0, float y0, float x1, float y1, float reachY, List<(float x, float y)> hits = null)
-            => CountWith(x0, y0, x1, y1, reachY, hits, set => set.CurrentVisualOffset);
+            => CountCrossedVisual(x0, y0, x1, y1, FlappyMoteReach.BodyOnly(reachY), hits);
 
-        private int CountWith(float x0, float y0, float x1, float y1, float reachY, List<(float x, float y)> hits,
+        /// <summary>화면용, 몸통·머리 닿는 거리를 따로 준다.</summary>
+        public int CountCrossedVisual(float x0, float y0, float x1, float y1, in FlappyMoteReach reach,
+                                      List<(float x, float y)> hits = null)
+            => CountWith(x0, y0, x1, y1, reach, hits, set => set.CurrentVisualOffset);
+
+        //  알갱이 하나에 한 번만 묻는다: 몸통 띠 안이거나, 머리 띠 안이면 1개. 그래서 두 원에 다 걸려도 한 번 센다.
+        //  머리는 몸통보다 Back만큼 뒤라, 몸통이 x를 지날 때가 아니라 몸통이 x + Back에 있을 때 그 줄을 지난다.
+        //  그 높이를 같은 직선을 늘여 구한다 — 머리가 그 줄을 다음 틱에 지나더라도 지금 한 번에 판정해야
+        //  몸통·머리가 서로 다른 틱에 같은 알갱이를 두 번 세지 않는다.
+        private int CountWith(float x0, float y0, float x1, float y1, in FlappyMoteReach reach, List<(float x, float y)> hits,
                           System.Func<FlappyMoteSet, float> offsetOf)
         {
             if (x1 <= x0)
@@ -138,10 +157,17 @@ namespace LOP
             float span = x1 - x0;
             for (int i = FirstAfter(x0); i < _xs.Length && _xs[i] <= x1; i++)
             {
+                //  몸통 높이 식은 예전 그대로 둔다(부동소수 결과가 1비트도 안 바뀌게).
                 float y = y0 + (y1 - y0) * ((_xs[i] - x0) / span);
                 var owner = _owner[i];
                 float moteY = _ys[i] + (owner.Moving ? offsetOf(owner) : 0f);
-                if (System.Math.Abs(y - moteY) <= reachY)
+                bool touched = System.Math.Abs(y - moteY) <= reach.Body;
+                if (touched == false && reach.Head > 0f)
+                {
+                    float headY = y0 + (y1 - y0) * ((_xs[i] + reach.HeadBack - x0) / span) + reach.HeadUp;
+                    touched = System.Math.Abs(headY - moteY) <= reach.Head;
+                }
+                if (touched)
                 {
                     count++;
                     hits?.Add((_xs[i], _ys[i]));

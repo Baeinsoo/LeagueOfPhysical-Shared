@@ -380,5 +380,24 @@ namespace LOP.Tests
 
             Assert.AreEqual(FlappyDash.InitialCharge, bird.Get<FlappyDash>().Charge);
         }
+
+        static float ChargeAfterOneTick(bool withHead)
+        {
+            var registry = new EntityRegistry();
+            var bird = FlappyWorldFixture.Bird("bird-1", withHead: withHead);
+            registry.Add(bird);
+            var field = new FlappyMoteField();
+            field.Add(new FlappyMoteSet(new[] { 0.1f }, new[] { 1.7f }, big: false));
+            World(registry, field, Rules()).Tick(1, Dt);
+            return bird.Get<FlappyDash>().Charge;
+        }
+
+        [Test]
+        public void 머리_높이의_알갱이로도_게이지가_찬다()
+        {
+            //  닿는 거리 0.5: 몸통 띠 0.45 ± 0.95 → 꼭대기 1.4, 머리 띠 1.15 ± 0.81 → 꼭대기 1.96. y 1.7은 머리만 닿는다.
+            //  게이지는 시간으로도 차므로 머리 없는 새와의 차이로 본다.
+            Assert.AreEqual(FlappyMapRulesField.DefaultMoteValue, ChargeAfterOneTick(true) - ChargeAfterOneTick(false), 1e-6f);
+        }
     }
 }

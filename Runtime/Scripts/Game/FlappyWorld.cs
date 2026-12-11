@@ -275,8 +275,10 @@ namespace LOP
             float lift = body == null ? 0f
                 : body.Axis == GameFramework.World.CapsuleAxis.X ? body.Radius : body.Height * 0.5f;
             //  움직이는 무더기(승강기 위)는 이번 틱의 높이로 — 승강기가 이번 틱에 서 있는 그 자리다.
+            //  기수 머리로 닿아도 먹는다 — 알갱이 하나에 한 번만 센다(FlappyMoteField).
+            var reach = FlappyMoteReach.For(radius, FlappyBodyShape.HeadOf(bird), _dashSystem.MoteReach);
             int count = _moteField.CountCrossed(before.X, before.Y + lift, after.X, after.Y + lift,
-                                                radius + _dashSystem.MoteReach, tick, deltaTime);
+                                                reach, tick, deltaTime);
             _dashSystem.AddMotes(bird, count);
         }
 
