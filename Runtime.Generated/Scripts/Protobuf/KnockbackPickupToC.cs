@@ -22,14 +22,15 @@ public static partial class KnockbackPickupToCReflection {
   static KnockbackPickupToCReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "ChhLbm9ja2JhY2tQaWNrdXBUb0MucHJvdG8ifQoSS25vY2tiYWNrUGlja3Vw",
-          "VG9DEhAKCGFjdG9yX2lkGAEgASgJEg4KBnNvdXJjZRgCIAEoBRIRCglpdGVt",
-          "X2tpbmQYAyABKAUSCQoBeBgEIAEoAhIJCgF6GAUgASgCEgoKAmlkGAYgASgF",
-          "EhAKCHRvX2dhdWdlGAcgASgIYgZwcm90bzM="));
+          "ChhLbm9ja2JhY2tQaWNrdXBUb0MucHJvdG8ikQEKEktub2NrYmFja1BpY2t1",
+          "cFRvQxIQCghhY3Rvcl9pZBgBIAEoCRIOCgZzb3VyY2UYAiABKAUSEQoJaXRl",
+          "bV9raW5kGAMgASgFEgkKAXgYBCABKAISCQoBehgFIAEoAhIKCgJpZBgGIAEo",
+          "BRIQCgh0b19nYXVnZRgHIAEoCBISCgpnYXVnZV9nYWluGAggASgFYgZwcm90",
+          "bzM="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackPickupToC), global::KnockbackPickupToC.Parser, new[]{ "ActorId", "Source", "ItemKind", "X", "Z", "Id", "ToGauge" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackPickupToC), global::KnockbackPickupToC.Parser, new[]{ "ActorId", "Source", "ItemKind", "X", "Z", "Id", "ToGauge", "GaugeGain" }, null, null, null, null)
         }));
   }
   #endregion
@@ -82,6 +83,7 @@ public sealed partial class KnockbackPickupToC : pb::IMessage<KnockbackPickupToC
     z_ = other.z_;
     id_ = other.id_;
     toGauge_ = other.toGauge_;
+    gaugeGain_ = other.gaugeGain_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -190,6 +192,21 @@ public sealed partial class KnockbackPickupToC : pb::IMessage<KnockbackPickupToC
     }
   }
 
+  /// <summary>Field number for the "gauge_gain" field.</summary>
+  public const int GaugeGainFieldNumber = 8;
+  private int gaugeGain_;
+  /// <summary>
+  /// 그 줍기로 게이지가 실제로 오른 양(100에서 멈추므로 설정값보다 작을 수 있다)
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int GaugeGain {
+    get { return gaugeGain_; }
+    set {
+      gaugeGain_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -212,6 +229,7 @@ public sealed partial class KnockbackPickupToC : pb::IMessage<KnockbackPickupToC
     if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Z, other.Z)) return false;
     if (Id != other.Id) return false;
     if (ToGauge != other.ToGauge) return false;
+    if (GaugeGain != other.GaugeGain) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -226,6 +244,7 @@ public sealed partial class KnockbackPickupToC : pb::IMessage<KnockbackPickupToC
     if (Z != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Z);
     if (Id != 0) hash ^= Id.GetHashCode();
     if (ToGauge != false) hash ^= ToGauge.GetHashCode();
+    if (GaugeGain != 0) hash ^= GaugeGain.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -272,6 +291,10 @@ public sealed partial class KnockbackPickupToC : pb::IMessage<KnockbackPickupToC
       output.WriteRawTag(56);
       output.WriteBool(ToGauge);
     }
+    if (GaugeGain != 0) {
+      output.WriteRawTag(64);
+      output.WriteInt32(GaugeGain);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -310,6 +333,10 @@ public sealed partial class KnockbackPickupToC : pb::IMessage<KnockbackPickupToC
       output.WriteRawTag(56);
       output.WriteBool(ToGauge);
     }
+    if (GaugeGain != 0) {
+      output.WriteRawTag(64);
+      output.WriteInt32(GaugeGain);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -340,6 +367,9 @@ public sealed partial class KnockbackPickupToC : pb::IMessage<KnockbackPickupToC
     }
     if (ToGauge != false) {
       size += 1 + 1;
+    }
+    if (GaugeGain != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeInt32Size(GaugeGain);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -373,6 +403,9 @@ public sealed partial class KnockbackPickupToC : pb::IMessage<KnockbackPickupToC
     }
     if (other.ToGauge != false) {
       ToGauge = other.ToGauge;
+    }
+    if (other.GaugeGain != 0) {
+      GaugeGain = other.GaugeGain;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -421,6 +454,10 @@ public sealed partial class KnockbackPickupToC : pb::IMessage<KnockbackPickupToC
           ToGauge = input.ReadBool();
           break;
         }
+        case 64: {
+          GaugeGain = input.ReadInt32();
+          break;
+        }
       }
     }
   #endif
@@ -466,6 +503,10 @@ public sealed partial class KnockbackPickupToC : pb::IMessage<KnockbackPickupToC
         }
         case 56: {
           ToGauge = input.ReadBool();
+          break;
+        }
+        case 64: {
+          GaugeGain = input.ReadInt32();
           break;
         }
       }

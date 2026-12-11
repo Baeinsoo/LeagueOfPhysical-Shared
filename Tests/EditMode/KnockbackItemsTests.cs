@@ -191,6 +191,16 @@ namespace LOP.Tests
         }
 
         [Test]
+        public void Config_ZeroSpreadAngle_FallsBackTo15()
+        {
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("spread_angle_degrees"));
+            var cfg = new KnockbackConfig(120f, 6.2f, 14f, 17f, 1.5f, 0f, 5f, 11f,
+                30f, 18f, 0.3f, 0.55f, 3, 0.95f, 0.26f, 1.2f, 1, 6f, 0.5f, 0.5f, 0.3f, 0.1f, 0.2f, 0.8f, 5f,
+                new List<MountedArcheryZoneStageConfig>(), spreadAngleDegrees: 0f);
+            Assert.AreEqual(15f, cfg.SpreadAngleDegrees, 1e-6f, "0도면 세 갈래가 한 줄로 겹친다");
+        }
+
+        [Test]
         public void ConfigDefaults_AreOldBehavior()
         {
             var cfg = new KnockbackConfig(120f, 6.2f, 14f, 17f, 1.5f, 0f, 5f, 11f,

@@ -190,6 +190,14 @@ namespace LOP.Tests
         }
 
         [Test]
+        public void PickupGaugeGain_RoundTrips()
+        {
+            var pick = (KnockbackPickupEvent)WorldEventWire.FromWire(
+                WorldEventWire.ToWire(new KnockbackPickupEvent("a", KnockbackPickupSource.Item, 1, Vector2.zero, 3, true, 9)));
+            Assert.AreEqual(9, pick.gaugeGain, "게이지가 실제로 오른 양(100 근처면 15보다 작다)");
+        }
+
+        [Test]
         public void ShotAndHit_LaneRoundTrips()
         {
             var shot = (KnockbackShotFiredEvent)WorldEventWire.FromWire(

@@ -11,4 +11,5 @@ message KnockbackPickupToC
 	float  z         = 5;
 	int32  id        = 6;   // 아이템·상자·캡슐 번호
 	bool   to_gauge  = 7;   // 장착할 수 없어(최대 스탯·찬 스킬 칸) 필살기 게이지로 바뀐 줍기
+	int32  gauge_gain = 8;  // 그 줍기로 게이지가 실제로 오른 양(100에서 멈추므로 설정값보다 작을 수 있다)
 }
