@@ -22,15 +22,15 @@ public static partial class KnockbackShotToCReflection {
   static KnockbackShotToCReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "ChZLbm9ja2JhY2tTaG90VG9DLnByb3RvIpsBChBLbm9ja2JhY2tTaG90VG9D",
+          "ChZLbm9ja2JhY2tTaG90VG9DLnByb3RvIqkBChBLbm9ja2JhY2tTaG90VG9D",
           "EhIKCnNob290ZXJfaWQYASABKAkSEQoJZmlyZV90aWNrGAIgASgDEhAKCG9y",
           "aWdpbl94GAMgASgCEhAKCG9yaWdpbl96GAQgASgCEg0KBWRpcl94GAUgASgC",
           "Eg0KBWRpcl96GAYgASgCEg8KB2lzX2JvbWIYByABKAgSDQoFcmFuZ2UYCCAB",
-          "KAJiBnByb3RvMw=="));
+          "KAISDAoEbGFuZRgJIAEoBWIGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackShotToC), global::KnockbackShotToC.Parser, new[]{ "ShooterId", "FireTick", "OriginX", "OriginZ", "DirX", "DirZ", "IsBomb", "Range" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackShotToC), global::KnockbackShotToC.Parser, new[]{ "ShooterId", "FireTick", "OriginX", "OriginZ", "DirX", "DirZ", "IsBomb", "Range", "Lane" }, null, null, null, null)
         }));
   }
   #endregion
@@ -84,6 +84,7 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
     dirZ_ = other.dirZ_;
     isBomb_ = other.isBomb_;
     range_ = other.range_;
+    lane_ = other.lane_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -198,6 +199,21 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
     }
   }
 
+  /// <summary>Field number for the "lane" field.</summary>
+  public const int LaneFieldNumber = 9;
+  private int lane_;
+  /// <summary>
+  /// 갈래: 0 가운데(보통 탄은 늘 0), 1·2 산탄 양옆. (shooter_id, fire_tick, lane)이 탄 하나
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int Lane {
+    get { return lane_; }
+    set {
+      lane_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -221,6 +237,7 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
     if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(DirZ, other.DirZ)) return false;
     if (IsBomb != other.IsBomb) return false;
     if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Range, other.Range)) return false;
+    if (Lane != other.Lane) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -236,6 +253,7 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
     if (DirZ != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(DirZ);
     if (IsBomb != false) hash ^= IsBomb.GetHashCode();
     if (Range != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Range);
+    if (Lane != 0) hash ^= Lane.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -286,6 +304,10 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
       output.WriteRawTag(69);
       output.WriteFloat(Range);
     }
+    if (Lane != 0) {
+      output.WriteRawTag(72);
+      output.WriteInt32(Lane);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -328,6 +350,10 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
       output.WriteRawTag(69);
       output.WriteFloat(Range);
     }
+    if (Lane != 0) {
+      output.WriteRawTag(72);
+      output.WriteInt32(Lane);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -361,6 +387,9 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
     }
     if (Range != 0F) {
       size += 1 + 4;
+    }
+    if (Lane != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeInt32Size(Lane);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -397,6 +426,9 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
     }
     if (other.Range != 0F) {
       Range = other.Range;
+    }
+    if (other.Lane != 0) {
+      Lane = other.Lane;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -449,6 +481,10 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
           Range = input.ReadFloat();
           break;
         }
+        case 72: {
+          Lane = input.ReadInt32();
+          break;
+        }
       }
     }
   #endif
@@ -498,6 +534,10 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
         }
         case 69: {
           Range = input.ReadFloat();
+          break;
+        }
+        case 72: {
+          Lane = input.ReadInt32();
           break;
         }
       }
