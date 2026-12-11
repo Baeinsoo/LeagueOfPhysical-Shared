@@ -142,6 +142,16 @@ namespace LOP
                             Cancelled = su.cancelled,
                         }
                     };
+                case SkydiveRespawnEvent sr:
+                    return new WorldEventToC
+                    {
+                        SkydiveRespawn = new SkydiveRespawnToC
+                        {
+                            EntityId = sr.entityId ?? "",
+                            Cause    = (int)sr.cause,
+                            PadId    = sr.padId,
+                        }
+                    };
                 default:
                     return null;
             }
@@ -210,6 +220,11 @@ namespace LOP
                         itemKind: rec.KnockbackPickup.ItemKind,
                         position: new Vector2(rec.KnockbackPickup.X, rec.KnockbackPickup.Z),
                         id:       rec.KnockbackPickup.Id);
+                case WorldEventToC.EventOneofCase.SkydiveRespawn:
+                    return new SkydiveRespawnEvent(
+                        entityId: rec.SkydiveRespawn.EntityId,
+                        cause:    (SkydiveRespawnCause)rec.SkydiveRespawn.Cause,
+                        padId:    rec.SkydiveRespawn.PadId);
                 case WorldEventToC.EventOneofCase.KnockbackBlast:
                     return new KnockbackBlastEvent(
                         shooterId: rec.KnockbackBlast.ShooterId,

@@ -24,7 +24,7 @@ public static partial class EntitySnapReflection {
         string.Concat(
           "ChBFbnRpdHlTbmFwLnByb3RvGhJQcm90b1ZlY3RvcjMucHJvdG8aHVByb3Rv",
           "TW90aW9uQ29udHJpYnV0aW9uLnByb3RvGhdQcm90b0FjdGl2ZUVmZmVjdC5w",
-          "cm90byLlDgoKRW50aXR5U25hcBIRCgllbnRpdHlfaWQYASABKAkSHwoIcG9z",
+          "cm90byL6DgoKRW50aXR5U25hcBIRCgllbnRpdHlfaWQYASABKAkSHwoIcG9z",
           "aXRpb24YAiABKAsyDS5Qcm90b1ZlY3RvcjMSHwoIcm90YXRpb24YAyABKAsy",
           "DS5Qcm90b1ZlY3RvcjMSHwoIdmVsb2NpdHkYBCABKAsyDS5Qcm90b1ZlY3Rv",
           "cjMSDgoGbWF4X0hQGAUgASgFEhIKCmN1cnJlbnRfSFAYBiABKAUSNgoUbW90",
@@ -65,12 +65,12 @@ public static partial class EntitySnapReflection {
           "HQoVa25vY2tiYWNrX3NwZWVkX2xldmVsGEYgASgFEh0KFWtub2NrYmFja19y",
           "YW5nZV9sZXZlbBhHIAEoBRIcChRrbm9ja2JhY2tfYW1tb19ib251cxhIIAEo",
           "BRIYChBrbm9ja2JhY2tfb25lX3VwGEkgASgIEh0KFWtub2NrYmFja19zdXBl",
-          "cl9nYXVnZRhKIAEoBUoECAwQDUoECA0QDkoECCAQIUoECCEQIkoECCIQI0oE",
-          "CCQQJUoECCkQKmIGcHJvdG8z"));
+          "cl9nYXVnZRhKIAEoBRITCgtzYXZlX3BhZF9pZBhLIAEoBUoECAwQDUoECA0Q",
+          "DkoECCAQIUoECCEQIkoECCIQI0oECCQQJUoECCkQKmIGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::ProtoVector3Reflection.Descriptor, global::ProtoMotionContributionReflection.Descriptor, global::ProtoActiveEffectReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::EntitySnap), global::EntitySnap.Parser, new[]{ "EntityId", "Position", "Rotation", "Velocity", "MaxHP", "CurrentHP", "MotionContributions", "Grounded", "ActiveAbilityId", "AbilityEndTick", "StatusEffects", "StunEndTick", "InvulnEndTick", "PostureAxis", "Gliding", "Stamina", "EmergencyRemaining", "DashEndTick", "DashCharge", "TeleportCount", "FinishPlacement", "Score", "FlapCombo", "KnockbackEndTick", "DamagePercent", "KnockbackAmmo", "KnockbackNextReloadTick", "KnockbackCooldownEndTick", "KnockbackHasBomb", "CardStunEndTick", "CardSpinStartTick", "CardPosMm", "CardUseCount", "CardDashStartTick", "CardObstacleIndex", "CardObstacleTick", "CardZoneIndex", "CardZoneTick", "CardObstacleEvent", "CardObstacleEventTick", "CardZoneEvent", "CardZoneEventTick", "CardFinishTick", "CardCleanStreak", "CardWhiffTick", "CardLockTick", "CardExpireTick", "CardJumpStartTick", "CardShotTick", "CardShotFromMm", "CardRollStartTick", "StormStunEndTick", "StormLiftEndTick", "StormEjectX", "StormEjectZ", "StormGullOnHeadEndTick", "StormCushionReadyTick", "StormCloudReadyTick", "StormGullReadyTick", "StormUpdraftReadyTick", "StormLastHitKind", "StormLastHitTick", "KnockbackSpeedLevel", "KnockbackRangeLevel", "KnockbackAmmoBonus", "KnockbackOneUp", "KnockbackSuperGauge" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::EntitySnap), global::EntitySnap.Parser, new[]{ "EntityId", "Position", "Rotation", "Velocity", "MaxHP", "CurrentHP", "MotionContributions", "Grounded", "ActiveAbilityId", "AbilityEndTick", "StatusEffects", "StunEndTick", "InvulnEndTick", "PostureAxis", "Gliding", "Stamina", "EmergencyRemaining", "DashEndTick", "DashCharge", "TeleportCount", "FinishPlacement", "Score", "FlapCombo", "KnockbackEndTick", "DamagePercent", "KnockbackAmmo", "KnockbackNextReloadTick", "KnockbackCooldownEndTick", "KnockbackHasBomb", "CardStunEndTick", "CardSpinStartTick", "CardPosMm", "CardUseCount", "CardDashStartTick", "CardObstacleIndex", "CardObstacleTick", "CardZoneIndex", "CardZoneTick", "CardObstacleEvent", "CardObstacleEventTick", "CardZoneEvent", "CardZoneEventTick", "CardFinishTick", "CardCleanStreak", "CardWhiffTick", "CardLockTick", "CardExpireTick", "CardJumpStartTick", "CardShotTick", "CardShotFromMm", "CardRollStartTick", "StormStunEndTick", "StormLiftEndTick", "StormEjectX", "StormEjectZ", "StormGullOnHeadEndTick", "StormCushionReadyTick", "StormCloudReadyTick", "StormGullReadyTick", "StormUpdraftReadyTick", "StormLastHitKind", "StormLastHitTick", "KnockbackSpeedLevel", "KnockbackRangeLevel", "KnockbackAmmoBonus", "KnockbackOneUp", "KnockbackSuperGauge", "SavePadId" }, null, null, null, null)
         }));
   }
   #endregion
@@ -179,6 +179,7 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     knockbackAmmoBonus_ = other.knockbackAmmoBonus_;
     knockbackOneUp_ = other.knockbackOneUp_;
     knockbackSuperGauge_ = other.knockbackSuperGauge_;
+    savePadId_ = other.savePadId_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -1135,6 +1136,21 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
   }
 
+  /// <summary>Field number for the "save_pad_id" field.</summary>
+  public const int SavePadIdFieldNumber = 75;
+  private int savePadId_;
+  /// <summary>
+  /// Skydive: 서버가 확정한 저장 발판. -1 = 없음.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int SavePadId {
+    get { return savePadId_; }
+    set {
+      savePadId_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -1217,6 +1233,7 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (KnockbackAmmoBonus != other.KnockbackAmmoBonus) return false;
     if (KnockbackOneUp != other.KnockbackOneUp) return false;
     if (KnockbackSuperGauge != other.KnockbackSuperGauge) return false;
+    if (SavePadId != other.SavePadId) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -1291,6 +1308,7 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (KnockbackAmmoBonus != 0) hash ^= KnockbackAmmoBonus.GetHashCode();
     if (KnockbackOneUp != false) hash ^= KnockbackOneUp.GetHashCode();
     if (KnockbackSuperGauge != 0) hash ^= KnockbackSuperGauge.GetHashCode();
+    if (SavePadId != 0) hash ^= SavePadId.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -1571,6 +1589,10 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
       output.WriteRawTag(208, 4);
       output.WriteInt32(KnockbackSuperGauge);
     }
+    if (SavePadId != 0) {
+      output.WriteRawTag(216, 4);
+      output.WriteInt32(SavePadId);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -1843,6 +1865,10 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
       output.WriteRawTag(208, 4);
       output.WriteInt32(KnockbackSuperGauge);
     }
+    if (SavePadId != 0) {
+      output.WriteRawTag(216, 4);
+      output.WriteInt32(SavePadId);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -2049,6 +2075,9 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
     if (KnockbackSuperGauge != 0) {
       size += 2 + pb::CodedOutputStream.ComputeInt32Size(KnockbackSuperGauge);
+    }
+    if (SavePadId != 0) {
+      size += 2 + pb::CodedOutputStream.ComputeInt32Size(SavePadId);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -2267,6 +2296,9 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
     if (other.KnockbackSuperGauge != 0) {
       KnockbackSuperGauge = other.KnockbackSuperGauge;
+    }
+    if (other.SavePadId != 0) {
+      SavePadId = other.SavePadId;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -2564,6 +2596,10 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
           KnockbackSuperGauge = input.ReadInt32();
           break;
         }
+        case 600: {
+          SavePadId = input.ReadInt32();
+          break;
+        }
       }
     }
   #endif
@@ -2858,6 +2894,10 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
         }
         case 592: {
           KnockbackSuperGauge = input.ReadInt32();
+          break;
+        }
+        case 600: {
+          SavePadId = input.ReadInt32();
           break;
         }
       }

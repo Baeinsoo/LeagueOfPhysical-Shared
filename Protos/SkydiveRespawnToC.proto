@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+// 폴리모픽 래퍼 안에 담기는 payload — top-level 패킷 아님.
+// 되돌려진 순간의 연출용 알림(왜, 어느 발판으로). 위치의 진실원본은 스냅샷이다.
+message SkydiveRespawnToC
+{
+	string entity_id = 1;
+	int32  cause     = 2;   // SkydiveRespawnCause
+	int32  pad_id    = 3;   // 되돌아간 저장 발판. -1 = 출발 지점
+}

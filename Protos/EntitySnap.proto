@@ -87,4 +87,6 @@ message EntitySnap
 	int32 knockback_ammo_bonus = 72;
 	bool knockback_one_up = 73;
 	int32 knockback_super_gauge = 74;  // 0~100
+	// Skydive: 서버가 확정한 저장 발판. -1 = 없음.
+	int32 save_pad_id = 75;
 }
