@@ -96,5 +96,67 @@ namespace LOP.Tests
             Assert.AreEqual(0, field.Count);
             Assert.AreEqual(0, field.CountCrossed(0f, 0f, 2f, 0f, 1f));
         }
+
+        // ── 기수 머리 원(spec 2026-12-10): 몸통·머리를 따로 재되 알갱이 하나에 한 번만 묻는다 ──
+
+        //  몸통 경로 y=0 수평. 머리는 몸통 중심에서 위 0.70·뒤 0.07.
+        static FlappyMoteReach Reach(float body, float head) => new FlappyMoteReach(body, 0.70f, 0.07f, head);
+
+        [Test]
+        public void 머리_높이에만_걸친_알갱이를_먹는다()
+        {
+            //  몸통 띠 [−0.3, 0.3], 머리 띠 [0.5, 0.9].
+            var field = Field((1f, 0.8f));
+
+            Assert.AreEqual(1, field.CountCrossed(0f, 0f, 2f, 0f, Reach(0.3f, 0.2f)));
+            Assert.AreEqual(0, field.CountCrossed(0f, 0f, 2f, 0f, Reach(0.3f, 0f)), "머리가 없으면 안 먹어야 한다");
+        }
+
+        [Test]
+        public void 몸통과_머리에_다_걸친_알갱이는_한_번만_센다()
+        {
+            //  띠 [−0.6, 0.6]과 [0.3, 1.1]이 겹친다.
+            var field = Field((1f, 0.45f));
+
+            Assert.AreEqual(1, field.CountCrossed(0f, 0f, 2f, 0f, Reach(0.6f, 0.4f)));
+        }
+
+        [Test]
+        public void 두_원_사이_틈의_알갱이는_안_먹는다()
+        {
+            var field = Field((1f, 0.4f));
+
+            Assert.AreEqual(0, field.CountCrossed(0f, 0f, 2f, 0f, Reach(0.3f, 0.2f)));
+        }
+
+        [Test]
+        public void 머리는_뒤에_있어_그_줄을_지날_때의_높이로_잰다()
+        {
+            //  y가 x마다 1씩 오른다. 몸통이 x=1을 지날 때 높이 1, 머리가 그 줄을 지날 때는 몸통이 x=1.07 → 1.07 + 0.70.
+            var field = Field((1f, 1.77f));
+
+            Assert.AreEqual(1, field.CountCrossed(0f, 0f, 2f, 2f, Reach(0.3f, 0.02f)));
+        }
+
+        [Test]
+        public void 틱_경계의_알갱이를_두_번_세지_않는다()
+        {
+            //  몸통은 이번 틱 끝 근처(x=0.98)에서 줄을 지나고, 머리는 다음 틱(몸통 x=1.05)에 지난다. 두 원 띠에 다 걸친다.
+            var field = Field((0.98f, 0.45f));
+            var reach = Reach(0.6f, 0.4f);
+
+            int total = field.CountCrossed(0f, 0f, 1f, 0f, reach) + field.CountCrossed(1f, 0f, 2f, 0f, reach);
+
+            Assert.AreEqual(1, total);
+        }
+
+        [Test]
+        public void 머리가_없으면_예전_판과_같다()
+        {
+            var field = Field((1f, 0.94f), (1f, -0.96f), (1.5f, 0.2f));
+
+            Assert.AreEqual(field.CountCrossed(0f, 0f, 2f, 0f, 0.95f),
+                            field.CountCrossed(0f, 0f, 2f, 0f, FlappyMoteReach.BodyOnly(0.95f)));
+        }
     }
 }
