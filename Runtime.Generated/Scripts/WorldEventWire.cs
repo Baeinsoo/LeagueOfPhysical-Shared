@@ -91,6 +91,7 @@ namespace LOP
                             DirZ      = ks.direction.y,
                             IsBomb    = ks.isBomb,
                             Range     = ks.range,
+                            Lane      = ks.lane,
                         }
                     };
                 case KnockbackHitEvent kh:
@@ -103,6 +104,7 @@ namespace LOP
                             VictimId  = kh.victimId,
                             DirX      = kh.direction.x,
                             DirZ      = kh.direction.y,
+                            Lane      = kh.lane,
                         }
                     };
                 case KnockbackBlastEvent kb:
@@ -196,13 +198,15 @@ namespace LOP
                         origin:    new Vector2(rec.KnockbackShot.OriginX, rec.KnockbackShot.OriginZ),
                         direction: new Vector2(rec.KnockbackShot.DirX, rec.KnockbackShot.DirZ),
                         isBomb:    rec.KnockbackShot.IsBomb,
-                        range:     rec.KnockbackShot.Range);
+                        range:     rec.KnockbackShot.Range,
+                        lane:      rec.KnockbackShot.Lane);
                 case WorldEventToC.EventOneofCase.KnockbackHit:
                     return new KnockbackHitEvent(
                         shooterId: rec.KnockbackHit.ShooterId,
                         fireTick:  rec.KnockbackHit.FireTick,
                         victimId:  rec.KnockbackHit.VictimId,
-                        direction: new Vector2(rec.KnockbackHit.DirX, rec.KnockbackHit.DirZ));
+                        direction: new Vector2(rec.KnockbackHit.DirX, rec.KnockbackHit.DirZ),
+                        lane:      rec.KnockbackHit.Lane);
                 case WorldEventToC.EventOneofCase.KnockbackPickup:
                     return new KnockbackPickupEvent(
                         actorId:  rec.KnockbackPickup.ActorId,

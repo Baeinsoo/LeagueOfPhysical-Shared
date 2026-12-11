@@ -17,9 +17,20 @@ namespace LOP
             this.config = config;
         }
 
+        /// <summary>한 발만 보는 쪽(시험·옛 호출)용: 쏘면 가운데 갈래를 돌려준다. 산탄이면 나머지 갈래는 버려진다.</summary>
         public bool TryFire(GameFramework.World.Entity body, long tick, out KnockbackShot shot)
         {
-            shot = default;
+            scratch.Clear();
+            bool fired = TryFire(body, tick, scratch);
+            shot = fired ? scratch[0] : default;
+            return fired;
+        }
+
+        private readonly System.Collections.Generic.List<KnockbackShot> scratch = new System.Collections.Generic.List<KnockbackShot>(3);
+
+        /// <summary>쏠 수 있으면 나간 탄을 <paramref name="into"/>에 더한다(보통 한 발, 산탄이면 갈래 0·1·2 세 발). 탄 칸은 한 칸, 반동은 한 번.</summary>
+        public bool TryFire(GameFramework.World.Entity body, long tick, System.Collections.Generic.List<KnockbackShot> into)
+        {
             var gun = body.Get<KnockbackGun>();
             var input = body.Get<InputBuffer>()?.Current;
             var transform = body.Get<GameFramework.World.Transform>();
@@ -47,8 +58,19 @@ namespace LOP
             var loadout = body.Get<KnockbackLoadout>();
             //  사거리 스탯이 없으면 0을 실어 옛 탄과 같게 둔다.
             float range = loadout != null && loadout.RangeLevel > 0 ? config.ShotRangeFor(loadout) : 0f;
-            shot = new KnockbackShot(body.Id, tick, origin, direction, gun.Skill == KnockbackSkill.Bomb, range);
-            if (gun.Skill == KnockbackSkill.Bomb)
+            into.Add(new KnockbackShot(body.Id, tick, origin, direction, gun.Skill == KnockbackSkill.Bomb, range));
+            if (gun.Skill == KnockbackSkill.Spread)
+            {
+                //  갈래 1은 겨눈 방향에서 왼쪽(−각), 2는 오른쪽(+각). 총구는 각 방향으로 같은 거리.
+                for (int lane = 1; lane <= 2; lane++)
+                {
+                    float side = (input.AimYaw + (lane == 1 ? -config.SpreadAngleDegrees : config.SpreadAngleDegrees)) * Mathf.Deg2Rad;
+                    var sideDirection = new Vector2(Mathf.Sin(side), Mathf.Cos(side));
+                    var sideOrigin = new Vector2(transform.Position.X, transform.Position.Z) + sideDirection * MuzzleOffset;
+                    into.Add(new KnockbackShot(body.Id, tick, sideOrigin, sideDirection, false, range, lane));
+                }
+            }
+            if (gun.Skill == KnockbackSkill.Bomb || gun.Skill == KnockbackSkill.Spread)
             {
                 gun.Skill = KnockbackSkill.None;
             }

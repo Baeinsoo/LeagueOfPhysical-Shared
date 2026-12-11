@@ -335,7 +335,7 @@ namespace LOP.Tests
             world.SaveState(1);
             Assert.AreEqual(1, world.Shots.Shots.Count);
 
-            Assert.IsTrue(world.RemoveShot("body-1", 1));
+            Assert.IsTrue(world.RemoveShot("body-1", 1, 0));
             Assert.IsTrue(world.LoadState(1));
             Assert.AreEqual(0, world.Shots.Shots.Count, "지운 탄이 되살아나면 안 된다");
         }
@@ -350,7 +350,7 @@ namespace LOP.Tests
             Assert.AreEqual(1, world.Shots.Shots.Count, "쏘아야 시험이 의미 있다");
 
             //  서버가 이 탄이 맞았다고 지웠다 — 그 뒤 발사 틱보다 앞선 앵커로 되감아 같은 입력을 다시 돌린다.
-            Assert.IsTrue(world.RemoveShot("body-1", 1));
+            Assert.IsTrue(world.RemoveShot("body-1", 1, 0));
             Assert.IsTrue(world.LoadState(0));
             body.Get<InputBuffer>().Current = new InputCommand { Fire = true, AimYaw = 90f };
             world.Tick(1, Dt);

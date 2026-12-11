@@ -161,5 +161,40 @@ namespace LOP.Tests
             Assert.IsTrue(sys.TryFire(body, 20, out var shot));
             Assert.IsTrue(shot.IsBomb);
         }
-    }
+    
+        [Test]
+        public void Spread_FiresThreeLanes()
+        {
+            var body = Body();
+            body.Get<KnockbackGun>().Skill = KnockbackSkill.Spread;
+            Aim(body, true, 0f);
+            var shots = new System.Collections.Generic.List<KnockbackShot>();
+            Assert.IsTrue(new KnockbackFireSystem(Config).TryFire(body, 10, shots));
+            Assert.AreEqual(3, shots.Count);
+            float[] yaws = { 0f, -15f, 15f };
+            for (int lane = 0; lane < 3; lane++)
+            {
+                Assert.AreEqual(lane, shots[lane].Lane);
+                float yaw = yaws[lane] * Mathf.Deg2Rad;
+                Assert.AreEqual(Mathf.Sin(yaw), shots[lane].Direction.x, 1e-4f);
+                Assert.AreEqual(Mathf.Cos(yaw), shots[lane].Direction.y, 1e-4f);
+                Assert.AreEqual(10, shots[lane].FireTick);
+                Assert.IsFalse(shots[lane].IsBomb);
+            }
+            Assert.AreEqual(2, body.Get<KnockbackGun>().Ammo, "탄 칸은 하나만");
+            Assert.AreEqual(KnockbackSkill.None, body.Get<KnockbackGun>().Skill);
+            Assert.AreEqual(-Config.Recoil, body.Get<GameFramework.World.Velocity>().Linear.Z, 1e-4f, "반동은 한 번");
+        }
+
+        [Test]
+        public void NormalShot_IsLaneZero()
+        {
+            var body = Body();
+            Aim(body, true, 0f);
+            var shots = new System.Collections.Generic.List<KnockbackShot>();
+            Assert.IsTrue(new KnockbackFireSystem(Config).TryFire(body, 10, shots));
+            Assert.AreEqual(1, shots.Count);
+            Assert.AreEqual(0, shots[0].Lane);
+        }
+}
 }

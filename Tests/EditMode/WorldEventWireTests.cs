@@ -176,5 +176,16 @@ namespace LOP.Tests
             var back = (KnockbackShotFiredEvent)WorldEventWire.FromWire(wire);
             Assert.AreEqual(15f, back.range, 1e-6f);
         }
+
+        [Test]
+        public void ShotAndHit_LaneRoundTrips()
+        {
+            var shot = (KnockbackShotFiredEvent)WorldEventWire.FromWire(
+                WorldEventWire.ToWire(new KnockbackShotFiredEvent("e3", 50, Vector2.zero, Vector2.up, false, 0f, 2)));
+            Assert.AreEqual(2, shot.lane);
+            var hit = (KnockbackHitEvent)WorldEventWire.FromWire(
+                WorldEventWire.ToWire(new KnockbackHitEvent("s", 40, "v", Vector2.right, 1)));
+            Assert.AreEqual(1, hit.lane);
+        }
     }
 }

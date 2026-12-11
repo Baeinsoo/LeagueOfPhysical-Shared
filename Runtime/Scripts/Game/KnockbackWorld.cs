@@ -79,7 +79,7 @@ namespace LOP
         public bool IngestRemoteShot(in KnockbackShot shot, long confirmedTick, out long? replayFrom)
         {
             replayFrom = null;
-            var key = (shot.ShooterId, shot.FireTick);
+            var key = shot.Key;
             //  예측으로 이미 맞아 장부에서 빠진 탄이 다시 오면(재전송) 또 넣으면 두 번 맞는다.
             if (removedShots.Contains(key) || predictedHits.ContainsKey(key))
             {
@@ -116,31 +116,31 @@ namespace LOP
         }
 
         //  서버가 확정해 지운 탄(맞음). 되감기가 저장본에서 되살리지 못하게 키를 기억해 둔다.
-        private readonly HashSet<(string shooterId, long fireTick)> removedShots = new HashSet<(string, long)>();
+        private readonly HashSet<(string shooterId, long fireTick, int lane)> removedShots = new HashSet<(string, long, int)>();
         //  캡슐에 막혀 장부에서 뺀 탄. 캡슐 깨진 틱이 나중에 앞당겨지면 돌려놓는다(Mutation 참고).
         private readonly List<KnockbackShot> capsuleBlockedShots = new List<KnockbackShot>();
 
         //  내 몸이 맞았다고 예측해 장부에서 뺀 남의 탄과 그 틱. 되감기 상태다 — 그 틱보다 앞으로 되감으면
         //  탄을 장부로 돌려놓아, 재생이 같은 자리에서 다시 맞힌다(라이브 == 재생).
-        private readonly Dictionary<(string shooterId, long fireTick), (KnockbackShot shot, long hitTick)> predictedHits
-            = new Dictionary<(string, long), (KnockbackShot, long)>();
+        private readonly Dictionary<(string shooterId, long fireTick, int lane), (KnockbackShot shot, long hitTick)> predictedHits
+            = new Dictionary<(string, long, int), (KnockbackShot, long)>();
 
         //  예측을 판단할 근거(되감을 저장 상태)가 없는 남의 탄. 서버 결과를 기다린다.
-        private readonly HashSet<(string shooterId, long fireTick)> unpredictedShots = new HashSet<(string, long)>();
+        private readonly HashSet<(string shooterId, long fireTick, int lane)> unpredictedShots = new HashSet<(string, long, int)>();
 
         /// <summary>서버가 확정해 지운 탄을 장부에서 뺀다.</summary>
         /// <param name="hitOwnBody">
         /// 서버가 "이 탄이 내 몸(예측하는 몸)을 맞혔다"고 알렸으면 true. 그때는 예측 기록을 남겨, 맞은 틱보다 앞으로
         /// 되감는 서버 스냅 재생이 같은 맞음을 다시 넣게 한다(서버가 확인한 맞음을 재생이 지우지 않게).
         /// </param>
-        public bool RemoveShot(string shooterId, long fireTick, bool hitOwnBody = false)
+        public bool RemoveShot(string shooterId, long fireTick, int lane, bool hitOwnBody = false)
         {
-            removedShots.Add((shooterId, fireTick));
+            removedShots.Add((shooterId, fireTick, lane));
             if (hitOwnBody == false)
             {
-                predictedHits.Remove((shooterId, fireTick));
+                predictedHits.Remove((shooterId, fireTick, lane));
             }
-            return Shots.Remove(shooterId, fireTick);
+            return Shots.Remove(shooterId, fireTick, lane);
         }
 
         /// <summary>
@@ -196,11 +196,17 @@ namespace LOP
 
                 fireSystem.Reload(entity, tick);
                 //  서버가 맞았다고 지운 탄은 되감기 재생이 같은 입력으로 다시 쏘아도 장부에 넣지 않는다(탄 수는 쏜 대로 준다).
-                if (fireSystem.TryFire(entity, tick, out var shot)
-                    && removedShots.Contains((shot.ShooterId, shot.FireTick)) == false
-                    && Shots.Add(shot))
+                firedScratch.Clear();
+                if (fireSystem.TryFire(entity, tick, firedScratch) == false)
                 {
-                    EventBuffer.Append(new KnockbackShotFiredEvent(shot.ShooterId, shot.FireTick, shot.Origin, shot.Direction, shot.IsBomb, shot.Range));
+                    continue;
+                }
+                foreach (var shot in firedScratch)
+                {
+                    if (removedShots.Contains(shot.Key) == false && Shots.Add(shot))
+                    {
+                        EventBuffer.Append(new KnockbackShotFiredEvent(shot.ShooterId, shot.FireTick, shot.Origin, shot.Direction, shot.IsBomb, shot.Range, shot.Lane));
+                    }
                 }
             }
 
@@ -229,7 +235,7 @@ namespace LOP
             //  막힌 적이 없던 탄이 된다(서버에선 계속 날아갔다). 아래 막기가 아직 막히는 탄만 다시 뺀다.
             foreach (var held in capsuleBlockedShots)
             {
-                if (removedShots.Contains((held.ShooterId, held.FireTick)) == false)
+                if (removedShots.Contains(held.Key) == false)
                 {
                     Shots.Add(held);
                 }
@@ -258,7 +264,8 @@ namespace LOP
         private readonly List<(string id, UnityEngine.Vector2 position, int team)> ownHitBlastBody = new List<(string, UnityEngine.Vector2, int)>(1);
         private readonly KnockbackShot[] ownHitShot = new KnockbackShot[1];
         private readonly List<(KnockbackShot shot, string victimId)> ownHitFound = new List<(KnockbackShot, string)>(1);
-        private readonly List<(string, long)> ownHitKeys = new List<(string, long)>();
+        private readonly List<(string, long, int)> ownHitKeys = new List<(string, long, int)>();
+        private readonly List<KnockbackShot> firedScratch = new List<KnockbackShot>(3);
 
         //  내 몸이 남의 탄에 맞는 것을 미리 적용한다(클라만 — 서버는 KnockbackHitSystem이 판정한다).
         //  서버가 이동이 다 끝난 뒤(End) 맞음을 넣으므로 같은 자리인 Detection에서, 서버와 같은 식으로 한다.
@@ -310,8 +317,8 @@ namespace LOP
                     {
                         KnockbackRules.ApplyHit(body, velocity, direction, tick, config, deltaTime);
                     }
-                    Shots.Remove(shot.ShooterId, shot.FireTick);
-                    predictedHits[(shot.ShooterId, shot.FireTick)] = (shot, tick);
+                    Shots.Remove(shot.ShooterId, shot.FireTick, shot.Lane);
+                    predictedHits[shot.Key] = (shot, tick);
                 }
             }
         }
@@ -338,7 +345,7 @@ namespace LOP
         private bool HitsOwnBody(in KnockbackShot shot, string bodyId, UnityEngine.Vector2 position, long tick, float deltaTime)
         {
             if (shot.ShooterId == bodyId || tick < shot.FireTick
-                || unpredictedShots.Contains((shot.ShooterId, shot.FireTick)))
+                || unpredictedShots.Contains(shot.Key) || VolleyAlreadyHitMe(shot, tick))
             {
                 return false;
             }
@@ -726,7 +733,7 @@ namespace LOP
             }
             foreach (var shot in state.Shots)
             {
-                if (IsSimulatedShooter(shot.ShooterId) && removedShots.Contains((shot.ShooterId, shot.FireTick)) == false)
+                if (IsSimulatedShooter(shot.ShooterId) && removedShots.Contains(shot.Key) == false)
                 {
                     Shots.Add(shot);
                 }
@@ -751,6 +758,21 @@ namespace LOP
                 }
             }
             return true;
+        }
+
+        //  같은 산탄(쏜 사람·쏜 틱이 같은 갈래들)은 한 몸을 한 번만 민다. 내 몸에 맞았다고 예측한 기록이 곧 그 기억이다 —
+        //  되감기가 맞은 틱보다 앞으로 가면 그 기록이 장부로 돌아가므로(LoadGameState), 따로 저장하지 않아도 라이브 == 재생이다.
+        private bool VolleyAlreadyHitMe(in KnockbackShot shot, long tick)
+        {
+            foreach (var pair in predictedHits)
+            {
+                if (pair.Key.fireTick == shot.FireTick && pair.Key.lane != shot.Lane && pair.Value.hitTick <= tick
+                    && pair.Key.shooterId == shot.ShooterId)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private bool IsSimulatedShooter(string shooterId)

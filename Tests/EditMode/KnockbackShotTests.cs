@@ -61,7 +61,7 @@ namespace LOP.Tests
             var book = new KnockbackShotBook();
             book.Add(new KnockbackShot("a", 5, Vector2.zero, Vector2.right));
             var saved = book.Capture();
-            Assert.IsTrue(book.Remove("a", 5));
+            Assert.IsTrue(book.Remove("a", 5, 0));
             Assert.AreEqual(0, book.Shots.Count);
             book.Restore(saved);
             Assert.AreEqual(1, book.Shots.Count);
@@ -196,5 +196,32 @@ namespace LOP.Tests
             Assert.AreEqual(0, book.RemoveBlocked(12, fallsAt3, 0.9f, BlockConfig, 0.02f));
             Assert.AreEqual(1, book.Shots.Count);
         }
-    }
+    
+        [Test]
+        public void ShotBook_SameTickDifferentLanes_AllKept()
+        {
+            var book = new KnockbackShotBook();
+            for (int lane = 2; lane >= 0; lane--)
+            {
+                Assert.IsTrue(book.Add(new KnockbackShot("a", 5, Vector2.zero, Vector2.right, lane: lane)));
+            }
+            Assert.IsFalse(book.Add(new KnockbackShot("a", 5, Vector2.zero, Vector2.up, lane: 1)), "같은 갈래는 한 번만");
+            Assert.AreEqual(3, book.Shots.Count);
+            Assert.AreEqual(0, book.Shots[0].Lane, "갈래 순으로 선다");
+            Assert.AreEqual(2, book.Shots[2].Lane);
+            Assert.IsTrue(book.Remove("a", 5, 1));
+            Assert.AreEqual(2, book.Shots.Count);
+            Assert.IsFalse(book.Remove("a", 5, 1));
+        }
+
+        [Test]
+        public void ShotBook_LaneZero_IsLegacyKey()
+        {
+            var shot = new KnockbackShot("a", 5, Vector2.zero, Vector2.right);
+            Assert.AreEqual(("a", 5L, 0), shot.Key);
+            var book = new KnockbackShotBook();
+            book.Add(shot);
+            Assert.IsTrue(book.Remove("a", 5, 0));
+        }
+}
 }

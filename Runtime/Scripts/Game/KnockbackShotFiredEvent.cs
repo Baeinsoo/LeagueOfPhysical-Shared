@@ -9,6 +9,7 @@ namespace LOP
         Vector2 origin,
         Vector2 direction,
         bool isBomb = false,
-        float range = 0f   // 0이면 설정 사거리
+        float range = 0f,  // 0이면 설정 사거리
+        int lane = 0       // 0 가운데, 1·2 산탄 양옆
     ) : GameFramework.World.WorldEvent;
 }

@@ -365,7 +365,7 @@ namespace LOP.Tests
             Assert.AreEqual(12, me.Get<KnockbackBody>().DamagePercent);
 
             //  서버 맞음 사건: 이 탄이 내 몸을 맞혔다.
-            world.RemoveShot("foe", FireTick, hitOwnBody: true);
+            world.RemoveShot("foe", FireTick, 0, hitOwnBody: true);
             //  같은 프레임에 맞기 전 앵커의 스냅 되감기.
             Assert.IsTrue(world.LoadState(expected - 3));
             Run(world, expected - 2, now);
@@ -384,7 +384,7 @@ namespace LOP.Tests
             Run(world, 1, now);
 
             //  서버는 다른 몸이 맞았다고 한다 — 내 예측은 틀렸고, 앞으로 되감는 재생도 다시 맞히면 안 된다.
-            world.RemoveShot("foe", FireTick);
+            world.RemoveShot("foe", FireTick, 0);
             Assert.IsTrue(world.LoadState(expected - 3));
             Run(world, expected - 2, now);
             Assert.AreEqual(0, me.Get<KnockbackBody>().DamagePercent);
@@ -473,7 +473,7 @@ namespace LOP.Tests
             Assert.AreEqual(1, pending.Count, "서버 터짐이 오기 전까지 그림은 남는다");
             world.CollectPendingPredictedBombs(hit + 31, 30, pending);
             Assert.AreEqual(0, pending.Count, "서버가 안 알려 주면 정한 시간 뒤 걷는다");
-            world.RemoveShot("foe", FireTick, hitOwnBody: true);
+            world.RemoveShot("foe", FireTick, 0, hitOwnBody: true);
             world.CollectPendingPredictedBombs(hit + 5, 30, pending);
             Assert.AreEqual(0, pending.Count, "서버가 확인하면 걷는다");
         }
@@ -496,5 +496,43 @@ namespace LOP.Tests
             Run(world, expected - 1, now);
             Assert.AreEqual(0, me.Get<KnockbackBody>().DamagePercent, "예측하지 않는 탄으로 남는다");
         }
-    }
+    
+        [Test]
+        public void Spread_TwoLanesSameTick_HitOnce()
+        {
+            long expected = ExpectedHitTick(new Vector2(5f, 0f));
+            //  같은 산탄의 두 갈래가 같은 틱에 내 몸에 닿는다: 원점에서 +x(갈래 0), (5, -5)에서 +z(갈래 1).
+            var (world, me, _) = ClientWorld();
+            world.IngestRemoteShot(new KnockbackShot("foe", FireTick, Vector2.zero, Vector2.right, lane: 0));
+            world.IngestRemoteShot(new KnockbackShot("foe", FireTick, new Vector2(5f, -5f), Vector2.up, lane: 1));
+            Run(world, 1, expected);
+
+            Assert.AreEqual(12, me.Get<KnockbackBody>().DamagePercent, "같은 산탄은 한 번만 민다");
+            Assert.AreEqual(1, world.Shots.Shots.Count, "남은 갈래는 몸을 지나간다");
+            Assert.AreEqual(1, world.Shots.Shots[0].Lane);
+        }
+
+        [Test]
+        public void Spread_OneHitMemory_SurvivesRewind()
+        {
+            long expected = ExpectedHitTick(new Vector2(5f, 0f));
+            //  갈래 0이 먼저 맞히고, 갈래 2는 3 m 뒤(-3, 0)에서 +x로 따라와 날아가는 몸을 몇 틱 뒤 지나간다.
+            var (world, me, _) = ClientWorld();
+            world.IngestRemoteShot(new KnockbackShot("foe", FireTick, Vector2.zero, Vector2.right, lane: 0));
+            world.IngestRemoteShot(new KnockbackShot("foe", FireTick, new Vector2(-3f, 0f), Vector2.right, lane: 2));
+            long now = expected + 30;
+            Run(world, 1, now);
+            var body = me.Get<KnockbackBody>();
+            Assert.AreEqual(12, body.DamagePercent);
+
+            Assert.IsTrue(world.LoadState(expected + 1), "맞은 뒤, 둘째 갈래가 닿기 전으로");
+            Run(world, expected + 2, now);
+            Assert.AreEqual(12, body.DamagePercent, "되감아도 맞은 기억이 남아 둘째 갈래가 또 밀지 않는다");
+
+            Assert.IsTrue(world.LoadState(expected - 3), "맞기 전으로");
+            Assert.AreEqual(0, body.DamagePercent);
+            Run(world, expected - 2, now);
+            Assert.AreEqual(12, body.DamagePercent, "처음부터 다시 해도 한 번");
+        }
+}
 }
