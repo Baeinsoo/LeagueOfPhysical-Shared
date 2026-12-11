@@ -32,6 +32,32 @@ namespace LOP.Tests
         }
 
         [Test]
+        public void All_ListsPadsInIdOrder_WithTopAndLabel()
+        {
+            var pads = new SavePadField();
+            pads.Add(3, new Bounds(new Vector3(0f, 9f, 0f), new Vector3(2f, 2f, 2f)), "C");
+            pads.Add(1, new Bounds(new Vector3(0f, 49f, 0f), new Vector3(2f, 2f, 2f)), "A");
+
+            Assert.AreEqual(2, pads.All.Count);
+            Assert.AreEqual(1, pads.All[0].Id);
+            Assert.AreEqual("A", pads.All[0].Label);
+            Assert.AreEqual(50f, pads.All[0].TopY, 0.001f);
+            Assert.AreEqual(3, pads.All[1].Id);
+            Assert.AreEqual("C", pads.All[1].Label);
+            Assert.AreEqual(10f, pads.All[1].TopY, 0.001f);
+        }
+
+        [Test]
+        public void All_AfterRemove_Excludes()
+        {
+            var pads = Pads();
+            Assert.AreEqual(2, pads.All.Count);
+            pads.Remove(1);
+            Assert.AreEqual(1, pads.All.Count);
+            Assert.AreEqual(2, pads.All[0].Id);
+        }
+
+        [Test]
         public void 발판_위에_서면_저장한다()
         {
             var d = Diver(new Vector3(214f, 762f, -31f), grounded: true);
