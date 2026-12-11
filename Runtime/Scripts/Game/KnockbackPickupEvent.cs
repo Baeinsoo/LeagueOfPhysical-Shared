@@ -18,6 +18,7 @@ namespace LOP
         int itemKind,
         Vector2 position,
         int id,
-        bool toGauge = false   // 장착하지 못해 필살기 게이지로 바뀌었다
+        bool toGauge = false,  // 장착하지 못해 필살기 게이지로 바뀌었다
+        int gaugeGain = 0      // 그때 게이지가 실제로 오른 양(100에서 멈추므로 0일 수 있다)
     ) : GameFramework.World.WorldEvent;
 }

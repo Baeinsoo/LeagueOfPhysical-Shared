@@ -181,7 +181,7 @@ namespace LOP
             SuperSpeedScale = PositiveOrDefault(superSpeedScale, 1.25f, "super_speed_scale");
             ItemWeightSpread = itemWeightSpread;
             ItemWeightShield = itemWeightShield;
-            SpreadAngleDegrees = spreadAngleDegrees;
+            SpreadAngleDegrees = PositiveOrDefault(spreadAngleDegrees, 15f, "spread_angle_degrees");
             ItemOverflowGauge = itemOverflowGauge;
             if (crackEnabled != 0 && crackEnabled != 1)
             {

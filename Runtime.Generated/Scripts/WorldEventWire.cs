@@ -130,6 +130,7 @@ namespace LOP
                             Z        = kp.position.y,
                             Id       = kp.id,
                             ToGauge  = kp.toGauge,
+                            GaugeGain = kp.gaugeGain,
                         }
                     };
                 case KnockbackSuperEvent su:
@@ -229,7 +230,8 @@ namespace LOP
                         itemKind: rec.KnockbackPickup.ItemKind,
                         position: new Vector2(rec.KnockbackPickup.X, rec.KnockbackPickup.Z),
                         id:       rec.KnockbackPickup.Id,
-                        toGauge:  rec.KnockbackPickup.ToGauge);
+                        toGauge:  rec.KnockbackPickup.ToGauge,
+                        gaugeGain: rec.KnockbackPickup.GaugeGain);
                 case WorldEventToC.EventOneofCase.KnockbackBlast:
                     return new KnockbackBlastEvent(
                         shooterId: rec.KnockbackBlast.ShooterId,
