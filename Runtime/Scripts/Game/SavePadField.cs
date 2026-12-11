@@ -3,6 +3,21 @@ using UnityEngine;
 
 namespace LOP
 {
+    /// <summary>발판 하나의 요약 — 화면(HUD)이 높이 눈금에 찍을 때 쓴다.</summary>
+    public readonly struct SavePadInfo
+    {
+        public readonly int Id;
+        public readonly float TopY;
+        public readonly string Label;
+
+        public SavePadInfo(int id, float topY, string label)
+        {
+            Id = id;
+            TopY = topY;
+            Label = label;
+        }
+    }
+
     /// <summary>
     /// 세이브 발판 모음. 맵 씬의 <see cref="SavePad"/>가 맵이 뜰 때 자기를 넣는다(<see cref="CheckpointField"/>와 같은 통로).
     /// 비어 있으면 그 맵은 발판이 없는 맵 — 부활은 옛 자동 체크포인트 규칙을 쓴다.
@@ -16,7 +31,13 @@ namespace LOP
         //  id 순으로 돈다 — 겹친 발판이 있어도 클·서가 같은 답을 내게(사전 순회 순서에 기대지 않는다).
         private readonly List<int> ids = new List<int>();
 
+        //  매 프레임 읽히므로 Add/Remove 때만 다시 만든다.
+        private readonly List<SavePadInfo> all = new List<SavePadInfo>();
+
         public int Count => pads.Count;
+
+        /// <summary>id 오름차순 발판 목록.</summary>
+        public IReadOnlyList<SavePadInfo> All => all;
 
         public void Add(int id, Bounds top, string label)
         {
@@ -26,12 +47,25 @@ namespace LOP
                 ids.Sort();
             }
             pads[id] = (top, label);
+            RebuildAll();
+        }
+
+        private void RebuildAll()
+        {
+            all.Clear();
+            for (int i = 0; i < ids.Count; i++)
+            {
+                var pad = pads[ids[i]];
+                all.Add(new SavePadInfo(ids[i], pad.top.max.y, pad.label));
+            }
         }
 
         public bool Remove(int id)
         {
             ids.Remove(id);
-            return pads.Remove(id);
+            bool removed = pads.Remove(id);
+            RebuildAll();
+            return removed;
         }
 
         /// <summary>발(몸 바닥 가운데)이 어느 발판 윗면 위에 있나.</summary>
