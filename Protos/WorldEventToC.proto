@@ -11,6 +11,7 @@ import "KnockbackBlastToC.proto";
 import "KnockbackSuperToC.proto";
 import "KnockbackPickupToC.proto";
 import "KnockbackShieldBlockToC.proto";
+import "SkydiveRespawnToC.proto";
 
 // 폴리모픽 래퍼 — top-level 패킷 아님(@auto_generate 없음). WorldEventBatchToC 안에 담긴다.
 // 새 WorldEvent 타입 = oneof에 한 줄 추가.
@@ -29,5 +30,6 @@ message WorldEventToC
 		KnockbackSuperToC     knockback_super        = 9;
 		KnockbackPickupToC    knockback_pickup       = 10;
 		KnockbackShieldBlockToC knockback_shield_block = 11;
+		SkydiveRespawnToC     skydive_respawn        = 12;
 	}
 }

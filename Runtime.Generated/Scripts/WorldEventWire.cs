@@ -159,6 +159,16 @@ namespace LOP
                             Super     = sb.super,
                         }
                     };
+                case SkydiveRespawnEvent sr:
+                    return new WorldEventToC
+                    {
+                        SkydiveRespawn = new SkydiveRespawnToC
+                        {
+                            EntityId = sr.entityId ?? "",
+                            Cause    = (int)sr.cause,
+                            PadId    = sr.padId,
+                        }
+                    };
                 default:
                     return null;
             }
@@ -250,6 +260,11 @@ namespace LOP
                         lane:      rec.KnockbackShieldBlock.Lane,
                         direction: new Vector2(rec.KnockbackShieldBlock.DirX, rec.KnockbackShieldBlock.DirZ),
                         super:     rec.KnockbackShieldBlock.Super);
+                case WorldEventToC.EventOneofCase.SkydiveRespawn:
+                    return new SkydiveRespawnEvent(
+                        entityId: rec.SkydiveRespawn.EntityId,
+                        cause:    (SkydiveRespawnCause)rec.SkydiveRespawn.Cause,
+                        padId:    rec.SkydiveRespawn.PadId);
                 default:
                     return null;
             }

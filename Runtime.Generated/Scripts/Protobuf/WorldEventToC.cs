@@ -28,23 +28,25 @@ public static partial class WorldEventToCReflection {
           "Qy5wcm90bxoWS25vY2tiYWNrU2hvdFRvQy5wcm90bxoVS25vY2tiYWNrSGl0",
           "VG9DLnByb3RvGhdLbm9ja2JhY2tCbGFzdFRvQy5wcm90bxoXS25vY2tiYWNr",
           "U3VwZXJUb0MucHJvdG8aGEtub2NrYmFja1BpY2t1cFRvQy5wcm90bxodS25v",
-          "Y2tiYWNrU2hpZWxkQmxvY2tUb0MucHJvdG8imQQKDVdvcmxkRXZlbnRUb0MS",
-          "IQoGZGFtYWdlGAEgASgLMg8uRGFtYWdlRXZlbnRUb0NIABIxChFhYmlsaXR5",
-          "X2FjdGl2YXRlZBgCIAEoCzIULkFiaWxpdHlBY3RpdmF0ZWRUb0NIABInCgxh",
-          "cmNoZXJ5X3Nob3QYAyABKAsyDy5BcmNoZXJ5U2hvdFRvQ0gAEiUKC2FyY2hl",
-          "cnlfaGl0GAQgASgLMg4uQXJjaGVyeUhpdFRvQ0gAEjYKFGFyY2hlcnlfcm91",
-          "bmRfcmVzdWx0GAUgASgLMhYuQXJjaGVyeVJvdW5kUmVzdWx0VG9DSAASKwoO",
-          "a25vY2tiYWNrX3Nob3QYBiABKAsyES5Lbm9ja2JhY2tTaG90VG9DSAASKQoN",
-          "a25vY2tiYWNrX2hpdBgHIAEoCzIQLktub2NrYmFja0hpdFRvQ0gAEi0KD2tu",
-          "b2NrYmFja19ibGFzdBgIIAEoCzISLktub2NrYmFja0JsYXN0VG9DSAASLQoP",
-          "a25vY2tiYWNrX3N1cGVyGAkgASgLMhIuS25vY2tiYWNrU3VwZXJUb0NIABIv",
-          "ChBrbm9ja2JhY2tfcGlja3VwGAogASgLMhMuS25vY2tiYWNrUGlja3VwVG9D",
-          "SAASOgoWa25vY2tiYWNrX3NoaWVsZF9ibG9jaxgLIAEoCzIYLktub2NrYmFj",
-          "a1NoaWVsZEJsb2NrVG9DSABCBwoFZXZlbnRiBnByb3RvMw=="));
+          "Y2tiYWNrU2hpZWxkQmxvY2tUb0MucHJvdG8aF1NreWRpdmVSZXNwYXduVG9D",
+          "LnByb3RvIsgECg1Xb3JsZEV2ZW50VG9DEiEKBmRhbWFnZRgBIAEoCzIPLkRh",
+          "bWFnZUV2ZW50VG9DSAASMQoRYWJpbGl0eV9hY3RpdmF0ZWQYAiABKAsyFC5B",
+          "YmlsaXR5QWN0aXZhdGVkVG9DSAASJwoMYXJjaGVyeV9zaG90GAMgASgLMg8u",
+          "QXJjaGVyeVNob3RUb0NIABIlCgthcmNoZXJ5X2hpdBgEIAEoCzIOLkFyY2hl",
+          "cnlIaXRUb0NIABI2ChRhcmNoZXJ5X3JvdW5kX3Jlc3VsdBgFIAEoCzIWLkFy",
+          "Y2hlcnlSb3VuZFJlc3VsdFRvQ0gAEisKDmtub2NrYmFja19zaG90GAYgASgL",
+          "MhEuS25vY2tiYWNrU2hvdFRvQ0gAEikKDWtub2NrYmFja19oaXQYByABKAsy",
+          "EC5Lbm9ja2JhY2tIaXRUb0NIABItCg9rbm9ja2JhY2tfYmxhc3QYCCABKAsy",
+          "Ei5Lbm9ja2JhY2tCbGFzdFRvQ0gAEi0KD2tub2NrYmFja19zdXBlchgJIAEo",
+          "CzISLktub2NrYmFja1N1cGVyVG9DSAASLwoQa25vY2tiYWNrX3BpY2t1cBgK",
+          "IAEoCzITLktub2NrYmFja1BpY2t1cFRvQ0gAEjoKFmtub2NrYmFja19zaGll",
+          "bGRfYmxvY2sYCyABKAsyGC5Lbm9ja2JhY2tTaGllbGRCbG9ja1RvQ0gAEi0K",
+          "D3NreWRpdmVfcmVzcGF3bhgMIAEoCzISLlNreWRpdmVSZXNwYXduVG9DSABC",
+          "BwoFZXZlbnRiBnByb3RvMw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-        new pbr::FileDescriptor[] { global::DamageEventToCReflection.Descriptor, global::AbilityActivatedToCReflection.Descriptor, global::ArcheryShotToCReflection.Descriptor, global::ArcheryHitToCReflection.Descriptor, global::ArcheryRoundResultToCReflection.Descriptor, global::KnockbackShotToCReflection.Descriptor, global::KnockbackHitToCReflection.Descriptor, global::KnockbackBlastToCReflection.Descriptor, global::KnockbackSuperToCReflection.Descriptor, global::KnockbackPickupToCReflection.Descriptor, global::KnockbackShieldBlockToCReflection.Descriptor, },
+        new pbr::FileDescriptor[] { global::DamageEventToCReflection.Descriptor, global::AbilityActivatedToCReflection.Descriptor, global::ArcheryShotToCReflection.Descriptor, global::ArcheryHitToCReflection.Descriptor, global::ArcheryRoundResultToCReflection.Descriptor, global::KnockbackShotToCReflection.Descriptor, global::KnockbackHitToCReflection.Descriptor, global::KnockbackBlastToCReflection.Descriptor, global::KnockbackSuperToCReflection.Descriptor, global::KnockbackPickupToCReflection.Descriptor, global::KnockbackShieldBlockToCReflection.Descriptor, global::SkydiveRespawnToCReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::WorldEventToC), global::WorldEventToC.Parser, new[]{ "Damage", "AbilityActivated", "ArcheryShot", "ArcheryHit", "ArcheryRoundResult", "KnockbackShot", "KnockbackHit", "KnockbackBlast", "KnockbackSuper", "KnockbackPickup", "KnockbackShieldBlock" }, new[]{ "Event" }, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::WorldEventToC), global::WorldEventToC.Parser, new[]{ "Damage", "AbilityActivated", "ArcheryShot", "ArcheryHit", "ArcheryRoundResult", "KnockbackShot", "KnockbackHit", "KnockbackBlast", "KnockbackSuper", "KnockbackPickup", "KnockbackShieldBlock", "SkydiveRespawn" }, new[]{ "Event" }, null, null, null)
         }));
   }
   #endregion
@@ -123,6 +125,9 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
         break;
       case EventOneofCase.KnockbackShieldBlock:
         KnockbackShieldBlock = other.KnockbackShieldBlock.Clone();
+        break;
+      case EventOneofCase.SkydiveRespawn:
+        SkydiveRespawn = other.SkydiveRespawn.Clone();
         break;
     }
 
@@ -267,6 +272,18 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
     }
   }
 
+  /// <summary>Field number for the "skydive_respawn" field.</summary>
+  public const int SkydiveRespawnFieldNumber = 12;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public global::SkydiveRespawnToC SkydiveRespawn {
+    get { return eventCase_ == EventOneofCase.SkydiveRespawn ? (global::SkydiveRespawnToC) event_ : null; }
+    set {
+      event_ = value;
+      eventCase_ = value == null ? EventOneofCase.None : EventOneofCase.SkydiveRespawn;
+    }
+  }
+
   private object event_;
   /// <summary>Enum of possible cases for the "event" oneof.</summary>
   public enum EventOneofCase {
@@ -282,6 +299,7 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
     KnockbackSuper = 9,
     KnockbackPickup = 10,
     KnockbackShieldBlock = 11,
+    SkydiveRespawn = 12,
   }
   private EventOneofCase eventCase_ = EventOneofCase.None;
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -323,6 +341,7 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
     if (!object.Equals(KnockbackSuper, other.KnockbackSuper)) return false;
     if (!object.Equals(KnockbackPickup, other.KnockbackPickup)) return false;
     if (!object.Equals(KnockbackShieldBlock, other.KnockbackShieldBlock)) return false;
+    if (!object.Equals(SkydiveRespawn, other.SkydiveRespawn)) return false;
     if (EventCase != other.EventCase) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
@@ -342,6 +361,7 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
     if (eventCase_ == EventOneofCase.KnockbackSuper) hash ^= KnockbackSuper.GetHashCode();
     if (eventCase_ == EventOneofCase.KnockbackPickup) hash ^= KnockbackPickup.GetHashCode();
     if (eventCase_ == EventOneofCase.KnockbackShieldBlock) hash ^= KnockbackShieldBlock.GetHashCode();
+    if (eventCase_ == EventOneofCase.SkydiveRespawn) hash ^= SkydiveRespawn.GetHashCode();
     hash ^= (int) eventCase_;
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
@@ -405,6 +425,10 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
       output.WriteRawTag(90);
       output.WriteMessage(KnockbackShieldBlock);
     }
+    if (eventCase_ == EventOneofCase.SkydiveRespawn) {
+      output.WriteRawTag(98);
+      output.WriteMessage(SkydiveRespawn);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -459,6 +483,10 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
       output.WriteRawTag(90);
       output.WriteMessage(KnockbackShieldBlock);
     }
+    if (eventCase_ == EventOneofCase.SkydiveRespawn) {
+      output.WriteRawTag(98);
+      output.WriteMessage(SkydiveRespawn);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -501,6 +529,9 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
     }
     if (eventCase_ == EventOneofCase.KnockbackShieldBlock) {
       size += 1 + pb::CodedOutputStream.ComputeMessageSize(KnockbackShieldBlock);
+    }
+    if (eventCase_ == EventOneofCase.SkydiveRespawn) {
+      size += 1 + pb::CodedOutputStream.ComputeMessageSize(SkydiveRespawn);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -580,6 +611,12 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
           KnockbackShieldBlock = new global::KnockbackShieldBlockToC();
         }
         KnockbackShieldBlock.MergeFrom(other.KnockbackShieldBlock);
+        break;
+      case EventOneofCase.SkydiveRespawn:
+        if (SkydiveRespawn == null) {
+          SkydiveRespawn = new global::SkydiveRespawnToC();
+        }
+        SkydiveRespawn.MergeFrom(other.SkydiveRespawn);
         break;
     }
 
@@ -701,6 +738,15 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
           KnockbackShieldBlock = subBuilder;
           break;
         }
+        case 98: {
+          global::SkydiveRespawnToC subBuilder = new global::SkydiveRespawnToC();
+          if (eventCase_ == EventOneofCase.SkydiveRespawn) {
+            subBuilder.MergeFrom(SkydiveRespawn);
+          }
+          input.ReadMessage(subBuilder);
+          SkydiveRespawn = subBuilder;
+          break;
+        }
       }
     }
   #endif
@@ -817,6 +863,15 @@ public sealed partial class WorldEventToC : pb::IMessage<WorldEventToC>
           }
           input.ReadMessage(subBuilder);
           KnockbackShieldBlock = subBuilder;
+          break;
+        }
+        case 98: {
+          global::SkydiveRespawnToC subBuilder = new global::SkydiveRespawnToC();
+          if (eventCase_ == EventOneofCase.SkydiveRespawn) {
+            subBuilder.MergeFrom(SkydiveRespawn);
+          }
+          input.ReadMessage(subBuilder);
+          SkydiveRespawn = subBuilder;
           break;
         }
       }
