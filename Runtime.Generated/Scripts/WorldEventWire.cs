@@ -129,6 +129,7 @@ namespace LOP
                             X        = kp.position.x,
                             Z        = kp.position.y,
                             Id       = kp.id,
+                            ToGauge  = kp.toGauge,
                         }
                     };
                 case KnockbackSuperEvent su:
@@ -142,6 +143,20 @@ namespace LOP
                             X         = su.position.x,
                             Z         = su.position.y,
                             Cancelled = su.cancelled,
+                        }
+                    };
+                case KnockbackShieldBlockEvent sb:
+                    return new WorldEventToC
+                    {
+                        KnockbackShieldBlock = new KnockbackShieldBlockToC
+                        {
+                            BlockerId = sb.blockerId,
+                            ShooterId = sb.shooterId ?? "",
+                            FireTick  = sb.fireTick,
+                            Lane      = sb.lane,
+                            DirX      = sb.direction.x,
+                            DirZ      = sb.direction.y,
+                            Super     = sb.super,
                         }
                     };
                 default:
@@ -213,7 +228,8 @@ namespace LOP
                         source:   (KnockbackPickupSource)rec.KnockbackPickup.Source,
                         itemKind: rec.KnockbackPickup.ItemKind,
                         position: new Vector2(rec.KnockbackPickup.X, rec.KnockbackPickup.Z),
-                        id:       rec.KnockbackPickup.Id);
+                        id:       rec.KnockbackPickup.Id,
+                        toGauge:  rec.KnockbackPickup.ToGauge);
                 case WorldEventToC.EventOneofCase.KnockbackBlast:
                     return new KnockbackBlastEvent(
                         shooterId: rec.KnockbackBlast.ShooterId,
@@ -226,6 +242,14 @@ namespace LOP
                         slamTick:  rec.KnockbackSuper.SlamTick,
                         position:  new Vector2(rec.KnockbackSuper.X, rec.KnockbackSuper.Z),
                         cancelled: rec.KnockbackSuper.Cancelled);
+                case WorldEventToC.EventOneofCase.KnockbackShieldBlock:
+                    return new KnockbackShieldBlockEvent(
+                        blockerId: rec.KnockbackShieldBlock.BlockerId,
+                        shooterId: rec.KnockbackShieldBlock.ShooterId,
+                        fireTick:  rec.KnockbackShieldBlock.FireTick,
+                        lane:      rec.KnockbackShieldBlock.Lane,
+                        direction: new Vector2(rec.KnockbackShieldBlock.DirX, rec.KnockbackShieldBlock.DirZ),
+                        super:     rec.KnockbackShieldBlock.Super);
                 default:
                     return null;
             }

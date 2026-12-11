@@ -178,6 +178,18 @@ namespace LOP.Tests
         }
 
         [Test]
+        public void ShieldBlockAndPickupToGauge_RoundTrip()
+        {
+            var block = (KnockbackShieldBlockEvent)WorldEventWire.FromWire(
+                WorldEventWire.ToWire(new KnockbackShieldBlockEvent("b", "a", 12, 2, new Vector2(0.6f, 0.8f), true)));
+            Assert.AreEqual(("b", "a", 12L, 2, true), (block.blockerId, block.shooterId, block.fireTick, block.lane, block.super));
+            Assert.AreEqual(0.8f, block.direction.y, 1e-6f);
+            var pick = (KnockbackPickupEvent)WorldEventWire.FromWire(
+                WorldEventWire.ToWire(new KnockbackPickupEvent("a", KnockbackPickupSource.Item, 1, Vector2.zero, 3, true)));
+            Assert.IsTrue(pick.toGauge);
+        }
+
+        [Test]
         public void ShotAndHit_LaneRoundTrips()
         {
             var shot = (KnockbackShotFiredEvent)WorldEventWire.FromWire(

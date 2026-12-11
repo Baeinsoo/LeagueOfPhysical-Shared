@@ -17,6 +17,7 @@ namespace LOP
         KnockbackPickupSource source,
         int itemKind,
         Vector2 position,
-        int id
+        int id,
+        bool toGauge = false   // 장착하지 못해 필살기 게이지로 바뀌었다
     ) : GameFramework.World.WorldEvent;
 }
