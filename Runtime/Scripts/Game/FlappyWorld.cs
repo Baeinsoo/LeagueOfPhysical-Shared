@@ -71,6 +71,9 @@ namespace LOP
         //  버린 히트는 "맵에 부딪혔다"로도 안 세야 하므로.
         private readonly MoverPassingQuery _moverPassing = new MoverPassingQuery();
 
+        //  몸통 + 기수 머리, 원 두 개로 벽을 찾는다(spec 2026-12-10). 머리 없는 새는 그대로 통과시킨다.
+        private readonly FlappyTwoCircleQuery _twoCircle = new FlappyTwoCircleQuery();
+
         //  새마다 이 틱을 기절·무적으로 시작했나(_birds와 같은 순서). 시간 감소가 맞음 검사보다 먼저라
         //  감소 뒤에 보면 이번 틱에 무적이 0이 된 새를 놓친다. 매 틱 비워서 다시 쓴다.
         private readonly List<bool> _ghostAtStart = new List<bool>();
@@ -366,7 +369,7 @@ namespace LOP
             //  누운 몸(X축)이면 가로 치수(Length)를 넘긴다 — CapsuleEnds.Of가 두 끝점을 그에 맞게 벌린다.
             float lyingLength = body.Axis == GameFramework.World.CapsuleAxis.X ? body.Length : 0f;
             return FlappyMoverOverlap.Overlaps(transform.Position.ToUnity(), body.Radius, body.Height, _layerMask,
-                lyingLength, which);
+                lyingLength, which, FlappyBodyShape.HeadOf(bird));
         }
 
         // 맵은 막는다 — KinematicMover가 벽까지만 이동시키고 미끄러뜨린다(collide-and-slide).
@@ -420,7 +423,9 @@ namespace LOP
 
             //  기절·무적이면 치는 장애물을 뚫고 지나간다 — 거름망이 그 히트를 버리고 그 뒤를 본다. 버린 히트는
             //  SawHit에 안 잡히므로 대시도 안 끊긴다. 문·맵 히트는 그대로 막고 센다.
-            _hitTracker.Reset(_stunSystem.IsGhost(entity) ? _moverPassing.Reset(_collisionQuery) : _collisionQuery);
+            //  머리 원은 맨 안쪽에서 감싼다 — 그래야 바깥의 통과 거름·히트 기록이 머리 히트에도 똑같이 걸린다.
+            var query = _twoCircle.Reset(_collisionQuery, FlappyBodyShape.HeadOf(entity));
+            _hitTracker.Reset(_stunSystem.IsGhost(entity) ? _moverPassing.Reset(query) : query);
             //  새는 날아다니므로 턱을 오를 이유도, 발밑 땅을 미리 훑을 이유도 없다. 둘 다 0을 준다.
             //  지면 훑기를 끄는 이유가 이 게임에는 하나 더 있다: 그 훑기는 몸이 이번 틱에 실제로
             //  가는 거리보다 멀리(발밑 5cm) 보는데, 아래 SawHit이 그것까지 "부딪혔다"로 세서
