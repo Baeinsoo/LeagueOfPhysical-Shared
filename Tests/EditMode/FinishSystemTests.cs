@@ -133,5 +133,32 @@ namespace LOP.Tests
 
             Assert.IsFalse(bird.Get<FinishState>().Finished);
         }
+
+        // ── 기수 머리 원(spec 2026-12-10) ──
+        //  실측 머리(뒤로 0.07)는 앞끝이 x+0.24라 몸통 앞끝(x+0.45)보다 뒤 — 결과가 안 바뀐다.
+        //  표 값이 바뀌어 머리가 앞으로 나와도 맞게, 앞으로 0.3 내민 머리(앞끝 x+0.61)로 본다.
+
+        [Test]
+        public void 머리가_몸통보다_앞에_있으면_머리가_닿는_틱에_통과다()
+        {
+            var bird = Bird(98.5f);   // 몸통 앞끝 98.95 — 몸통만이면 아직
+            bird.Add(new FlappyHeadShape(new FlappyHead(0.31f, 0.70f, -0.3f)));   // 머리 앞끝 99.11
+
+            new FinishSystem(Line(), FinishAxis.X, increasing: true).Tick(bird, 10);
+
+            Assert.IsTrue(bird.Get<FinishState>().Finished);
+            Assert.That(bird.Get<FinishState>().Depth, Is.EqualTo(0.11f).Within(1e-3f));
+        }
+
+        [Test]
+        public void 실측_머리는_몸통_앞끝을_넘지_않아_결과가_같다()
+        {
+            var bird = Bird(98.5f);
+            bird.Add(new FlappyHeadShape(new FlappyHead(0.31f, 0.70f, 0.07f)));
+
+            new FinishSystem(Line(), FinishAxis.X, increasing: true).Tick(bird, 10);
+
+            Assert.IsFalse(bird.Get<FinishState>().Finished);
+        }
     }
 }
