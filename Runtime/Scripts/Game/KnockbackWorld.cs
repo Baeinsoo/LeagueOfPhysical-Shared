@@ -142,6 +142,9 @@ namespace LOP
             }
         }
 
+        //  서버가 "내 몸을 맞혔다"고 확인한 산탄(쏜 사람·쏜 틱). 예측하지 못한 갈래가 맞혔어도 다른 갈래가 또 밀지 않게 한다.
+        private readonly HashSet<(string shooterId, long fireTick, int lane)> confirmedVolleyHits = new HashSet<(string, long, int)>();
+
         //  예측을 판단할 근거(되감을 저장 상태)가 없는 남의 탄. 서버 결과를 기다린다.
         private readonly HashSet<(string shooterId, long fireTick, int lane)> unpredictedShots = new HashSet<(string, long, int)>();
 
@@ -153,7 +156,11 @@ namespace LOP
         public bool RemoveShot(string shooterId, long fireTick, int lane, bool hitOwnBody = false)
         {
             removedShots.Add((shooterId, fireTick, lane));
-            if (hitOwnBody == false)
+            if (hitOwnBody)
+            {
+                confirmedVolleyHits.Add((shooterId, fireTick, lane));
+            }
+            else
             {
                 predictedHits.Remove((shooterId, fireTick, lane));
                 predictedBlocks.Remove((shooterId, fireTick, lane));
@@ -448,6 +455,10 @@ namespace LOP
                 {
                     unpredictedShots.Remove(ownHitKeys[i]);
                 }
+            }
+            if (confirmedVolleyHits.Count > 0)
+            {
+                confirmedVolleyHits.RemoveWhere(k => k.fireTick < oldest);
             }
         }
 
@@ -791,12 +802,30 @@ namespace LOP
 
         //  같은 산탄(쏜 사람·쏜 틱이 같은 갈래들)은 한 몸을 한 번만 민다. 내 몸에 맞았다고 예측한 기록이 곧 그 기억이다 —
         //  되감기가 맞은 틱보다 앞으로 가면 그 기록이 장부로 돌아가므로(LoadGameState), 따로 저장하지 않아도 라이브 == 재생이다.
+        //  예측하지 못한 갈래는 그 기록에 없다: 서버가 맞혔다고 확인했거나, 맞았는지 서버만 아는 갈래가 있으면
+        //  같은 산탄의 다른 갈래도 예측하지 않는다(서버 결과를 기다린다).
         private bool VolleyAlreadyHitMe(in KnockbackShot shot, long tick)
         {
+            if (OtherLaneIn(confirmedVolleyHits, shot) || OtherLaneIn(unpredictedShots, shot))
+            {
+                return true;
+            }
             foreach (var pair in predictedHits)
             {
                 if (pair.Key.fireTick == shot.FireTick && pair.Key.lane != shot.Lane && pair.Value.hitTick <= tick
                     && pair.Key.shooterId == shot.ShooterId)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool OtherLaneIn(HashSet<(string shooterId, long fireTick, int lane)> keys, in KnockbackShot shot)
+        {
+            foreach (var key in keys)
+            {
+                if (key.fireTick == shot.FireTick && key.lane != shot.Lane && key.shooterId == shot.ShooterId)
                 {
                     return true;
                 }

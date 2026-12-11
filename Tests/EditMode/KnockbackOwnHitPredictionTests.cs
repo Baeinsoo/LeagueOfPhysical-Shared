@@ -535,6 +535,42 @@ namespace LOP.Tests
             Assert.AreEqual(12, body.DamagePercent, "처음부터 다시 해도 한 번");
         }
 
+        [Test]
+        public void Spread_UnknownLane_LeavesVolleyToServer()
+        {
+            long expected = ExpectedHitTick(new Vector2(5f, 0f));
+            long now = expected + 2;
+            var (world, me, _) = ClientWorld();
+            Run(world, 1, now);
+            //  갈래 0은 서버가 이미 확정한 틱에 닿았어야 했다 — 맞았는지는 서버만 안다.
+            world.IngestRemoteShot(new KnockbackShot("foe", FireTick, Vector2.zero, Vector2.right, lane: 0), expected, out _);
+            //  갈래 2는 3 m 뒤에서 따라와 몇 틱 뒤에 닿는다.
+            world.IngestRemoteShot(new KnockbackShot("foe", FireTick, new Vector2(-3f, 0f), Vector2.right, lane: 2), expected, out _);
+            Run(world, now + 1, now + 30);
+            Assert.AreEqual(0, me.Get<KnockbackBody>().DamagePercent, "같은 산탄의 다른 갈래가 맞혔을 수 있으니 서버를 기다린다");
+
+            //  양성 대조 — 갈래 0이 없으면 갈래 2는 예측해 민다.
+            var (world2, me2, _) = ClientWorld();
+            Run(world2, 1, now);
+            world2.IngestRemoteShot(new KnockbackShot("foe", FireTick, new Vector2(-3f, 0f), Vector2.right, lane: 2), expected, out _);
+            Run(world2, now + 1, now + 30);
+            Assert.AreEqual(12, me2.Get<KnockbackBody>().DamagePercent);
+        }
+
+        [Test]
+        public void Spread_ServerConfirmedLane_StopsOtherLanes()
+        {
+            long expected = ExpectedHitTick(new Vector2(5f, 0f));
+            long now = expected + 2;
+            var (world, me, _) = ClientWorld();
+            Run(world, 1, now);
+            //  서버가 "갈래 0이 내 몸을 맞혔다"고 알렸다(그 탄은 예측하지 못했다).
+            world.RemoveShot("foe", FireTick, 0, hitOwnBody: true);
+            world.IngestRemoteShot(new KnockbackShot("foe", FireTick, new Vector2(-3f, 0f), Vector2.right, lane: 2), expected, out _);
+            Run(world, now + 1, now + 30);
+            Assert.AreEqual(0, me.Get<KnockbackBody>().DamagePercent, "서버가 확인한 산탄 맞음 뒤로 같은 산탄은 또 밀지 않는다");
+        }
+
         static int ShieldBlocks(KnockbackWorld world)
         {
             int n = 0;
