@@ -28,9 +28,36 @@ namespace LOP
         /// </summary>
         public static bool Overlaps(Vector3 basePosition, float radius, float height, int layerMask,
             float lyingLength, System.Func<Collider, bool> which)
+            => Overlaps(basePosition, radius, height, layerMask, lyingLength, which, FlappyHead.None);
+
+        /// <summary>
+        /// 몸통 캡슐 <b>또는</b> 기수 머리 구가 <paramref name="which"/>가 고른 콜라이더와 겹쳤나. 머리가 없으면 몸통만 본다.
+        /// 머리 중심은 몸통 캡슐 두 끝점의 가운데에서 잰다(<see cref="FlappyTwoCircleQuery"/>와 같은 식).
+        /// </summary>
+        public static bool Overlaps(Vector3 basePosition, float radius, float height, int layerMask,
+            float lyingLength, System.Func<Collider, bool> which, FlappyHead head)
         {
             CapsuleEnds.Of(basePosition, radius, height, lyingLength, out Vector3 p1, out Vector3 p2);
             int count = Physics.OverlapCapsuleNonAlloc(p1, p2, radius, Buffer, layerMask, QueryTriggerInteraction.Ignore);
+            if (AnyMatch(count, which))
+            {
+                return true;
+            }
+            if (head.Exists == false)
+            {
+                return false;
+            }
+            Vector3 center = head.CenterFrom((p1 + p2) * 0.5f);
+            count = Physics.OverlapSphereNonAlloc(center, head.Radius, Buffer, layerMask, QueryTriggerInteraction.Ignore);
+            return AnyMatch(count, which);
+        }
+
+        public static bool StruckBy(Vector3 basePosition, float radius, float height, int layerMask,
+            float lyingLength, FlappyHead head)
+            => Overlaps(basePosition, radius, height, layerMask, lyingLength, MoverFilter, head);
+
+        private static bool AnyMatch(int count, System.Func<Collider, bool> which)
+        {
             for (int i = 0; i < count; i++)
             {
                 if (which(Buffer[i]))
