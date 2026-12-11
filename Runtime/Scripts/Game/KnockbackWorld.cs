@@ -125,6 +125,23 @@ namespace LOP
         private readonly Dictionary<(string shooterId, long fireTick, int lane), (KnockbackShot shot, long hitTick)> predictedHits
             = new Dictionary<(string, long, int), (KnockbackShot, long)>();
 
+        //  내 몸 예측 맞음 중 방패가 막은 것: 막은 몸과 밀렸을 방향. predictedHits에 열쇠가 남아 있는 것만 유효하다(되감기가 같이 지운다).
+        private readonly Dictionary<(string shooterId, long fireTick, int lane), (string blockerId, UnityEngine.Vector2 direction)> predictedBlocks
+            = new Dictionary<(string, long, int), (string, UnityEngine.Vector2)>();
+
+        /// <summary>내 몸이 남의 탄을 방패로 막았다고 예측한 것(아직 유효한 것). 연출이 서버 확인 전에 "막음!"을 띄울 때 쓴다.</summary>
+        public void CollectPredictedShieldBlocks(List<(string blockerId, KnockbackShot shot, UnityEngine.Vector2 direction)> into)
+        {
+            into.Clear();
+            foreach (var pair in predictedBlocks)
+            {
+                if (predictedHits.TryGetValue(pair.Key, out var hit))
+                {
+                    into.Add((pair.Value.blockerId, hit.shot, pair.Value.direction));
+                }
+            }
+        }
+
         //  예측을 판단할 근거(되감을 저장 상태)가 없는 남의 탄. 서버 결과를 기다린다.
         private readonly HashSet<(string shooterId, long fireTick, int lane)> unpredictedShots = new HashSet<(string, long, int)>();
 
@@ -139,6 +156,7 @@ namespace LOP
             if (hitOwnBody == false)
             {
                 predictedHits.Remove((shooterId, fireTick, lane));
+                predictedBlocks.Remove((shooterId, fireTick, lane));
             }
             return Shots.Remove(shooterId, fireTick, lane);
         }
@@ -319,6 +337,7 @@ namespace LOP
                         if (KnockbackRules.TryShieldBlock(entity.Get<KnockbackGun>()))
                         {
                             EventBuffer.Append(new KnockbackShieldBlockEvent(entity.Id, shot.ShooterId, shot.FireTick, shot.Lane, direction));
+                            predictedBlocks[shot.Key] = (entity.Id, direction);
                         }
                         else
                         {
@@ -412,6 +431,7 @@ namespace LOP
                 for (int i = 0; i < ownHitKeys.Count; i++)
                 {
                     predictedHits.Remove(ownHitKeys[i]);
+                    predictedBlocks.Remove(ownHitKeys[i]);
                 }
             }
             if (unpredictedShots.Count > 0)
@@ -763,6 +783,7 @@ namespace LOP
                 foreach (var key in ownHitKeys)
                 {
                     predictedHits.Remove(key);
+                    predictedBlocks.Remove(key);
                 }
             }
             return true;

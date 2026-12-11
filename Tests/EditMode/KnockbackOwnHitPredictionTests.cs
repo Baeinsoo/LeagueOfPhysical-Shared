@@ -598,5 +598,36 @@ namespace LOP.Tests
             Assert.AreEqual(0, me.Get<KnockbackBody>().DamagePercent);
             Assert.AreEqual(pos, me.Get<GameFramework.World.Transform>().Position);
         }
+
+        [Test]
+        public void RemoteSpread_ThreeLanesIngested()
+        {
+            var (world, _, _) = ClientWorld();
+            for (int lane = 0; lane < 3; lane++)
+            {
+                Assert.IsTrue(world.IngestRemoteShot(new KnockbackShot("foe", FireTick, Vector2.zero, Vector2.right, lane: lane)));
+            }
+            Assert.IsFalse(world.IngestRemoteShot(new KnockbackShot("foe", FireTick, Vector2.zero, Vector2.right, lane: 1)), "재전송은 한 번");
+            Assert.AreEqual(3, world.Shots.Shots.Count);
+        }
+
+        [Test]
+        public void PredictedShieldBlock_IsCollected_AndRewound()
+        {
+            long expected = ExpectedHitTick(new Vector2(5f, 0f));
+            var (world, me, _) = ClientWorld();
+            me.Get<KnockbackGun>().Skill = KnockbackSkill.Shield;
+            world.IngestRemoteShot(Shot());
+            Run(world, 1, expected + 2);
+            var blocks = new List<(string blockerId, KnockbackShot shot, Vector2 direction)>();
+            world.CollectPredictedShieldBlocks(blocks);
+            Assert.AreEqual(1, blocks.Count);
+            Assert.AreEqual("me", blocks[0].blockerId);
+            Assert.AreEqual("foe", blocks[0].shot.ShooterId);
+
+            Assert.IsTrue(world.LoadState(expected - 3));
+            world.CollectPredictedShieldBlocks(blocks);
+            Assert.AreEqual(0, blocks.Count, "막기 전으로 되감으면 아직 안 막았다");
+        }
 }
 }
