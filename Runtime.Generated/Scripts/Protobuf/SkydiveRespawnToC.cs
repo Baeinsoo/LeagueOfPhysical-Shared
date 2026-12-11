@@ -117,7 +117,7 @@ public sealed partial class SkydiveRespawnToC : pb::IMessage<SkydiveRespawnToC>
   public const int PadIdFieldNumber = 3;
   private int padId_;
   /// <summary>
-  /// 되돌아간 저장 발판. -1 = 출발 지점
+  /// 되돌아간 저장 발판. -1 = 저장 발판으로 되돌아간 게 아님(저장 없이 출발 지점, 또는 재도전)
   /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
