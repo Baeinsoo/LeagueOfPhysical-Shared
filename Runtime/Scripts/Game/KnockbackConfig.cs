@@ -214,7 +214,7 @@ namespace LOP
             SpawnRadius = spawnRadius;
             ShotSpeed = shotSpeed;
             ShotRange = shotRange;
-            ShotRadius = shotRadius;
+            ShotRadius = PositiveOrDefault(shotRadius, 0.28f, "shot_radius");
             HitRadius = hitRadius;
             AmmoMax = ammoMax;
             ReloadSeconds = reloadSeconds;
