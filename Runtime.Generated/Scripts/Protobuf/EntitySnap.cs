@@ -24,7 +24,7 @@ public static partial class EntitySnapReflection {
         string.Concat(
           "ChBFbnRpdHlTbmFwLnByb3RvGhJQcm90b1ZlY3RvcjMucHJvdG8aHVByb3Rv",
           "TW90aW9uQ29udHJpYnV0aW9uLnByb3RvGhdQcm90b0FjdGl2ZUVmZmVjdC5w",
-          "cm90byLpDgoKRW50aXR5U25hcBIRCgllbnRpdHlfaWQYASABKAkSHwoIcG9z",
+          "cm90byKEDwoKRW50aXR5U25hcBIRCgllbnRpdHlfaWQYASABKAkSHwoIcG9z",
           "aXRpb24YAiABKAsyDS5Qcm90b1ZlY3RvcjMSHwoIcm90YXRpb24YAyABKAsy",
           "DS5Qcm90b1ZlY3RvcjMSHwoIdmVsb2NpdHkYBCABKAsyDS5Qcm90b1ZlY3Rv",
           "cjMSDgoGbWF4X0hQGAUgASgFEhIKCmN1cnJlbnRfSFAYBiABKAUSNgoUbW90",
@@ -34,43 +34,44 @@ public static partial class EntitySnapReflection {
           "Y3RzGAsgAygLMhIuUHJvdG9BY3RpdmVFZmZlY3QSFQoNc3R1bl9lbmRfdGlj",
           "axgOIAEoAxIXCg9pbnZ1bG5fZW5kX3RpY2sYDyABKAMSFAoMcG9zdHVyZV9h",
           "eGlzGBAgASgCEg8KB2dsaWRpbmcYESABKAgSDwoHc3RhbWluYRgSIAEoAhIb",
-          "ChNlbWVyZ2VuY3lfcmVtYWluaW5nGBMgASgCEhUKDWRhc2hfZW5kX3RpY2sY",
-          "FCABKAMSEwoLZGFzaF9jaGFyZ2UYFSABKAISFgoOdGVsZXBvcnRfY291bnQY",
-          "FiABKAUSGAoQZmluaXNoX3BsYWNlbWVudBgXIAEoBRINCgVzY29yZRgYIAEo",
-          "BRISCgpmbGFwX2NvbWJvGBkgASgFEhoKEmtub2NrYmFja19lbmRfdGljaxga",
-          "IAEoAxIWCg5kYW1hZ2VfcGVyY2VudBgbIAEoBRIWCg5rbm9ja2JhY2tfYW1t",
-          "bxgcIAEoBRIiChprbm9ja2JhY2tfbmV4dF9yZWxvYWRfdGljaxgdIAEoAxIj",
-          "Chtrbm9ja2JhY2tfY29vbGRvd25fZW5kX3RpY2sYHiABKAMSGgoSY2FyZF9z",
-          "dHVuX2VuZF90aWNrGCMgASgDEhwKFGNhcmRfc3Bpbl9zdGFydF90aWNrGCUg",
-          "ASgDEhMKC2NhcmRfcG9zX21tGCYgASgFEhYKDmNhcmRfdXNlX2NvdW50GCcg",
-          "ASgFEhwKFGNhcmRfZGFzaF9zdGFydF90aWNrGCggASgDEhsKE2NhcmRfb2Jz",
-          "dGFjbGVfaW5kZXgYKiABKAUSGgoSY2FyZF9vYnN0YWNsZV90aWNrGCsgASgD",
-          "EhcKD2NhcmRfem9uZV9pbmRleBgsIAEoBRIWCg5jYXJkX3pvbmVfdGljaxgt",
-          "IAEoAxIbChNjYXJkX29ic3RhY2xlX2V2ZW50GC4gASgFEiAKGGNhcmRfb2Jz",
-          "dGFjbGVfZXZlbnRfdGljaxgvIAEoAxIXCg9jYXJkX3pvbmVfZXZlbnQYMCAB",
-          "KAUSHAoUY2FyZF96b25lX2V2ZW50X3RpY2sYMSABKAMSGAoQY2FyZF9maW5p",
-          "c2hfdGljaxgyIAEoAxIZChFjYXJkX2NsZWFuX3N0cmVhaxgzIAEoBRIXCg9j",
-          "YXJkX3doaWZmX3RpY2sYNCABKAMSFgoOY2FyZF9sb2NrX3RpY2sYNSABKAMS",
-          "GAoQY2FyZF9leHBpcmVfdGljaxg2IAEoAxIcChRjYXJkX2p1bXBfc3RhcnRf",
-          "dGljaxg3IAEoAxIWCg5jYXJkX3Nob3RfdGljaxg4IAEoAxIZChFjYXJkX3No",
-          "b3RfZnJvbV9tbRg5IAEoBRIcChRjYXJkX3JvbGxfc3RhcnRfdGljaxg6IAEo",
-          "AxIbChNzdG9ybV9zdHVuX2VuZF90aWNrGDsgASgDEhsKE3N0b3JtX2xpZnRf",
-          "ZW5kX3RpY2sYPCABKAMSFQoNc3Rvcm1fZWplY3RfeBg9IAEoAhIVCg1zdG9y",
-          "bV9lamVjdF96GD4gASgCEiMKG3N0b3JtX2d1bGxfb25faGVhZF9lbmRfdGlj",
-          "axg/IAEoAxIgChhzdG9ybV9jdXNoaW9uX3JlYWR5X3RpY2sYQCABKAMSHgoW",
-          "c3Rvcm1fY2xvdWRfcmVhZHlfdGljaxhBIAEoAxIdChVzdG9ybV9ndWxsX3Jl",
-          "YWR5X3RpY2sYQiABKAMSIAoYc3Rvcm1fdXBkcmFmdF9yZWFkeV90aWNrGEMg",
-          "ASgDEhsKE3N0b3JtX2xhc3RfaGl0X2tpbmQYRCABKAUSGwoTc3Rvcm1fbGFz",
-          "dF9oaXRfdGljaxhFIAEoAxIdChVrbm9ja2JhY2tfc3BlZWRfbGV2ZWwYRiAB",
-          "KAUSHQoVa25vY2tiYWNrX3JhbmdlX2xldmVsGEcgASgFEhwKFGtub2NrYmFj",
-          "a19hbW1vX2JvbnVzGEggASgFEh0KFWtub2NrYmFja19zdXBlcl9nYXVnZRhK",
-          "IAEoBRIXCg9rbm9ja2JhY2tfc2tpbGwYSyABKAUSEwoLc2F2ZV9wYWRfaWQY",
-          "TCABKAVKBAgMEA1KBAgNEA5KBAggECFKBAghECJKBAgiECNKBAgkECVKBAgp",
-          "ECpKBAgfECBKBAhJEEpiBnByb3RvMw=="));
+          "ChNlbWVyZ2VuY3lfcmVtYWluaW5nGBMgASgCEhkKEXN0YW1pbmFfZXhoYXVz",
+          "dGVkGE0gASgIEhUKDWRhc2hfZW5kX3RpY2sYFCABKAMSEwoLZGFzaF9jaGFy",
+          "Z2UYFSABKAISFgoOdGVsZXBvcnRfY291bnQYFiABKAUSGAoQZmluaXNoX3Bs",
+          "YWNlbWVudBgXIAEoBRINCgVzY29yZRgYIAEoBRISCgpmbGFwX2NvbWJvGBkg",
+          "ASgFEhoKEmtub2NrYmFja19lbmRfdGljaxgaIAEoAxIWCg5kYW1hZ2VfcGVy",
+          "Y2VudBgbIAEoBRIWCg5rbm9ja2JhY2tfYW1tbxgcIAEoBRIiChprbm9ja2Jh",
+          "Y2tfbmV4dF9yZWxvYWRfdGljaxgdIAEoAxIjChtrbm9ja2JhY2tfY29vbGRv",
+          "d25fZW5kX3RpY2sYHiABKAMSGgoSY2FyZF9zdHVuX2VuZF90aWNrGCMgASgD",
+          "EhwKFGNhcmRfc3Bpbl9zdGFydF90aWNrGCUgASgDEhMKC2NhcmRfcG9zX21t",
+          "GCYgASgFEhYKDmNhcmRfdXNlX2NvdW50GCcgASgFEhwKFGNhcmRfZGFzaF9z",
+          "dGFydF90aWNrGCggASgDEhsKE2NhcmRfb2JzdGFjbGVfaW5kZXgYKiABKAUS",
+          "GgoSY2FyZF9vYnN0YWNsZV90aWNrGCsgASgDEhcKD2NhcmRfem9uZV9pbmRl",
+          "eBgsIAEoBRIWCg5jYXJkX3pvbmVfdGljaxgtIAEoAxIbChNjYXJkX29ic3Rh",
+          "Y2xlX2V2ZW50GC4gASgFEiAKGGNhcmRfb2JzdGFjbGVfZXZlbnRfdGljaxgv",
+          "IAEoAxIXCg9jYXJkX3pvbmVfZXZlbnQYMCABKAUSHAoUY2FyZF96b25lX2V2",
+          "ZW50X3RpY2sYMSABKAMSGAoQY2FyZF9maW5pc2hfdGljaxgyIAEoAxIZChFj",
+          "YXJkX2NsZWFuX3N0cmVhaxgzIAEoBRIXCg9jYXJkX3doaWZmX3RpY2sYNCAB",
+          "KAMSFgoOY2FyZF9sb2NrX3RpY2sYNSABKAMSGAoQY2FyZF9leHBpcmVfdGlj",
+          "axg2IAEoAxIcChRjYXJkX2p1bXBfc3RhcnRfdGljaxg3IAEoAxIWCg5jYXJk",
+          "X3Nob3RfdGljaxg4IAEoAxIZChFjYXJkX3Nob3RfZnJvbV9tbRg5IAEoBRIc",
+          "ChRjYXJkX3JvbGxfc3RhcnRfdGljaxg6IAEoAxIbChNzdG9ybV9zdHVuX2Vu",
+          "ZF90aWNrGDsgASgDEhsKE3N0b3JtX2xpZnRfZW5kX3RpY2sYPCABKAMSFQoN",
+          "c3Rvcm1fZWplY3RfeBg9IAEoAhIVCg1zdG9ybV9lamVjdF96GD4gASgCEiMK",
+          "G3N0b3JtX2d1bGxfb25faGVhZF9lbmRfdGljaxg/IAEoAxIgChhzdG9ybV9j",
+          "dXNoaW9uX3JlYWR5X3RpY2sYQCABKAMSHgoWc3Rvcm1fY2xvdWRfcmVhZHlf",
+          "dGljaxhBIAEoAxIdChVzdG9ybV9ndWxsX3JlYWR5X3RpY2sYQiABKAMSIAoY",
+          "c3Rvcm1fdXBkcmFmdF9yZWFkeV90aWNrGEMgASgDEhsKE3N0b3JtX2xhc3Rf",
+          "aGl0X2tpbmQYRCABKAUSGwoTc3Rvcm1fbGFzdF9oaXRfdGljaxhFIAEoAxId",
+          "ChVrbm9ja2JhY2tfc3BlZWRfbGV2ZWwYRiABKAUSHQoVa25vY2tiYWNrX3Jh",
+          "bmdlX2xldmVsGEcgASgFEhwKFGtub2NrYmFja19hbW1vX2JvbnVzGEggASgF",
+          "Eh0KFWtub2NrYmFja19zdXBlcl9nYXVnZRhKIAEoBRIXCg9rbm9ja2JhY2tf",
+          "c2tpbGwYSyABKAUSEwoLc2F2ZV9wYWRfaWQYTCABKAVKBAgMEA1KBAgNEA5K",
+          "BAggECFKBAghECJKBAgiECNKBAgkECVKBAgpECpKBAgfECBKBAhJEEpiBnBy",
+          "b3RvMw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::ProtoVector3Reflection.Descriptor, global::ProtoMotionContributionReflection.Descriptor, global::ProtoActiveEffectReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::EntitySnap), global::EntitySnap.Parser, new[]{ "EntityId", "Position", "Rotation", "Velocity", "MaxHP", "CurrentHP", "MotionContributions", "Grounded", "ActiveAbilityId", "AbilityEndTick", "StatusEffects", "StunEndTick", "InvulnEndTick", "PostureAxis", "Gliding", "Stamina", "EmergencyRemaining", "DashEndTick", "DashCharge", "TeleportCount", "FinishPlacement", "Score", "FlapCombo", "KnockbackEndTick", "DamagePercent", "KnockbackAmmo", "KnockbackNextReloadTick", "KnockbackCooldownEndTick", "CardStunEndTick", "CardSpinStartTick", "CardPosMm", "CardUseCount", "CardDashStartTick", "CardObstacleIndex", "CardObstacleTick", "CardZoneIndex", "CardZoneTick", "CardObstacleEvent", "CardObstacleEventTick", "CardZoneEvent", "CardZoneEventTick", "CardFinishTick", "CardCleanStreak", "CardWhiffTick", "CardLockTick", "CardExpireTick", "CardJumpStartTick", "CardShotTick", "CardShotFromMm", "CardRollStartTick", "StormStunEndTick", "StormLiftEndTick", "StormEjectX", "StormEjectZ", "StormGullOnHeadEndTick", "StormCushionReadyTick", "StormCloudReadyTick", "StormGullReadyTick", "StormUpdraftReadyTick", "StormLastHitKind", "StormLastHitTick", "KnockbackSpeedLevel", "KnockbackRangeLevel", "KnockbackAmmoBonus", "KnockbackSuperGauge", "KnockbackSkill", "SavePadId" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::EntitySnap), global::EntitySnap.Parser, new[]{ "EntityId", "Position", "Rotation", "Velocity", "MaxHP", "CurrentHP", "MotionContributions", "Grounded", "ActiveAbilityId", "AbilityEndTick", "StatusEffects", "StunEndTick", "InvulnEndTick", "PostureAxis", "Gliding", "Stamina", "EmergencyRemaining", "StaminaExhausted", "DashEndTick", "DashCharge", "TeleportCount", "FinishPlacement", "Score", "FlapCombo", "KnockbackEndTick", "DamagePercent", "KnockbackAmmo", "KnockbackNextReloadTick", "KnockbackCooldownEndTick", "CardStunEndTick", "CardSpinStartTick", "CardPosMm", "CardUseCount", "CardDashStartTick", "CardObstacleIndex", "CardObstacleTick", "CardZoneIndex", "CardZoneTick", "CardObstacleEvent", "CardObstacleEventTick", "CardZoneEvent", "CardZoneEventTick", "CardFinishTick", "CardCleanStreak", "CardWhiffTick", "CardLockTick", "CardExpireTick", "CardJumpStartTick", "CardShotTick", "CardShotFromMm", "CardRollStartTick", "StormStunEndTick", "StormLiftEndTick", "StormEjectX", "StormEjectZ", "StormGullOnHeadEndTick", "StormCushionReadyTick", "StormCloudReadyTick", "StormGullReadyTick", "StormUpdraftReadyTick", "StormLastHitKind", "StormLastHitTick", "KnockbackSpeedLevel", "KnockbackRangeLevel", "KnockbackAmmoBonus", "KnockbackSuperGauge", "KnockbackSkill", "SavePadId" }, null, null, null, null)
         }));
   }
   #endregion
@@ -129,6 +130,7 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     gliding_ = other.gliding_;
     stamina_ = other.stamina_;
     emergencyRemaining_ = other.emergencyRemaining_;
+    staminaExhausted_ = other.staminaExhausted_;
     dashEndTick_ = other.dashEndTick_;
     dashCharge_ = other.dashCharge_;
     teleportCount_ = other.teleportCount_;
@@ -414,6 +416,21 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     get { return emergencyRemaining_; }
     set {
       emergencyRemaining_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "stamina_exhausted" field.</summary>
+  public const int StaminaExhaustedFieldNumber = 77;
+  private bool staminaExhausted_;
+  /// <summary>
+  /// Skydive: 바닥난 뒤 아직 30% 안 찼나(탈진 = 활공 못 함)
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool StaminaExhausted {
+    get { return staminaExhausted_; }
+    set {
+      staminaExhausted_ = value;
     }
   }
 
@@ -1170,6 +1187,7 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (Gliding != other.Gliding) return false;
     if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Stamina, other.Stamina)) return false;
     if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(EmergencyRemaining, other.EmergencyRemaining)) return false;
+    if (StaminaExhausted != other.StaminaExhausted) return false;
     if (DashEndTick != other.DashEndTick) return false;
     if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(DashCharge, other.DashCharge)) return false;
     if (TeleportCount != other.TeleportCount) return false;
@@ -1244,6 +1262,7 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (Gliding != false) hash ^= Gliding.GetHashCode();
     if (Stamina != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Stamina);
     if (EmergencyRemaining != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(EmergencyRemaining);
+    if (StaminaExhausted != false) hash ^= StaminaExhausted.GetHashCode();
     if (DashEndTick != 0L) hash ^= DashEndTick.GetHashCode();
     if (DashCharge != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(DashCharge);
     if (TeleportCount != 0) hash ^= TeleportCount.GetHashCode();
@@ -1574,6 +1593,10 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
       output.WriteRawTag(224, 4);
       output.WriteInt32(SavePadId);
     }
+    if (StaminaExhausted != false) {
+      output.WriteRawTag(232, 4);
+      output.WriteBool(StaminaExhausted);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -1846,6 +1869,10 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
       output.WriteRawTag(224, 4);
       output.WriteInt32(SavePadId);
     }
+    if (StaminaExhausted != false) {
+      output.WriteRawTag(232, 4);
+      output.WriteBool(StaminaExhausted);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -1902,6 +1929,9 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
     if (EmergencyRemaining != 0F) {
       size += 2 + 4;
+    }
+    if (StaminaExhausted != false) {
+      size += 2 + 1;
     }
     if (DashEndTick != 0L) {
       size += 2 + pb::CodedOutputStream.ComputeInt64Size(DashEndTick);
@@ -2120,6 +2150,9 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
     if (other.EmergencyRemaining != 0F) {
       EmergencyRemaining = other.EmergencyRemaining;
+    }
+    if (other.StaminaExhausted != false) {
+      StaminaExhausted = other.StaminaExhausted;
     }
     if (other.DashEndTick != 0L) {
       DashEndTick = other.DashEndTick;
@@ -2567,6 +2600,10 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
           SavePadId = input.ReadInt32();
           break;
         }
+        case 616: {
+          StaminaExhausted = input.ReadBool();
+          break;
+        }
       }
     }
   #endif
@@ -2861,6 +2898,10 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
         }
         case 608: {
           SavePadId = input.ReadInt32();
+          break;
+        }
+        case 616: {
+          StaminaExhausted = input.ReadBool();
           break;
         }
       }
