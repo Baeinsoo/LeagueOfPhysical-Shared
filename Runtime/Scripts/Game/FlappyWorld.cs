@@ -427,7 +427,7 @@ namespace LOP
             //  SawHit에 안 잡히므로 대시도 안 끊긴다. 문·맵 히트는 그대로 막고 센다.
             //  머리 원은 맨 안쪽에서 감싼다 — 그래야 바깥의 통과 거름·히트 기록이 머리 히트에도 똑같이 걸린다.
             var query = _twoCircle.Reset(_collisionQuery, FlappyBodyShape.HeadOf(entity));
-            _hitTracker.Reset(_stunSystem.IsGhost(entity) ? _moverPassing.Reset(query) : query);
+            _hitTracker.Reset(_stunSystem.IsGhost(entity) ? _moverPassing.Reset(query, FlappyBodyShape.HeadOf(entity)) : query);
             //  새는 날아다니므로 턱을 오를 이유도, 발밑 땅을 미리 훑을 이유도 없다. 둘 다 0을 준다.
             //  지면 훑기를 끄는 이유가 이 게임에는 하나 더 있다: 그 훑기는 몸이 이번 틱에 실제로
             //  가는 거리보다 멀리(발밑 5cm) 보는데, 아래 SawHit이 그것까지 "부딪혔다"로 세서
@@ -519,10 +519,12 @@ namespace LOP
             private readonly Collider[] _overlaps = new Collider[16];
 
             private ICollisionQuery _inner;
+            private FlappyHead _head;
 
-            public ICollisionQuery Reset(ICollisionQuery inner)
+            public ICollisionQuery Reset(ICollisionQuery inner, FlappyHead head)
             {
                 _inner = inner;
+                _head = head;
                 return this;
             }
 
@@ -562,12 +564,27 @@ namespace LOP
                 }
             }
 
-            //  다시 쏠 자리에 치는 장애물 말고 다른 것(맵·문)이 겹쳐 있나. 새 자신의 콜라이더는 Character 층이라
-            //  sweep 마스크에 없다(FlappyWorld를 만드는 쪽 주석) — 그래서 따로 뺄 필요가 없다.
+            //  다시 쏠 자리에 치는 장애물 말고 다른 것(맵·문)이 겹쳐 있나 — 몸통과 머리 둘 다. 다시 쏘는 쓸기는 출발 자리에서
+            //  이미 겹친 것을 못 보므로 여기서 걸러야 한다. 새 자신의 콜라이더는 Character 층이라 sweep 마스크에 없다
+            //  (FlappyWorld를 만드는 쪽 주석) — 그래서 따로 뺄 필요가 없다.
             private bool BlockedAt(Vector3 point1, Vector3 point2, float radius, int layerMask)
             {
-                int count = Physics.OverlapCapsuleNonAlloc(point1, point2, radius, _overlaps, layerMask,
-                    QueryTriggerInteraction.Ignore);
+                if (HasBlocker(Physics.OverlapCapsuleNonAlloc(point1, point2, radius, _overlaps, layerMask,
+                        QueryTriggerInteraction.Ignore)))
+                {
+                    return true;
+                }
+                if (_head.Exists == false)
+                {
+                    return false;
+                }
+                Vector3 center = _head.CenterFrom((point1 + point2) * 0.5f);
+                return HasBlocker(Physics.OverlapSphereNonAlloc(center, _head.Radius, _overlaps, layerMask,
+                    QueryTriggerInteraction.Ignore));
+            }
+
+            private bool HasBlocker(int count)
+            {
                 for (int i = 0; i < count; i++)
                 {
                     if (FlappyMoverOverlap.IsStrikingMover(_overlaps[i]) == false)

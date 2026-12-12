@@ -149,6 +149,24 @@ namespace LOP.Tests
             Assert.Less(X(bird), X0 + 0.3f, "무적인 새의 머리가 셔터를 뚫었다");
         }
 
+        [Test]
+        public void 무적이어도_진자_바로_뒤에_붙은_셔터는_머리를_막는다()
+        {
+            //  진자 앞면 X0+0.5, 셔터 앞면은 그보다 0.5 mm 뒤 — 진자를 건너뛰려고 1 mm 들어간 머리가 이미 셔터 안이다.
+            //  다시 쏘는 쓸기는 출발 자리의 겹침을 못 보므로, 건너뛰기 전에 머리 자리도 셔터와 겹치나 봐야 한다.
+            var field = Pendulum(PlankX, 1.3f, 0.2f, 0.6f);
+            Marked<FlappyShutter>(PlankX + 0.0005f, 1.3f, 0.2f, 0.6f);
+            var world = World(field, withHead: true, out var bird);
+            bird.Get<FlappyStun>().InvulnRemaining = 1f;
+
+            for (long t = 1; t <= Ticks; t++)
+            {
+                world.Tick(t, Dt);
+            }
+
+            Assert.Less(X(bird), X0 + 0.3f, "무적인 새의 머리가 진자 뒤 셔터를 뚫었다");
+        }
+
         [TestCase(true, ExpectedResult = true)]
         [TestCase(false, ExpectedResult = false)]
         public bool 머리_자리에만_들어온_진자는_겹침으로_맞는다(bool withHead)
