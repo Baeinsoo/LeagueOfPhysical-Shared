@@ -14,12 +14,18 @@ namespace LOP
         private readonly Collider _collider;
         //  Flappy 기수 머리 원. 없으면 null — 밀어내기가 예전 그대로다.
         private readonly SphereCollider _head;
+        //  머리 자리는 새의 기울기를 따라 돈다 — 밀어내기 직전에 이 모양으로 구 자리를 다시 세운다. 없으면 구 자리 그대로.
+        private readonly FlappyHeadShape _headShape;
+        private readonly Vector3 _bodyCenterLocal;
 
-        public UnityPhysicsBody(Rigidbody rigidbody, Collider collider, SphereCollider head = null)
+        public UnityPhysicsBody(Rigidbody rigidbody, Collider collider, SphereCollider head = null,
+            FlappyHeadShape headShape = null, Vector3 bodyCenterLocal = default)
         {
             _rigidbody = rigidbody;
             _collider = collider;
             _head = head;
+            _headShape = headShape;
+            _bodyCenterLocal = bodyCenterLocal;
         }
 
         public override bool IsKinematic => _rigidbody != null && _rigidbody.isKinematic;
@@ -195,9 +201,13 @@ namespace LOP
                 layerMask, QueryTriggerInteraction.Ignore);
             Vector3 bodyPush = Penetration(own, pos, rot, bodyOverlaps, skip);
 
-            //  머리 자리는 몸 회전을 따르지 않는다 — 쓸기·겹침(FlappyHead.CenterFrom)이 월드 축으로 두므로 같게 맞춘다.
+            //  머리 자리는 몸 회전을 따르지 않고 새의 기울기를 따른다 — 쓸기·겹침(FlappyHead.CenterFrom)과 같은 월드 축 자리다.
             //  구라서 회전을 빼도 모양은 같다.
             Vector3 moved = pos + bodyPush;
+            if (_headShape != null)
+            {
+                _head.center = _bodyCenterLocal + _headShape.Head.Tilted(_headShape.TiltDegrees).Offset;
+            }
             Collider[] headOverlaps = Physics.OverlapSphere(moved + _head.center, _head.radius,
                 layerMask, QueryTriggerInteraction.Ignore);
             Vector3 headPush = Penetration(_head, moved, Quaternion.identity, headOverlaps, skip);

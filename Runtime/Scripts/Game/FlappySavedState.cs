@@ -14,10 +14,12 @@ namespace LOP
         public readonly long FinishedTick;
         public readonly float FinishDepth;
         public readonly int FlapCombo;
+        /// <summary>새의 기울기(도) — 머리 판정 원이 이 각도로 돈다.</summary>
+        public readonly float HeadTilt;
 
         private FlappySavedState(float stunRemaining, float invulnRemaining,
                                  float dashCharge, float dashRemaining,
-                                 long finishedTick, float finishDepth, int flapCombo)
+                                 long finishedTick, float finishDepth, int flapCombo, float headTilt)
         {
             StunRemaining = stunRemaining;
             InvulnRemaining = invulnRemaining;
@@ -26,6 +28,7 @@ namespace LOP
             FinishedTick = finishedTick;
             FinishDepth = finishDepth;
             FlapCombo = flapCombo;
+            HeadTilt = headTilt;
         }
 
         //  넷을 따로 확인한다 — 일부만 달린 엔티티가 있어도 나머지는 담긴다.
@@ -35,6 +38,7 @@ namespace LOP
             var dash = entity.Get<FlappyDash>();
             var finish = entity.Get<FinishState>();
             var combo = entity.Get<FlappyFlapCombo>();
+            var head = entity.Get<FlappyHeadShape>();
             return new FlappySavedState(
                 stun?.StunRemaining ?? 0f,
                 stun?.InvulnRemaining ?? 0f,
@@ -42,7 +46,8 @@ namespace LOP
                 dash?.DashRemaining ?? 0f,
                 finish?.FinishedTick ?? FinishState.NotFinished,
                 finish?.Depth ?? 0f,
-                combo?.Count ?? 0);
+                combo?.Count ?? 0,
+                head?.TiltDegrees ?? 0f);
         }
 
         public void RestoreTo(GameFramework.World.Entity entity)
@@ -76,6 +81,12 @@ namespace LOP
             if (combo != null)
             {
                 combo.Count = FlapCombo;
+            }
+
+            var head = entity.Get<FlappyHeadShape>();
+            if (head != null)
+            {
+                head.TiltDegrees = HeadTilt;
             }
         }
     }

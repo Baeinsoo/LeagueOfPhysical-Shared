@@ -143,6 +143,11 @@ namespace LOP
                 {
                     _birds[i].Get<GameFramework.World.Velocity>().Linear = System.Numerics.Vector3.Zero;
                     _dashSystem.ResetForStart(_birds[i]);
+                    var head = _birds[i].Get<FlappyHeadShape>();
+                    if (head != null)
+                    {
+                        head.TiltDegrees = 0f;
+                    }
                 }
                 return;
             }
@@ -228,6 +233,21 @@ namespace LOP
                     _flapCombo?.Flap(_birds[i]);
                 }
                 _moveSystem.Tick(_birds[i], deltaTime, dashing, finished);
+            }
+
+            //  새의 기울기(spec 2026-12-10 §1.1) — 이번 틱 속도가 정해진 뒤, 밀어내기·이동 앞이다. 머리 판정 원이 이 각도로 돌므로
+            //  이번 틱 쓸기가 그림과 같은 자세를 본다. 기절한 새는 속도 0이라 펴지고, 결승 뒤에도 편다.
+            for (int i = 0; i < _birds.Count; i++)
+            {
+                var head = _birds[i].Get<FlappyHeadShape>();
+                if (head == null)
+                {
+                    continue;
+                }
+                bool finished = _birds[i].Get<FinishState>()?.Finished ?? false;
+                float vy = _birds[i].Get<GameFramework.World.Velocity>()?.Linear.Y ?? 0f;
+                float target = finished ? 0f : _moveSystem.TiltTarget(vy);
+                head.TiltDegrees = FlappyTilt.Step(head.TiltDegrees, target, deltaTime);
             }
 
             // 벽 안이면 밖으로 밀어낸다 — 스폰 겹침 등. 겹침이

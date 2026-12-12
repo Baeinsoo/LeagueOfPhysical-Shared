@@ -85,7 +85,7 @@ namespace LOP
             }
             collider.isTrigger = config.IsTrigger;
 
-            //  Flappy 기수 머리 원 — 몸통 위 고정 자리의 구 하나. 밀어내기가 이 구로도 한 번 더 민다(UnityPhysicsBody).
+            //  Flappy 기수 머리 원 — 몸통 위 구 하나(새가 기울면 밀어내기 때 자리가 돈다). 밀어내기가 이 구로도 한 번 더 민다(UnityPhysicsBody).
             SphereCollider head = null;
             FlappyHead headShape = FlappyBodyShape.HeadOf(worldEntity);
             if (headShape.Exists && capsule != null)
@@ -96,7 +96,9 @@ namespace LOP
                 head.isTrigger = config.IsTrigger;
             }
 
-            return new UnityPhysicsBody(rigidbody, collider, head);
+            return new UnityPhysicsBody(rigidbody, collider, head,
+                head != null ? worldEntity.Get<FlappyHeadShape>() : null,
+                capsule != null ? new Vector3(0f, capsule.Height * 0.5f, 0f) : Vector3.zero);
         }
     }
 }

@@ -26,7 +26,7 @@ namespace LOP
         /// <summary>몸통 반지름·머리·알갱이 닿는 거리로 만든다. 시뮬과 화면이 같은 식을 쓴다.</summary>
         public static FlappyMoteReach For(float bodyRadius, FlappyHead head, float moteReach)
             => head.Exists
-                ? new FlappyMoteReach(bodyRadius + moteReach, head.Up, head.Back, head.Radius + moteReach)
+                ? new FlappyMoteReach(bodyRadius + moteReach, head.Offset.y, -head.Offset.x, head.Radius + moteReach)
                 : BodyOnly(bodyRadius + moteReach);
     }
 }
