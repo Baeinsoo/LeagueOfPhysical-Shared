@@ -34,6 +34,7 @@ namespace LOP
                 if (stamina.Current <= 0f)
                 {
                     stamina.Current = 0f;
+                    stamina.Exhausted = true;
                     posture.Gliding = false;   // 손에서 놓아진다
                 }
                 return;
@@ -42,9 +43,10 @@ namespace LOP
             if (grounded)
             {
                 stamina.Current += config.GroundRecover * deltaTime;
-                if (stamina.Current > config.StaminaMax)
+                if (stamina.Current >= config.StaminaMax)
                 {
                     stamina.Current = config.StaminaMax;
+                    stamina.Exhausted = false;
                 }
             }
             // 공중에서 안 펴고 있으면 아무 일도 없다 — 젤다도 공중에선 안 찬다.

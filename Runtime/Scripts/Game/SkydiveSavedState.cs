@@ -10,6 +10,7 @@ namespace LOP
         public readonly bool Gliding;
         public readonly float Stamina;
         public readonly bool EmergencyUsed;
+        public readonly bool Exhausted;
         public readonly float EmergencyRemaining;
         public readonly SkydiveMotionState Motion;
         public readonly System.Numerics.Vector3 Drift;
@@ -32,7 +33,7 @@ namespace LOP
         public readonly StormSavedState? Storm;
 
         private SkydiveSavedState(float axis, bool gliding, float stamina,
-                                  bool emergencyUsed, float emergencyRemaining, SkydiveMotionState motion,
+                                  bool emergencyUsed, bool exhausted, float emergencyRemaining, SkydiveMotionState motion,
                                   System.Numerics.Vector3 drift, System.Numerics.Vector3 driftAnchor,
                                   long finishedTick, float finishDepth, bool isGrounded, int savePadId,
                                   StormSavedState? storm)
@@ -41,6 +42,7 @@ namespace LOP
             Gliding = gliding;
             Stamina = stamina;
             EmergencyUsed = emergencyUsed;
+            Exhausted = exhausted;
             EmergencyRemaining = emergencyRemaining;
             Motion = motion;
             Drift = drift;
@@ -62,6 +64,7 @@ namespace LOP
                 posture != null && posture.Gliding,
                 stamina == null ? 0f : stamina.Current,
                 stamina != null && stamina.EmergencyUsed,
+                stamina != null && stamina.Exhausted,
                 stamina == null ? 0f : stamina.EmergencyRemaining,
                 entity.Get<MotionState>()?.Value ?? SkydiveMotionState.Walking,
                 wind?.Value ?? System.Numerics.Vector3.Zero,
@@ -87,6 +90,7 @@ namespace LOP
             {
                 stamina.Current = Stamina;
                 stamina.EmergencyUsed = EmergencyUsed;
+                stamina.Exhausted = Exhausted;
                 stamina.EmergencyRemaining = EmergencyRemaining;
             }
 
