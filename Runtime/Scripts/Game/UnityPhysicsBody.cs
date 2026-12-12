@@ -200,7 +200,18 @@ namespace LOP
             Vector3 moved = pos + bodyPush;
             Collider[] headOverlaps = Physics.OverlapSphere(moved + _head.center, _head.radius,
                 layerMask, QueryTriggerInteraction.Ignore);
-            return bodyPush + Penetration(_head, moved, Quaternion.identity, headOverlaps, skip);
+            Vector3 headPush = Penetration(_head, moved, Quaternion.identity, headOverlaps, skip);
+            if (headPush == Vector3.zero)
+            {
+                return bodyPush;
+            }
+
+            //  키보다 낮은 틈이면 머리가 민 만큼 몸통이 다시 바닥에 묻힌다. 그대로 두면 다음 틱 중력에 조금 내려갔다
+            //  다시 밀려 올라오며 틱마다 떤다. 몸통을 한 번 더 빼서 몸통이 이기게 한다 — 남는 겹침은 머리에만 남고 자리는 멈춘다.
+            Vector3 final = moved + headPush;
+            Collider[] again = Physics.OverlapCapsule(final + (center - pos) - axis * halfSpan, final + (center - pos) + axis * halfSpan,
+                own.radius, layerMask, QueryTriggerInteraction.Ignore);
+            return bodyPush + headPush + Penetration(own, final, rot, again, skip);
         }
 
         private Vector3 Penetration(Collider self, Vector3 pos, Quaternion rot, Collider[] overlaps,
