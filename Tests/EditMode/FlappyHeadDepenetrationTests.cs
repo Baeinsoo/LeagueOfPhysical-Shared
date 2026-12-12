@@ -84,6 +84,36 @@ namespace LOP.Tests
         }
 
         [Test]
+        public void 키보다_좁은_틈에서도_두_번째_밀기는_멈춘다()
+        {
+            //  바닥 윗면 0, 천장 아랫면 1.3 — 판정 꼭대기 1.46보다 낮아 몸통·머리가 동시에 빠질 자리가 없다.
+            //  몸통은 위로, 머리는 아래로 밀린다. 다음 틱에 반대로 밀면 새가 제자리에서 떨린다.
+            Box(X0, -0.5f, 6f, 1f);
+            Box(X0, 1.8f, 6f, 1f);
+            var body = Bird(withHead: true, out _);
+            var start = Feet + new System.Numerics.Vector3(0f, -0.05f, 0f);
+
+            System.Numerics.Vector3 first = body.ComputePushOut(start, System.Numerics.Quaternion.Identity, MapMask);
+            System.Numerics.Vector3 second = body.ComputePushOut(start + first, System.Numerics.Quaternion.Identity, MapMask);
+
+            Assert.Less(second.Length(), 0.01f, $"두 번째 밀기 {second} — 매 틱 다시 민다");
+        }
+
+        [Test]
+        public void 몸이_돌아_있어도_머리는_쓸기와_같은_자리다()
+        {
+            //  쓸기·겹침(FlappyHead.CenterFrom)은 머리를 월드 −x 쪽 0.07에 둔다. 밀어내기가 몸 회전을 따르면 180° 돈 몸에서
+            //  머리가 +x 쪽으로 가 서로 다른 자리를 본다. 이 상자는 월드 기준 머리 뒤쪽(x −0.45~−0.25)에만 겹친다.
+            Box(X0 - 0.35f, 1.15f, 0.2f, 0.2f);
+            var body = Bird(withHead: true, out _);
+            var turned = System.Numerics.Quaternion.CreateFromAxisAngle(System.Numerics.Vector3.UnitY, Mathf.PI);
+
+            System.Numerics.Vector3 push = body.ComputePushOut(Feet, turned, MapMask);
+
+            Assert.Greater(push.Length(), 0.01f, "돈 몸에서 머리 자리가 쓸기와 달라 파묻힌 머리를 못 봤다");
+        }
+
+        [Test]
         public void 빈_곳에서는_밀지_않는다()
         {
             //  자기 몸통·머리 콜라이더가 마스크 안에 있어도(모든 층) 서로를 밀면 안 된다.

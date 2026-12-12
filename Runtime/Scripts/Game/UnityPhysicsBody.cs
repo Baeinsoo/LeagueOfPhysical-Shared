@@ -195,10 +195,12 @@ namespace LOP
                 layerMask, QueryTriggerInteraction.Ignore);
             Vector3 bodyPush = Penetration(own, pos, rot, bodyOverlaps, skip);
 
+            //  머리 자리는 몸 회전을 따르지 않는다 — 쓸기·겹침(FlappyHead.CenterFrom)이 월드 축으로 두므로 같게 맞춘다.
+            //  구라서 회전을 빼도 모양은 같다.
             Vector3 moved = pos + bodyPush;
-            Collider[] headOverlaps = Physics.OverlapSphere(moved + rot * _head.center, _head.radius,
+            Collider[] headOverlaps = Physics.OverlapSphere(moved + _head.center, _head.radius,
                 layerMask, QueryTriggerInteraction.Ignore);
-            return bodyPush + Penetration(_head, moved, rot, headOverlaps, skip);
+            return bodyPush + Penetration(_head, moved, Quaternion.identity, headOverlaps, skip);
         }
 
         private Vector3 Penetration(Collider self, Vector3 pos, Quaternion rot, Collider[] overlaps,
