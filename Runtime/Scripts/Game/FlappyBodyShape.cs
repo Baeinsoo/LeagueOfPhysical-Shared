@@ -22,5 +22,20 @@ namespace LOP
             IsLying(config)
                 ? GameFramework.World.CapsuleShape.Lying(config.BodyRadius, config.BodyLength)
                 : new GameFramework.World.CapsuleShape(config.BodyRadius, config.BodyHeight);
+
+        /// <summary>머리 원 값. <see cref="FlappyConfig.HeadRadius"/>가 0 이하면 머리 없음.</summary>
+        public static FlappyHead HeadFor(FlappyConfig config) =>
+            config.HeadRadius > 0f ? new FlappyHead(config.HeadRadius, config.HeadUp, config.HeadBack) : FlappyHead.None;
+
+        /// <summary>발밑에서 판정 꼭대기까지. 머리가 있으면 머리 원 꼭대기, 없으면 몸통 키다 — 맵 도구가 "틈에 들어가나"를 이걸로 잰다.</summary>
+        public static float TopHeight(FlappyConfig config)
+        {
+            FlappyHead head = HeadFor(config);
+            return head.Exists ? config.BodyHeight * 0.5f + head.Up + head.Radius : config.BodyHeight;
+        }
+
+        /// <summary>엔티티의 머리. <see cref="FlappyHeadShape"/>가 없으면 머리 없음.</summary>
+        public static FlappyHead HeadOf(GameFramework.World.Entity entity) =>
+            entity?.Get<FlappyHeadShape>()?.Head ?? FlappyHead.None;
     }
 }
