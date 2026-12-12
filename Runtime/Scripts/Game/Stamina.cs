@@ -8,8 +8,9 @@ namespace LOP
         public float Current;
 
         /// <summary>
-        /// 바닥난 뒤 아직 다 차지 않았나(왕눈의 탈진). 화면 고리가 이 동안 빨강으로 찬다.
-        /// 바닥나면 켜지고, 땅에서 가득 차거나 되살아나기·결승으로 한 번에 채워지면 꺼진다.
+        /// 탈진 — 바닥난 뒤 아직 다시 펼 만큼 안 찼나. 이 동안은 잔고가 있어도 패러세일을 못 펴고 고리가 빨강이다.
+        /// 활공으로 바닥나면 켜지고, 땅에서 최대치의 30%(StaminaSystem.GlideUnlockRatio)가 차거나
+        /// 되살아나기·결승으로 한 번에 채워지면 꺼진다.
         /// </summary>
         public bool Exhausted;
 

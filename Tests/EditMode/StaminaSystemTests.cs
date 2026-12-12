@@ -108,8 +108,9 @@ namespace LOP.Tests
 
         //  왕눈처럼 바닥나면 탈진, 땅에서 다 찰 때까지 유지된다(고리가 그동안 빨강으로 찬다).
         [Test]
-        public void 바닥나면_탈진_땅에서_다_찰_때까지_유지()
+        public void 바닥나면_탈진_일정량_찰_때까지_못_편다()
         {
+            //  젤다처럼 바닥나면 못 펴지만, 젤다와 달리 다 찰 때까지 기다리지 않고 일정량(30%)이 차면 바로 편다.
             var e = Diver(10f, gliding: true);
             var sys = new StaminaSystem();
 
@@ -118,14 +119,24 @@ namespace LOP.Tests
             sys.Tick(e, 0.2f, Config(), grounded: false);
             Assert.IsTrue(e.Get<Stamina>().Exhausted, "바닥");
 
-            sys.Tick(e, 1f, Config(), grounded: true);
-            Assert.AreEqual(40f, e.Get<Stamina>().Current, Tolerance);
-            Assert.IsTrue(e.Get<Stamina>().Exhausted, "반도 안 찼다");
-            sys.Tick(e, 1.4f, Config(), grounded: true);
-            Assert.IsTrue(e.Get<Stamina>().Exhausted, "96 — 아직 덜 찼다");
-            sys.Tick(e, 0.2f, Config(), grounded: true);
-            Assert.AreEqual(100f, e.Get<Stamina>().Current, Tolerance);
-            Assert.IsFalse(e.Get<Stamina>().Exhausted, "다 찼다");
+            sys.Tick(e, 0.5f, Config(), grounded: true);
+            Assert.AreEqual(20f, e.Get<Stamina>().Current, Tolerance);
+            Assert.IsTrue(e.Get<Stamina>().Exhausted, "20 — 아직 30%가 안 찼다");
+            Assert.IsFalse(sys.TryStartGlide(e, Config()), "탈진 중엔 잔고가 있어도 못 편다");
+            Assert.IsFalse(e.Get<Posture>().Gliding);
+
+            sys.Tick(e, 0.3f, Config(), grounded: true);
+            Assert.AreEqual(32f, e.Get<Stamina>().Current, Tolerance);
+            Assert.IsFalse(e.Get<Stamina>().Exhausted, "30%를 넘었다");
+            Assert.IsTrue(sys.TryStartGlide(e, Config()), "바로 편다");
+        }
+
+        //  탈진이 아니면 적게 남아도 편다 — 막는 건 "바닥난 뒤"뿐이다.
+        [Test]
+        public void 탈진이_아니면_조금_남아도_편다()
+        {
+            var e = Diver(5f, gliding: false);
+            Assert.IsTrue(new StaminaSystem().TryStartGlide(e, Config()));
         }
 
         [Test]

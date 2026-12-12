@@ -423,7 +423,7 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
   public const int StaminaExhaustedFieldNumber = 77;
   private bool staminaExhausted_;
   /// <summary>
-  /// Skydive: 바닥난 뒤 아직 다 안 찼나(왕눈의 탈진). 고리 색만 쓴다
+  /// Skydive: 바닥난 뒤 아직 30% 안 찼나(탈진 = 활공 못 함)
   /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

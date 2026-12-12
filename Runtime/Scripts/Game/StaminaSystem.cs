@@ -3,9 +3,13 @@ namespace LOP
     /// <summary>
     /// 활공 자원의 소모·회복. 젤다 규칙 그대로 — 자유낙하는 공짜, 패러세일만 먹고,
     /// 회복은 발 딛고 있을 때만. 잔고가 0이어도 "마지막 한 번"은 펼 수 있다(착지 직전 구제).
+    /// 바닥나면 탈진 — 젤다와 달리 다 찰 때까지가 아니라 <see cref="GlideUnlockRatio"/>만큼 차면 다시 편다.
     /// </summary>
     public class StaminaSystem
     {
+        /// <summary>탈진이 풀리는 잔고(최대치에 대한 비율).</summary>
+        public const float GlideUnlockRatio = 0.3f;
+
         public void Tick(GameFramework.World.Entity entity, float deltaTime,
                          in SkydiveConfig config, bool grounded)
         {
@@ -46,6 +50,9 @@ namespace LOP
                 if (stamina.Current >= config.StaminaMax)
                 {
                     stamina.Current = config.StaminaMax;
+                }
+                if (stamina.Current >= config.StaminaMax * GlideUnlockRatio)
+                {
                     stamina.Exhausted = false;
                 }
             }
@@ -53,7 +60,7 @@ namespace LOP
         }
 
         /// <summary>
-        /// 패러세일을 펴려는 시도. 잔고가 있으면 그냥 펴고, 0이면 "마지막 한 번"을 쓴다.
+        /// 패러세일을 펴려는 시도. 잔고가 있으면 그냥 펴고(탈진 중이면 거절), 0이면 "마지막 한 번"을 쓴다.
         /// 이미 그 한 번을 썼으면 거절한다.
         /// </summary>
         public bool TryStartGlide(GameFramework.World.Entity entity, in SkydiveConfig config)
@@ -67,6 +74,10 @@ namespace LOP
 
             if (stamina.Current > 0f)
             {
+                if (stamina.Exhausted)
+                {
+                    return false;
+                }
                 posture.Gliding = true;
                 return true;
             }
