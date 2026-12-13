@@ -436,6 +436,7 @@ namespace LOP.Tests
 
             for (int i = 1; i <= 20; i++) { world.Tick(i, 0.02f); world.SaveState(i); }
             Assert.AreNotEqual(axisAt0, diver.Get<Posture>().Axis, "20틱 뒤엔 달라져 있어야 한다");
+            diver.Get<Stamina>().Exhausted = false;   // 공중에선 탈진이 안 풀리니 직접 바꿔 되감기가 되돌리는지 본다
 
             Assert.IsTrue(world.LoadState(0));
             // 자세·스태미나 필드(Axis/Gliding/Stamina/Exhausted) 전부를 확인한다 — 두 개만 재면 되감기가 "완전하다"는 주장을 실제로 재는 게 아니다.
@@ -459,6 +460,11 @@ namespace LOP.Tests
             for (int i = 0; i < 10; i++) { world.Tick(i, 0.02f); }
 
             Assert.IsFalse(diver.Get<Posture>().Gliding);
+
+            //  양성 대조 — 같은 자리에서 잔고만 채우면 바로 펴진다(다른 이유로 못 펴는 게 아니다).
+            diver.Get<Stamina>().Current = 100f;
+            world.Tick(10, 0.02f);
+            Assert.IsTrue(diver.Get<Posture>().Gliding);
         }
 
         [Test]
