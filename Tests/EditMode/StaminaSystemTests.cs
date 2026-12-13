@@ -14,7 +14,7 @@ namespace LOP.Tests
                 spreadTurnAccel: 22f, diveTurnAccel: 6f, glideTurnAccel: 18f,
                 fallApproach: 29f, postureRate: 4f,
                 bodyRadius: 0.4f, bodyHeight: 1.8f, groundY: 0f,
-                staminaMax: 100f, glideDrain: 20f, groundRecover: 40f, emergencyGlideTime: 1f,
+                staminaMax: 100f, glideDrain: 20f, groundRecover: 40f,
                 groundMoveSpeed: 4f, groundAccel: 100f, jumpPower: 11f, poseClearance: 5f, fallBrake: 150f,
                 glideWindLag: 0.2f, spreadWindLag: 2.06f, diveWindLag: 3.1f,
                 landingLethalSpeed: 15f,
@@ -79,38 +79,20 @@ namespace LOP.Tests
             Assert.IsFalse(e.Get<Posture>().Gliding, "잔고가 0이면 접혀야 한다");
         }
 
+        //  잔고가 0이면 펴지 않는다 — 예전의 "마지막 한 번" 비상 펼침은 없앴다.
         [Test]
-        public void 잔고가_0이어도_마지막_펼침이_한_번_허용된다()
+        public void 잔고가_0이면_못_편다()
         {
             var e = Diver(0f, gliding: false);
-            var sys = new StaminaSystem();
 
-            Assert.IsTrue(sys.TryStartGlide(e, Config()), "첫 비상 펼침은 허용된다");
-            Assert.IsTrue(e.Get<Posture>().Gliding);
-
-            // 비상 시간이 끝나면 접힌다
-            sys.Tick(e, 1.1f, Config(), grounded: false);
+            Assert.IsFalse(new StaminaSystem().TryStartGlide(e, Config()));
             Assert.IsFalse(e.Get<Posture>().Gliding);
-
-            Assert.IsFalse(sys.TryStartGlide(e, Config()), "두 번째는 허용되지 않는다");
         }
 
-        [Test]
-        public void 잔고가_있으면_비상_횟수를_쓰지_않는다()
-        {
-            var e = Diver(50f, gliding: false);
-            var sys = new StaminaSystem();
-
-            Assert.IsTrue(sys.TryStartGlide(e, Config()));
-
-            Assert.IsFalse(e.Get<Stamina>().EmergencyUsed, "잔고로 폈으면 비상 횟수는 그대로다");
-        }
-
-        //  왕눈처럼 바닥나면 탈진, 땅에서 다 찰 때까지 유지된다(고리가 그동안 빨강으로 찬다).
         [Test]
         public void 바닥나면_탈진_일정량_찰_때까지_못_편다()
         {
-            //  젤다처럼 바닥나면 못 펴지만, 젤다와 달리 다 찰 때까지 기다리지 않고 일정량(30%)이 차면 바로 편다.
+            //  젤다처럼 바닥나면 못 펴지만, 젤다와 달리 다 찰 때까지 기다리지 않고 일정량(20%)이 차면 바로 편다.
             var e = Diver(10f, gliding: true);
             var sys = new StaminaSystem();
 
@@ -119,15 +101,15 @@ namespace LOP.Tests
             sys.Tick(e, 0.2f, Config(), grounded: false);
             Assert.IsTrue(e.Get<Stamina>().Exhausted, "바닥");
 
-            sys.Tick(e, 0.5f, Config(), grounded: true);
-            Assert.AreEqual(20f, e.Get<Stamina>().Current, Tolerance);
-            Assert.IsTrue(e.Get<Stamina>().Exhausted, "20 — 아직 30%가 안 찼다");
+            sys.Tick(e, 0.4f, Config(), grounded: true);
+            Assert.AreEqual(16f, e.Get<Stamina>().Current, Tolerance);
+            Assert.IsTrue(e.Get<Stamina>().Exhausted, "16 — 아직 20%가 안 찼다");
             Assert.IsFalse(sys.TryStartGlide(e, Config()), "탈진 중엔 잔고가 있어도 못 편다");
             Assert.IsFalse(e.Get<Posture>().Gliding);
 
-            sys.Tick(e, 0.3f, Config(), grounded: true);
-            Assert.AreEqual(32f, e.Get<Stamina>().Current, Tolerance);
-            Assert.IsFalse(e.Get<Stamina>().Exhausted, "30%를 넘었다");
+            sys.Tick(e, 0.2f, Config(), grounded: true);
+            Assert.AreEqual(24f, e.Get<Stamina>().Current, Tolerance);
+            Assert.IsFalse(e.Get<Stamina>().Exhausted, "20%를 넘었다");
             Assert.IsTrue(sys.TryStartGlide(e, Config()), "바로 편다");
         }
 
@@ -137,17 +119,6 @@ namespace LOP.Tests
         {
             var e = Diver(5f, gliding: false);
             Assert.IsTrue(new StaminaSystem().TryStartGlide(e, Config()));
-        }
-
-        [Test]
-        public void 비상_펼침_중에도_탈진은_유지()
-        {
-            var e = Diver(0f, gliding: false);
-            e.Get<Stamina>().Exhausted = true;
-            var sys = new StaminaSystem();
-            Assert.IsTrue(sys.TryStartGlide(e, Config()));
-            sys.Tick(e, 0.5f, Config(), grounded: false);
-            Assert.IsTrue(e.Get<Stamina>().Exhausted);
         }
 
         //  되살아나기는 한 번에 다 채운다 — 탈진도 그 순간 풀린다.

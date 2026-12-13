@@ -9,9 +9,7 @@ namespace LOP
         public readonly float Axis;
         public readonly bool Gliding;
         public readonly float Stamina;
-        public readonly bool EmergencyUsed;
         public readonly bool Exhausted;
-        public readonly float EmergencyRemaining;
         public readonly SkydiveMotionState Motion;
         public readonly System.Numerics.Vector3 Drift;
 
@@ -33,7 +31,7 @@ namespace LOP
         public readonly StormSavedState? Storm;
 
         private SkydiveSavedState(float axis, bool gliding, float stamina,
-                                  bool emergencyUsed, bool exhausted, float emergencyRemaining, SkydiveMotionState motion,
+                                  bool exhausted, SkydiveMotionState motion,
                                   System.Numerics.Vector3 drift, System.Numerics.Vector3 driftAnchor,
                                   long finishedTick, float finishDepth, bool isGrounded, int savePadId,
                                   StormSavedState? storm)
@@ -41,9 +39,7 @@ namespace LOP
             Axis = axis;
             Gliding = gliding;
             Stamina = stamina;
-            EmergencyUsed = emergencyUsed;
             Exhausted = exhausted;
-            EmergencyRemaining = emergencyRemaining;
             Motion = motion;
             Drift = drift;
             DriftAnchor = driftAnchor;
@@ -63,9 +59,7 @@ namespace LOP
                 posture == null ? 0f : posture.Axis,
                 posture != null && posture.Gliding,
                 stamina == null ? 0f : stamina.Current,
-                stamina != null && stamina.EmergencyUsed,
                 stamina != null && stamina.Exhausted,
-                stamina == null ? 0f : stamina.EmergencyRemaining,
                 entity.Get<MotionState>()?.Value ?? SkydiveMotionState.Walking,
                 wind?.Value ?? System.Numerics.Vector3.Zero,
                 wind?.Anchor ?? System.Numerics.Vector3.Zero,
@@ -89,9 +83,7 @@ namespace LOP
             if (stamina != null)
             {
                 stamina.Current = Stamina;
-                stamina.EmergencyUsed = EmergencyUsed;
                 stamina.Exhausted = Exhausted;
-                stamina.EmergencyRemaining = EmergencyRemaining;
             }
 
             // 이동 상태도 되돌린다 — 안 되돌리면 재생 중 조작 잠금과 슬라이더 허용이 라이브와

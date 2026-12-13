@@ -51,8 +51,6 @@ namespace LOP
         public readonly float GlideDrain;
         /// <summary>발 딛고 있을 때 초당 차는 양. 공중에서는 차지 않는다.</summary>
         public readonly float GroundRecover;
-        /// <summary>잔고 0에서 허용되는 마지막 펼침의 지속 시간(초).</summary>
-        public readonly float EmergencyGlideTime;
 
         /// <summary>발판 위에서 걸을 때의 최고 속도. 공중의 자세별 속도와 별개다.</summary>
         public readonly float GroundMoveSpeed;
@@ -99,7 +97,7 @@ namespace LOP
             float spreadTurnAccel, float diveTurnAccel, float glideTurnAccel,
             float fallApproach, float postureRate,
             float bodyRadius, float bodyHeight, float groundY,
-            float staminaMax, float glideDrain, float groundRecover, float emergencyGlideTime,
+            float staminaMax, float glideDrain, float groundRecover,
             float groundMoveSpeed, float groundAccel, float jumpPower, float poseClearance, float fallBrake,
             float glideWindLag, float spreadWindLag, float diveWindLag,
             float landingLethalSpeed,
@@ -122,7 +120,6 @@ namespace LOP
             StaminaMax = staminaMax;
             GlideDrain = glideDrain;
             GroundRecover = groundRecover;
-            EmergencyGlideTime = emergencyGlideTime;
             GroundMoveSpeed = groundMoveSpeed;
             GroundAccel = groundAccel;
             JumpPower = jumpPower;

@@ -15,7 +15,7 @@ public class SkydiveLandingTests
             spreadTurnAccel: 22f, diveTurnAccel: 6f, glideTurnAccel: 18f,
             fallApproach: 29f, postureRate: 4f,
             bodyRadius: 0.4f, bodyHeight: 1.8f, groundY: 0f,
-            staminaMax: 300f, glideDrain: 20f, groundRecover: 40f, emergencyGlideTime: 1f,
+            staminaMax: 300f, glideDrain: 20f, groundRecover: 40f,
             groundMoveSpeed: 4f, groundAccel: 100f, jumpPower: jump, poseClearance: 5f,
             fallBrake: 150f,
             glideWindLag: 0.2f, spreadWindLag: 2.06f, diveWindLag: 3.1f,

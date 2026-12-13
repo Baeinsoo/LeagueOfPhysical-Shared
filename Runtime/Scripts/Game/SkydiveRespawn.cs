@@ -88,9 +88,7 @@ namespace LOP
             if (stamina != null)
             {
                 stamina.Current = staminaMax;
-                stamina.EmergencyUsed = false;
                 stamina.Exhausted = false;
-                stamina.EmergencyRemaining = 0f;
             }
 
             //  펴진 채로 부활하면 조작이 끊긴 것처럼 보인다. 대자(Axis 0)로 되돌린다.

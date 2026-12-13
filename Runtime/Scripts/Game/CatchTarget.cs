@@ -113,9 +113,7 @@ namespace LOP
             if (stamina != null)
             {
                 stamina.Current = staminaMax;
-                stamina.EmergencyUsed = false;
                 stamina.Exhausted = false;
-                stamina.EmergencyRemaining = 0f;
             }
         }
     }
