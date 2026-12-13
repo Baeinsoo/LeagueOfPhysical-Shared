@@ -89,6 +89,15 @@ namespace LOP
         /// <summary>낙하 샤프트 안의 중력 배수. 최고 낙하 속도는 그대로라 게이지 정규화는 안 흔들린다.</summary>
         public readonly float ShaftGravityMult;
 
+        /// <summary>기수 머리 판정 원 반지름(m). 0이면 머리 없음(몸통 하나 — 예전 그대로).</summary>
+        public readonly float HeadRadius;
+
+        /// <summary>몸통 중심에서 머리 중심까지 위로(m).</summary>
+        public readonly float HeadUp;
+
+        /// <summary>몸통 중심에서 머리 중심까지 뒤로(m).</summary>
+        public readonly float HeadBack;
+
         public FlappyConfig(float forwardSpeed, float flapImpulse, float gravity, float maxFallSpeed,
                             float bodyRadius, float bodyHeight, float restitution,
                             float stunTime, float invulnTime,
@@ -108,7 +117,9 @@ namespace LOP
                             //  같은 이유로 기본값 — 실제 provider는 항상 명시한다.
                             float airflowUpAccel = 0f, float airflowRiseCap = 0f, float shaftGravityMult = 1f,
                             //  0이면 선 캡슐(BodyHeight) — 이 열이 없던 기존 테스트가 전부 그대로 통과하게.
-                            float bodyLength = 0f)
+                            float bodyLength = 0f,
+                            //  0이면 머리 없음 — 이 열이 없던 기존 테스트가 그대로 통과하게.
+                            float headRadius = 0f, float headUp = 0f, float headBack = 0f)
         {
             ForwardSpeed = forwardSpeed;
             FlapImpulse = flapImpulse;
@@ -133,6 +144,9 @@ namespace LOP
             AirflowRiseCap = airflowRiseCap;
             ShaftGravityMult = shaftGravityMult;
             BodyLength = bodyLength;
+            HeadRadius = headRadius;
+            HeadUp = headUp;
+            HeadBack = headBack;
         }
     }
 }

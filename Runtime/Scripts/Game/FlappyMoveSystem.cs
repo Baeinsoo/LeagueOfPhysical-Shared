@@ -24,6 +24,9 @@ namespace LOP
             this.airflow = airflow;
         }
 
+        /// <summary>세로 속도로 정한 새의 목표 기울기(도). 기울기는 이동이 정한 속도를 따른다 — 날갯짓 세기·최대 낙하가 이 설정에 있다.</summary>
+        public float TiltTarget(float verticalSpeed) => FlappyTilt.Target(verticalSpeed, config.FlapImpulse, config.MaxFallSpeed);
+
         /// <param name="dashing">
         /// 이번 틱이 대시인가. 월드가 이미 아는 사실이라 넘겨받는다 — 여기서 대시 시스템을 알게
         /// 하면 시스템끼리 고리가 생긴다(스턴을 월드가 판정해 이동을 건너뛰는 것과 같은 모양).

@@ -13,6 +13,9 @@ namespace LOP.Tests
         //  틱은 항상 1이다 — 기존 테스트들이 반복해 온 `world.Tick(1, 0.02f)` 관례를 이름 붙인 것뿐이다.
         public const long StartTick = 1;
 
+        /// <summary>기수 머리 실측값(spec 2026-12-10 §4).</summary>
+        public static readonly FlappyHead Head = new FlappyHead(0.31f, 0.70f, 0.07f);
+
         public static FlappyConfig Config()
             => new FlappyConfig(forwardSpeed: 11f, flapImpulse: 23f, gravity: 70f, maxFallSpeed: 30f,
                                 bodyRadius: 0.45f, bodyHeight: 0.9f, restitution: 0.35f,
@@ -61,7 +64,7 @@ namespace LOP.Tests
         /// 새 한 마리를 구성한다. <paramref name="simulated"/>가 false면 원격(남의 새) — 시뮬 대상이
         /// 아니라 스냅샷 보간으로만 움직이는 쪽을 흉내낼 때 쓴다(Task10).
         /// </summary>
-        public static Entity Bird(string id, bool simulated = true, bool withInput = true)
+        public static Entity Bird(string id, bool simulated = true, bool withInput = true, bool withHead = false)
         {
             var entity = new Entity(id);
             entity.Add(new GameFramework.World.Transform());
@@ -74,6 +77,10 @@ namespace LOP.Tests
             if (withInput)
             {
                 entity.Add(new InputBuffer());
+            }
+            if (withHead)
+            {
+                entity.Add(new FlappyHeadShape(Head));
             }
             if (simulated)
             {

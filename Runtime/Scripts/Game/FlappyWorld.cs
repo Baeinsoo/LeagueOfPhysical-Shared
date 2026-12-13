@@ -71,6 +71,9 @@ namespace LOP
         //  버린 히트는 "맵에 부딪혔다"로도 안 세야 하므로.
         private readonly MoverPassingQuery _moverPassing = new MoverPassingQuery();
 
+        //  몸통 + 기수 머리, 원 두 개로 벽을 찾는다(spec 2026-12-10). 머리 없는 새는 그대로 통과시킨다.
+        private readonly FlappyTwoCircleQuery _twoCircle = new FlappyTwoCircleQuery();
+
         //  새마다 이 틱을 기절·무적으로 시작했나(_birds와 같은 순서). 시간 감소가 맞음 검사보다 먼저라
         //  감소 뒤에 보면 이번 틱에 무적이 0이 된 새를 놓친다. 매 틱 비워서 다시 쓴다.
         private readonly List<bool> _ghostAtStart = new List<bool>();
@@ -140,6 +143,11 @@ namespace LOP
                 {
                     _birds[i].Get<GameFramework.World.Velocity>().Linear = System.Numerics.Vector3.Zero;
                     _dashSystem.ResetForStart(_birds[i]);
+                    var head = _birds[i].Get<FlappyHeadShape>();
+                    if (head != null)
+                    {
+                        head.TiltDegrees = 0f;
+                    }
                 }
                 return;
             }
@@ -227,6 +235,21 @@ namespace LOP
                 _moveSystem.Tick(_birds[i], deltaTime, dashing, finished);
             }
 
+            //  새의 기울기(spec 2026-12-10 §1.1) — 이번 틱 속도가 정해진 뒤, 밀어내기·이동 앞이다. 머리 판정 원이 이 각도로 돌므로
+            //  이번 틱 쓸기가 그림과 같은 자세를 본다. 기절한 새는 속도 0이라 펴지고, 결승 뒤에도 편다.
+            for (int i = 0; i < _birds.Count; i++)
+            {
+                var head = _birds[i].Get<FlappyHeadShape>();
+                if (head == null)
+                {
+                    continue;
+                }
+                bool finished = _birds[i].Get<FinishState>()?.Finished ?? false;
+                float vy = _birds[i].Get<GameFramework.World.Velocity>()?.Linear.Y ?? 0f;
+                float target = finished ? 0f : _moveSystem.TiltTarget(vy);
+                head.TiltDegrees = FlappyTilt.Step(head.TiltDegrees, target, deltaTime);
+            }
+
             // 벽 안이면 밖으로 밀어낸다 — 스폰 겹침 등. 겹침이
             // 없으면 0을 돌려주므로 매 틱 불러도 공짜고, 그래서 "단단한 몸"이 상시 성립한다.
             // 겹침 판정은 World.Transform(진실원본) 자리로 한다. 엔진 트랜스폼을 보면 물리 스텝
@@ -272,8 +295,10 @@ namespace LOP
             float lift = body == null ? 0f
                 : body.Axis == GameFramework.World.CapsuleAxis.X ? body.Radius : body.Height * 0.5f;
             //  움직이는 무더기(승강기 위)는 이번 틱의 높이로 — 승강기가 이번 틱에 서 있는 그 자리다.
+            //  기수 머리로 닿아도 먹는다 — 알갱이 하나에 한 번만 센다(FlappyMoteField).
+            var reach = FlappyMoteReach.For(radius, FlappyBodyShape.HeadOf(bird), _dashSystem.MoteReach);
             int count = _moteField.CountCrossed(before.X, before.Y + lift, after.X, after.Y + lift,
-                                                radius + _dashSystem.MoteReach, tick, deltaTime);
+                                                reach, tick, deltaTime);
             _dashSystem.AddMotes(bird, count);
         }
 
@@ -366,7 +391,7 @@ namespace LOP
             //  누운 몸(X축)이면 가로 치수(Length)를 넘긴다 — CapsuleEnds.Of가 두 끝점을 그에 맞게 벌린다.
             float lyingLength = body.Axis == GameFramework.World.CapsuleAxis.X ? body.Length : 0f;
             return FlappyMoverOverlap.Overlaps(transform.Position.ToUnity(), body.Radius, body.Height, _layerMask,
-                lyingLength, which);
+                lyingLength, which, FlappyBodyShape.HeadOf(bird));
         }
 
         // 맵은 막는다 — KinematicMover가 벽까지만 이동시키고 미끄러뜨린다(collide-and-slide).
@@ -420,7 +445,9 @@ namespace LOP
 
             //  기절·무적이면 치는 장애물을 뚫고 지나간다 — 거름망이 그 히트를 버리고 그 뒤를 본다. 버린 히트는
             //  SawHit에 안 잡히므로 대시도 안 끊긴다. 문·맵 히트는 그대로 막고 센다.
-            _hitTracker.Reset(_stunSystem.IsGhost(entity) ? _moverPassing.Reset(_collisionQuery) : _collisionQuery);
+            //  머리 원은 맨 안쪽에서 감싼다 — 그래야 바깥의 통과 거름·히트 기록이 머리 히트에도 똑같이 걸린다.
+            var query = _twoCircle.Reset(_collisionQuery, FlappyBodyShape.HeadOf(entity));
+            _hitTracker.Reset(_stunSystem.IsGhost(entity) ? _moverPassing.Reset(query, FlappyBodyShape.HeadOf(entity)) : query);
             //  새는 날아다니므로 턱을 오를 이유도, 발밑 땅을 미리 훑을 이유도 없다. 둘 다 0을 준다.
             //  지면 훑기를 끄는 이유가 이 게임에는 하나 더 있다: 그 훑기는 몸이 이번 틱에 실제로
             //  가는 거리보다 멀리(발밑 5cm) 보는데, 아래 SawHit이 그것까지 "부딪혔다"로 세서
@@ -512,10 +539,12 @@ namespace LOP
             private readonly Collider[] _overlaps = new Collider[16];
 
             private ICollisionQuery _inner;
+            private FlappyHead _head;
 
-            public ICollisionQuery Reset(ICollisionQuery inner)
+            public ICollisionQuery Reset(ICollisionQuery inner, FlappyHead head)
             {
                 _inner = inner;
+                _head = head;
                 return this;
             }
 
@@ -555,12 +584,27 @@ namespace LOP
                 }
             }
 
-            //  다시 쏠 자리에 치는 장애물 말고 다른 것(맵·문)이 겹쳐 있나. 새 자신의 콜라이더는 Character 층이라
-            //  sweep 마스크에 없다(FlappyWorld를 만드는 쪽 주석) — 그래서 따로 뺄 필요가 없다.
+            //  다시 쏠 자리에 치는 장애물 말고 다른 것(맵·문)이 겹쳐 있나 — 몸통과 머리 둘 다. 다시 쏘는 쓸기는 출발 자리에서
+            //  이미 겹친 것을 못 보므로 여기서 걸러야 한다. 새 자신의 콜라이더는 Character 층이라 sweep 마스크에 없다
+            //  (FlappyWorld를 만드는 쪽 주석) — 그래서 따로 뺄 필요가 없다.
             private bool BlockedAt(Vector3 point1, Vector3 point2, float radius, int layerMask)
             {
-                int count = Physics.OverlapCapsuleNonAlloc(point1, point2, radius, _overlaps, layerMask,
-                    QueryTriggerInteraction.Ignore);
+                if (HasBlocker(Physics.OverlapCapsuleNonAlloc(point1, point2, radius, _overlaps, layerMask,
+                        QueryTriggerInteraction.Ignore)))
+                {
+                    return true;
+                }
+                if (_head.Exists == false)
+                {
+                    return false;
+                }
+                Vector3 center = _head.CenterFrom((point1 + point2) * 0.5f);
+                return HasBlocker(Physics.OverlapSphereNonAlloc(center, _head.Radius, _overlaps, layerMask,
+                    QueryTriggerInteraction.Ignore));
+            }
+
+            private bool HasBlocker(int count)
+            {
                 for (int i = 0; i < count; i++)
                 {
                     if (FlappyMoverOverlap.IsStrikingMover(_overlaps[i]) == false)

@@ -12,11 +12,20 @@ namespace LOP
     {
         private readonly Rigidbody _rigidbody;
         private readonly Collider _collider;
+        //  Flappy 기수 머리 원. 없으면 null — 밀어내기가 예전 그대로다.
+        private readonly SphereCollider _head;
+        //  머리 자리는 새의 기울기를 따라 돈다 — 밀어내기 직전에 이 모양으로 구 자리를 다시 세운다. 없으면 구 자리 그대로.
+        private readonly FlappyHeadShape _headShape;
+        private readonly Vector3 _bodyCenterLocal;
 
-        public UnityPhysicsBody(Rigidbody rigidbody, Collider collider)
+        public UnityPhysicsBody(Rigidbody rigidbody, Collider collider, SphereCollider head = null,
+            FlappyHeadShape headShape = null, Vector3 bodyCenterLocal = default)
         {
             _rigidbody = rigidbody;
             _collider = collider;
+            _head = head;
+            _headShape = headShape;
+            _bodyCenterLocal = bodyCenterLocal;
         }
 
         public override bool IsKinematic => _rigidbody != null && _rigidbody.isKinematic;
@@ -119,6 +128,10 @@ namespace LOP
             {
                 return System.Numerics.Vector3.Zero;
             }
+            if (_head != null)
+            {
+                return PushOutWithHead(capsule, position.ToUnity(), rotation.ToUnity(), layerMask, null).ToNumerics();
+            }
             // 겹침 판정 포즈는 rb/트랜스폼이 아니라 호출부가 준 값을 쓴다 — rb.position은 다음 물리
             // 스텝에야 트랜스폼에 반영되고, 롤백 재생 중에는 물리를 돌리지 않아 아예 멈춰 있다.
             return KinematicDepenetration
@@ -140,6 +153,10 @@ namespace LOP
             if (_collider is not CapsuleCollider own)
             {
                 return System.Numerics.Vector3.Zero;
+            }
+            if (_head != null)
+            {
+                return PushOutWithHead(own, position.ToUnity(), rotation.ToUnity(), layerMask, skip).ToNumerics();
             }
             Vector3 pos = position.ToUnity();
             Quaternion rot = rotation.ToUnity();
@@ -169,6 +186,63 @@ namespace LOP
                 }
             }
             return total.ToNumerics();
+        }
+
+        //  머리가 있는 몸: 몸통 캡슐로 민 다음, 민 자리에서 머리 구로 한 번 더 민다. 자기 몸통·머리 콜라이더는 둘 다
+        //  "나"라서 빼야 한다 — 하나라도 남기면 몸통과 머리가 서로를 벽으로 보고 매 틱 밀어낸다.
+        //  skip이 null이면 거르지 않는다(ComputePushOut과 같은 답).
+        private Vector3 PushOutWithHead(CapsuleCollider own, Vector3 pos, Quaternion rot, int layerMask,
+            System.Func<Collider, bool> skip)
+        {
+            Vector3 center = pos + rot * own.center;
+            float halfSpan = Mathf.Max(own.height * 0.5f - own.radius, 0f);
+            Vector3 axis = rot * (own.direction == 0 ? Vector3.right : own.direction == 2 ? Vector3.forward : Vector3.up);
+            Collider[] bodyOverlaps = Physics.OverlapCapsule(center - axis * halfSpan, center + axis * halfSpan, own.radius,
+                layerMask, QueryTriggerInteraction.Ignore);
+            Vector3 bodyPush = Penetration(own, pos, rot, bodyOverlaps, skip);
+
+            //  머리 자리는 몸 회전을 따르지 않고 새의 기울기를 따른다 — 쓸기·겹침(FlappyHead.CenterFrom)과 같은 월드 축 자리다.
+            //  구라서 회전을 빼도 모양은 같다.
+            Vector3 moved = pos + bodyPush;
+            if (_headShape != null)
+            {
+                _head.center = _bodyCenterLocal + _headShape.Head.Tilted(_headShape.TiltDegrees).Offset;
+            }
+            Collider[] headOverlaps = Physics.OverlapSphere(moved + _head.center, _head.radius,
+                layerMask, QueryTriggerInteraction.Ignore);
+            Vector3 headPush = Penetration(_head, moved, Quaternion.identity, headOverlaps, skip);
+            if (headPush == Vector3.zero)
+            {
+                return bodyPush;
+            }
+
+            //  키보다 낮은 틈이면 머리가 민 만큼 몸통이 다시 바닥에 묻힌다. 그대로 두면 다음 틱 중력에 조금 내려갔다
+            //  다시 밀려 올라오며 틱마다 떤다. 몸통을 한 번 더 빼서 몸통이 이기게 한다 — 남는 겹침은 머리에만 남고 자리는 멈춘다.
+            Vector3 final = moved + headPush;
+            Collider[] again = Physics.OverlapCapsule(final + (center - pos) - axis * halfSpan, final + (center - pos) + axis * halfSpan,
+                own.radius, layerMask, QueryTriggerInteraction.Ignore);
+            return bodyPush + headPush + Penetration(own, final, rot, again, skip);
+        }
+
+        private Vector3 Penetration(Collider self, Vector3 pos, Quaternion rot, Collider[] overlaps,
+            System.Func<Collider, bool> skip)
+        {
+            Vector3 total = Vector3.zero;
+            for (int i = 0; i < overlaps.Length; i++)
+            {
+                Collider other = overlaps[i];
+                if (other == _collider || other == _head || (skip != null && skip(other)))
+                {
+                    continue;
+                }
+                if (Physics.ComputePenetration(self, pos, rot,
+                        other, other.transform.position, other.transform.rotation,
+                        out Vector3 dir, out float dist))
+                {
+                    total += dir * dist;
+                }
+            }
+            return total;
         }
     }
 }
