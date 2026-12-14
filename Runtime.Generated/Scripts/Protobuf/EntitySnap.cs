@@ -24,7 +24,7 @@ public static partial class EntitySnapReflection {
         string.Concat(
           "ChBFbnRpdHlTbmFwLnByb3RvGhJQcm90b1ZlY3RvcjMucHJvdG8aHVByb3Rv",
           "TW90aW9uQ29udHJpYnV0aW9uLnByb3RvGhdQcm90b0FjdGl2ZUVmZmVjdC5w",
-          "cm90byLtDgoKRW50aXR5U25hcBIRCgllbnRpdHlfaWQYASABKAkSHwoIcG9z",
+          "cm90byKDDwoKRW50aXR5U25hcBIRCgllbnRpdHlfaWQYASABKAkSHwoIcG9z",
           "aXRpb24YAiABKAsyDS5Qcm90b1ZlY3RvcjMSHwoIcm90YXRpb24YAyABKAsy",
           "DS5Qcm90b1ZlY3RvcjMSHwoIdmVsb2NpdHkYBCABKAsyDS5Qcm90b1ZlY3Rv",
           "cjMSDgoGbWF4X0hQGAUgASgFEhIKCmN1cnJlbnRfSFAYBiABKAUSNgoUbW90",
@@ -65,12 +65,13 @@ public static partial class EntitySnapReflection {
           "Eh0KFWtub2NrYmFja19yYW5nZV9sZXZlbBhHIAEoBRIcChRrbm9ja2JhY2tf",
           "YW1tb19ib251cxhIIAEoBRIdChVrbm9ja2JhY2tfc3VwZXJfZ2F1Z2UYSiAB",
           "KAUSFwoPa25vY2tiYWNrX3NraWxsGEsgASgFEhMKC3NhdmVfcGFkX2lkGEwg",
-          "ASgFSgQIDBANSgQIDRAOSgQIIBAhSgQIIRAiSgQIIhAjSgQIJBAlSgQIKRAq",
-          "SgQIExAUSgQIHxAgSgQISRBKYgZwcm90bzM="));
+          "ASgFEhQKDG1vdGlvbl9zdGF0ZRhOIAEoBUoECAwQDUoECA0QDkoECCAQIUoE",
+          "CCEQIkoECCIQI0oECCQQJUoECCkQKkoECBMQFEoECB8QIEoECEkQSmIGcHJv",
+          "dG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::ProtoVector3Reflection.Descriptor, global::ProtoMotionContributionReflection.Descriptor, global::ProtoActiveEffectReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::EntitySnap), global::EntitySnap.Parser, new[]{ "EntityId", "Position", "Rotation", "Velocity", "MaxHP", "CurrentHP", "MotionContributions", "Grounded", "ActiveAbilityId", "AbilityEndTick", "StatusEffects", "StunEndTick", "InvulnEndTick", "PostureAxis", "Gliding", "Stamina", "StaminaExhausted", "DashEndTick", "DashCharge", "TeleportCount", "FinishPlacement", "Score", "FlapCombo", "KnockbackEndTick", "DamagePercent", "KnockbackAmmo", "KnockbackNextReloadTick", "KnockbackCooldownEndTick", "CardStunEndTick", "CardSpinStartTick", "CardPosMm", "CardUseCount", "CardDashStartTick", "CardObstacleIndex", "CardObstacleTick", "CardZoneIndex", "CardZoneTick", "CardObstacleEvent", "CardObstacleEventTick", "CardZoneEvent", "CardZoneEventTick", "CardFinishTick", "CardCleanStreak", "CardWhiffTick", "CardLockTick", "CardExpireTick", "CardJumpStartTick", "CardShotTick", "CardShotFromMm", "CardRollStartTick", "StormStunEndTick", "StormLiftEndTick", "StormEjectX", "StormEjectZ", "StormGullOnHeadEndTick", "StormCushionReadyTick", "StormCloudReadyTick", "StormGullReadyTick", "StormUpdraftReadyTick", "StormLastHitKind", "StormLastHitTick", "KnockbackSpeedLevel", "KnockbackRangeLevel", "KnockbackAmmoBonus", "KnockbackSuperGauge", "KnockbackSkill", "SavePadId" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::EntitySnap), global::EntitySnap.Parser, new[]{ "EntityId", "Position", "Rotation", "Velocity", "MaxHP", "CurrentHP", "MotionContributions", "Grounded", "ActiveAbilityId", "AbilityEndTick", "StatusEffects", "StunEndTick", "InvulnEndTick", "PostureAxis", "Gliding", "Stamina", "StaminaExhausted", "DashEndTick", "DashCharge", "TeleportCount", "FinishPlacement", "Score", "FlapCombo", "KnockbackEndTick", "DamagePercent", "KnockbackAmmo", "KnockbackNextReloadTick", "KnockbackCooldownEndTick", "CardStunEndTick", "CardSpinStartTick", "CardPosMm", "CardUseCount", "CardDashStartTick", "CardObstacleIndex", "CardObstacleTick", "CardZoneIndex", "CardZoneTick", "CardObstacleEvent", "CardObstacleEventTick", "CardZoneEvent", "CardZoneEventTick", "CardFinishTick", "CardCleanStreak", "CardWhiffTick", "CardLockTick", "CardExpireTick", "CardJumpStartTick", "CardShotTick", "CardShotFromMm", "CardRollStartTick", "StormStunEndTick", "StormLiftEndTick", "StormEjectX", "StormEjectZ", "StormGullOnHeadEndTick", "StormCushionReadyTick", "StormCloudReadyTick", "StormGullReadyTick", "StormUpdraftReadyTick", "StormLastHitKind", "StormLastHitTick", "KnockbackSpeedLevel", "KnockbackRangeLevel", "KnockbackAmmoBonus", "KnockbackSuperGauge", "KnockbackSkill", "SavePadId", "MotionState" }, null, null, null, null)
         }));
   }
   #endregion
@@ -179,6 +180,7 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     knockbackSuperGauge_ = other.knockbackSuperGauge_;
     knockbackSkill_ = other.knockbackSkill_;
     savePadId_ = other.savePadId_;
+    motionState_ = other.motionState_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -1135,6 +1137,23 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
   }
 
+  /// <summary>Field number for the "motion_state" field.</summary>
+  public const int MotionStateFieldNumber = 78;
+  private int motionState_;
+  /// <summary>
+  /// Skydive: 이동 상태 + 1(SkydiveMotionState — 1 걷기, 2 낙하, 3 자세). 0 = 안 보냄(옛 서버·스카이다이브 몸 아님 —
+  /// 0을 걷기로 읽으면 공중에서 매 스냅 되감는다). 남의 몸은 클라가 입력으로 굴리는데,
+  /// 낙하→자세 전이는 슬라이더를 잡은 틱에만 일어나서 그 틱을 놓치면 영영 낙하로 남는다 — 서버 값으로 바로잡는다.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int MotionState {
+    get { return motionState_; }
+    set {
+      motionState_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -1217,6 +1236,7 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (KnockbackSuperGauge != other.KnockbackSuperGauge) return false;
     if (KnockbackSkill != other.KnockbackSkill) return false;
     if (SavePadId != other.SavePadId) return false;
+    if (MotionState != other.MotionState) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -1291,6 +1311,7 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (KnockbackSuperGauge != 0) hash ^= KnockbackSuperGauge.GetHashCode();
     if (KnockbackSkill != 0) hash ^= KnockbackSkill.GetHashCode();
     if (SavePadId != 0) hash ^= SavePadId.GetHashCode();
+    if (MotionState != 0) hash ^= MotionState.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -1571,6 +1592,10 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
       output.WriteRawTag(232, 4);
       output.WriteBool(StaminaExhausted);
     }
+    if (MotionState != 0) {
+      output.WriteRawTag(240, 4);
+      output.WriteInt32(MotionState);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -1843,6 +1868,10 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
       output.WriteRawTag(232, 4);
       output.WriteBool(StaminaExhausted);
     }
+    if (MotionState != 0) {
+      output.WriteRawTag(240, 4);
+      output.WriteInt32(MotionState);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -2049,6 +2078,9 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
     if (SavePadId != 0) {
       size += 2 + pb::CodedOutputStream.ComputeInt32Size(SavePadId);
+    }
+    if (MotionState != 0) {
+      size += 2 + pb::CodedOutputStream.ComputeInt32Size(MotionState);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -2267,6 +2299,9 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
     if (other.SavePadId != 0) {
       SavePadId = other.SavePadId;
+    }
+    if (other.MotionState != 0) {
+      MotionState = other.MotionState;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -2564,6 +2599,10 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
           StaminaExhausted = input.ReadBool();
           break;
         }
+        case 624: {
+          MotionState = input.ReadInt32();
+          break;
+        }
       }
     }
   #endif
@@ -2858,6 +2897,10 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
         }
         case 616: {
           StaminaExhausted = input.ReadBool();
+          break;
+        }
+        case 624: {
+          MotionState = input.ReadInt32();
           break;
         }
       }
