@@ -87,4 +87,7 @@ message EntitySnap
 	int32 knockback_skill = 75;
 	// Skydive: 서버가 확정한 저장 발판 번호 + 1. 0 = 없음(스카이다이브 몸에만 싣는다).
 	int32 save_pad_id = 76;
+	// Skydive: 이동 상태(SkydiveMotionState — 0 걷기, 1 낙하, 2 자세). 남의 몸은 클라가 입력으로 굴리는데,
+	// 낙하→자세 전이는 슬라이더를 잡은 틱에만 일어나서 그 틱을 놓치면 영영 낙하로 남는다 — 서버 값으로 바로잡는다.
+	int32 motion_state = 78;
 }
