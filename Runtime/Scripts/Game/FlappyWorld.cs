@@ -141,6 +141,7 @@ namespace LOP
                 // 이 값을 읽기 때문이다 — 스폰 직후엔 어차피 0이지만 적어 두는 쪽이 안전하다.
                 for (int i = 0; i < _birds.Count; i++)
                 {
+                    _birds[i].Get<OneShotReadiness>()?.Record(tick, false, false);
                     _birds[i].Get<GameFramework.World.Velocity>().Linear = System.Numerics.Vector3.Zero;
                     _dashSystem.ResetForStart(_birds[i]);
                     var head = _birds[i].Get<FlappyHeadShape>();
@@ -201,12 +202,17 @@ namespace LOP
 
             for (int i = 0; i < _birds.Count; i++)
             {
+                //  이 틱에 날갯짓·대시를 받을 수 있었나 — 서버가 늦게 온 입력을 살릴지 정할 때 본다(spec 2026-12-14).
+                //  읽기만 하는 기록이라 저장·복원 대상이 아니다. 받을 수 없는 틱도 꼭 적는다(고리 칸의 낡은 값을 덮는다).
+                var readiness = _birds[i].Get<OneShotReadiness>();
                 if (_stunSystem.IsStunned(_birds[i]))
                 {
+                    readiness?.Record(tick, false, false);
                     // 스턴 중인 새는 전진도 하지 않는다 — 시간 손실이 이 게임의 페널티다.
                     _birds[i].Get<GameFramework.World.Velocity>().Linear = System.Numerics.Vector3.Zero;
                     continue;
                 }
+                bool dashReady = _dashSystem.IsDashing(_birds[i]) == false;
                 //  발동은 시간 감소 뒤, 이동 앞이다. 뒤에 두면 누른 틱의 중력을 한 번 먹고
                 //  대시가 시작돼, 완전한 수평 직선이 아니라 살짝 처진 선이 된다.
                 var input = _birds[i].Get<InputBuffer>()?.Current;
@@ -226,6 +232,7 @@ namespace LOP
 
                 bool finished = _birds[i].Get<FinishState>()?.Finished ?? false;
                 bool dashing = _dashSystem.IsDashing(_birds[i]);
+                readiness?.Record(tick, dashing == false && finished == false, dashReady);
                 //  연속 날갯짓(spec 2026-10-27): 이동 커널이 실제로 쓰는 날갯짓만 센다 — 대시 중·결승 뒤엔 커널이 날갯짓을 버린다.
                 //  대시 중 난타로 고비를 벌지 못하게 하는 것도 이 조건이다. 이동 앞이라 고비 보상이 이번 틱 게이지에 바로 든다.
                 if (input != null && input.Jump && dashing == false && finished == false)
