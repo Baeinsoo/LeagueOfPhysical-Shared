@@ -207,6 +207,20 @@ namespace LOP.Tests
         }
 
         [Test]
+        public void 적용_꺼짐이면_비트로만_안_제틱_날갯짓도_안_켠다()
+        {
+            //  측정 기준선은 main과 같은 동작이어야 한다 — main은 커맨드가 유실된 틱의 날갯짓을 모른다.
+            buffer.LateOneShotApply = false;
+            system.NoteHistory(buffer, packetTick: 100, jumpBits: 0b1, dashBits: 0, serverTick: 99);
+            system.Resolve(buffer, 100, readiness);
+
+            Assert.IsFalse(buffer.Current.Jump);
+            Assert.AreEqual(0, Flaps(OneShotOutcome.BitRecovered));
+            Assert.AreEqual(1, Flaps(OneShotOutcome.Dropped));
+            Assert.AreEqual(1, buffer.Flaps.Lateness[0]);
+        }
+
+        [Test]
         public void 창이_0이면_커맨드를_안_바꾼다()
         {
             buffer.LateOneShotWindow = 0;

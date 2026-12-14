@@ -212,7 +212,9 @@ namespace LOP
                     _birds[i].Get<GameFramework.World.Velocity>().Linear = System.Numerics.Vector3.Zero;
                     continue;
                 }
-                bool dashReady = _dashSystem.IsDashing(_birds[i]) == false;
+                //  게이지가 한 칸 안 되면 그 틱의 대시는 실패했을 것이다 — 늦게 와서 그 사이 찬 게이지로 살리면 안 된다.
+                bool dashReady = _dashSystem.IsDashing(_birds[i]) == false
+                                 && (_birds[i].Get<FlappyDash>()?.Charge ?? 0f) >= 1f;
                 //  발동은 시간 감소 뒤, 이동 앞이다. 뒤에 두면 누른 틱의 중력을 한 번 먹고
                 //  대시가 시작돼, 완전한 수평 직선이 아니라 살짝 처진 선이 된다.
                 var input = _birds[i].Get<InputBuffer>()?.Current;
