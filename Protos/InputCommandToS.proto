@@ -19,4 +19,8 @@ message InputCommandToS
 	InputCommand input_command = 3;
 	ProtoTransform entity_transform = 4;
 	repeated InputCommandEntry recent_inputs = 5;
+	// 비트 i = (tick - i) 틱에 날갯짓(점프)을 눌렀다, i = 0..31. 커맨드 묶음이 통째로 유실돼도 한 번만 누르는 입력을 전한다.
+	uint32 jump_history = 6;
+	// 같은 방식, 대시.
+	uint32 dash_history = 7;
 }
