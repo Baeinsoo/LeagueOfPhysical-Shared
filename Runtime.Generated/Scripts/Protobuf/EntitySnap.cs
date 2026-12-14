@@ -1141,7 +1141,8 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
   public const int MotionStateFieldNumber = 78;
   private int motionState_;
   /// <summary>
-  /// Skydive: 이동 상태(SkydiveMotionState — 0 걷기, 1 낙하, 2 자세). 남의 몸은 클라가 입력으로 굴리는데,
+  /// Skydive: 이동 상태 + 1(SkydiveMotionState — 1 걷기, 2 낙하, 3 자세). 0 = 안 보냄(옛 서버·스카이다이브 몸 아님 —
+  /// 0을 걷기로 읽으면 공중에서 매 스냅 되감는다). 남의 몸은 클라가 입력으로 굴리는데,
   /// 낙하→자세 전이는 슬라이더를 잡은 틱에만 일어나서 그 틱을 놓치면 영영 낙하로 남는다 — 서버 값으로 바로잡는다.
   /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
