@@ -25,15 +25,16 @@ public static partial class InputCommandToSReflection {
           "ChVJbnB1dENvbW1hbmRUb1MucHJvdG8aEklucHV0Q29tbWFuZC5wcm90bxoU",
           "UHJvdG9UcmFuc2Zvcm0ucHJvdG8iRwoRSW5wdXRDb21tYW5kRW50cnkSDAoE",
           "dGljaxgBIAEoAxIkCg1pbnB1dF9jb21tYW5kGAIgASgLMg0uSW5wdXRDb21t",
-          "YW5kIqEBCg9JbnB1dENvbW1hbmRUb1MSDAoEdGljaxgCIAEoAxIkCg1pbnB1",
+          "YW5kIs0BCg9JbnB1dENvbW1hbmRUb1MSDAoEdGljaxgCIAEoAxIkCg1pbnB1",
           "dF9jb21tYW5kGAMgASgLMg0uSW5wdXRDb21tYW5kEikKEGVudGl0eV90cmFu",
           "c2Zvcm0YBCABKAsyDy5Qcm90b1RyYW5zZm9ybRIpCg1yZWNlbnRfaW5wdXRz",
-          "GAUgAygLMhIuSW5wdXRDb21tYW5kRW50cnlKBAgBEAJiBnByb3RvMw=="));
+          "GAUgAygLMhIuSW5wdXRDb21tYW5kRW50cnkSFAoManVtcF9oaXN0b3J5GAYg",
+          "ASgNEhQKDGRhc2hfaGlzdG9yeRgHIAEoDUoECAEQAmIGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::InputCommandReflection.Descriptor, global::ProtoTransformReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
           new pbr::GeneratedClrTypeInfo(typeof(global::InputCommandEntry), global::InputCommandEntry.Parser, new[]{ "Tick", "InputCommand" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::InputCommandToS), global::InputCommandToS.Parser, new[]{ "Tick", "InputCommand", "EntityTransform", "RecentInputs" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::InputCommandToS), global::InputCommandToS.Parser, new[]{ "Tick", "InputCommand", "EntityTransform", "RecentInputs", "JumpHistory", "DashHistory" }, null, null, null, null)
         }));
   }
   #endregion
@@ -329,6 +330,8 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
     inputCommand_ = other.inputCommand_ != null ? other.inputCommand_.Clone() : null;
     entityTransform_ = other.entityTransform_ != null ? other.entityTransform_.Clone() : null;
     recentInputs_ = other.recentInputs_.Clone();
+    jumpHistory_ = other.jumpHistory_;
+    dashHistory_ = other.dashHistory_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -385,6 +388,36 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
     get { return recentInputs_; }
   }
 
+  /// <summary>Field number for the "jump_history" field.</summary>
+  public const int JumpHistoryFieldNumber = 6;
+  private uint jumpHistory_;
+  /// <summary>
+  /// 비트 i = (tick - i) 틱에 날갯짓(점프)을 눌렀다, i = 0..31. 커맨드 묶음이 통째로 유실돼도 한 번만 누르는 입력을 전한다.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public uint JumpHistory {
+    get { return jumpHistory_; }
+    set {
+      jumpHistory_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "dash_history" field.</summary>
+  public const int DashHistoryFieldNumber = 7;
+  private uint dashHistory_;
+  /// <summary>
+  /// 같은 방식, 대시.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public uint DashHistory {
+    get { return dashHistory_; }
+    set {
+      dashHistory_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -404,6 +437,8 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
     if (!object.Equals(InputCommand, other.InputCommand)) return false;
     if (!object.Equals(EntityTransform, other.EntityTransform)) return false;
     if(!recentInputs_.Equals(other.recentInputs_)) return false;
+    if (JumpHistory != other.JumpHistory) return false;
+    if (DashHistory != other.DashHistory) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -415,6 +450,8 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
     if (inputCommand_ != null) hash ^= InputCommand.GetHashCode();
     if (entityTransform_ != null) hash ^= EntityTransform.GetHashCode();
     hash ^= recentInputs_.GetHashCode();
+    if (JumpHistory != 0) hash ^= JumpHistory.GetHashCode();
+    if (DashHistory != 0) hash ^= DashHistory.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -446,6 +483,14 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
       output.WriteMessage(EntityTransform);
     }
     recentInputs_.WriteTo(output, _repeated_recentInputs_codec);
+    if (JumpHistory != 0) {
+      output.WriteRawTag(48);
+      output.WriteUInt32(JumpHistory);
+    }
+    if (DashHistory != 0) {
+      output.WriteRawTag(56);
+      output.WriteUInt32(DashHistory);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -469,6 +514,14 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
       output.WriteMessage(EntityTransform);
     }
     recentInputs_.WriteTo(ref output, _repeated_recentInputs_codec);
+    if (JumpHistory != 0) {
+      output.WriteRawTag(48);
+      output.WriteUInt32(JumpHistory);
+    }
+    if (DashHistory != 0) {
+      output.WriteRawTag(56);
+      output.WriteUInt32(DashHistory);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -489,6 +542,12 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
       size += 1 + pb::CodedOutputStream.ComputeMessageSize(EntityTransform);
     }
     size += recentInputs_.CalculateSize(_repeated_recentInputs_codec);
+    if (JumpHistory != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeUInt32Size(JumpHistory);
+    }
+    if (DashHistory != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeUInt32Size(DashHistory);
+    }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
     }
@@ -517,6 +576,12 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
       EntityTransform.MergeFrom(other.EntityTransform);
     }
     recentInputs_.Add(other.recentInputs_);
+    if (other.JumpHistory != 0) {
+      JumpHistory = other.JumpHistory;
+    }
+    if (other.DashHistory != 0) {
+      DashHistory = other.DashHistory;
+    }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
 
@@ -558,6 +623,14 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
           recentInputs_.AddEntriesFrom(input, _repeated_recentInputs_codec);
           break;
         }
+        case 48: {
+          JumpHistory = input.ReadUInt32();
+          break;
+        }
+        case 56: {
+          DashHistory = input.ReadUInt32();
+          break;
+        }
       }
     }
   #endif
@@ -597,6 +670,14 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
         }
         case 42: {
           recentInputs_.AddEntriesFrom(ref input, _repeated_recentInputs_codec);
+          break;
+        }
+        case 48: {
+          JumpHistory = input.ReadUInt32();
+          break;
+        }
+        case 56: {
+          DashHistory = input.ReadUInt32();
           break;
         }
       }

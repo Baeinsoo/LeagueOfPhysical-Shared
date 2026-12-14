@@ -24,7 +24,7 @@ public static partial class EntitySnapReflection {
         string.Concat(
           "ChBFbnRpdHlTbmFwLnByb3RvGhJQcm90b1ZlY3RvcjMucHJvdG8aHVByb3Rv",
           "TW90aW9uQ29udHJpYnV0aW9uLnByb3RvGhdQcm90b0FjdGl2ZUVmZmVjdC5w",
-          "cm90byKDDwoKRW50aXR5U25hcBIRCgllbnRpdHlfaWQYASABKAkSHwoIcG9z",
+          "cm90byLMDwoKRW50aXR5U25hcBIRCgllbnRpdHlfaWQYASABKAkSHwoIcG9z",
           "aXRpb24YAiABKAsyDS5Qcm90b1ZlY3RvcjMSHwoIcm90YXRpb24YAyABKAsy",
           "DS5Qcm90b1ZlY3RvcjMSHwoIdmVsb2NpdHkYBCABKAsyDS5Qcm90b1ZlY3Rv",
           "cjMSDgoGbWF4X0hQGAUgASgFEhIKCmN1cnJlbnRfSFAYBiABKAUSNgoUbW90",
@@ -37,41 +37,42 @@ public static partial class EntitySnapReflection {
           "ChFzdGFtaW5hX2V4aGF1c3RlZBhNIAEoCBIVCg1kYXNoX2VuZF90aWNrGBQg",
           "ASgDEhMKC2Rhc2hfY2hhcmdlGBUgASgCEhYKDnRlbGVwb3J0X2NvdW50GBYg",
           "ASgFEhgKEGZpbmlzaF9wbGFjZW1lbnQYFyABKAUSDQoFc2NvcmUYGCABKAUS",
-          "EgoKZmxhcF9jb21ibxgZIAEoBRIaChJrbm9ja2JhY2tfZW5kX3RpY2sYGiAB",
-          "KAMSFgoOZGFtYWdlX3BlcmNlbnQYGyABKAUSFgoOa25vY2tiYWNrX2FtbW8Y",
-          "HCABKAUSIgoaa25vY2tiYWNrX25leHRfcmVsb2FkX3RpY2sYHSABKAMSIwob",
-          "a25vY2tiYWNrX2Nvb2xkb3duX2VuZF90aWNrGB4gASgDEhoKEmNhcmRfc3R1",
-          "bl9lbmRfdGljaxgjIAEoAxIcChRjYXJkX3NwaW5fc3RhcnRfdGljaxglIAEo",
-          "AxITCgtjYXJkX3Bvc19tbRgmIAEoBRIWCg5jYXJkX3VzZV9jb3VudBgnIAEo",
-          "BRIcChRjYXJkX2Rhc2hfc3RhcnRfdGljaxgoIAEoAxIbChNjYXJkX29ic3Rh",
-          "Y2xlX2luZGV4GCogASgFEhoKEmNhcmRfb2JzdGFjbGVfdGljaxgrIAEoAxIX",
-          "Cg9jYXJkX3pvbmVfaW5kZXgYLCABKAUSFgoOY2FyZF96b25lX3RpY2sYLSAB",
-          "KAMSGwoTY2FyZF9vYnN0YWNsZV9ldmVudBguIAEoBRIgChhjYXJkX29ic3Rh",
-          "Y2xlX2V2ZW50X3RpY2sYLyABKAMSFwoPY2FyZF96b25lX2V2ZW50GDAgASgF",
-          "EhwKFGNhcmRfem9uZV9ldmVudF90aWNrGDEgASgDEhgKEGNhcmRfZmluaXNo",
-          "X3RpY2sYMiABKAMSGQoRY2FyZF9jbGVhbl9zdHJlYWsYMyABKAUSFwoPY2Fy",
-          "ZF93aGlmZl90aWNrGDQgASgDEhYKDmNhcmRfbG9ja190aWNrGDUgASgDEhgK",
-          "EGNhcmRfZXhwaXJlX3RpY2sYNiABKAMSHAoUY2FyZF9qdW1wX3N0YXJ0X3Rp",
-          "Y2sYNyABKAMSFgoOY2FyZF9zaG90X3RpY2sYOCABKAMSGQoRY2FyZF9zaG90",
-          "X2Zyb21fbW0YOSABKAUSHAoUY2FyZF9yb2xsX3N0YXJ0X3RpY2sYOiABKAMS",
-          "GwoTc3Rvcm1fc3R1bl9lbmRfdGljaxg7IAEoAxIbChNzdG9ybV9saWZ0X2Vu",
-          "ZF90aWNrGDwgASgDEhUKDXN0b3JtX2VqZWN0X3gYPSABKAISFQoNc3Rvcm1f",
-          "ZWplY3Rfehg+IAEoAhIjChtzdG9ybV9ndWxsX29uX2hlYWRfZW5kX3RpY2sY",
-          "PyABKAMSIAoYc3Rvcm1fY3VzaGlvbl9yZWFkeV90aWNrGEAgASgDEh4KFnN0",
-          "b3JtX2Nsb3VkX3JlYWR5X3RpY2sYQSABKAMSHQoVc3Rvcm1fZ3VsbF9yZWFk",
-          "eV90aWNrGEIgASgDEiAKGHN0b3JtX3VwZHJhZnRfcmVhZHlfdGljaxhDIAEo",
-          "AxIbChNzdG9ybV9sYXN0X2hpdF9raW5kGEQgASgFEhsKE3N0b3JtX2xhc3Rf",
-          "aGl0X3RpY2sYRSABKAMSHQoVa25vY2tiYWNrX3NwZWVkX2xldmVsGEYgASgF",
-          "Eh0KFWtub2NrYmFja19yYW5nZV9sZXZlbBhHIAEoBRIcChRrbm9ja2JhY2tf",
-          "YW1tb19ib251cxhIIAEoBRIdChVrbm9ja2JhY2tfc3VwZXJfZ2F1Z2UYSiAB",
-          "KAUSFwoPa25vY2tiYWNrX3NraWxsGEsgASgFEhMKC3NhdmVfcGFkX2lkGEwg",
-          "ASgFEhQKDG1vdGlvbl9zdGF0ZRhOIAEoBUoECAwQDUoECA0QDkoECCAQIUoE",
-          "CCEQIkoECCIQI0oECCQQJUoECCkQKkoECBMQFEoECB8QIEoECEkQSmIGcHJv",
-          "dG8z"));
+          "EgoKZmxhcF9jb21ibxgZIAEoBRIZChFqdW1wX3NldHRsZWRfYml0cxhPIAEo",
+          "DRIZChFkYXNoX3NldHRsZWRfYml0cxhQIAEoDRIRCglsYXRlX2Fja3MYUSAB",
+          "KAgSGgoSa25vY2tiYWNrX2VuZF90aWNrGBogASgDEhYKDmRhbWFnZV9wZXJj",
+          "ZW50GBsgASgFEhYKDmtub2NrYmFja19hbW1vGBwgASgFEiIKGmtub2NrYmFj",
+          "a19uZXh0X3JlbG9hZF90aWNrGB0gASgDEiMKG2tub2NrYmFja19jb29sZG93",
+          "bl9lbmRfdGljaxgeIAEoAxIaChJjYXJkX3N0dW5fZW5kX3RpY2sYIyABKAMS",
+          "HAoUY2FyZF9zcGluX3N0YXJ0X3RpY2sYJSABKAMSEwoLY2FyZF9wb3NfbW0Y",
+          "JiABKAUSFgoOY2FyZF91c2VfY291bnQYJyABKAUSHAoUY2FyZF9kYXNoX3N0",
+          "YXJ0X3RpY2sYKCABKAMSGwoTY2FyZF9vYnN0YWNsZV9pbmRleBgqIAEoBRIa",
+          "ChJjYXJkX29ic3RhY2xlX3RpY2sYKyABKAMSFwoPY2FyZF96b25lX2luZGV4",
+          "GCwgASgFEhYKDmNhcmRfem9uZV90aWNrGC0gASgDEhsKE2NhcmRfb2JzdGFj",
+          "bGVfZXZlbnQYLiABKAUSIAoYY2FyZF9vYnN0YWNsZV9ldmVudF90aWNrGC8g",
+          "ASgDEhcKD2NhcmRfem9uZV9ldmVudBgwIAEoBRIcChRjYXJkX3pvbmVfZXZl",
+          "bnRfdGljaxgxIAEoAxIYChBjYXJkX2ZpbmlzaF90aWNrGDIgASgDEhkKEWNh",
+          "cmRfY2xlYW5fc3RyZWFrGDMgASgFEhcKD2NhcmRfd2hpZmZfdGljaxg0IAEo",
+          "AxIWCg5jYXJkX2xvY2tfdGljaxg1IAEoAxIYChBjYXJkX2V4cGlyZV90aWNr",
+          "GDYgASgDEhwKFGNhcmRfanVtcF9zdGFydF90aWNrGDcgASgDEhYKDmNhcmRf",
+          "c2hvdF90aWNrGDggASgDEhkKEWNhcmRfc2hvdF9mcm9tX21tGDkgASgFEhwK",
+          "FGNhcmRfcm9sbF9zdGFydF90aWNrGDogASgDEhsKE3N0b3JtX3N0dW5fZW5k",
+          "X3RpY2sYOyABKAMSGwoTc3Rvcm1fbGlmdF9lbmRfdGljaxg8IAEoAxIVCg1z",
+          "dG9ybV9lamVjdF94GD0gASgCEhUKDXN0b3JtX2VqZWN0X3oYPiABKAISIwob",
+          "c3Rvcm1fZ3VsbF9vbl9oZWFkX2VuZF90aWNrGD8gASgDEiAKGHN0b3JtX2N1",
+          "c2hpb25fcmVhZHlfdGljaxhAIAEoAxIeChZzdG9ybV9jbG91ZF9yZWFkeV90",
+          "aWNrGEEgASgDEh0KFXN0b3JtX2d1bGxfcmVhZHlfdGljaxhCIAEoAxIgChhz",
+          "dG9ybV91cGRyYWZ0X3JlYWR5X3RpY2sYQyABKAMSGwoTc3Rvcm1fbGFzdF9o",
+          "aXRfa2luZBhEIAEoBRIbChNzdG9ybV9sYXN0X2hpdF90aWNrGEUgASgDEh0K",
+          "FWtub2NrYmFja19zcGVlZF9sZXZlbBhGIAEoBRIdChVrbm9ja2JhY2tfcmFu",
+          "Z2VfbGV2ZWwYRyABKAUSHAoUa25vY2tiYWNrX2FtbW9fYm9udXMYSCABKAUS",
+          "HQoVa25vY2tiYWNrX3N1cGVyX2dhdWdlGEogASgFEhcKD2tub2NrYmFja19z",
+          "a2lsbBhLIAEoBRITCgtzYXZlX3BhZF9pZBhMIAEoBRIUCgxtb3Rpb25fc3Rh",
+          "dGUYTiABKAVKBAgMEA1KBAgNEA5KBAggECFKBAghECJKBAgiECNKBAgkECVK",
+          "BAgpECpKBAgTEBRKBAgfECBKBAhJEEpiBnByb3RvMw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::ProtoVector3Reflection.Descriptor, global::ProtoMotionContributionReflection.Descriptor, global::ProtoActiveEffectReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::EntitySnap), global::EntitySnap.Parser, new[]{ "EntityId", "Position", "Rotation", "Velocity", "MaxHP", "CurrentHP", "MotionContributions", "Grounded", "ActiveAbilityId", "AbilityEndTick", "StatusEffects", "StunEndTick", "InvulnEndTick", "PostureAxis", "Gliding", "Stamina", "StaminaExhausted", "DashEndTick", "DashCharge", "TeleportCount", "FinishPlacement", "Score", "FlapCombo", "KnockbackEndTick", "DamagePercent", "KnockbackAmmo", "KnockbackNextReloadTick", "KnockbackCooldownEndTick", "CardStunEndTick", "CardSpinStartTick", "CardPosMm", "CardUseCount", "CardDashStartTick", "CardObstacleIndex", "CardObstacleTick", "CardZoneIndex", "CardZoneTick", "CardObstacleEvent", "CardObstacleEventTick", "CardZoneEvent", "CardZoneEventTick", "CardFinishTick", "CardCleanStreak", "CardWhiffTick", "CardLockTick", "CardExpireTick", "CardJumpStartTick", "CardShotTick", "CardShotFromMm", "CardRollStartTick", "StormStunEndTick", "StormLiftEndTick", "StormEjectX", "StormEjectZ", "StormGullOnHeadEndTick", "StormCushionReadyTick", "StormCloudReadyTick", "StormGullReadyTick", "StormUpdraftReadyTick", "StormLastHitKind", "StormLastHitTick", "KnockbackSpeedLevel", "KnockbackRangeLevel", "KnockbackAmmoBonus", "KnockbackSuperGauge", "KnockbackSkill", "SavePadId", "MotionState" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::EntitySnap), global::EntitySnap.Parser, new[]{ "EntityId", "Position", "Rotation", "Velocity", "MaxHP", "CurrentHP", "MotionContributions", "Grounded", "ActiveAbilityId", "AbilityEndTick", "StatusEffects", "StunEndTick", "InvulnEndTick", "PostureAxis", "Gliding", "Stamina", "StaminaExhausted", "DashEndTick", "DashCharge", "TeleportCount", "FinishPlacement", "Score", "FlapCombo", "JumpSettledBits", "DashSettledBits", "LateAcks", "KnockbackEndTick", "DamagePercent", "KnockbackAmmo", "KnockbackNextReloadTick", "KnockbackCooldownEndTick", "CardStunEndTick", "CardSpinStartTick", "CardPosMm", "CardUseCount", "CardDashStartTick", "CardObstacleIndex", "CardObstacleTick", "CardZoneIndex", "CardZoneTick", "CardObstacleEvent", "CardObstacleEventTick", "CardZoneEvent", "CardZoneEventTick", "CardFinishTick", "CardCleanStreak", "CardWhiffTick", "CardLockTick", "CardExpireTick", "CardJumpStartTick", "CardShotTick", "CardShotFromMm", "CardRollStartTick", "StormStunEndTick", "StormLiftEndTick", "StormEjectX", "StormEjectZ", "StormGullOnHeadEndTick", "StormCushionReadyTick", "StormCloudReadyTick", "StormGullReadyTick", "StormUpdraftReadyTick", "StormLastHitKind", "StormLastHitTick", "KnockbackSpeedLevel", "KnockbackRangeLevel", "KnockbackAmmoBonus", "KnockbackSuperGauge", "KnockbackSkill", "SavePadId", "MotionState" }, null, null, null, null)
         }));
   }
   #endregion
@@ -136,6 +137,9 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     finishPlacement_ = other.finishPlacement_;
     score_ = other.score_;
     flapCombo_ = other.flapCombo_;
+    jumpSettledBits_ = other.jumpSettledBits_;
+    dashSettledBits_ = other.dashSettledBits_;
+    lateAcks_ = other.lateAcks_;
     knockbackEndTick_ = other.knockbackEndTick_;
     damagePercent_ = other.damagePercent_;
     knockbackAmmo_ = other.knockbackAmmo_;
@@ -506,6 +510,51 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     get { return flapCombo_; }
     set {
       flapCombo_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "jump_settled_bits" field.</summary>
+  public const int JumpSettledBitsFieldNumber = 79;
+  private uint jumpSettledBits_;
+  /// <summary>
+  /// 늦은 날갯짓(spec 2026-12-14 §9): 비트 i = 원래 틱(tick - i)의 날갯짓을 서버가 결론 냈다. 0 = 몰랐거나 이 기능을 안 씀
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public uint JumpSettledBits {
+    get { return jumpSettledBits_; }
+    set {
+      jumpSettledBits_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "dash_settled_bits" field.</summary>
+  public const int DashSettledBitsFieldNumber = 80;
+  private uint dashSettledBits_;
+  /// <summary>
+  /// 같은 뜻, 대시
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public uint DashSettledBits {
+    get { return dashSettledBits_; }
+    set {
+      dashSettledBits_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "late_acks" field.</summary>
+  public const int LateAcksFieldNumber = 81;
+  private bool lateAcks_;
+  /// <summary>
+  /// 위 두 비트를 실었나. 없으면(옛 서버·창 꺼짐) 클라는 다 결론 난 것으로 본다 — 0을 "아직 모름"으로 읽으면 날갯짓이 두 번 들어간다
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool LateAcks {
+    get { return lateAcks_; }
+    set {
+      lateAcks_ = value;
     }
   }
 
@@ -1192,6 +1241,9 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (FinishPlacement != other.FinishPlacement) return false;
     if (Score != other.Score) return false;
     if (FlapCombo != other.FlapCombo) return false;
+    if (JumpSettledBits != other.JumpSettledBits) return false;
+    if (DashSettledBits != other.DashSettledBits) return false;
+    if (LateAcks != other.LateAcks) return false;
     if (KnockbackEndTick != other.KnockbackEndTick) return false;
     if (DamagePercent != other.DamagePercent) return false;
     if (KnockbackAmmo != other.KnockbackAmmo) return false;
@@ -1267,6 +1319,9 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (FinishPlacement != 0) hash ^= FinishPlacement.GetHashCode();
     if (Score != 0) hash ^= Score.GetHashCode();
     if (FlapCombo != 0) hash ^= FlapCombo.GetHashCode();
+    if (JumpSettledBits != 0) hash ^= JumpSettledBits.GetHashCode();
+    if (DashSettledBits != 0) hash ^= DashSettledBits.GetHashCode();
+    if (LateAcks != false) hash ^= LateAcks.GetHashCode();
     if (KnockbackEndTick != 0L) hash ^= KnockbackEndTick.GetHashCode();
     if (DamagePercent != 0) hash ^= DamagePercent.GetHashCode();
     if (KnockbackAmmo != 0) hash ^= KnockbackAmmo.GetHashCode();
@@ -1596,6 +1651,18 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
       output.WriteRawTag(240, 4);
       output.WriteInt32(MotionState);
     }
+    if (JumpSettledBits != 0) {
+      output.WriteRawTag(248, 4);
+      output.WriteUInt32(JumpSettledBits);
+    }
+    if (DashSettledBits != 0) {
+      output.WriteRawTag(128, 5);
+      output.WriteUInt32(DashSettledBits);
+    }
+    if (LateAcks != false) {
+      output.WriteRawTag(136, 5);
+      output.WriteBool(LateAcks);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -1872,6 +1939,18 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
       output.WriteRawTag(240, 4);
       output.WriteInt32(MotionState);
     }
+    if (JumpSettledBits != 0) {
+      output.WriteRawTag(248, 4);
+      output.WriteUInt32(JumpSettledBits);
+    }
+    if (DashSettledBits != 0) {
+      output.WriteRawTag(128, 5);
+      output.WriteUInt32(DashSettledBits);
+    }
+    if (LateAcks != false) {
+      output.WriteRawTag(136, 5);
+      output.WriteBool(LateAcks);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -1946,6 +2025,15 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
     if (FlapCombo != 0) {
       size += 2 + pb::CodedOutputStream.ComputeInt32Size(FlapCombo);
+    }
+    if (JumpSettledBits != 0) {
+      size += 2 + pb::CodedOutputStream.ComputeUInt32Size(JumpSettledBits);
+    }
+    if (DashSettledBits != 0) {
+      size += 2 + pb::CodedOutputStream.ComputeUInt32Size(DashSettledBits);
+    }
+    if (LateAcks != false) {
+      size += 2 + 1;
     }
     if (KnockbackEndTick != 0L) {
       size += 2 + pb::CodedOutputStream.ComputeInt64Size(KnockbackEndTick);
@@ -2167,6 +2255,15 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
     if (other.FlapCombo != 0) {
       FlapCombo = other.FlapCombo;
+    }
+    if (other.JumpSettledBits != 0) {
+      JumpSettledBits = other.JumpSettledBits;
+    }
+    if (other.DashSettledBits != 0) {
+      DashSettledBits = other.DashSettledBits;
+    }
+    if (other.LateAcks != false) {
+      LateAcks = other.LateAcks;
     }
     if (other.KnockbackEndTick != 0L) {
       KnockbackEndTick = other.KnockbackEndTick;
@@ -2603,6 +2700,18 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
           MotionState = input.ReadInt32();
           break;
         }
+        case 632: {
+          JumpSettledBits = input.ReadUInt32();
+          break;
+        }
+        case 640: {
+          DashSettledBits = input.ReadUInt32();
+          break;
+        }
+        case 648: {
+          LateAcks = input.ReadBool();
+          break;
+        }
       }
     }
   #endif
@@ -2901,6 +3010,18 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
         }
         case 624: {
           MotionState = input.ReadInt32();
+          break;
+        }
+        case 632: {
+          JumpSettledBits = input.ReadUInt32();
+          break;
+        }
+        case 640: {
+          DashSettledBits = input.ReadUInt32();
+          break;
+        }
+        case 648: {
+          LateAcks = input.ReadBool();
           break;
         }
       }

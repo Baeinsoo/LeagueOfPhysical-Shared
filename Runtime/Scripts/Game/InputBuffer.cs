@@ -39,6 +39,20 @@ namespace LOP
         /// <summary>서버가 본 커맨드 중 가장 늦은 틱(제때 소비했거나 늦어서 버렸거나). 아직 없으면 -1. 서버만 채운다.</summary>
         public long LastSeenTick { get; set; } = -1;
 
+        /// <summary>
+        /// 늦게 온 날갯짓·대시를 몇 틱까지 살릴지(<see cref="LateOneShotSystem"/>). 0 = 끔(기본). 모드가 켠다 — 지금은 플래피만 10.
+        /// </summary>
+        public int LateOneShotWindow { get; set; }
+
+        /// <summary>false면 살리지 않고 "살렸을 것"으로만 센다(측정 판의 기준선). 기본 true.</summary>
+        public bool LateOneShotApply { get; set; } = true;
+
+        /// <summary>날갯짓(<see cref="InputCommand.Jump"/>) 장부. 서버만 채운다.</summary>
+        public OneShotLedger Flaps { get; } = new OneShotLedger();
+
+        /// <summary>대시(<see cref="InputCommand.Dash"/>) 장부. 서버만 채운다.</summary>
+        public OneShotLedger Dashes { get; } = new OneShotLedger();
+
         /// <summary>입력 도착 타이밍 통계(Phase 4 서버 피드백). 서버만 채운다 — 클라는 사용 안 함.</summary>
         public GameFramework.Netcode.InputTimingTracker TimingTracker { get; } = new GameFramework.Netcode.InputTimingTracker();
     }
