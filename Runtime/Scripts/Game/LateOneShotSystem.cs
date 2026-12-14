@@ -49,6 +49,32 @@ namespace LOP
         }
 
         /// <summary>
+        /// 클라 되감기용(spec 2026-12-14 §9). 앵커 틱 기준으로 내가 누른 것(<paramref name="jumpPressed"/>) 중 서버가 결론 안 낸 것
+        /// (<paramref name="jumpSettled"/> 비트가 꺼진 것)을 미결로 둔다 — 서버가 곧 늦게라도 받아 줄 날갯짓이다. 장부는 매번 새로 채운다.
+        /// 이어서 재생 틱마다 <see cref="Resolve"/>를 부르면 서버와 같은 규칙으로 가장 이른 틱에 들어간다. 하나라도 넣었으면 true.
+        /// </summary>
+        public bool NoteUnsettled(InputBuffer buffer, long anchorTick, uint jumpPressed, uint jumpSettled, uint dashPressed, uint dashSettled)
+        {
+            if (buffer.LateOneShotWindow <= 0)
+            {
+                return false;
+            }
+            buffer.Flaps.Pending.Clear();
+            buffer.Flaps.Resolved.Clear();
+            buffer.Dashes.Pending.Clear();
+            buffer.Dashes.Resolved.Clear();
+            uint jumps = jumpPressed & ~jumpSettled;
+            uint dashes = dashPressed & ~dashSettled;
+            for (int i = 0; i < HistoryTicks; i++)
+            {
+                uint bit = 1u << i;
+                if ((jumps & bit) != 0) buffer.Flaps.Pending.Add(anchorTick - i);
+                if ((dashes & bit) != 0) buffer.Dashes.Pending.Add(anchorTick - i);
+            }
+            return (jumps | dashes) != 0;
+        }
+
+        /// <summary>
         /// 이번 틱 커맨드(<see cref="InputBuffer.Current"/>, 호출자가 null 아님을 보장)가 확정된 뒤 부른다.
         /// 살릴 것이 있으면 Current를 <b>사본으로 바꿔</b> 켠다 — 받은 커맨드 객체는 고치지 않는다.
         /// </summary>

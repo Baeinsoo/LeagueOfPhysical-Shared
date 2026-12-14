@@ -23,7 +23,7 @@ namespace LOP
 
     /// <summary>
     /// 한 종류(날갯짓 또는 대시)의 늦은 입력 장부. 이름은 원래 틱이다 — 한 틱에 많아야 하나라서.
-    /// 서버만 채운다(<see cref="LateOneShotSystem"/>).
+    /// 서버가 채운다(<see cref="LateOneShotSystem"/>). 클라는 되감기 동안만 같은 규칙으로 잠깐 쓴다.
     /// </summary>
     public class OneShotLedger
     {
@@ -38,6 +38,23 @@ namespace LOP
 
         /// <summary>구제(또는 측정 판의 Dropped)된 것의 늦음 틱 수 분포. 칸 = 늦은 틱 수.</summary>
         public int[] Lateness { get; } = new int[LateOneShotSystem.HistoryTicks + 1];
+
+        /// <summary>
+        /// 스냅샷에 싣는 결론 비트. 비트 i = 원래 틱 <c>tick - i</c>의 입력을 결론 냈다(무엇으로든).
+        /// 클라는 이 비트가 없는 제 입력을 "서버가 아직 모른다"로 보고 되감을 때 다시 넣는다(spec 2026-12-14 §9).
+        /// </summary>
+        public uint SettledBits(long tick)
+        {
+            uint bits = 0;
+            for (int i = 0; i < LateOneShotSystem.HistoryTicks; i++)
+            {
+                if (Resolved.ContainsKey(tick - i))
+                {
+                    bits |= 1u << i;
+                }
+            }
+            return bits;
+        }
 
         /// <summary>로그 한 줄용. 예: <c>onTime=40 bit=1 rescued=3 expired=0 superseded=1 invalid=0 dropped=0 late=3:2,5:1</c>.</summary>
         public string Summary()
