@@ -86,9 +86,18 @@ namespace LOP
             }
             else if (ledger.Pending.Contains(tick))
             {
-                Press(buffer, isDash);
-                Conclude(ledger, tick, OneShotOutcome.BitRecovered);
-                pressedNow = true;
+                //  적용이 꺼진 측정 판은 main과 같아야 한다 — main은 커맨드가 유실된 틱의 날갯짓을 모른다.
+                if (buffer.LateOneShotApply)
+                {
+                    Press(buffer, isDash);
+                    Conclude(ledger, tick, OneShotOutcome.BitRecovered);
+                    pressedNow = true;
+                }
+                else
+                {
+                    Conclude(ledger, tick, OneShotOutcome.Dropped);
+                    ledger.Lateness[0]++;
+                }
             }
 
             scratch.Clear();

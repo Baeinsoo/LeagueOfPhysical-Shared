@@ -46,8 +46,9 @@ namespace LOP.Tests
         [Test]
         public void 출발_뒤_평소엔_받음()
         {
-            var world = Create(out _, out var readiness);
+            var world = Create(out var bird, out var readiness);
             world.GameplayStartTick = 100;
+            bird.Get<FlappyDash>().Charge = 1.5f;
 
             world.Tick(101, Dt);
 
@@ -87,6 +88,7 @@ namespace LOP.Tests
         {
             var world = Create(out var bird, out var readiness);
             world.GameplayStartTick = 0;
+            bird.Get<FlappyDash>().Charge = 1.5f;
             var finish = bird.Get<FinishState>() ?? AddFinish(bird);
             finish.FinishedTick = 5;
 
@@ -94,6 +96,19 @@ namespace LOP.Tests
 
             Assert.IsFalse(readiness.FlapReady(10));
             Assert.IsTrue(readiness.DashReady(10));
+        }
+
+        [Test]
+        public void 게이지가_한_칸_안_되면_대시는_못_받음()
+        {
+            var world = Create(out var bird, out var readiness);
+            world.GameplayStartTick = 0;
+            bird.Get<FlappyDash>().Charge = 0.95f;
+
+            world.Tick(10, Dt);
+
+            Assert.IsFalse(readiness.DashReady(10), "원래 틱에 게이지가 모자라 실패했을 대시를 나중에 살리면 안 된다");
+            Assert.IsTrue(readiness.FlapReady(10));
         }
 
         private static FinishState AddFinish(GameFramework.World.Entity bird)
