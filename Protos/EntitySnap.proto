@@ -38,6 +38,7 @@ message EntitySnap
 	int32 flap_combo = 25;
 	uint32 jump_settled_bits = 78;  // 늦은 날갯짓(spec 2026-12-14 §9): 비트 i = 원래 틱(tick - i)의 날갯짓을 서버가 결론 냈다. 0 = 몰랐거나 이 기능을 안 씀
 	uint32 dash_settled_bits = 79;  // 같은 뜻, 대시
+	bool late_acks = 80;            // 위 두 비트를 실었나. 없으면(옛 서버·창 꺼짐) 클라는 다 결론 난 것으로 본다 — 0을 "아직 모름"으로 읽으면 날갯짓이 두 번 들어간다
 	int64 knockback_end_tick = 26;  // Knockback: 날림이 끝나는 절대 틱. 0 = 날리는 중 아님
 	int32 damage_percent = 27;      // Knockback: 누적 피해 %. 클수록 멀리 날아간다
 	// Knockback: 총 상태. 클라 예측과 갈리면(입력 유실 등) 보정 처리기가 되감아 맞춘다.

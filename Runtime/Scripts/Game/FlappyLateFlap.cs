@@ -18,5 +18,17 @@ namespace LOP
             return true;
 #endif
         }
+
+        /// <summary>
+        /// [측정용] 클라가 되감을 때 미결 날갯짓을 다시 넣나(2단계). 끄면 서버 구제만 하는 1단계와 같다 — 같은 지표로 둘을 비교하려고 둔다(기본 켬).
+        /// </summary>
+        public static bool ClientReplay()
+        {
+#if UNITY_EDITOR
+            return UnityEditor.EditorPrefs.GetBool("LOP.Debug.LateFlapClientReplay", true);
+#else
+            return true;
+#endif
+        }
     }
 }
