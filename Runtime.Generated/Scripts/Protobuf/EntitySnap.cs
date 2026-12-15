@@ -24,7 +24,7 @@ public static partial class EntitySnapReflection {
         string.Concat(
           "ChBFbnRpdHlTbmFwLnByb3RvGhJQcm90b1ZlY3RvcjMucHJvdG8aHVByb3Rv",
           "TW90aW9uQ29udHJpYnV0aW9uLnByb3RvGhdQcm90b0FjdGl2ZUVmZmVjdC5w",
-          "cm90byLMDwoKRW50aXR5U25hcBIRCgllbnRpdHlfaWQYASABKAkSHwoIcG9z",
+          "cm90byKWEAoKRW50aXR5U25hcBIRCgllbnRpdHlfaWQYASABKAkSHwoIcG9z",
           "aXRpb24YAiABKAsyDS5Qcm90b1ZlY3RvcjMSHwoIcm90YXRpb24YAyABKAsy",
           "DS5Qcm90b1ZlY3RvcjMSHwoIdmVsb2NpdHkYBCABKAsyDS5Qcm90b1ZlY3Rv",
           "cjMSDgoGbWF4X0hQGAUgASgFEhIKCmN1cnJlbnRfSFAYBiABKAUSNgoUbW90",
@@ -67,12 +67,14 @@ public static partial class EntitySnapReflection {
           "Z2VfbGV2ZWwYRyABKAUSHAoUa25vY2tiYWNrX2FtbW9fYm9udXMYSCABKAUS",
           "HQoVa25vY2tiYWNrX3N1cGVyX2dhdWdlGEogASgFEhcKD2tub2NrYmFja19z",
           "a2lsbBhLIAEoBRITCgtzYXZlX3BhZF9pZBhMIAEoBRIUCgxtb3Rpb25fc3Rh",
-          "dGUYTiABKAVKBAgMEA1KBAgNEA5KBAggECFKBAghECJKBAgiECNKBAgkECVK",
-          "BAgpECpKBAgTEBRKBAgfECBKBAhJEEpiBnByb3RvMw=="));
+          "dGUYTiABKAUSGQoRZG93bmVkX3N0YXJ0X3RpY2sYUiABKAMSFwoPZG93bmVk",
+          "X2VuZF90aWNrGFMgASgDEhQKDGRvd25lZF9jYXVzZRhUIAEoBUoECAwQDUoE",
+          "CA0QDkoECCAQIUoECCEQIkoECCIQI0oECCQQJUoECCkQKkoECBMQFEoECB8Q",
+          "IEoECEkQSmIGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::ProtoVector3Reflection.Descriptor, global::ProtoMotionContributionReflection.Descriptor, global::ProtoActiveEffectReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::EntitySnap), global::EntitySnap.Parser, new[]{ "EntityId", "Position", "Rotation", "Velocity", "MaxHP", "CurrentHP", "MotionContributions", "Grounded", "ActiveAbilityId", "AbilityEndTick", "StatusEffects", "StunEndTick", "InvulnEndTick", "PostureAxis", "Gliding", "Stamina", "StaminaExhausted", "DashEndTick", "DashCharge", "TeleportCount", "FinishPlacement", "Score", "FlapCombo", "JumpSettledBits", "DashSettledBits", "LateAcks", "KnockbackEndTick", "DamagePercent", "KnockbackAmmo", "KnockbackNextReloadTick", "KnockbackCooldownEndTick", "CardStunEndTick", "CardSpinStartTick", "CardPosMm", "CardUseCount", "CardDashStartTick", "CardObstacleIndex", "CardObstacleTick", "CardZoneIndex", "CardZoneTick", "CardObstacleEvent", "CardObstacleEventTick", "CardZoneEvent", "CardZoneEventTick", "CardFinishTick", "CardCleanStreak", "CardWhiffTick", "CardLockTick", "CardExpireTick", "CardJumpStartTick", "CardShotTick", "CardShotFromMm", "CardRollStartTick", "StormStunEndTick", "StormLiftEndTick", "StormEjectX", "StormEjectZ", "StormGullOnHeadEndTick", "StormCushionReadyTick", "StormCloudReadyTick", "StormGullReadyTick", "StormUpdraftReadyTick", "StormLastHitKind", "StormLastHitTick", "KnockbackSpeedLevel", "KnockbackRangeLevel", "KnockbackAmmoBonus", "KnockbackSuperGauge", "KnockbackSkill", "SavePadId", "MotionState" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::EntitySnap), global::EntitySnap.Parser, new[]{ "EntityId", "Position", "Rotation", "Velocity", "MaxHP", "CurrentHP", "MotionContributions", "Grounded", "ActiveAbilityId", "AbilityEndTick", "StatusEffects", "StunEndTick", "InvulnEndTick", "PostureAxis", "Gliding", "Stamina", "StaminaExhausted", "DashEndTick", "DashCharge", "TeleportCount", "FinishPlacement", "Score", "FlapCombo", "JumpSettledBits", "DashSettledBits", "LateAcks", "KnockbackEndTick", "DamagePercent", "KnockbackAmmo", "KnockbackNextReloadTick", "KnockbackCooldownEndTick", "CardStunEndTick", "CardSpinStartTick", "CardPosMm", "CardUseCount", "CardDashStartTick", "CardObstacleIndex", "CardObstacleTick", "CardZoneIndex", "CardZoneTick", "CardObstacleEvent", "CardObstacleEventTick", "CardZoneEvent", "CardZoneEventTick", "CardFinishTick", "CardCleanStreak", "CardWhiffTick", "CardLockTick", "CardExpireTick", "CardJumpStartTick", "CardShotTick", "CardShotFromMm", "CardRollStartTick", "StormStunEndTick", "StormLiftEndTick", "StormEjectX", "StormEjectZ", "StormGullOnHeadEndTick", "StormCushionReadyTick", "StormCloudReadyTick", "StormGullReadyTick", "StormUpdraftReadyTick", "StormLastHitKind", "StormLastHitTick", "KnockbackSpeedLevel", "KnockbackRangeLevel", "KnockbackAmmoBonus", "KnockbackSuperGauge", "KnockbackSkill", "SavePadId", "MotionState", "DownedStartTick", "DownedEndTick", "DownedCause" }, null, null, null, null)
         }));
   }
   #endregion
@@ -185,6 +187,9 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     knockbackSkill_ = other.knockbackSkill_;
     savePadId_ = other.savePadId_;
     motionState_ = other.motionState_;
+    downedStartTick_ = other.downedStartTick_;
+    downedEndTick_ = other.downedEndTick_;
+    downedCause_ = other.downedCause_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -1203,6 +1208,46 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
   }
 
+  /// <summary>Field number for the "downed_start_tick" field.</summary>
+  public const int DownedStartTickFieldNumber = 82;
+  private long downedStartTick_;
+  /// <summary>
+  /// Skydive 쓰러짐(SkydiveDowned): 시작·끝 절대 틱과 원인+1(SkydiveRespawnCause). downed_cause 0 = 쓰러지지 않음.
+  /// 79~81은 늦은 날갯짓 칸이 쓰고 있다.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public long DownedStartTick {
+    get { return downedStartTick_; }
+    set {
+      downedStartTick_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "downed_end_tick" field.</summary>
+  public const int DownedEndTickFieldNumber = 83;
+  private long downedEndTick_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public long DownedEndTick {
+    get { return downedEndTick_; }
+    set {
+      downedEndTick_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "downed_cause" field.</summary>
+  public const int DownedCauseFieldNumber = 84;
+  private int downedCause_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int DownedCause {
+    get { return downedCause_; }
+    set {
+      downedCause_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -1289,6 +1334,9 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (KnockbackSkill != other.KnockbackSkill) return false;
     if (SavePadId != other.SavePadId) return false;
     if (MotionState != other.MotionState) return false;
+    if (DownedStartTick != other.DownedStartTick) return false;
+    if (DownedEndTick != other.DownedEndTick) return false;
+    if (DownedCause != other.DownedCause) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -1367,6 +1415,9 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (KnockbackSkill != 0) hash ^= KnockbackSkill.GetHashCode();
     if (SavePadId != 0) hash ^= SavePadId.GetHashCode();
     if (MotionState != 0) hash ^= MotionState.GetHashCode();
+    if (DownedStartTick != 0L) hash ^= DownedStartTick.GetHashCode();
+    if (DownedEndTick != 0L) hash ^= DownedEndTick.GetHashCode();
+    if (DownedCause != 0) hash ^= DownedCause.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -1663,6 +1714,18 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
       output.WriteRawTag(136, 5);
       output.WriteBool(LateAcks);
     }
+    if (DownedStartTick != 0L) {
+      output.WriteRawTag(144, 5);
+      output.WriteInt64(DownedStartTick);
+    }
+    if (DownedEndTick != 0L) {
+      output.WriteRawTag(152, 5);
+      output.WriteInt64(DownedEndTick);
+    }
+    if (DownedCause != 0) {
+      output.WriteRawTag(160, 5);
+      output.WriteInt32(DownedCause);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -1951,6 +2014,18 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
       output.WriteRawTag(136, 5);
       output.WriteBool(LateAcks);
     }
+    if (DownedStartTick != 0L) {
+      output.WriteRawTag(144, 5);
+      output.WriteInt64(DownedStartTick);
+    }
+    if (DownedEndTick != 0L) {
+      output.WriteRawTag(152, 5);
+      output.WriteInt64(DownedEndTick);
+    }
+    if (DownedCause != 0) {
+      output.WriteRawTag(160, 5);
+      output.WriteInt32(DownedCause);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -2169,6 +2244,15 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
     if (MotionState != 0) {
       size += 2 + pb::CodedOutputStream.ComputeInt32Size(MotionState);
+    }
+    if (DownedStartTick != 0L) {
+      size += 2 + pb::CodedOutputStream.ComputeInt64Size(DownedStartTick);
+    }
+    if (DownedEndTick != 0L) {
+      size += 2 + pb::CodedOutputStream.ComputeInt64Size(DownedEndTick);
+    }
+    if (DownedCause != 0) {
+      size += 2 + pb::CodedOutputStream.ComputeInt32Size(DownedCause);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -2399,6 +2483,15 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
     if (other.MotionState != 0) {
       MotionState = other.MotionState;
+    }
+    if (other.DownedStartTick != 0L) {
+      DownedStartTick = other.DownedStartTick;
+    }
+    if (other.DownedEndTick != 0L) {
+      DownedEndTick = other.DownedEndTick;
+    }
+    if (other.DownedCause != 0) {
+      DownedCause = other.DownedCause;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -2712,6 +2805,18 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
           LateAcks = input.ReadBool();
           break;
         }
+        case 656: {
+          DownedStartTick = input.ReadInt64();
+          break;
+        }
+        case 664: {
+          DownedEndTick = input.ReadInt64();
+          break;
+        }
+        case 672: {
+          DownedCause = input.ReadInt32();
+          break;
+        }
       }
     }
   #endif
@@ -3022,6 +3127,18 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
         }
         case 648: {
           LateAcks = input.ReadBool();
+          break;
+        }
+        case 656: {
+          DownedStartTick = input.ReadInt64();
+          break;
+        }
+        case 664: {
+          DownedEndTick = input.ReadInt64();
+          break;
+        }
+        case 672: {
+          DownedCause = input.ReadInt32();
           break;
         }
       }
