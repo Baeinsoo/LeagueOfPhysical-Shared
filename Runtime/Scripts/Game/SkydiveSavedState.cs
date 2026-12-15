@@ -29,12 +29,14 @@ namespace LOP
         public readonly int SavePadId;
         //  몸개그 장애물(기절·떠오름) — 안 담으면 되감은 뒤 기절이 풀리거나 남는다.
         public readonly StormSavedState? Storm;
+        //  쓰러짐 — 안 담으면 되감은 뒤 쓰러짐이 남거나 사라진다.
+        public readonly DownedSavedState? Downed;
 
         private SkydiveSavedState(float axis, bool gliding, float stamina,
                                   bool exhausted, SkydiveMotionState motion,
                                   System.Numerics.Vector3 drift, System.Numerics.Vector3 driftAnchor,
                                   long finishedTick, float finishDepth, bool isGrounded, int savePadId,
-                                  StormSavedState? storm)
+                                  StormSavedState? storm, DownedSavedState? downed)
         {
             Axis = axis;
             Gliding = gliding;
@@ -48,6 +50,7 @@ namespace LOP
             IsGrounded = isGrounded;
             SavePadId = savePadId;
             Storm = storm;
+            Downed = downed;
         }
 
         public static SkydiveSavedState Capture(GameFramework.World.Entity entity)
@@ -67,7 +70,8 @@ namespace LOP
                 entity.Get<FinishState>()?.Depth ?? 0f,
                 entity.Get<GameFramework.World.GroundState>()?.IsGrounded ?? false,
                 entity.Get<SkydiveSave>()?.PadId ?? SkydiveSave.None,
-                StormSavedState.Capture(entity));
+                StormSavedState.Capture(entity),
+                DownedSavedState.Capture(entity));
         }
 
         public void RestoreTo(GameFramework.World.Entity entity)
@@ -126,6 +130,7 @@ namespace LOP
                 save.PadId = SavePadId;
             }
             Storm?.RestoreTo(entity);
+            DownedSavedState.Restore(Downed, entity);
         }
     }
 }

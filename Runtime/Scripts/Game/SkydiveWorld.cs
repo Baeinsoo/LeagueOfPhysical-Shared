@@ -639,6 +639,10 @@ namespace LOP
                 {
                     continue;   // 클라에서 남은 보간으로 그린다
                 }
+                if (entity.Has<SkydiveDowned>())
+                {
+                    continue;   // 쓰러진 몸은 이동·충돌·저장·결승 전부에서 빠진다
+                }
                 _divers.Add(entity);
             }
             _divers.Sort((left, right) => string.CompareOrdinal(left.Id, right.Id));
