@@ -20,7 +20,7 @@ namespace LOP.Tests
                 groundMoveSpeed: 4f, groundAccel: 100f, jumpPower: 11f, poseClearance: 5f, fallBrake: 150f,
                 glideWindLag: 0.2f, spreadWindLag: 2.06f, diveWindLag: 3.1f,
                 landingLethalSpeed: 15f,
-                restitution: 0.35f);
+                restitution: 0.35f, downedSeconds: 1f);
 
         static Entity Diver(float axis, bool gliding, Vector3 velocity, Vector3 position,
                             float h = 0f, float v = 0f)

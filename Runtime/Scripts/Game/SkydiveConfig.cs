@@ -91,6 +91,9 @@ namespace LOP
         /// </summary>
         public readonly float Restitution;
 
+        /// <summary>죽은 다이버가 쓰러져 있다가 되살아나기까지의 시간(초).</summary>
+        public readonly float DownedSeconds;
+
         public SkydiveConfig(
             float spreadFallSpeed, float diveFallSpeed, float glideFallSpeed,
             float spreadMoveSpeed, float diveMoveSpeed, float glideMoveSpeed,
@@ -101,7 +104,8 @@ namespace LOP
             float groundMoveSpeed, float groundAccel, float jumpPower, float poseClearance, float fallBrake,
             float glideWindLag, float spreadWindLag, float diveWindLag,
             float landingLethalSpeed,
-            float restitution)
+            float restitution,
+            float downedSeconds)
         {
             SpreadFallSpeed = spreadFallSpeed;
             DiveFallSpeed = diveFallSpeed;
@@ -130,6 +134,7 @@ namespace LOP
             DiveWindLag = diveWindLag;
             LandingLethalSpeed = landingLethalSpeed;
             Restitution = restitution;
+            DownedSeconds = downedSeconds;
         }
     }
 }

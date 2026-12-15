@@ -20,7 +20,7 @@ public class SkydiveLandingTests
             fallBrake: 150f,
             glideWindLag: 0.2f, spreadWindLag: 2.06f, diveWindLag: 3.1f,
             landingLethalSpeed: lethal,
-            restitution: 0.35f);
+            restitution: 0.35f, downedSeconds: 1f);
     }
 
     [Test]

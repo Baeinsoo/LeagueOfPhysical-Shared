@@ -18,7 +18,7 @@ namespace LOP.Tests
                 groundMoveSpeed: 4f, groundAccel: 100f, jumpPower: 11f, poseClearance: 5f, fallBrake: 150f,
                 glideWindLag: 0.2f, spreadWindLag: 2.0f, diveWindLag: 4.0f,
                 landingLethalSpeed: 15f,
-                restitution: 0.35f);
+                restitution: 0.35f, downedSeconds: 1f);
 
         // 온 코스를 덮는 상승풍 14. 위치를 안 옮겨도 늘 안에 있다.
         static WindField Everywhere(float up = 14f)
