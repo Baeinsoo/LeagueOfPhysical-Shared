@@ -17,5 +17,38 @@ namespace LOP
             //  착지한 틱이 아니면 0이라 자연히 거짓이다 — "착지했나"를 따로 묻지 않는다.
             return impact != null && IsLethal(impact.DownwardSpeed, config);
         }
+
+        /// <summary>엉덩방아 칸인지 — 문턱은 넘었지만 치명은 아니다.</summary>
+        public static bool IsStumble(float downwardSpeed, in SkydiveConfig config)
+        {
+            return downwardSpeed > config.LandingStumbleSpeed && IsLethal(downwardSpeed, config) == false;
+        }
+
+        public static bool IsStumble(GameFramework.World.Entity diver, in SkydiveConfig config)
+        {
+            var impact = diver?.Get<LandingImpact>();
+            return impact != null && IsStumble(impact.DownwardSpeed, config);
+        }
+
+        /// <summary>
+        /// 엉덩방아를 건다 — 몸개그 기절(<see cref="StormState"/>)에 얹어 조작 잠금·되감기·스냅샷 전달을 그대로 쓴다.
+        /// 미끄러지지 않게 수평 속도를 지운다.
+        /// </summary>
+        public static void BeginStumble(GameFramework.World.Entity diver, long tick, float deltaTime, in SkydiveConfig config)
+        {
+            var storm = diver.Get<StormState>();
+            if (storm == null)
+            {
+                return;
+            }
+            storm.StunEndTick = System.Math.Max(storm.StunEndTick, FlappyTickDuration.EndTick(config.StumbleSeconds, tick, deltaTime));
+            storm.LastHitKind = StormHazardKind.HardLanding;
+            storm.LastHitTick = tick;
+            var velocity = diver.Get<GameFramework.World.Velocity>();
+            if (velocity != null)
+            {
+                velocity.Linear = new System.Numerics.Vector3(0f, velocity.Linear.Y, 0f);
+            }
+        }
     }
 }

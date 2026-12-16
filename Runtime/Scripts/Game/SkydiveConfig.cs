@@ -94,6 +94,13 @@ namespace LOP
         /// <summary>죽은 다이버가 쓰러져 있다가 되살아나기까지의 시간(초).</summary>
         public readonly float DownedSeconds;
 
+        /// <summary>이 속도보다 빠르게(그리고 <see cref="LandingLethalSpeed"/> 이하로) 아래로 부딪히면 엉덩방아다.
+        /// <c>JumpPower</c>보다 커야 한다 — 작으면 점프 착지마다 넘어진다.</summary>
+        public readonly float LandingStumbleSpeed;
+
+        /// <summary>엉덩방아로 조작이 잠기는 시간(초).</summary>
+        public readonly float StumbleSeconds;
+
         public SkydiveConfig(
             float spreadFallSpeed, float diveFallSpeed, float glideFallSpeed,
             float spreadMoveSpeed, float diveMoveSpeed, float glideMoveSpeed,
@@ -105,7 +112,9 @@ namespace LOP
             float glideWindLag, float spreadWindLag, float diveWindLag,
             float landingLethalSpeed,
             float restitution,
-            float downedSeconds)
+            float downedSeconds,
+            float landingStumbleSpeed = 18f,
+            float stumbleSeconds = 0.5f)
         {
             SpreadFallSpeed = spreadFallSpeed;
             DiveFallSpeed = diveFallSpeed;
@@ -135,6 +144,8 @@ namespace LOP
             LandingLethalSpeed = landingLethalSpeed;
             Restitution = restitution;
             DownedSeconds = downedSeconds;
+            LandingStumbleSpeed = landingStumbleSpeed;
+            StumbleSeconds = stumbleSeconds;
         }
     }
 }

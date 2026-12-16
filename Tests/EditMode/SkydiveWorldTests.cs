@@ -10,7 +10,7 @@ namespace LOP.Tests
     {
         const float Tolerance = 1e-3f;
 
-        static SkydiveConfig Config()
+        static SkydiveConfig Config(float lethal = 15f, float stumble = 18f)
             => new SkydiveConfig(
                 spreadFallSpeed: 60f, diveFallSpeed: 90f, glideFallSpeed: 6f,
                 spreadMoveSpeed: 12f, diveMoveSpeed: 9f, glideMoveSpeed: 14f,
@@ -20,8 +20,9 @@ namespace LOP.Tests
                 staminaMax: 100f, glideDrain: 20f, groundRecover: 40f,
                 groundMoveSpeed: 4f, groundAccel: 100f, jumpPower: 11f, poseClearance: 5f, fallBrake: 150f,
                 glideWindLag: 0.2f, spreadWindLag: 2.06f, diveWindLag: 3.1f,
-                landingLethalSpeed: 15f,
-                restitution: 0.35f, downedSeconds: 1f);
+                landingLethalSpeed: lethal,
+                restitution: 0.35f, downedSeconds: 1f,
+                landingStumbleSpeed: stumble, stumbleSeconds: 0.5f);
 
         // 기본 맵은 면이 하나도 없는 하늘이다(HalfSpaceQuery에 면을 안 넣으면 늘 CollisionHit.None).
         static SkydiveWorld World(EntityRegistry registry,
@@ -33,7 +34,8 @@ namespace LOP.Tests
                                   CatchTargetField catchTargets = null,
                                   ObstacleField obstacles = null,
                                   GameFramework.World.IMotionBridge motionBridge = null,
-                                  int layerMask = ~0)
+                                  int layerMask = ~0,
+                                  SkydiveConfig? config = null)
             => new SkydiveWorld(registry, new WorldEventBuffer(),
                                 new SkydiveMoveSystem(), new StaminaSystem(),
                                 new WindDriftSystem(),
@@ -43,7 +45,7 @@ namespace LOP.Tests
                                 wind ?? new WindField(), doors ?? new DoorField(),
                                 bodyCollisionSystem ?? new BodyCollisionSystem(
                                     Config().BodyRadius, Config().BodyHeight, Config().Restitution, Vector3.one),
-                                Config(),
+                                config ?? Config(),
                                 query ?? new HalfSpaceQuery(),
                                 motionBridge ?? new FlappyWorldFixture.NoopMotionBridge(), layerMask: layerMask,
                                 obstacles: obstacles, catchTargets: catchTargets);
@@ -98,6 +100,55 @@ namespace LOP.Tests
 
         static float ImpactOf(EntityRegistry r, string id)
             => r.Get(id).Get<LandingImpact>().DownwardSpeed;
+
+        //  18~30으로 닿은 몸을 바닥 바로 위에 세워 한 틱 돌린다.
+        static (EntityRegistry registry, SkydiveWorld world, Entity diver) LandAt(float downward)
+        {
+            var registry = new EntityRegistry();
+            var diver = Diver("a");
+            diver.Add(new StormState());
+            diver.Get<GameFramework.World.Transform>().Position = new Vector3(0f, 0.3f, 0f).ToNumerics();
+            diver.Get<Velocity>().Linear = new Vector3(5f, -downward, 0f).ToNumerics();
+            registry.Add(diver);
+            var map = new HalfSpaceQuery();
+            map.AddGround(0f);
+            var world = World(registry, map, config: Config(lethal: 30f, stumble: 18f));
+            world.GameplayStartTick = 0;
+            world.Tick(10, 0.02f);
+            return (registry, world, diver);
+        }
+
+        [Test]
+        public void 엉덩방아_칸으로_닿으면_0점5초_조작이_잠기고_제자리에_선다()
+        {
+            var (_, _, diver) = LandAt(22f);
+            var storm = diver.Get<StormState>();
+            Assert.Greater(ImpactOfEntity(diver), 18f, "실제로 그 칸 속도로 닿았다");
+            Assert.AreEqual(StormHazardKind.HardLanding, storm.LastHitKind);
+            Assert.AreEqual(10, storm.LastHitTick);
+            Assert.AreEqual(10 + 25, storm.StunEndTick, "0.5초 = 25틱");
+            Assert.IsTrue(storm.ControlLocked(11));
+            var v = diver.Get<Velocity>().Linear;
+            Assert.AreEqual(0f, new Vector2(v.X, v.Z).magnitude, Tolerance, "미끄러지지 않고 제자리");
+        }
+
+        [Test]
+        public void 느리게_닿으면_엉덩방아가_없다()
+        {
+            var (_, _, diver) = LandAt(8f);
+            Assert.AreEqual(0, diver.Get<StormState>().StunEndTick);
+            Assert.AreEqual(StormHazardKind.None, diver.Get<StormState>().LastHitKind);
+        }
+
+        [Test]
+        public void 치명_속도로_닿으면_엉덩방아를_걸지_않는다_쓰러짐은_서버_몫()
+        {
+            var (_, _, diver) = LandAt(45f);
+            Assert.Greater(ImpactOfEntity(diver), 30f);
+            Assert.AreEqual(0, diver.Get<StormState>().StunEndTick);
+        }
+
+        static float ImpactOfEntity(Entity e) => e.Get<LandingImpact>().DownwardSpeed;
 
         [Test]
         public void 출발_전에는_아무도_움직이지_않는다()

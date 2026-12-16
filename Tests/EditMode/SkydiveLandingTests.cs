@@ -7,7 +7,9 @@ public class SkydiveLandingTests
 
     //  생성자 인자가 길어 읽기 어려우므로, 이 테스트가 실제로 쓰는 값만 의미 있게 채운다.
     //  나머지는 실제 표의 값을 그대로 옮겨 두어 "이상한 조합에서만 맞는 테스트"가 되지 않게 한다.
-    private static LOP.SkydiveConfig Config(float lethal = Lethal, float jump = JumpPower)
+    private const float Stumble = 10f;
+
+    private static LOP.SkydiveConfig Config(float lethal = Lethal, float jump = JumpPower, float stumble = Stumble)
     {
         return new LOP.SkydiveConfig(
             spreadFallSpeed: 60f, diveFallSpeed: 90f, glideFallSpeed: 6f,
@@ -20,7 +22,8 @@ public class SkydiveLandingTests
             fallBrake: 150f,
             glideWindLag: 0.2f, spreadWindLag: 2.06f, diveWindLag: 3.1f,
             landingLethalSpeed: lethal,
-            restitution: 0.35f, downedSeconds: 1f);
+            restitution: 0.35f, downedSeconds: 1f,
+            landingStumbleSpeed: stumble, stumbleSeconds: 0.5f);
     }
 
     [Test]
@@ -101,5 +104,32 @@ public class SkydiveLandingTests
         const float speed = 50f;
         Assert.IsTrue(LOP.SkydiveLanding.IsLethal(speed, Config(lethal: 40f)));
         Assert.IsFalse(LOP.SkydiveLanding.IsLethal(speed, Config(lethal: 60f)));
+    }
+
+    //  착지 세 칸 — 문턱 아래는 그냥, 엉덩방아 칸(초과~치명 이하)은 엉덩방아, 치명 초과는 엉덩방아가 아니다(서버가 쓰러뜨린다).
+    [Test]
+    public void 엉덩방아_칸은_문턱_초과부터_치명_문턱까지다()
+    {
+        Assert.IsFalse(LOP.SkydiveLanding.IsStumble(Stumble - 0.1f, Config()));
+        Assert.IsFalse(LOP.SkydiveLanding.IsStumble(Stumble, Config()), "문턱과 같으면 그냥 착지");
+        Assert.IsTrue(LOP.SkydiveLanding.IsStumble(Stumble + 0.1f, Config()));
+        Assert.IsTrue(LOP.SkydiveLanding.IsStumble(Lethal, Config()), "치명 문턱과 같으면 아직 엉덩방아");
+        Assert.IsFalse(LOP.SkydiveLanding.IsStumble(Lethal + 0.1f, Config()), "치명이면 엉덩방아가 아니다");
+    }
+
+    [Test]
+    public void 점프_착지와_위로_가는_속도는_엉덩방아가_아니다()
+    {
+        Assert.IsFalse(LOP.SkydiveLanding.IsStumble(JumpPower, Config(stumble: 12f)));
+        Assert.IsFalse(LOP.SkydiveLanding.IsStumble(-20f, Config()));
+    }
+
+    [Test]
+    public void 엉덩방아도_컴포넌트의_값으로_판정한다()
+    {
+        var entity = new GameFramework.World.Entity("diver");
+        Assert.IsFalse(LOP.SkydiveLanding.IsStumble(entity, Config()));
+        entity.Add(new LOP.LandingImpact { DownwardSpeed = 12f });
+        Assert.IsTrue(LOP.SkydiveLanding.IsStumble(entity, Config()));
     }
 }
