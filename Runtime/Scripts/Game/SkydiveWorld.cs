@@ -212,6 +212,18 @@ namespace LOP
                 SettleGroundAndImpact(_divers[i], groundedOnBody.Contains(_divers[i].Id));
             }
 
+            //  엉덩방아 — 착지 속도를 클·서가 같이 아니까 여기서 건다(반죽은 서버 End 단계).
+            //  맵 바닥에 닿을 때만 — 남의 몸 위는 그 몸도 떨어지는 중일 수 있어 세계 기준 낙하 속도가 부딪힌 세기가 아니다.
+            //  (움직이는 판 위에 내려앉으면 다음 틱부터 판에 실려, 잠금 동안 1~2틱 판 속도만큼 뒤로 밀린다 — 작아서 둔다.)
+            for (int i = 0; i < _divers.Count; i++)
+            {
+                bool onMap = _mapGrounded.TryGetValue(_divers[i].Id, out bool m) && m;
+                if (onMap && SkydiveLanding.IsStumble(_divers[i], _config))
+                {
+                    SkydiveLanding.BeginStumble(_divers[i], tick, deltaTime, _config);
+                }
+            }
+
             //  판 기준으로 계산한 속도를 다시 세계 기준으로 돌린다(KCC의 "판 기준 속도 + 판 속도", 사용자 10-09 선택).
             //  틱 밖에서 속도를 읽는 곳(화면 보정·스냅샷·애니)은 판을 모르므로 늘 세계 기준이어야 한다(리뷰 5차).
             //  지금 판 위면 그 판 속도를, 이번 틱에 내려섰으면 옛 판 속도를 더한다 — 내려서면 판 속도를 이어받아
