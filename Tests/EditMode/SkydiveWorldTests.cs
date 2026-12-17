@@ -1209,6 +1209,54 @@ namespace LOP.Tests
             Assert.AreEqual(0f, Vector3.Distance(velocity, diver.Get<Velocity>().Linear.ToUnity()), 1e-3f, "속도");
         }
 
+        //  판 경계: 고정 바닥과 도는 판이 맞붙은 곳에 엉덩방아로 내려앉는다. 발밑은 아래로 쓸어 본 공(몸 반지름)이
+        //  처음 닿은 땅이다 — 공의 가장 낮은 점이 몸 가운데라, 높이가 같으면 가운데 아래 땅이 먼저 닿는다.
+        //  판 턱이 그보다 높아 몸이 실제로 얹혀 있을 때만 판이 잡힌다(그땐 판에 실리는 게 맞다).
+        Entity LandAtPlateEdge(float x, out ObstacleField obstacles, out SkydiveWorld world, float plateRaise = 0f)
+        {
+            obstacles = new ObstacleField();
+            SpinningPlate(0.6f, new Vector3(0f, -1.5f + plateRaise, 0f), new Vector3(60f, 3f, 60f), obstacles);   // x -30~30
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);   // 고정 바닥 x 30~50, 윗면 0
+            doorRoots.Add(floor);
+            floor.transform.position = new Vector3(40f, -1.5f, 0f);
+            floor.transform.localScale = new Vector3(20f, 3f, 60f);
+            var registry = new EntityRegistry();
+            var diver = StandingDiver("a", new Vector3(x, 22f * 0.02f * 0.5f, 0f), new InputCommand());
+            diver.Get<GroundState>().IsGrounded = false;
+            diver.Get<MotionState>().Value = SkydiveMotionState.Falling;
+            diver.Get<Velocity>().Linear = new Vector3(0f, -22f, 0f).ToNumerics();
+            diver.Add(new StormState());
+            registry.Add(diver);
+            world = RealWorld(registry, obstacles, config: Config(lethal: 30f, stumble: 18f));
+            world.Tick(1, 0.02f);
+            Assert.AreEqual(StormHazardKind.HardLanding, diver.Get<StormState>().LastHitKind, "이 틱에 엉덩방아로 닿아야 이 시험이 잰다");
+            return diver;
+        }
+
+        [Test]
+        public void 가운데가_고정_바닥이면_가장자리가_판에_걸쳐도_판_속도를_받지_않는다()
+        {
+            var diver = LandAtPlateEdge(30.2f, out _, out _);
+            var v = diver.Get<Velocity>().Linear;
+            Assert.AreEqual(0f, new Vector2(v.X, v.Z).magnitude, 0.01f, "고정 바닥 위 엉덩방아는 제자리");
+            Assert.AreEqual(0f, diver.Get<MovementBase>().Velocity.Length(), 0.01f, "발밑 땅은 고정 바닥");
+        }
+
+        [Test]
+        public void 가운데가_판이면_판_속도로_멈춘다()
+        {
+            var diver = LandAtPlateEdge(29.8f, out _, out _);
+            Assert.Greater(diver.Get<MovementBase>().Velocity.Length(), 5f, "양성 대조 — 발밑 땅은 판");
+        }
+
+        [Test]
+        public void 가운데가_고정_바닥이어도_판_턱에_얹혔으면_판_속도를_받는다()
+        {
+            //  판이 10cm 높다 — 몸 가장자리(가운데에서 0.2m, 공 겉면이 바닥보다 5cm 위)가 판 턱에 걸려 얹힌다.
+            var diver = LandAtPlateEdge(30.2f, out _, out _, plateRaise: 0.1f);
+            Assert.Greater(diver.Get<MovementBase>().Velocity.Length(), 5f, "실제로 판에 얹혀 있다");
+        }
+
         [Test]
         public void 미끄러지는_문_위에_선_사람은_실려_가지_않고_문이_열리면_떨어진다()
         {
