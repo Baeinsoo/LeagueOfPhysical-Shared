@@ -1180,6 +1180,36 @@ namespace LOP.Tests
         }
 
         [Test]
+        public void 도는_판_위_엉덩방아를_되감아_다시_돌려도_같다()
+        {
+            //  판 위 엉덩방아는 저장되지 않는 값(올라탄 판, 발밑 땅 속도)을 매 틱 다시 구해 쓴다 — 되감아도 같아야 한다.
+            var obstacles = new ObstacleField();
+            SpinningPlate(0.6f, new Vector3(0f, -1.5f, 0f), new Vector3(120f, 3f, 120f), obstacles);
+            var registry = new EntityRegistry();
+            var diver = StandingDiver("a", new Vector3(29f, 22f * 0.02f * 3.5f, 0f), new InputCommand());
+            diver.Get<GroundState>().IsGrounded = false;
+            diver.Get<MotionState>().Value = SkydiveMotionState.Falling;
+            diver.Get<Velocity>().Linear = new Vector3(0f, -22f, 0f).ToNumerics();
+            diver.Add(new StormState());
+            registry.Add(diver);
+            var world = RealWorld(registry, obstacles, config: Config(lethal: 30f, stumble: 18f));
+
+            world.SaveState(0);
+            for (long t = 1; t <= 12; t++) { world.Tick(t, 0.02f); world.SaveState(t); }
+            var storm = diver.Get<StormState>();
+            Assert.AreEqual(StormHazardKind.HardLanding, storm.LastHitKind, "라이브에서 판 위 엉덩방아가 났다");
+            long endTick = storm.StunEndTick;
+            Vector3 position = diver.Get<GameFramework.World.Transform>().Position.ToUnity();
+            Vector3 velocity = diver.Get<Velocity>().Linear.ToUnity();
+
+            Assert.IsTrue(world.LoadState(0));
+            for (long t = 1; t <= 12; t++) { world.Tick(t, 0.02f); }
+            Assert.AreEqual(endTick, diver.Get<StormState>().StunEndTick);
+            Assert.AreEqual(0f, Vector3.Distance(position, diver.Get<GameFramework.World.Transform>().Position.ToUnity()), 1e-3f, "자리");
+            Assert.AreEqual(0f, Vector3.Distance(velocity, diver.Get<Velocity>().Linear.ToUnity()), 1e-3f, "속도");
+        }
+
+        [Test]
         public void 미끄러지는_문_위에_선_사람은_실려_가지_않고_문이_열리면_떨어진다()
         {
             //  문은 판이 아니라 관문이다 — 열리면 발밑이 빠져 그 자리로 떨어진다(사용자 10-10, 엔진의 "탈 수 없는 바닥" 설정과 같은 선택).
