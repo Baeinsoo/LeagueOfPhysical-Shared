@@ -1111,10 +1111,10 @@ namespace LOP.Tests
             return diver;
         }
 
-        SkydiveWorld RealWorld(EntityRegistry registry, ObstacleField obstacles, DoorField doors = null)
+        SkydiveWorld RealWorld(EntityRegistry registry, ObstacleField obstacles, DoorField doors = null, SkydiveConfig? config = null)
         {
             int env = LayerMask.GetMask("Default");
-            var world = World(registry, new GameFramework.Physics.UnityCollisionQuery(), doors: doors, obstacles: obstacles,
+            var world = World(registry, new GameFramework.Physics.UnityCollisionQuery(), doors: doors, obstacles: obstacles, config: config,
                               motionBridge: new MotionBridge(env, LayerMask.GetMask("Character"), 1f), layerMask: env);
             world.GameplayStartTick = 0;
             return world;
@@ -1152,6 +1152,61 @@ namespace LOP.Tests
             Vector3 after = plate.InverseTransformPoint(diver.Get<GameFramework.World.Transform>().Position.ToUnity());
 
             Assert.Less(Vector3.Distance(atLanding, after), 0.5f, $"판 기준으로 {Vector3.Distance(atLanding, after):F2}m 미끄러졌다");
+        }
+
+        [Test]
+        public void 도는_판에_엉덩방아로_내려앉으면_잠긴_동안_판_위_제자리에_있다()
+        {
+            //  엉덩방아의 "제자리"는 발밑 땅 기준이다. 세계 기준으로 멈추면 다음 틱부터 판에 실리며 그만큼 뒤로 밀린다.
+            var obstacles = new ObstacleField();
+            UnityEngine.Transform plate = SpinningPlate(0.6f, new Vector3(0f, -1.5f, 0f), new Vector3(120f, 3f, 120f), obstacles);
+            var registry = new EntityRegistry();
+            var diver = StandingDiver("a", new Vector3(29f, 22f * 0.02f * 0.5f, 0f), new InputCommand());
+            diver.Get<GroundState>().IsGrounded = false;
+            diver.Get<MotionState>().Value = SkydiveMotionState.Falling;
+            diver.Get<Velocity>().Linear = new Vector3(0f, -22f, 0f).ToNumerics();
+            diver.Add(new StormState());
+            registry.Add(diver);
+            var world = RealWorld(registry, obstacles, config: Config(lethal: 30f, stumble: 18f));
+
+            world.Tick(1, 0.02f);
+            Assert.AreEqual(StormHazardKind.HardLanding, diver.Get<StormState>().LastHitKind, "이 틱에 엉덩방아로 닿아야 이 시험이 잰다");
+            Vector3 atLanding = plate.InverseTransformPoint(diver.Get<GameFramework.World.Transform>().Position.ToUnity());
+            for (long t = 2; t <= 20; t++) { world.Tick(t, 0.02f); }
+            Assert.IsTrue(diver.Get<StormState>().ControlLocked(20), "아직 잠긴 동안을 잰다");
+            Vector3 after = plate.InverseTransformPoint(diver.Get<GameFramework.World.Transform>().Position.ToUnity());
+
+            Assert.Less(Vector3.Distance(atLanding, after), 0.05f, $"판 기준으로 {Vector3.Distance(atLanding, after):F2}m 밀렸다");
+        }
+
+        [Test]
+        public void 도는_판_위_엉덩방아를_되감아_다시_돌려도_같다()
+        {
+            //  판 위 엉덩방아는 저장되지 않는 값(올라탄 판, 발밑 땅 속도)을 매 틱 다시 구해 쓴다 — 되감아도 같아야 한다.
+            var obstacles = new ObstacleField();
+            SpinningPlate(0.6f, new Vector3(0f, -1.5f, 0f), new Vector3(120f, 3f, 120f), obstacles);
+            var registry = new EntityRegistry();
+            var diver = StandingDiver("a", new Vector3(29f, 22f * 0.02f * 3.5f, 0f), new InputCommand());
+            diver.Get<GroundState>().IsGrounded = false;
+            diver.Get<MotionState>().Value = SkydiveMotionState.Falling;
+            diver.Get<Velocity>().Linear = new Vector3(0f, -22f, 0f).ToNumerics();
+            diver.Add(new StormState());
+            registry.Add(diver);
+            var world = RealWorld(registry, obstacles, config: Config(lethal: 30f, stumble: 18f));
+
+            world.SaveState(0);
+            for (long t = 1; t <= 12; t++) { world.Tick(t, 0.02f); world.SaveState(t); }
+            var storm = diver.Get<StormState>();
+            Assert.AreEqual(StormHazardKind.HardLanding, storm.LastHitKind, "라이브에서 판 위 엉덩방아가 났다");
+            long endTick = storm.StunEndTick;
+            Vector3 position = diver.Get<GameFramework.World.Transform>().Position.ToUnity();
+            Vector3 velocity = diver.Get<Velocity>().Linear.ToUnity();
+
+            Assert.IsTrue(world.LoadState(0));
+            for (long t = 1; t <= 12; t++) { world.Tick(t, 0.02f); }
+            Assert.AreEqual(endTick, diver.Get<StormState>().StunEndTick);
+            Assert.AreEqual(0f, Vector3.Distance(position, diver.Get<GameFramework.World.Transform>().Position.ToUnity()), 1e-3f, "자리");
+            Assert.AreEqual(0f, Vector3.Distance(velocity, diver.Get<Velocity>().Linear.ToUnity()), 1e-3f, "속도");
         }
 
         [Test]
@@ -1879,6 +1934,48 @@ namespace LOP.Tests
         //  실패하던 자리다 — 심 선분(길이 1.0)이 겹쳐 <b>틱 끝 모습의 접촉 방향에 세로 성분이
         //  아예 없다</b>. 초속 90(다이브)이면 한 틱에 ≈1.79 m를 가므로 2.4 − 1.79 ≈ 0.61.
         const float StompSpawnGap = 2.4f;
+        [Test]
+        public void 엉덩방아가_끝나면_다시_걷는다()
+        {
+            var (_, world, diver) = LandAt(22f);
+            diver.Get<InputBuffer>().Current = new InputCommand { Horizontal = 1f };
+            for (long t = 11; t < 35; t++) { world.Tick(t, 0.02f); }
+            var v = diver.Get<Velocity>().Linear;
+            Assert.AreEqual(0f, new Vector2(v.X, v.Z).magnitude, Tolerance, "잠긴 동안은 입력이 안 먹는다");
+            for (long t = 35; t < 45; t++) { world.Tick(t, 0.02f); }
+            v = diver.Get<Velocity>().Linear;
+            Assert.Greater(new Vector2(v.X, v.Z).magnitude, 1f, "풀리면 걷는다");
+        }
+
+        [Test]
+        public void 엉덩방아를_되감아_다시_돌려도_같다()
+        {
+            var registry = new EntityRegistry();
+            var diver = Diver("a");
+            diver.Add(new StormState());
+            diver.Get<GameFramework.World.Transform>().Position = new Vector3(0f, 22f * 0.02f * 3.5f, 0f).ToNumerics();
+            diver.Get<Velocity>().Linear = new Vector3(0f, -22f, 0f).ToNumerics();
+            registry.Add(diver);
+            var map = new HalfSpaceQuery();
+            map.AddGround(0f);
+            var world = World(registry, map, config: Config(lethal: 30f, stumble: 18f));
+            world.GameplayStartTick = 0;
+            world.SaveState(0);
+            for (long t = 1; t <= 10; t++) { world.Tick(t, 0.02f); world.SaveState(t); }
+            var storm = diver.Get<StormState>();
+            Assert.AreEqual(StormHazardKind.HardLanding, storm.LastHitKind, "라이브에서 엉덩방아가 났다");
+            long hitTick = storm.LastHitTick, endTick = storm.StunEndTick;
+            Vector3 position = diver.Get<GameFramework.World.Transform>().Position.ToUnity();
+
+            Assert.IsTrue(world.LoadState(0));
+            Assert.AreNotEqual(StormHazardKind.HardLanding, diver.Get<StormState>().LastHitKind, "되감으면 엉덩방아 전으로 돌아간다");
+            for (long t = 1; t <= 10; t++) { world.Tick(t, 0.02f); }
+            storm = diver.Get<StormState>();
+            Assert.AreEqual(hitTick, storm.LastHitTick);
+            Assert.AreEqual(endTick, storm.StunEndTick);
+            Assert.AreEqual(0f, Vector3.Distance(position, diver.Get<GameFramework.World.Transform>().Position.ToUnity()), Tolerance);
+        }
+
         //  공중에서 떨어지는 남의 몸 위에 닿는 것은 엉덩방아가 아니다 — 둘 다 떨어지는 중이라 세계 기준
         //  낙하 속도는 부딪힌 세기가 아니다(엉덩방아는 맵 바닥에 닿을 때만).
         [Test]

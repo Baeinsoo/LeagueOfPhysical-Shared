@@ -48,7 +48,9 @@ namespace LOP
             var velocity = diver.Get<GameFramework.World.Velocity>();
             if (velocity != null)
             {
-                velocity.Linear = new System.Numerics.Vector3(0f, velocity.Linear.Y, 0f);
+                //  발밑 땅 기준으로 멈춘다 — 도는 판 위면 판과 같이 간다(판 밖이면 땅 속도 0).
+                var ground = diver.Get<MovementBase>()?.Velocity ?? System.Numerics.Vector3.Zero;
+                velocity.Linear = new System.Numerics.Vector3(ground.X, velocity.Linear.Y, ground.Z);
             }
         }
     }

@@ -113,8 +113,8 @@ namespace LOP
             float landingLethalSpeed,
             float restitution,
             float downedSeconds,
-            float landingStumbleSpeed = 18f,
-            float stumbleSeconds = 0.5f)
+            float landingStumbleSpeed,
+            float stumbleSeconds)
         {
             SpreadFallSpeed = spreadFallSpeed;
             DiveFallSpeed = diveFallSpeed;
