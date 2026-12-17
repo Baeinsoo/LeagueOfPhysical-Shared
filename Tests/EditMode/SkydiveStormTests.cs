@@ -20,7 +20,8 @@ namespace LOP.Tests
             fallBrake: 150f,
             glideWindLag: 0.2f, spreadWindLag: 2.06f, diveWindLag: 3.1f,
             landingLethalSpeed: 30f,
-            restitution: 0.35f, downedSeconds: 1f);
+            restitution: 0.35f, downedSeconds: 1f,
+            landingStumbleSpeed: 18f, stumbleSeconds: 0.5f);
 
         private static Entity Diver(Vector3 feet, Vector3 velocity)
         {

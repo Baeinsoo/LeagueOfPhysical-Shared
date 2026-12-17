@@ -21,7 +21,8 @@ namespace LOP.Tests
                 groundMoveSpeed: 4f, groundAccel: 100f, jumpPower: 11f, poseClearance: 5f, fallBrake: 150f,
                 glideWindLag: 0.2f, spreadWindLag: 2.06f, diveWindLag: 3.1f,
                 landingLethalSpeed: 15f,
-                restitution: 0.35f, downedSeconds: 1f);
+                restitution: 0.35f, downedSeconds: 1f,
+                landingStumbleSpeed: 18f, stumbleSeconds: 0.5f);
 
         static SkydiveWorld World(EntityRegistry registry, SavePadField pads = null,
                                   FinishLineBounds finish = null, HalfSpaceQuery map = null)
