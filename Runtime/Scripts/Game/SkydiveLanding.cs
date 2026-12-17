@@ -37,11 +37,12 @@ namespace LOP
         public static void BeginStumble(GameFramework.World.Entity diver, long tick, float deltaTime, in SkydiveConfig config)
         {
             var storm = diver.Get<StormState>();
-            if (storm == null)
+            //  이미 기절 중이면 덮지 않는다 — 종류를 덮으면 소 쉬는 시간이 지워지고, 긴 기절 내내 납작 연출이 늘어진다.
+            if (storm == null || storm.ControlLocked(tick))
             {
                 return;
             }
-            storm.StunEndTick = System.Math.Max(storm.StunEndTick, FlappyTickDuration.EndTick(config.StumbleSeconds, tick, deltaTime));
+            storm.StunEndTick = FlappyTickDuration.EndTick(config.StumbleSeconds, tick, deltaTime);
             storm.LastHitKind = StormHazardKind.HardLanding;
             storm.LastHitTick = tick;
             var velocity = diver.Get<GameFramework.World.Velocity>();

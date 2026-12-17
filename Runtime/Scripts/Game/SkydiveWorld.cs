@@ -213,10 +213,12 @@ namespace LOP
             }
 
             //  엉덩방아 — 착지 속도를 클·서가 같이 아니까 여기서 건다(반죽은 서버 End 단계).
-            //  판 기준 속도일 때 지워야 판 위에서도 판과 같이 선다(바로 아래에서 판 속도를 더한다).
+            //  맵 바닥에 닿을 때만 — 남의 몸 위는 그 몸도 떨어지는 중일 수 있어 세계 기준 낙하 속도가 부딪힌 세기가 아니다.
+            //  (움직이는 판 위에 내려앉으면 다음 틱부터 판에 실려, 잠금 동안 1~2틱 판 속도만큼 뒤로 밀린다 — 작아서 둔다.)
             for (int i = 0; i < _divers.Count; i++)
             {
-                if (SkydiveLanding.IsStumble(_divers[i], _config))
+                bool onMap = _mapGrounded.TryGetValue(_divers[i].Id, out bool m) && m;
+                if (onMap && SkydiveLanding.IsStumble(_divers[i], _config))
                 {
                     SkydiveLanding.BeginStumble(_divers[i], tick, deltaTime, _config);
                 }

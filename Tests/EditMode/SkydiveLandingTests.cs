@@ -132,4 +132,25 @@ public class SkydiveLandingTests
         entity.Add(new LOP.LandingImpact { DownwardSpeed = 12f });
         Assert.IsTrue(LOP.SkydiveLanding.IsStumble(entity, Config()));
     }
+
+    //  이미 기절 중이면 엉덩방아가 덮지 않는다 — 덮으면 소 쉬는 시간(종류로 판정)이 지워지고, 긴 기절 내내 납작 연출이 늘어진다.
+    [Test]
+    public void 이미_기절_중이면_엉덩방아를_걸지_않는다()
+    {
+        var entity = new GameFramework.World.Entity("diver");
+        var storm = new LOP.StormState { StunEndTick = 200, LastHitKind = LOP.StormHazardKind.Cow, LastHitTick = 90 };
+        entity.Add(storm);
+        entity.Add(new GameFramework.World.Velocity { Linear = new System.Numerics.Vector3(3f, 0f, 0f) });
+        LOP.SkydiveLanding.BeginStumble(entity, 100, 0.02f, Config());
+        Assert.AreEqual(200, storm.StunEndTick);
+        Assert.AreEqual(LOP.StormHazardKind.Cow, storm.LastHitKind);
+        Assert.AreEqual(90, storm.LastHitTick);
+
+        var fresh = new GameFramework.World.Entity("fresh");
+        var freshStorm = new LOP.StormState { StunEndTick = 50 };
+        fresh.Add(freshStorm);
+        fresh.Add(new GameFramework.World.Velocity());
+        LOP.SkydiveLanding.BeginStumble(fresh, 100, 0.02f, Config());
+        Assert.AreEqual(LOP.StormHazardKind.HardLanding, freshStorm.LastHitKind, "양성 대조 — 기절이 끝났으면 건다");
+    }
 }

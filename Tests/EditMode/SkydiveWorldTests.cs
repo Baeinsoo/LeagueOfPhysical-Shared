@@ -107,7 +107,8 @@ namespace LOP.Tests
             var registry = new EntityRegistry();
             var diver = Diver("a");
             diver.Add(new StormState());
-            diver.Get<GameFramework.World.Transform>().Position = new Vector3(0f, 0.3f, 0f).ToNumerics();
+            //  한 틱에 가는 거리의 절반 높이 — 어떤 속도든 이 틱에 확실히 닿는다.
+            diver.Get<GameFramework.World.Transform>().Position = new Vector3(0f, downward * 0.02f * 0.5f, 0f).ToNumerics();
             diver.Get<Velocity>().Linear = new Vector3(5f, -downward, 0f).ToNumerics();
             registry.Add(diver);
             var map = new HalfSpaceQuery();
@@ -136,6 +137,7 @@ namespace LOP.Tests
         public void 느리게_닿으면_엉덩방아가_없다()
         {
             var (_, _, diver) = LandAt(8f);
+            Assert.Greater(ImpactOfEntity(diver), 0f, "실제로 닿았다 — 안 닿아서 초록이면 아무것도 안 잰 것");
             Assert.AreEqual(0, diver.Get<StormState>().StunEndTick);
             Assert.AreEqual(StormHazardKind.None, diver.Get<StormState>().LastHitKind);
         }
@@ -1877,6 +1879,29 @@ namespace LOP.Tests
         //  실패하던 자리다 — 심 선분(길이 1.0)이 겹쳐 <b>틱 끝 모습의 접촉 방향에 세로 성분이
         //  아예 없다</b>. 초속 90(다이브)이면 한 틱에 ≈1.79 m를 가므로 2.4 − 1.79 ≈ 0.61.
         const float StompSpawnGap = 2.4f;
+        //  공중에서 떨어지는 남의 몸 위에 닿는 것은 엉덩방아가 아니다 — 둘 다 떨어지는 중이라 세계 기준
+        //  낙하 속도는 부딪힌 세기가 아니다(엉덩방아는 맵 바닥에 닿을 때만).
+        [Test]
+        public void 공중에서_남의_몸에_닿으면_엉덩방아가_아니다()
+        {
+            var registry = new EntityRegistry();
+            var lower = DiverAt("a", 0f, 1000f);
+            lower.Add(new StormState());
+            registry.Add(lower);
+            var upper = DiverAt("b", 0.3f, 1000f + Config().BodyHeight + 0.2f);
+            upper.Add(new StormState());
+            upper.Get<Velocity>().Linear = new Vector3(0f, -22f, 0f).ToNumerics();
+            registry.Add(upper);
+
+            var world = World(registry, config: Config(lethal: 30f, stumble: 18f));
+            world.GameplayStartTick = 0;
+            world.Tick(0, 0.02f);
+
+            Assert.IsTrue(upper.Get<GroundState>().IsGrounded, "실제로 몸 위에 닿았다");
+            Assert.Greater(ImpactOf(registry, "b"), 18f, "엉덩방아 칸 속도로 닿았다");
+            Assert.AreEqual(0, upper.Get<StormState>().StunEndTick);
+        }
+
         const float StompFallSpeed = 90f;
 
         //  일부러 가로로 조금 어긋나게 둔다. 정확히 포개면 심 거리가 0이 되어 BodyOverlap의 예외
