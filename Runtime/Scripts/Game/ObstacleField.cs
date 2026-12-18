@@ -9,7 +9,7 @@ namespace LOP
     }
 
     /// <summary>
-    /// 이 판에 놓인 움직이는 대형 장애물 전부(도는 원판·날개, 조리개). 맵 씬의 마커가 로드될 때 스스로 들어온다.
+    /// 이 판에 놓인 움직이는 대형 장애물 전부(휩쓸린 물체 등 — 태풍의 눈 표시 StormBodyAnchor도 세워질 때까지 잠깐 들어온다). 맵 씬의 마커가 로드될 때 스스로 들어온다.
     /// <para><see cref="DoorField"/>와 같은 이유로 MonoBehaviour <b>참조</b>로 담는다 — 시뮬이 매 틱 그 트랜스폼을 직접 옮긴다.</para>
     /// </summary>
     public class ObstacleField
