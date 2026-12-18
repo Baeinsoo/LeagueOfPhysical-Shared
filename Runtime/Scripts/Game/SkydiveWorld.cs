@@ -301,15 +301,9 @@ namespace LOP
 
             PoseDoors(tick);
 
-            //  쓰러진 몸은 판에 붙은 채로만 옮긴다 — 걷기·속도·벽 쓸기 없이(이미 충돌에서 빠져 있다).
-            for (int i = 0; i < _downedRides.Count; i++)
+            for (int i = 0; i < _downedOnGround.Count; i++)
             {
-                var ride = _downedRides[i];
-                var transform = ride.body.Get<GameFramework.World.Transform>();
-                if (transform != null)
-                {
-                    PlatformCarry.Apply(transform, ride.platform.PartWorldAt(ride.part, tick - 1), ride.platform.PartWorldAt(ride.part, tick));
-                }
+                SettleDowned(_downedOnGround[i], tick, deltaTime);
             }
 
             for (int i = 0; i < _divers.Count; i++)
@@ -352,6 +346,77 @@ namespace LOP
                     transform.Position = swept.position.ToNumerics();
                 }
             }
+        }
+
+        private const float DownedClimb = 1f;          //  발밑 땅이 한 틱에 이만큼까지 올라와도 따라 올라선다
+        private const float DownedSkin = 0.02f;
+        private const float DownedFallGravity = 25f;
+        private const float DownedMaxFallSpeed = 40f;
+        private const float DownedMinGroundNormalY = 0.6f;   //  이보다 가파른 면(약 53도)에는 얹히지 않는다
+
+        /// <summary>
+        /// 땅에 닿은 채 쓰러진 몸이 발밑 땅을 따라간다. 판이 발밑 점을 옮긴 만큼 옮기고(돈 만큼 몸도 돌린다),
+        /// 그 자리에서 땅 윗면에 다시 얹는다. 땅이 빠져나갔으면 떨어진다.
+        /// 판 자세에 붙여 두기만 하지 않는 이유: 굴러 넘어가는 거목 위에서 몸이 축을 따라 돌아 판 밑에 매달리거나 허공에 남는다(리뷰).
+        /// </summary>
+        private void SettleDowned(GameFramework.World.Entity body, long tick, float deltaTime)
+        {
+            var transform = body.Get<GameFramework.World.Transform>();
+            var velocity = body.Get<GameFramework.World.Velocity>();
+            if (transform == null || velocity == null || deltaTime <= 0f)
+            {
+                return;
+            }
+            UnityEngine.Vector3 feet = transform.Position.ToUnity();
+            UnityEngine.Vector3 carried = feet;
+            for (int i = 0; i < _downedRides.Count; i++)
+            {
+                var ride = _downedRides[i];
+                if (ReferenceEquals(ride.body, body) == false)
+                {
+                    continue;
+                }
+                UnityEngine.Matrix4x4 before = ride.platform.PartWorldAt(ride.part, tick - 1);
+                UnityEngine.Matrix4x4 after = ride.platform.PartWorldAt(ride.part, tick);
+                if (after.Equals(before) == false)
+                {
+                    //  발 밑 그 점이 판과 함께 간 자리로(돈 만큼 몸도 돌린다). 기울기는 따르지 않고 아래에서 윗면에 다시 얹는다.
+                    PlatformCarry.Apply(transform, before, after);
+                    carried = transform.Position.ToUnity();
+                }
+                break;
+            }
+
+            float fallSpeed = UnityEngine.Mathf.Min(UnityEngine.Mathf.Max(0f, -velocity.Linear.Y) + DownedFallGravity * deltaTime, DownedMaxFallSpeed);
+            float drop = fallSpeed * deltaTime;
+            float radius = _config.BodyRadius;
+            UnityEngine.Vector3 ball = carried + UnityEngine.Vector3.up * (DownedClimb + radius);
+            var hit = _collisionQuery.CapsuleCast(ball, ball, radius, UnityEngine.Vector3.down, DownedClimb + DownedSkin + drop, _layerMask);
+            float verticalSpeed;
+            if (hit.HasHit && hit.Normal.y >= DownedMinGroundNormalY)
+            {
+                carried.y += DownedClimb + DownedSkin - hit.Distance;
+                verticalSpeed = 0f;
+            }
+            else
+            {
+                //  발밑이 비었거나 너무 가파르면(뒤집히는 거목 옆면) 떨어지며 그 면 바깥쪽으로 미끄러진다.
+                if (hit.HasHit)
+                {
+                    var away = new UnityEngine.Vector3(hit.Normal.x, 0f, hit.Normal.z);
+                    if (away.sqrMagnitude > 1e-6f)
+                    {
+                        carried += away.normalized * drop;
+                    }
+                }
+                carried.y -= drop;
+                verticalSpeed = -fallSpeed;
+            }
+            transform.Position = carried.ToNumerics();
+            //  뒤집히는 판이 옆에서 휘둘러 들어오면 몸이 판 속에 들어간다 — 산 몸처럼 밖으로 민다.
+            carried += _motionBridge.Depenetrate(body).ToUnity();
+            //  스냅샷·화면 보정이 읽는 속도 — 판에 실려 가는 몸을 멈춘 몸으로 보지 않게.
+            velocity.Linear = new System.Numerics.Vector3((carried.x - feet.x) / deltaTime, verticalSpeed, (carried.z - feet.z) / deltaTime);
         }
 
         private void ShiftAttachedVelocity(float sign)
@@ -677,8 +742,10 @@ namespace LOP
                 }
                 if (entity.Has<SkydiveDowned>())
                 {
-                    //  쓰러진 몸은 이동·충돌·결승에서 빠진다. 땅에 닿아 있었으면 판 실어 나르기만 받는다.
-                    if (entity.Get<GameFramework.World.GroundState>()?.IsGrounded ?? false)
+                    //  쓰러진 몸은 이동·충돌·결승에서 빠진다. 땅에 닿아 있었으면 발밑 땅을 따라가기만 한다(SettleDowned).
+                    //  문에 눌린 몸은 빼 둔다 — 그 장면은 문 윗면 기준으로 그려 둔 것이라 몸이 움직이면 어긋난다.
+                    if ((entity.Get<GameFramework.World.GroundState>()?.IsGrounded ?? false)
+                        && entity.Get<SkydiveDowned>().Cause != SkydiveRespawnCause.Door)
                     {
                         _downedOnGround.Add(entity);
                     }

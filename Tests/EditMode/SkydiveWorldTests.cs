@@ -1204,6 +1204,79 @@ namespace LOP.Tests
             Assert.Less(Vector3.Distance(atDown, after), 0.05f, $"판 기준으로 {Vector3.Distance(atDown, after):F2}m 어긋났다");
         }
 
+        UnityEngine.Transform StormPlank(StormBodyMotion motion, Vector3 size, ObstacleField obstacles)
+        {
+            var root = new GameObject("Plank");
+            doorRoots.Add(root);
+            var volume = root.AddComponent<StormBodyVolume>();
+            volume.Motion = motion;
+            volume.Parts = new StormBodyPart[0];
+            var box = new GameObject("Part");
+            box.transform.SetParent(root.transform, false);
+            box.AddComponent<BoxCollider>().size = size;
+            volume.Pose(0);
+            obstacles.Add(volume);
+            return root.transform;
+        }
+
+        [Test]
+        public void 오르내리는_섬_위_반죽은_땅에_묻히지도_뜨지도_않는다()
+        {
+            var obstacles = new ObstacleField();
+            var motion = new StormBodyMotion { Y = -1.5f, Bob = 2f, BobPeriod = 40 };
+            UnityEngine.Transform plank = StormPlank(motion, new Vector3(40f, 3f, 40f), obstacles);
+            float top0 = motion.WorldAt(0).GetPosition().y + 1.5f;
+            var registry = new EntityRegistry();
+            var diver = StandingDiver("a", new Vector3(5f, top0, 0f), new InputCommand());
+            registry.Add(diver);
+            var world = RealWorld(registry, obstacles);
+
+            world.Tick(1, 0.02f);
+            SkydiveDown.Begin(diver, SkydiveRespawnCause.Landing, 1, 0.02f, Config());
+            float worst = 0f, moved = 0f;
+            float y0 = diver.Get<GameFramework.World.Transform>().Position.Y;
+            for (long t = 2; t <= 40; t++)
+            {
+                world.Tick(t, 0.02f);
+                float top = motion.WorldAt(t).GetPosition().y + 1.5f;
+                float y = diver.Get<GameFramework.World.Transform>().Position.Y;
+                worst = Mathf.Max(worst, Mathf.Abs(y - top));
+                moved = Mathf.Max(moved, Mathf.Abs(y - y0));
+            }
+            Assert.Greater(moved, 1f, "섬이 오르내렸으니 몸도 같이 오르내렸어야 한다");
+            Assert.Less(worst, 0.06f, $"섬 윗면과 최대 {worst:F2}m 어긋났다");
+        }
+
+        //  굴러 넘어가는 거목(StormBodyLayout.AddTrees)처럼 판이 뒤집혀도, 반죽은 판에 매달려 같이 돌지 않는다.
+        [Test]
+        public void 굴러_넘어가는_판_위_반죽은_묻히거나_허공에_멈추지_않는다()
+        {
+            var obstacles = new ObstacleField();
+            var motion = new StormBodyMotion { Y = -0.5f, RollDegreesPerTick = 3f };
+            StormPlank(motion, new Vector3(12f, 1f, 6f), obstacles);
+            var registry = new EntityRegistry();
+            var diver = StandingDiver("a", new Vector3(2f, 0f, 0f), new InputCommand());
+            registry.Add(diver);
+            var world = RealWorld(registry, obstacles);
+
+            world.Tick(1, 0.02f);
+            SkydiveDown.Begin(diver, SkydiveRespawnCause.Landing, 1, 0.02f, Config());
+            int mask = LayerMask.GetMask("Default");
+            float previousY = diver.Get<GameFramework.World.Transform>().Position.Y;
+            for (long t = 2; t <= 61; t++)
+            {
+                world.Tick(t, 0.02f);
+                Vector3 feet = diver.Get<GameFramework.World.Transform>().Position.ToUnity();
+                float r = Config().BodyRadius;
+                bool inside = Physics.CheckSphere(feet + Vector3.up * r, r * 0.8f, mask);
+                Assert.IsFalse(inside, $"틱 {t}: 반죽이 판 속에 묻혔다 — 발 {feet}");
+                //  발밑이 비었으면 떨어지는 중이어야 한다 — 허공에 멈춰 있으면 지나가는 판이 몸을 뚫고 지나간다.
+                bool resting = Physics.SphereCast(feet + Vector3.up * (r + 0.1f), r, Vector3.down, out _, 0.15f, mask);
+                Assert.IsTrue(resting || feet.y < previousY - 1e-4f, $"틱 {t}: 발밑이 빈 채 허공에 멈춰 있다 — 발 {feet}");
+                previousY = feet.y;
+            }
+        }
+
         [Test]
         public void 판에_실려_가는_반죽을_되감아_다시_돌려도_같다()
         {
