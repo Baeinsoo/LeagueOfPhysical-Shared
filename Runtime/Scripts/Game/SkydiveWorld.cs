@@ -112,8 +112,8 @@ namespace LOP
         {
             CollectDivers();
 
-            //  태풍의 눈: 옛 큰 장애물·레이저를 치우고 휩쓸린 물체를 세운다. 맵이 들어온 뒤 첫 틱에 한 번 — 어떤 질의보다 먼저.
-            if (_storm != null && _storm.IsEmpty == false && StormBodyRebuilder.EnsureBuilt(_obstacles, _lasers, StormHazardLayout.TyphoonEyeMapId))
+            //  태풍의 눈: 휩쓸린 물체를 세운다. 맵이 들어온 뒤 첫 틱에 한 번 — 어떤 질의보다 먼저.
+            if (_storm != null && _storm.IsEmpty == false && StormBodyRebuilder.EnsureBuilt(_obstacles, StormHazardLayout.TyphoonEyeMapId))
             {
                 _motionBridge.SyncTransforms();
             }

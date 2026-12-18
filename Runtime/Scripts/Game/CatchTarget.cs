@@ -4,7 +4,7 @@ namespace LOP
 {
     /// <summary>
     /// 붙잡을 별 조각 하나(왕국의 눈물 엔딩 오마주 — 떨어지는 빛에 다이브로 손을 뻗어 붙잡는다). <b>상태가 없다</b> —
-    /// 틱만 넣으면 자리가 나와 클·서·되감기가 같은 답을 낸다(<see cref="Door"/>·<see cref="SpinnerVolume"/>과 같은 성질).
+    /// 틱만 넣으면 자리가 나와 클·서·되감기가 같은 답을 낸다(<see cref="Door"/>와 같은 성질).
     /// 가운데를 축으로 천천히 돌며 위아래로 흔들린다.
     /// </summary>
     public readonly struct CatchTarget
