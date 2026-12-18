@@ -46,6 +46,11 @@ namespace LOP
 
         bool IMovingPlatform.Rideable => Rideable;
 
+        /// <summary>몸을 칠 때의 무게(kg) — <see cref="MovingImpact"/>. 원판·날개는 무거운 기계다.</summary>
+        public float Mass = 5000f;
+
+        float IMovingPlatform.ImpactMass => Mass;
+
         public void Pose(double tick)
         {
             transform.localRotation = Quaternion.Euler(0f, AngleAt(StartDegrees, DegreesPerTick, tick), 0f);

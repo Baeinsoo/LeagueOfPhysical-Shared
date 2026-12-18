@@ -82,6 +82,11 @@ namespace LOP
 
         bool IMovingPlatform.Rideable => Rideable;
 
+        /// <summary>몸을 칠 때의 무게(kg) — <see cref="MovingImpact"/>.</summary>
+        public float Mass = 3000f;
+
+        float IMovingPlatform.ImpactMass => Mass;
+
         public void Pose(double tick)
         {
             if (Blades == null || Home == null)

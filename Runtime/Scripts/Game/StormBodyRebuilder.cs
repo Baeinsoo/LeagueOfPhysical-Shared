@@ -90,6 +90,7 @@ namespace LOP
                 volume.Motion = spec.Motion;
                 volume.Parts = spec.Parts.ToArray();
                 volume.Island = spec.Island;
+                volume.Mass = spec.Mass;
                 volume.Field = obstacles;
 
                 foreach (StormBodyPart part in spec.Parts)

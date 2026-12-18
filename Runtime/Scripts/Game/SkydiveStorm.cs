@@ -15,7 +15,8 @@ namespace LOP
         GullFlock = 3,      // 돌풍에 휩쓸린 갈매기 떼 — 휩쓸려 옆으로 날아가고 머리에 한 마리가 앉는다
         Updraft = 4,        // 상승 기류 소용돌이 — 빙글빙글 떠올랐다가 휙 뱉어낸다
         Cow = 5,            // 데굴데굴 날아오는 소 — 닿으면 옆으로 튕겨 나가고 잠깐 기절
-        HardLanding = 6,    // 장애물이 아니라 착지 — 반죽까진 아닌 세기로 닿으면 엉덩방아(SkydiveLanding.BeginStumble). 기절 장치를 같이 쓴다
+        HardLanding = 6,
+        MovingImpact = 7,   // 움직이는 물체(통나무·섬·원판…)에 세게 맞음 — 튕겨 나가고 세면 잠깐 기절(MovingImpact)    // 장애물이 아니라 착지 — 반죽까진 아닌 세기로 닿으면 엉덩방아(SkydiveLanding.BeginStumble). 기절 장치를 같이 쓴다
     }
 
     /// <summary>벽에 붙은 뭉게구름 쿠션. 윗면은 <see cref="Top"/> 높이의 원판(반지름 <see cref="Radius"/>).</summary>

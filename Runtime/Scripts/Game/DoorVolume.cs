@@ -98,6 +98,9 @@ namespace LOP
 
         bool IMovingPlatform.Rideable => Rideable;
 
+        //  문은 충돌 규칙 대신 끼임 규칙(눌리면 쓰러짐)이 맡는다 — 둘이 겹치면 같은 순간 두 번 벌을 준다.
+        float IMovingPlatform.ImpactMass => 0f;
+
         /// <summary>
         /// 이 틱의 열림 정도로 두 패널의 로컬 위치를 세팅한다. <see cref="DoorGeometry.PanelCenter"/>가
         /// 돌려주는 값은 <see cref="Door.Center"/>가 더해진 <b>월드</b> 좌표라서, 자식의 로컬 좌표엔
