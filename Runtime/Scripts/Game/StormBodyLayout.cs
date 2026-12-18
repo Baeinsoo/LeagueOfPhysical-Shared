@@ -10,6 +10,8 @@ namespace LOP
         public StormBodyMotion Motion;
         public List<StormBodyPart> Parts = new List<StormBodyPart>();
         public StormIslandShape? Island;
+        /// <summary>몸을 칠 때의 무게(kg) — <see cref="MovingImpact"/>.</summary>
+        public float Mass = 400f;
     }
 
     /// <summary>
@@ -132,6 +134,7 @@ namespace LOP
             float ph = r.Next() * 6f;
             var spec = new StormBodySpec
             {
+                Mass = 20000f,   // 섬 — 몸을 칠 때의 무게(kg, MovingImpact)
                 Name = name,
                 Island = shape,
                 Motion = new StormBodyMotion
@@ -230,6 +233,7 @@ namespace LOP
             float ph = r.Next() * 6f;
             var spec = new StormBodySpec
             {
+                Mass = 8000f,   // 큰 집 — 몸을 칠 때의 무게(kg, MovingImpact)
                 Name = name,
                 Motion = new StormBodyMotion
                 {
@@ -316,6 +320,7 @@ namespace LOP
                 float len = lens[i];
                 var spec = new StormBodySpec
                 {
+                    Mass = 2000f,   // 재주넘는 거목 — 몸을 칠 때의 무게(kg, MovingImpact)
                     Name = $"{prefix}{i:00}",
                     Motion = new StormBodyMotion
                     {
@@ -375,6 +380,7 @@ namespace LOP
 
                 var spec = new StormBodySpec
                 {
+                    Mass = 3000f,   // 떠도는 무리 — 몸을 칠 때의 무게(kg, MovingImpact)
                     Name = $"{prefix}{i:00}",
                     Motion = new StormBodyMotion
                     {

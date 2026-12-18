@@ -20,6 +20,9 @@ namespace LOP
         /// <summary>위에 선 사람을 같이 옮길지.</summary>
         public bool Rideable = true;
 
+        /// <summary>몸을 칠 때의 무게(kg) — <see cref="MovingImpact"/>.</summary>
+        public float Mass = 400f;
+
         /// <summary>이 물체가 들어 있는 필드. 파괴될 때 스스로 빠진다(맵을 다시 로드하면 파괴된 참조가 남지 않게).</summary>
         public ObstacleField Field;
 
@@ -36,6 +39,8 @@ namespace LOP
         public Matrix4x4 PartWorldAt(Transform part, double tick) => WorldAt(tick);
 
         bool IMovingPlatform.Rideable => Rideable;
+
+        float IMovingPlatform.ImpactMass => Mass;
 
         /// <summary>부모 없이 월드에 서 있다고 본다.</summary>
         public void Pose(double tick)

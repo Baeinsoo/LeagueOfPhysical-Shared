@@ -171,9 +171,16 @@ namespace LOP
             //  지오메트리에 파묻힌 몸을 밖으로 밀고, 민 방향에 파고들던 속도를 지운다.
             //  sweep은 "시작부터 겹친" 것을 무시하므로 이 단계가 없으면 파묻힌 채로 시작한
             //  틱에서 아무 일도 안 일어난다.
+            //  움직이는 물체가 몸 속으로 들어와 밀어낸 것이면 그 물체에 맞은 것이다(MovingImpact) — 밀어내기 전 속도로 잰다.
             for (int i = 0; i < _divers.Count; i++)
             {
-                ClearVelocityIntoSurface(_divers[i], _motionBridge.Depenetrate(_divers[i]));
+                UnityEngine.Vector3 bodyVelocity = WorldVelocityForImpact(_divers[i]);
+                System.Numerics.Vector3 push = _motionBridge.Depenetrate(_divers[i]);
+                ClearVelocityIntoSurface(_divers[i], push);
+                if (push.LengthSquared() > 0f)
+                {
+                    TryMovingImpact(_divers[i], push.ToUnity(), bodyVelocity, tick, deltaTime);
+                }
             }
 
             //  이동이 속도와 접지를 덮기 전에 찍어 둔다.
@@ -565,6 +572,89 @@ namespace LOP
         //  사실을 아무도 모른 채 중력만 계속 쌓여 밀어내기와 줄다리기를 한다. 그 이진 판정은
         //  경계에서 아슬아슬해 클·서가 다르게 답할 수도 있다 — 실측으로 접촉 중 최대 어긋남이
         //  6.3cm에서 1cm로 줄었다(2026-09-06).
+        //  판 위 사람의 속도는 이 시점에 판 기준이다 — 다른 물체와 견주려면 세계 기준으로 돌린다.
+        private UnityEngine.Vector3 WorldVelocityForImpact(GameFramework.World.Entity diver)
+        {
+            var velocity = diver.Get<GameFramework.World.Velocity>();
+            UnityEngine.Vector3 v = velocity != null ? velocity.Linear.ToUnity() : UnityEngine.Vector3.zero;
+            if (_attached.TryGetValue(diver.Id, out var ride))
+            {
+                v += new UnityEngine.Vector3(ride.velocity.x, 0f, ride.velocity.z);
+            }
+            return v;
+        }
+
+        /// <summary>
+        /// 몸을 밀어낸 것이 움직이는 물체면, 그 물체가 다가온 세기·무게로 튕겨 내고 세면 잠깐 기절시킨다(<see cref="MovingImpact"/>).
+        /// 서 있는 판 자신은 빼고, 이미 맞은 직후면 건너뛴다.
+        /// </summary>
+        private void TryMovingImpact(GameFramework.World.Entity diver, UnityEngine.Vector3 push, UnityEngine.Vector3 bodyVelocity, long tick, float deltaTime)
+        {
+            var state = diver.Get<StormState>();
+            var velocity = diver.Get<GameFramework.World.Velocity>();
+            if (state == null || velocity == null || deltaTime <= 0f)
+            {
+                return;
+            }
+            //  무엇이 밀었나: 민 쪽으로 조금 물러난 자리에서 반대로 쓸어 본다(이미 닿은 자리에서 쓸면 시작 겹침이라 안 잡힌다).
+            UnityEngine.Vector3 normal = push.normalized;
+            UnityEngine.Vector3 feet = GameFramework.World.EntityMotionExtensions.GetPosition(diver) + normal * 0.1f;
+            float radius = _config.BodyRadius;
+            UnityEngine.Vector3 bottom = feet + UnityEngine.Vector3.up * radius;
+            UnityEngine.Vector3 top = feet + UnityEngine.Vector3.up * UnityEngine.Mathf.Max(radius, _config.BodyHeight - radius);
+            var hit = _collisionQuery.CapsuleCast(bottom, top, radius, -normal, 0.2f, _layerMask);
+            if (hit.HasHit == false || hit.Collider == null)
+            {
+                return;
+            }
+            var platform = hit.Collider.GetComponentInParent<IMovingPlatform>();
+            if (platform == null || platform.ImpactMass <= 0f || IsRegistered(platform) == false)
+            {
+                return;
+            }
+            if (_attached.TryGetValue(diver.Id, out var ride) && ReferenceEquals(ride.platform, platform))
+            {
+                return;
+            }
+            if (platform.TryGetPart(hit.Collider, hit.Point, out UnityEngine.Transform part) == false)
+            {
+                return;
+            }
+            //  닿아 있는 동안은 다시 맞지 않는다 — 끼어 밀리는 동안 쿨다운이 풀릴 때마다 맞아 기절이 끝없이 이어졌다(리뷰).
+            bool ready = tick >= state.ImpactReadyTick;
+            state.ImpactReadyTick = System.Math.Max(state.ImpactReadyTick, tick + 2);
+            if (ready == false)
+            {
+                return;
+            }
+
+            UnityEngine.Vector3 objectVelocity = PlatformVelocity(platform.PartWorldAt(part, tick - 1), platform.PartWorldAt(part, tick), hit.Point, deltaTime);
+            float impact = MovingImpact.Strength(objectVelocity, bodyVelocity, normal, platform.ImpactMass);
+            //  옆으로만 친다, 옆으로 닿은 만큼만 — 위아래로 튕기면 되돌아 떨어질 때 착지 벌(엉덩방아·반죽)이 겹친다(Codex·리뷰).
+            //  거의 수직으로 닿은 것은 세기가 0에 가까워 무시되므로, 작은 수평 성분이 엉뚱한 방향을 고르지 않는다.
+            var sideways = new UnityEngine.Vector3(normal.x, 0f, normal.z);
+            impact *= sideways.magnitude;
+            float knockback = MovingImpact.Knockback(impact);
+            if (knockback <= 0f)
+            {
+                return;
+            }
+            velocity.Linear += (sideways.normalized * knockback).ToNumerics();
+            state.ImpactReadyTick = tick + StormHazardSystem.Ticks(MovingImpact.CooldownSeconds, deltaTime);
+            float stun = MovingImpact.StunSeconds(impact);
+            if (stun > 0f)
+            {
+                state.StunEndTick = System.Math.Max(state.StunEndTick, tick + StormHazardSystem.Ticks(stun, deltaTime));
+            }
+            var posture = diver.Get<Posture>();
+            if (posture != null)
+            {
+                posture.Gliding = false;
+            }
+            state.LastHitKind = StormHazardKind.MovingImpact;
+            state.LastHitTick = tick;
+        }
+
         private static void ClearVelocityIntoSurface(GameFramework.World.Entity diver,
                                                      System.Numerics.Vector3 push)
         {

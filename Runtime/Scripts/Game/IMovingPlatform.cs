@@ -19,5 +19,11 @@ namespace LOP
 
         /// <summary>그 조각의 그 틱 자세 행렬(부모까지). 트랜스폼을 옮기지 않고 판의 식으로만 낸다.</summary>
         Matrix4x4 PartWorldAt(Transform part, double tick);
+
+        /// <summary>
+        /// 몸을 칠 때 쓰는 무게(kg, 몸은 <see cref="MovingImpact.BodyMass"/>). 무거울수록 세게 튕겨 내고, 가벼우면 밀기만 한다.
+        /// 0이면 이 규칙을 쓰지 않고 밀기만 한다(문은 끼임 규칙이 맡고, 원통 맵 날개·조리개는 아직 끄고 둔다).
+        /// </summary>
+        float ImpactMass { get; }
     }
 }
