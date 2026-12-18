@@ -2270,6 +2270,35 @@ namespace LOP.Tests
         }
 
         [Test]
+        public void 착지_반죽을_되감아_다시_돌려도_같은_틱에_같은_끝으로_걸린다()
+        {
+            //  내 화면은 착지 틱을 사이에 두고 자주 되감는다 — 재생에서 시작·끝 틱이 라이브와 같아야 보정이 일치로 본다.
+            var registry = new EntityRegistry();
+            var diver = Diver("a");
+            diver.Add(new StormState());
+            diver.Get<GameFramework.World.Transform>().Position = new Vector3(0f, 45f * 0.02f * 3.5f, 0f).ToNumerics();
+            diver.Get<Velocity>().Linear = new Vector3(0f, -45f, 0f).ToNumerics();
+            registry.Add(diver);
+            var map = new HalfSpaceQuery();
+            map.AddGround(0f);
+            var world = World(registry, map, config: Config(lethal: 30f, stumble: 18f));
+            world.GameplayStartTick = 0;
+            world.SaveState(0);
+            for (long t = 1; t <= 10; t++) { world.Tick(t, 0.02f); world.SaveState(t); }
+            var live = diver.Get<SkydiveDowned>();
+            Assert.IsNotNull(live, "라이브에서 반죽이 났다");
+            long start = live.StartTick, end = live.EndTick;
+
+            Assert.IsTrue(world.LoadState(0));
+            Assert.IsFalse(diver.Has<SkydiveDowned>(), "되감으면 반죽 전으로 돌아간다");
+            for (long t = 1; t <= 10; t++) { world.Tick(t, 0.02f); }
+            var replay = diver.Get<SkydiveDowned>();
+            Assert.IsNotNull(replay);
+            Assert.AreEqual(start, replay.StartTick);
+            Assert.AreEqual(end, replay.EndTick);
+        }
+
+        [Test]
         public void 엉덩방아를_되감아_다시_돌려도_같다()
         {
             var registry = new EntityRegistry();
