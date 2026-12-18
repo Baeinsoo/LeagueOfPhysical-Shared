@@ -46,8 +46,9 @@ namespace LOP
 
         bool IMovingPlatform.Rideable => Rideable;
 
-        /// <summary>몸을 칠 때의 무게(kg) — <see cref="MovingImpact"/>. 원판·날개는 무거운 기계다.</summary>
-        public float Mass = 5000f;
+        /// <summary>몸을 칠 때의 무게(kg) — <see cref="MovingImpact"/>. 기본 0(밀기만): 원통 맵 날개·조리개 끝은 30~60m/s라
+        /// 켜면 그 맵의 "틈까지 가서 빠지기"가 "모서리에 걸리면 날아감"으로 바뀐다 — 켤지는 사람 판에서 정한다.</summary>
+        public float Mass = 0f;
 
         float IMovingPlatform.ImpactMass => Mass;
 

@@ -15,8 +15,8 @@ namespace LOP
         GullFlock = 3,      // 돌풍에 휩쓸린 갈매기 떼 — 휩쓸려 옆으로 날아가고 머리에 한 마리가 앉는다
         Updraft = 4,        // 상승 기류 소용돌이 — 빙글빙글 떠올랐다가 휙 뱉어낸다
         Cow = 5,            // 데굴데굴 날아오는 소 — 닿으면 옆으로 튕겨 나가고 잠깐 기절
-        HardLanding = 6,
-        MovingImpact = 7,   // 움직이는 물체(통나무·섬·원판…)에 세게 맞음 — 튕겨 나가고 세면 잠깐 기절(MovingImpact)    // 장애물이 아니라 착지 — 반죽까진 아닌 세기로 닿으면 엉덩방아(SkydiveLanding.BeginStumble). 기절 장치를 같이 쓴다
+        HardLanding = 6,    // 장애물이 아니라 착지 — 반죽까진 아닌 세기로 닿으면 엉덩방아(SkydiveLanding.BeginStumble). 기절 장치를 같이 쓴다
+        MovingImpact = 7,   // 움직이는 물체(통나무·섬·집…)에 세게 맞음 — 옆으로 튕겨 나가고 세면 잠깐 기절(MovingImpact)
     }
 
     /// <summary>벽에 붙은 뭉게구름 쿠션. 윗면은 <see cref="Top"/> 높이의 원판(반지름 <see cref="Radius"/>).</summary>
@@ -227,6 +227,8 @@ namespace LOP
         public long LiftEndTick;
         public float EjectX, EjectZ;
         public long CushionReadyTick, CloudReadyTick, GullReadyTick, UpdraftReadyTick;
+        /// <summary>움직이는 물체에 다시 맞을 수 있는 틱(<see cref="MovingImpact"/>). 닿아 있는 동안 계속 밀린다.</summary>
+        public long ImpactReadyTick;
         public long GullOnHeadEndTick;
         public StormHazardKind LastHitKind;
         public long LastHitTick = -1;
@@ -237,14 +239,14 @@ namespace LOP
     /// <summary>되감기용 사진.</summary>
     public readonly struct StormSavedState
     {
-        public readonly long StunEndTick, LiftEndTick, CushionReadyTick, CloudReadyTick, GullReadyTick, UpdraftReadyTick, GullOnHeadEndTick, LastHitTick;
+        public readonly long StunEndTick, LiftEndTick, CushionReadyTick, CloudReadyTick, GullReadyTick, UpdraftReadyTick, GullOnHeadEndTick, LastHitTick, ImpactReadyTick;
         public readonly float EjectX, EjectZ;
         public readonly StormHazardKind LastHitKind;
 
         private StormSavedState(StormState s)
         {
             StunEndTick = s.StunEndTick; LiftEndTick = s.LiftEndTick; CushionReadyTick = s.CushionReadyTick; CloudReadyTick = s.CloudReadyTick;
-            GullReadyTick = s.GullReadyTick; UpdraftReadyTick = s.UpdraftReadyTick; GullOnHeadEndTick = s.GullOnHeadEndTick; LastHitTick = s.LastHitTick;
+            GullReadyTick = s.GullReadyTick; UpdraftReadyTick = s.UpdraftReadyTick; GullOnHeadEndTick = s.GullOnHeadEndTick; LastHitTick = s.LastHitTick; ImpactReadyTick = s.ImpactReadyTick;
             EjectX = s.EjectX; EjectZ = s.EjectZ; LastHitKind = s.LastHitKind;
         }
 
@@ -262,7 +264,7 @@ namespace LOP
                 return;
             }
             s.StunEndTick = StunEndTick; s.LiftEndTick = LiftEndTick; s.CushionReadyTick = CushionReadyTick; s.CloudReadyTick = CloudReadyTick;
-            s.GullReadyTick = GullReadyTick; s.UpdraftReadyTick = UpdraftReadyTick; s.GullOnHeadEndTick = GullOnHeadEndTick; s.LastHitTick = LastHitTick;
+            s.GullReadyTick = GullReadyTick; s.UpdraftReadyTick = UpdraftReadyTick; s.GullOnHeadEndTick = GullOnHeadEndTick; s.LastHitTick = LastHitTick; s.ImpactReadyTick = ImpactReadyTick;
             s.EjectX = EjectX; s.EjectZ = EjectZ; s.LastHitKind = LastHitKind;
         }
     }

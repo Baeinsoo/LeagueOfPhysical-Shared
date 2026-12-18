@@ -596,12 +596,6 @@ namespace LOP
             {
                 return;
             }
-            if (state.LastHitKind == StormHazardKind.MovingImpact
-                && tick < state.LastHitTick + StormHazardSystem.Ticks(MovingImpact.CooldownSeconds, deltaTime))
-            {
-                return;
-            }
-
             //  무엇이 밀었나: 민 쪽으로 조금 물러난 자리에서 반대로 쓸어 본다(이미 닿은 자리에서 쓸면 시작 겹침이라 안 잡힌다).
             UnityEngine.Vector3 normal = push.normalized;
             UnityEngine.Vector3 feet = GameFramework.World.EntityMotionExtensions.GetPosition(diver) + normal * 0.1f;
@@ -626,26 +620,27 @@ namespace LOP
             {
                 return;
             }
+            //  닿아 있는 동안은 다시 맞지 않는다 — 끼어 밀리는 동안 쿨다운이 풀릴 때마다 맞아 기절이 끝없이 이어졌다(리뷰).
+            bool ready = tick >= state.ImpactReadyTick;
+            state.ImpactReadyTick = System.Math.Max(state.ImpactReadyTick, tick + 2);
+            if (ready == false)
+            {
+                return;
+            }
 
             UnityEngine.Vector3 objectVelocity = PlatformVelocity(platform.PartWorldAt(part, tick - 1), platform.PartWorldAt(part, tick), hit.Point, deltaTime);
             float impact = MovingImpact.Strength(objectVelocity, bodyVelocity, normal, platform.ImpactMass);
+            //  옆으로만 친다, 옆으로 닿은 만큼만 — 위아래로 튕기면 되돌아 떨어질 때 착지 벌(엉덩방아·반죽)이 겹친다(Codex·리뷰).
+            //  거의 수직으로 닿은 것은 세기가 0에 가까워 무시되므로, 작은 수평 성분이 엉뚱한 방향을 고르지 않는다.
+            var sideways = new UnityEngine.Vector3(normal.x, 0f, normal.z);
+            impact *= sideways.magnitude;
             float knockback = MovingImpact.Knockback(impact);
             if (knockback <= 0f)
             {
                 return;
             }
-            //  아래로는 밀지 않는다 — 위에서 내리찍혀 착지 반죽으로 이어지지 않게(Codex 지적).
-            UnityEngine.Vector3 direction = normal;
-            if (direction.y < 0f)
-            {
-                direction.y = 0f;
-                if (direction.sqrMagnitude < 1e-4f)
-                {
-                    return;
-                }
-                direction.Normalize();
-            }
-            velocity.Linear += (direction * knockback).ToNumerics();
+            velocity.Linear += (sideways.normalized * knockback).ToNumerics();
+            state.ImpactReadyTick = tick + StormHazardSystem.Ticks(MovingImpact.CooldownSeconds, deltaTime);
             float stun = MovingImpact.StunSeconds(impact);
             if (stun > 0f)
             {

@@ -35,6 +35,21 @@ namespace LOP.Tests
         }
 
         [Test]
+        public void 몸이_물체로_달려들어도_세기는_물체가_다가온_만큼이다()
+        {
+            //  리뷰 Critical: 몸 속도를 더하면 올라오는 섬에 떨어진 몸이 낙하 속도만큼 튕겼다.
+            float impact = MovingImpact.Strength(new Vector3(5f, 0f, 0f), new Vector3(-60f, 0f, 0f), Vector3.right, 10000f);
+            Assert.That(impact, Is.EqualTo(5f).Within(0.1f));
+        }
+
+        [Test]
+        public void 몸이_멀어지고_있으면_그만큼_약하다()
+        {
+            float impact = MovingImpact.Strength(new Vector3(20f, 0f, 0f), new Vector3(15f, 0f, 0f), Vector3.right, 10000f);
+            Assert.That(impact, Is.EqualTo(5f).Within(0.1f));
+        }
+
+        [Test]
         public void 같이_움직이면_충격이_없다()
         {
             float impact = MovingImpact.Strength(new Vector3(20f, 0f, 0f), new Vector3(20f, 0f, 0f), Vector3.right, 10000f);

@@ -1339,23 +1339,52 @@ namespace LOP.Tests
         }
 
         [Test]
-        public void 판에_서서_같이_가는_사람은_그_판에_맞지_않는다()
+        public void 올라오는_섬에_빠르게_떨어져도_튕겨_오르지_않는다()
         {
+            //  리뷰 Critical: 섬이 몸 속으로 올라온 틱에 낙하 속도가 세기에 들어가 위로 30m/s 튕겼다.
             var obstacles = new ObstacleField();
-            float degreesPerTick = 20f * 0.02f / 50f * Mathf.Rad2Deg;
-            var motion = new StormBodyMotion { OrbitRadius = 50f, OpenRadius = 50f, DegreesPerTick = degreesPerTick, Y = -1f,
-                                               YawDegreesPerTick = -degreesPerTick };
-            StormPlank(motion, new Vector3(20f, 2f, 20f), obstacles).GetComponent<StormBodyVolume>().Mass = 10000f;
+            var motion = new StormBodyMotion { Y = -1f, Bob = 2f, BobPeriod = 100, Phase = -2f };   //  최대 약 6m/s, 틱 0 근처에서 오르는 중
+            StormPlank(motion, new Vector3(20f, 2f, 20f), obstacles).GetComponent<StormBodyVolume>().Mass = 20000f;
+            //  틱 1은 오르는 중 — 윗면보다 3cm 아래(섬이 몸 속으로 막 올라온 자리)에 둔다.
+            float top = motion.WorldAt(1).GetPosition().y + 1f;
+            Assert.Greater(motion.WorldAt(1).GetPosition().y, motion.WorldAt(0).GetPosition().y, "틱 1에 섬이 올라오고 있어야 한다");
             var registry = new EntityRegistry();
-            var diver = StandingDiver("a", new Vector3(50f, 0f, 0f), new InputCommand());
+            var diver = Diver("a");
+            diver.Get<GameFramework.World.Transform>().Position = new Vector3(0f, top - 0.03f, 0f).ToNumerics();
+            diver.Get<Velocity>().Linear = new Vector3(0f, -60f, 0f).ToNumerics();
+            diver.Add(new GameFramework.World.CapsuleShape(Config().BodyRadius, Config().BodyHeight));
+            diver.Add(new GameFramework.World.PhysicsConfig(GameFramework.World.BodyKind.Kinematic, freezeRotation: true, isTrigger: false));
+            var bodyGo = new GameObject("DiverBody");
+            doorRoots.Add(bodyGo);
+            diver.Add<GameFramework.World.PhysicsBody>(PhysicsBodyFactory.Create(bodyGo, diver));
             diver.Add(new StormState());
             registry.Add(diver);
             var world = RealWorld(registry, obstacles);
-            for (long t = 1; t <= 40; t++)
+
+            world.Tick(1, 0.02f);
+            Assert.AreNotEqual(StormHazardKind.MovingImpact, diver.Get<StormState>().LastHitKind);
+            Assert.Less(diver.Get<Velocity>().Linear.Y, 5f, "위로 튕겨 오르면 안 된다");
+        }
+
+        [Test]
+        public void 움직이는_물체에_밀려_벽에_끼어도_한_번만_맞는다()
+        {
+            //  리뷰 Important: 끼어 있는 동안 쿨다운이 풀릴 때마다 다시 맞아 기절이 끝없이 이어졌다.
+            var (diver, state) = ImpactScene(400f, 20f, out SkydiveWorld world);
+            var wall = new GameObject("Wall");
+            doorRoots.Add(wall);
+            wall.AddComponent<BoxCollider>().size = new Vector3(10f, 10f, 1f);
+            wall.transform.position = new Vector3(50f, 3f, 3.6f);
+            var hits = new System.Collections.Generic.HashSet<long>();
+            for (long t = 1; t <= 120; t++)
             {
                 world.Tick(t, 0.02f);
+                if (state.LastHitKind == StormHazardKind.MovingImpact)
+                {
+                    hits.Add(state.LastHitTick);
+                }
             }
-            Assert.AreEqual(StormHazardKind.None, diver.Get<StormState>().LastHitKind);
+            Assert.AreEqual(1, hits.Count, $"맞은 틱: {string.Join(",", hits)}");
         }
 
         [Test]
