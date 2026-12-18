@@ -33,6 +33,10 @@ namespace LOP
 
         // 매 틱 도는 코드라 목록을 새로 만들지 않고 비워서 다시 쓴다.
         private readonly List<GameFramework.World.Entity> _divers = new List<GameFramework.World.Entity>();
+        //  땅에 닿은 채 쓰러진 몸 — 이동·충돌에선 빠지지만 밟던 판에는 실려 간다(CarryOnPlatforms).
+        private readonly List<GameFramework.World.Entity> _downedOnGround = new List<GameFramework.World.Entity>();
+        private readonly List<(GameFramework.World.Entity body, IMovingPlatform platform, UnityEngine.Transform part)> _downedRides
+            = new List<(GameFramework.World.Entity, IMovingPlatform, UnityEngine.Transform)>();
 
         //  이동이 속도·접지·자리를 덮어쓰기 전에 찍어 두는 값. 착지 판정이 "직전에 안 닿았는데
         //  지금 닿았나"를 물어야 하고, 몸싸움이 "틱 안에서 언제 처음 닿았나"를 되짚으려면 이동 전
@@ -265,9 +269,10 @@ namespace LOP
         private void CarryOnPlatforms(long tick, float deltaTime)
         {
             _attached.Clear();
+            _downedRides.Clear();
             if (((_obstacles?.All.Count ?? 0) > 0 || _doorField.All.Count > 0) && HasStarted(tick))
             {
-                bool anyGrounded = false;
+                bool anyGrounded = _downedOnGround.Count > 0;
                 for (int i = 0; i < _divers.Count && anyGrounded == false; i++)
                 {
                     anyGrounded = _divers[i].Get<GameFramework.World.GroundState>()?.IsGrounded ?? false;
@@ -284,10 +289,28 @@ namespace LOP
                             _attached[diver.Id] = (platform, part, UnityEngine.Vector3.zero);
                         }
                     }
+                    for (int i = 0; i < _downedOnGround.Count; i++)
+                    {
+                        if (TryPlatformUnderFeet(_downedOnGround[i], out IMovingPlatform platform, out UnityEngine.Transform part))
+                        {
+                            _downedRides.Add((_downedOnGround[i], platform, part));
+                        }
+                    }
                 }
             }
 
             PoseDoors(tick);
+
+            //  쓰러진 몸은 판에 붙은 채로만 옮긴다 — 걷기·속도·벽 쓸기 없이(이미 충돌에서 빠져 있다).
+            for (int i = 0; i < _downedRides.Count; i++)
+            {
+                var ride = _downedRides[i];
+                var transform = ride.body.Get<GameFramework.World.Transform>();
+                if (transform != null)
+                {
+                    PlatformCarry.Apply(transform, ride.platform.PartWorldAt(ride.part, tick - 1), ride.platform.PartWorldAt(ride.part, tick));
+                }
+            }
 
             for (int i = 0; i < _divers.Count; i++)
             {
@@ -641,6 +664,7 @@ namespace LOP
         private void CollectDivers()
         {
             _divers.Clear();
+            _downedOnGround.Clear();
             foreach (var entity in EntityRegistry.All)
             {
                 if (entity.Get<EntityKind>()?.Kind != EntityType.Character)
@@ -653,11 +677,17 @@ namespace LOP
                 }
                 if (entity.Has<SkydiveDowned>())
                 {
-                    continue;   // 쓰러진 몸은 이동·충돌·저장·결승 전부에서 빠진다
+                    //  쓰러진 몸은 이동·충돌·결승에서 빠진다. 땅에 닿아 있었으면 판 실어 나르기만 받는다.
+                    if (entity.Get<GameFramework.World.GroundState>()?.IsGrounded ?? false)
+                    {
+                        _downedOnGround.Add(entity);
+                    }
+                    continue;
                 }
                 _divers.Add(entity);
             }
             _divers.Sort((left, right) => string.CompareOrdinal(left.Id, right.Id));
+            _downedOnGround.Sort((left, right) => string.CompareOrdinal(left.Id, right.Id));
         }
 
         //  이동이 다 끝난 자리에서 본다. Mutation 안에 두면 한 틱 전 자리를 보고 통과를 한 틱

@@ -1179,6 +1179,52 @@ namespace LOP.Tests
             Assert.Less(Vector3.Distance(atLanding, after), 0.05f, $"판 기준으로 {Vector3.Distance(atLanding, after):F2}m 밀렸다");
         }
 
+        //  반죽이 된 몸은 이동·충돌에서 빠지지만, 밟고 있던 판에는 계속 실려 간다.
+        //  안 실리면 판(태풍의 눈 섬·집·통나무)이 몸 밑에서 오르내리고 돌아 반죽이 땅에 묻히거나 허공에 뜬다(12-18 실측).
+        [Test]
+        public void 도는_판에서_반죽이_되면_판에_실려_간다()
+        {
+            var obstacles = new ObstacleField();
+            UnityEngine.Transform plate = SpinningPlate(0.6f, new Vector3(0f, -1.5f, 0f), new Vector3(120f, 3f, 120f), obstacles);
+            var registry = new EntityRegistry();
+            var diver = StandingDiver("a", new Vector3(29f, 0f, 0f), new InputCommand());
+            registry.Add(diver);
+            var world = RealWorld(registry, obstacles);
+
+            world.Tick(1, 0.02f);
+            SkydiveDown.Begin(diver, SkydiveRespawnCause.Landing, 1, 0.02f, Config());
+            Vector3 worldAtDown = diver.Get<GameFramework.World.Transform>().Position.ToUnity();
+            Vector3 atDown = plate.InverseTransformPoint(worldAtDown);
+            for (long t = 2; t <= 30; t++) { world.Tick(t, 0.02f); }
+            Assert.IsTrue(diver.Has<SkydiveDowned>(), "쓰러진 동안을 잰다");
+            Vector3 worldAfter = diver.Get<GameFramework.World.Transform>().Position.ToUnity();
+            Vector3 after = plate.InverseTransformPoint(worldAfter);
+
+            Assert.Greater(Vector3.Distance(worldAtDown, worldAfter), 3f, "판이 돌았으니 세계 기준으로는 옮겨졌어야 한다");
+            Assert.Less(Vector3.Distance(atDown, after), 0.05f, $"판 기준으로 {Vector3.Distance(atDown, after):F2}m 어긋났다");
+        }
+
+        [Test]
+        public void 판에_실려_가는_반죽을_되감아_다시_돌려도_같다()
+        {
+            var obstacles = new ObstacleField();
+            SpinningPlate(0.6f, new Vector3(0f, -1.5f, 0f), new Vector3(120f, 3f, 120f), obstacles);
+            var registry = new EntityRegistry();
+            var diver = StandingDiver("a", new Vector3(29f, 0f, 0f), new InputCommand());
+            registry.Add(diver);
+            var world = RealWorld(registry, obstacles);
+
+            world.Tick(1, 0.02f);
+            SkydiveDown.Begin(diver, SkydiveRespawnCause.Landing, 1, 0.02f, Config());
+            world.SaveState(1);
+            for (long t = 2; t <= 12; t++) { world.Tick(t, 0.02f); world.SaveState(t); }
+            Vector3 live = diver.Get<GameFramework.World.Transform>().Position.ToUnity();
+
+            Assert.IsTrue(world.LoadState(1));
+            for (long t = 2; t <= 12; t++) { world.Tick(t, 0.02f); }
+            Assert.AreEqual(0f, Vector3.Distance(live, diver.Get<GameFramework.World.Transform>().Position.ToUnity()), 1e-3f);
+        }
+
         [Test]
         public void 도는_판_위_엉덩방아를_되감아_다시_돌려도_같다()
         {
