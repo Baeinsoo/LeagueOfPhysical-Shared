@@ -33,6 +33,7 @@ namespace LOP
 
         // 매 틱 도는 코드라 목록을 새로 만들지 않고 비워서 다시 쓴다.
         private readonly List<GameFramework.World.Entity> _divers = new List<GameFramework.World.Entity>();
+        private readonly RetryField _retries;   // 별 맵 다시 떨어지기 — 착지 반죽보다 먼저 본다(서버 End 순서와 같게)
         //  땅에 닿은 채 쓰러진 몸 — 이동·충돌에선 빠지지만 밟던 판에는 실려 간다(CarryOnPlatforms).
         private readonly List<GameFramework.World.Entity> _downedOnGround = new List<GameFramework.World.Entity>();
         private readonly List<(GameFramework.World.Entity body, IMovingPlatform platform, UnityEngine.Transform part)> _downedRides
@@ -74,7 +75,8 @@ namespace LOP
             CatchTargetField catchTargets = null,
             StormHazardField storm = null,
             StormHazardSystem stormSystem = null,
-            LaserField lasers = null)
+            LaserField lasers = null,
+            RetryField retries = null)
             : base(entityRegistry, eventBuffer)
         {
             _moveSystem = moveSystem;
@@ -94,6 +96,7 @@ namespace LOP
             _storm = storm;
             _stormSystem = stormSystem;
             _lasers = lasers;
+            _retries = retries;
             _beforePositionLookup = TryGetBeforeMovePosition;
         }
 
@@ -861,6 +864,12 @@ namespace LOP
 
                 //  별 붙잡기 결승 — 공중에서 닿으면 그 틱이 결승(접지를 묻지 않는다).
                 if (SkydiveCatch.TryCatch(diver, _catchTargets, tick, _config.BodyRadius, _config.BodyHeight))
+                {
+                    continue;
+                }
+
+                //  착지 반죽 — 내 몸 착지 속도 하나로 정해져 클·서가 같은 답을 낸다. 서버를 기다리지 않고 내 화면이 바로 쓰러진다(스펙 §8).
+                if (SkydiveLanding.TryBeginDown(diver, _retries, tick, deltaTime, _config))
                 {
                     continue;
                 }

@@ -18,6 +18,25 @@ namespace LOP
             return impact != null && IsLethal(impact.DownwardSpeed, config);
         }
 
+        /// <summary>
+        /// 치명 착지면 그 틱에 반죽(쓰러짐)을 건다. 공유 월드가 이동 뒤(Detection)에 불러 클·서가 같은 틱에 같은 답을 낸다.
+        /// 결승한 몸은 빼고, 다시 떨어지기(별 맵에서 구름 아래로 빠짐)에 걸리는 몸은 서버가 순간이동으로 처리하므로 쓰러뜨리지 않는다.
+        /// </summary>
+        public static bool TryBeginDown(GameFramework.World.Entity diver, RetryField retries,
+                                        long tick, float deltaTime, in SkydiveConfig config)
+        {
+            if (SkydiveDown.IsDowned(diver) || (diver.Get<FinishState>()?.Finished ?? false))
+            {
+                return false;
+            }
+            if (IsLethal(diver, config) == false || SkydiveRetry.ShouldRetry(diver, retries, out _))
+            {
+                return false;
+            }
+            SkydiveDown.Begin(diver, SkydiveRespawnCause.Landing, tick, deltaTime, config);
+            return true;
+        }
+
         /// <summary>엉덩방아 칸인지 — 문턱은 넘었지만 치명은 아니다.</summary>
         public static bool IsStumble(float downwardSpeed, in SkydiveConfig config)
         {
