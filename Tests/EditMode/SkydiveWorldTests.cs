@@ -35,7 +35,8 @@ namespace LOP.Tests
                                   ObstacleField obstacles = null,
                                   GameFramework.World.IMotionBridge motionBridge = null,
                                   int layerMask = ~0,
-                                  SkydiveConfig? config = null)
+                                  SkydiveConfig? config = null,
+                                  RetryField retries = null)
             => new SkydiveWorld(registry, new WorldEventBuffer(),
                                 new SkydiveMoveSystem(), new StaminaSystem(),
                                 new WindDriftSystem(),
@@ -48,7 +49,7 @@ namespace LOP.Tests
                                 config ?? Config(),
                                 query ?? new HalfSpaceQuery(),
                                 motionBridge ?? new FlappyWorldFixture.NoopMotionBridge(), layerMask: layerMask,
-                                obstacles: obstacles, catchTargets: catchTargets);
+                                obstacles: obstacles, catchTargets: catchTargets, retries: retries);
 
         //  결승선은 "서서 접지한 다이버의 몸이 실제로 닿는 높이"에 둬야 한다 — 그래야 아래 세
         //  테스트가 서로 다른 결론(접지 전 통과 안 됨 / 치명 착지는 통과 안 됨 / 안전 착지는
@@ -102,10 +103,12 @@ namespace LOP.Tests
             => r.Get(id).Get<LandingImpact>().DownwardSpeed;
 
         //  18~30으로 닿은 몸을 바닥 바로 위에 세워 한 틱 돌린다.
-        static (EntityRegistry registry, SkydiveWorld world, Entity diver) LandAt(float downward)
+        static (EntityRegistry registry, SkydiveWorld world, Entity diver) LandAt(float downward,
+            System.Action<Entity> setup = null, RetryField retries = null)
         {
             var registry = new EntityRegistry();
             var diver = Diver("a");
+            setup?.Invoke(diver);
             diver.Add(new StormState());
             //  한 틱에 가는 거리의 절반 높이 — 어떤 속도든 이 틱에 확실히 닿는다.
             diver.Get<GameFramework.World.Transform>().Position = new Vector3(0f, downward * 0.02f * 0.5f, 0f).ToNumerics();
@@ -113,7 +116,7 @@ namespace LOP.Tests
             registry.Add(diver);
             var map = new HalfSpaceQuery();
             map.AddGround(0f);
-            var world = World(registry, map, config: Config(lethal: 30f, stumble: 18f));
+            var world = World(registry, map, config: Config(lethal: 30f, stumble: 18f), retries: retries);
             world.GameplayStartTick = 0;
             world.Tick(10, 0.02f);
             return (registry, world, diver);
@@ -143,11 +146,54 @@ namespace LOP.Tests
         }
 
         [Test]
-        public void 치명_속도로_닿으면_엉덩방아를_걸지_않는다_쓰러짐은_서버_몫()
+        public void 치명_속도로_닿으면_엉덩방아가_아니라_그_틱에_착지_쓰러짐이_걸린다()
         {
+            //  반죽은 내 몸 착지 속도 하나로 정해져 클·서가 같은 답을 낸다 — 내 화면이 서버를 기다리지 않는다(스펙 §8).
             var (_, _, diver) = LandAt(45f);
-            Assert.Greater(ImpactOfEntity(diver), 30f);
-            Assert.AreEqual(0, diver.Get<StormState>().StunEndTick);
+            Assert.Greater(ImpactOfEntity(diver), 30f, "실제로 치명 속도로 닿았다");
+            Assert.AreEqual(0, diver.Get<StormState>().StunEndTick, "엉덩방아는 걸지 않는다");
+            var downed = diver.Get<SkydiveDowned>();
+            Assert.IsNotNull(downed, "닿은 틱에 쓰러짐이 걸려야 한다");
+            Assert.AreEqual(SkydiveRespawnCause.Landing, downed.Cause);
+            Assert.AreEqual(10, downed.StartTick, "서버와 같은 틱 — 그래야 확정이 와도 장면이 이어진다");
+            Assert.AreEqual(10 + 50, downed.EndTick, "1초 = 50틱");
+            Assert.AreEqual(Vector3.zero, diver.Get<Velocity>().Linear.ToUnity(), "쓰러지면 멈춘다");
+        }
+
+        [Test]
+        public void 엉덩방아_속도로_닿으면_쓰러지지_않는다()
+        {
+            var (_, _, diver) = LandAt(22f);
+            Assert.AreEqual(StormHazardKind.HardLanding, diver.Get<StormState>().LastHitKind, "양성 대조 — 실제로 엉덩방아가 났다");
+            Assert.IsFalse(diver.Has<SkydiveDowned>());
+        }
+
+        [Test]
+        public void 결승한_몸은_치명_속도로_닿아도_쓰러지지_않는다()
+        {
+            var (_, _, diver) = LandAt(45f, d => d.Add(new FinishState { FinishedTick = 5 }));
+            Assert.Greater(ImpactOfEntity(diver), 30f, "실제로 치명 속도로 닿았다");
+            Assert.IsFalse(diver.Has<SkydiveDowned>());
+        }
+
+        [Test]
+        public void 다시_떨어지기에_걸리는_몸은_착지로_쓰러지지_않는다()
+        {
+            //  서버는 다시 떨어지기를 착지보다 먼저 본다 — 별을 놓치고 구름 아래 땅에 세게 닿으면 다시 떨어뜨린다.
+            var retries = new RetryField();
+            retries.Add(new RetryZone(belowY: 100f, point: new Vector3(0f, 500f, 0f)));
+            var (_, _, diver) = LandAt(45f, retries: retries);
+            Assert.Greater(ImpactOfEntity(diver), 30f, "실제로 치명 속도로 닿았다");
+            Assert.IsFalse(diver.Has<SkydiveDowned>(), "다시 떨어지기는 서버가 순간이동으로 한다");
+        }
+
+        [Test]
+        public void 다시_떨어지기_표식이_있어도_그_높이_위면_착지로_쓰러진다()
+        {
+            var retries = new RetryField();
+            retries.Add(new RetryZone(belowY: -50f, point: new Vector3(0f, 500f, 0f)));
+            var (_, _, diver) = LandAt(45f, retries: retries);
+            Assert.IsTrue(diver.Has<SkydiveDowned>());
         }
 
         static float ImpactOfEntity(Entity e) => e.Get<LandingImpact>().DownwardSpeed;
@@ -688,7 +734,8 @@ namespace LOP.Tests
 
             var map = new HalfSpaceQuery();
             map.AddGround(0f);
-            var world = World(registry, map);
+            //  충격 기록만 잰다 — 치명 문턱을 올려 쓰러짐(월드가 거는 반죽)이 몸을 멈추지 않게 한다.
+            var world = World(registry, map, config: Config(lethal: 999f, stumble: 998f));
             world.GameplayStartTick = 0;
 
             //  닿을 때까지 돌린다. 닿은 그 틱의 값을 잡아 둔다.
@@ -1799,7 +1846,8 @@ namespace LOP.Tests
             var registry = new EntityRegistry();
             var diver = StandingDiver("a", new Vector3(29f, 0f, 1f), new InputCommand { Vertical = -1f });
             registry.Add(diver);
-            var world = RealWorld(registry, obstacles);
+            //  속도 이어짐만 잰다 — 판 위로 떨어지는 속도가 치명이라도 쓰러지지 않게 문턱을 올린다.
+            var world = RealWorld(registry, obstacles, config: Config(lethal: 999f, stumble: 998f));
 
             bool leftGround = false;
             long landed = -1;
