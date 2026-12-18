@@ -24,7 +24,7 @@ namespace LOP
     {
         /// <summary>위에 선 사람을 패널과 같이 옮길지(PhysX "탈 수 있음" 플래그에 해당). 기본 꺼짐 — 문은 열리면 발밑이 빠져 떨어지는 관문이다(사용자 10-10).</summary>
         //  켜면 빠른 판(초속 수십 m)에선 벽에 눌린 채 판 속도를 보고하고, 내릴 때 그 속도를 받는다 — 언리얼·고도의 기본 동작과 같다.
-        //  열리면 떨어져야 하는 관문이면 끈다. 맵은 표(SkydiveCylinderLayout)에서 굽는 산출물이라 값도 표에서 정한다.
+        //  열리면 떨어져야 하는 관문이면 끈다. 맵을 굽는 표(예: SkydiveCylinderLayout)에서 값을 정한다.
         public bool Rideable = false;
 
         /// <summary>덮는 폭의 절반(=구멍 반폭). 패널 하나는 이 값의 절반 길이다.</summary>

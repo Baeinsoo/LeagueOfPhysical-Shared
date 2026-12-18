@@ -130,7 +130,7 @@ namespace LOP
 
     /// <summary>
     /// 맵별 배치표. 시제품이라 맵 씬 마커가 아니라 코드에 둔다 — 서버가 맵을 다시 받지 않아도 로컬에서 바로 돈다.
-    /// 높이는 태풍의 눈(TbMap 12, 원통 반지름 60·출발 1600·출구 300)의 기존 장애물 사이 빈칸이다.
+    /// 높이는 태풍의 눈(TbMap 12, 원통 반지름 60·출발 1600·출구 300)의 휩쓸린 물체(StormBodyLayout) 사이 빈칸이다.
     /// </summary>
     public static class StormHazardLayout
     {
@@ -157,7 +157,7 @@ namespace LOP
             CowHerd(field, 1262f, 13, 12);
             CowHerd(field, 545f, 29, 14);
 
-            //  뭉게구름 쿠션 — 원통 가운데쯤. 둘은 조리개 바로 아래 한가운데(열리면 다들 거기로 빠진다 → 뽀잉).
+            //  뭉게구름 쿠션 — 원통 가운데쯤. 1125·568 둘은 한가운데(곧장 떨어지는 길에 놓아 뽀잉).
             void Cushion(float y, float r, float deg, float size) => field.Cushions.Add(new CloudCushion(OnCircle(r, deg, y), size));
             Cushion(1490f, 30f, 40f, 11f); Cushion(1345f, 35f, 200f, 11f); Cushion(1125f, 0f, 0f, 10f); Cushion(1060f, 25f, 120f, 11f);
             Cushion(885f, 30f, 300f, 11f); Cushion(800f, 38f, 60f, 11f); Cushion(625f, 28f, 230f, 11f); Cushion(568f, 0f, 0f, 10f);

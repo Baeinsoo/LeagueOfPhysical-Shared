@@ -1541,56 +1541,13 @@ namespace LOP.Tests
         }
 
         [Test]
-        public void 조리개_날개_위에_선_사람은_실려_가지_않고_날개가_물러나면_떨어진다()
-        {
-            var root = new GameObject("Iris");
-            doorRoots.Add(root);
-            var iris = root.AddComponent<IrisVolume>();
-            iris.Travel = 10f; iris.Period = 40; iris.OpenTicks = 10; iris.MoveTicks = 5; iris.Phase = 0;
-            var blades = new UnityEngine.Transform[2];
-            for (int b = 0; b < 2; b++)
-            {
-                //  날개 둘: +x 반쪽, −x 반쪽. 피벗이 물러나는 방향이다.
-                var blade = new GameObject($"Blade_{b}").transform;
-                blade.SetParent(root.transform, false);
-                blade.localPosition = new Vector3(b == 0 ? 1f : -1f, 0f, 0f);
-                var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                box.transform.SetParent(blade, false);
-                box.transform.localPosition = new Vector3(b == 0 ? 9f : -9f, -0.25f, 0f);   // 날개 몸통 x ±1~±19, 윗면 y 0
-                box.transform.localScale = new Vector3(18f, 0.5f, 20f);
-                blades[b] = blade;
-            }
-            iris.Blades = blades;
-            iris.Capture();
-            var obstacles = new ObstacleField();
-            obstacles.Add(iris);
-            iris.Pose(15);   // 닫힘
-
-            var registry = new EntityRegistry();
-            var diver = StandingDiver("a", new Vector3(2f, 0f, 0f), new InputCommand());   // +x 날개 안쪽 끝 가까이
-            registry.Add(diver);
-            var world = RealWorld(registry, obstacles);
-
-            for (int t = 17; t <= 49; t++) { world.Tick(t, 0.02f); }   // 35~39에 +x 날개가 10m 물러난다
-
-            Vector3 p = diver.Get<GameFramework.World.Transform>().Position.ToUnity();
-            Assert.AreEqual(2f, p.x, 0.5f, "날개와 같이 실려 갔다");
-            Assert.IsFalse(diver.Get<GroundState>().IsGrounded, "날개가 물러났으면 발밑이 비어야 한다");
-            Assert.Less(p.y, -0.5f);
-        }
-
-        [Test]
-        public void Rideable_초기값은_원판_켜짐_문_조리개_꺼짐이다()
+        public void Rideable_초기값은_문_꺼짐이다()
         {
             //  Unity는 키가 없는 직렬화 데이터(Rideable 이전에 구운 씬·번들)를 읽을 때 이 C# 초기값을 남긴다 — 초기값을 고정한다.
             var go = new GameObject("Defaults");
             doorRoots.Add(go);
-            var spinner = go.AddComponent<SpinnerVolume>();
             var door = go.AddComponent<DoorVolume>();
-            var iris = go.AddComponent<IrisVolume>();
-            Assert.IsTrue(spinner.Rideable);
             Assert.IsFalse(door.Rideable);
-            Assert.IsFalse(iris.Rideable);
         }
 
         [Test]
@@ -1624,44 +1581,6 @@ namespace LOP.Tests
         }
 
         [Test]
-        public void 조리개를_태움으로_켜면_날개와_같이_물러난다()
-        {
-            var root = new GameObject("Iris");
-            doorRoots.Add(root);
-            var iris = root.AddComponent<IrisVolume>();
-            iris.Rideable = true;
-            iris.Travel = 10f; iris.Period = 40; iris.OpenTicks = 10; iris.MoveTicks = 5; iris.Phase = 0;
-            var blades = new UnityEngine.Transform[2];
-            for (int b = 0; b < 2; b++)
-            {
-                var blade = new GameObject($"Blade_{b}").transform;
-                blade.SetParent(root.transform, false);
-                blade.localPosition = new Vector3(b == 0 ? 1f : -1f, 0f, 0f);
-                var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                box.transform.SetParent(blade, false);
-                box.transform.localPosition = new Vector3(b == 0 ? 9f : -9f, -0.25f, 0f);
-                box.transform.localScale = new Vector3(18f, 0.5f, 20f);
-                blades[b] = blade;
-            }
-            iris.Blades = blades;
-            iris.Capture();
-            var obstacles = new ObstacleField();
-            obstacles.Add(iris);
-            iris.Pose(15);
-
-            var registry = new EntityRegistry();
-            var diver = StandingDiver("a", new Vector3(8f, 0f, 0f), new InputCommand());
-            registry.Add(diver);
-            var world = RealWorld(registry, obstacles);
-
-            for (int t = 17; t <= 40; t++) { world.Tick(t, 0.02f); }
-
-            Vector3 p = diver.Get<GameFramework.World.Transform>().Position.ToUnity();
-            Assert.IsTrue(diver.Get<GroundState>().IsGrounded, "날개 위에 그대로 서 있어야 한다");
-            Assert.AreEqual(18f, p.x, 0.5f, "날개와 같이 10m 물러나야 한다");
-        }
-
-        [Test]
         public void 원판을_태움에서_끄면_발밑에서_판만_돈다()
         {
             var obstacles = new ObstacleField();
@@ -1678,6 +1597,58 @@ namespace LOP.Tests
             Vector3 p = diver.Get<GameFramework.World.Transform>().Position.ToUnity();
             Assert.AreEqual(20f, p.x, 0.05f, "태우지 않는 판이면 그 자리에 서 있어야 한다");
             Assert.AreEqual(0f, p.z, 0.05f);
+        }
+
+        /// <summary>
+        /// 시험용 도는 판. 틱만 넣으면 각도가 나오고 위에 선 사람을 같이 돌린다 — <see cref="SkydiveWorld"/>의 실어 나르기 규칙을 잴 때 쓴다.
+        /// (예전 원통 맵의 원판·풍차였다. 맵에서 빠진 뒤 시험 도구로만 남겼다. 시험 어셈블리의 스크립트 파일은
+        /// AddComponent가 거절하므로 중첩 클래스로 둔다.)
+        /// </summary>
+        sealed class SpinnerVolume : MonoBehaviour, IPosedObstacle, IMovingPlatform
+        {
+            /// <summary>위에 선 사람을 같이 돌릴지(PhysX의 "탈 수 있음" 플래그에 해당).</summary>
+            public bool Rideable = true;
+
+            public float StartDegrees;
+
+            /// <summary>도 / 틱. 음수면 반대로 돈다.</summary>
+            public float DegreesPerTick;
+
+            /// <summary>0~360. 틱이 커져도 오차가 쌓이지 않게 double로 한 번에 계산한다.</summary>
+            public static float AngleAt(float start, float degreesPerTick, double tick)
+            {
+                double a = start + degreesPerTick * tick;
+                a -= System.Math.Floor(a / 360.0) * 360.0;
+                return (float)a;
+            }
+
+            /// <summary>그 틱 자세의 판 행렬(부모까지 포함). 트랜스폼을 옮기지 않고 식으로만 낸다 — 판 속도·실어 나르기가 같은 출처를 쓴다.</summary>
+            public Matrix4x4 WorldAt(double tick)
+            {
+                Matrix4x4 parent = transform.parent != null ? transform.parent.localToWorldMatrix : Matrix4x4.identity;
+                return parent * Matrix4x4.TRS(transform.localPosition, Quaternion.Euler(0f, AngleAt(StartDegrees, DegreesPerTick, tick), 0f), transform.localScale);
+            }
+
+            public bool TryGetPart(Collider hit, Vector3 feet, out UnityEngine.Transform part)
+            {
+                //  자식 콜라이더는 루트와 같이 돈다 — 조각은 루트 하나다.
+                part = transform;
+                return true;
+            }
+
+            public Matrix4x4 PartWorldAt(UnityEngine.Transform part, double tick) => WorldAt(tick);
+
+            bool IMovingPlatform.Rideable => Rideable;
+
+            /// <summary>몸을 칠 때의 무게(kg) — <see cref="MovingImpact"/>. 기본 0(밀기만).</summary>
+            public float Mass = 0f;
+
+            float IMovingPlatform.ImpactMass => Mass;
+
+            public void Pose(double tick)
+            {
+                transform.localRotation = Quaternion.Euler(0f, AngleAt(StartDegrees, DegreesPerTick, tick), 0f);
+            }
         }
 
         //  시험용 판: 20틱까지 멈춰 있다가 갑자기 +x로 초속 20m로 미끄러지고, 30틱에 갑자기 선다(가속·감속하는 판).
