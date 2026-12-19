@@ -37,6 +37,30 @@ namespace LOP
             return true;
         }
 
+        /// <summary>서버 반죽 확정을 기다리며 몸을 세워 두는 최대 시간 — 폰의 튀는 왕복 시간(0.4초대)과 스냅 유실까지 덮는 안전망.
+        /// 서버가 "안 쓰러짐"이라고 답하면 그때 바로 풀린다(<see cref="SkydiveLandingHold.ReleaseIfServerDenied"/>).</summary>
+        public const float HoldSeconds = 1.5f;
+
+        /// <summary>
+        /// 반죽을 정하지 않는 몸(클라의 남의 몸)이 치명 속도로 닿으면 그 자리에 세운다 — 반죽과 같은 조건.
+        /// 서버 답이 <see cref="HoldSeconds"/> 안에 안 오면 풀린다.
+        /// </summary>
+        public static bool TryBeginHold(GameFramework.World.Entity diver, RetryField retries,
+                                        long tick, float deltaTime, in SkydiveConfig config)
+        {
+            if (SkydiveDown.IsDowned(diver) || diver.Has<SkydiveLandingHold>() || (diver.Get<FinishState>()?.Finished ?? false))
+            {
+                return false;
+            }
+            if (IsLethal(diver, config) == false || SkydiveRetry.ShouldRetry(diver, retries, out _))
+            {
+                return false;
+            }
+            diver.Add(new SkydiveLandingHold { StartTick = tick, EndTick = FlappyTickDuration.EndTick(HoldSeconds, tick, deltaTime) });
+            GameFramework.World.EntityMotionExtensions.SetVelocity(diver, UnityEngine.Vector3.zero);
+            return true;
+        }
+
         /// <summary>엉덩방아 칸인지 — 문턱은 넘었지만 치명은 아니다.</summary>
         public static bool IsStumble(float downwardSpeed, in SkydiveConfig config)
         {

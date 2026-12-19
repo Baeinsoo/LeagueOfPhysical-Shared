@@ -118,7 +118,7 @@ namespace LOP
 
         protected override void Mutation(long tick, float deltaTime)
         {
-            CollectDivers();
+            CollectDivers(tick);
 
             //  태풍의 눈: 휩쓸린 물체를 세운다. 맵이 들어온 뒤 첫 틱에 한 번 — 어떤 질의보다 먼저.
             if (_storm != null && _storm.IsEmpty == false && StormBodyRebuilder.EnsureBuilt(_obstacles, StormHazardLayout.TyphoonEyeMapId))
@@ -824,7 +824,7 @@ namespace LOP
 
         // id 순으로 세운다. 레지스트리 순회 순서는 정해져 있지 않은데, 처리 순서가 클·서에서
         // 같아야 두 쪽이 같은 결과에 이른다.
-        private void CollectDivers()
+        private void CollectDivers(long tick)
         {
             _divers.Clear();
             _downedOnGround.Clear();
@@ -838,12 +838,19 @@ namespace LOP
                 {
                     continue;   // 클라에서 남은 보간으로 그린다
                 }
-                if (entity.Has<SkydiveDowned>())
+                var hold = entity.Get<SkydiveLandingHold>();
+                if (hold != null && (entity.Has<SkydiveDowned>() || hold.Active(tick) == false))
+                {
+                    entity.Remove<SkydiveLandingHold>();
+                    hold = null;
+                }
+                //  서버 반죽을 기다리며 멈춘 몸은 쓰러진 몸과 같은 길로 다룬다 — 서버에선 그 몸이 이미 쓰러져 있다.
+                if (entity.Has<SkydiveDowned>() || hold != null)
                 {
                     //  쓰러진 몸은 이동·충돌·결승에서 빠진다. 땅에 닿아 있었으면 발밑 땅을 따라가기만 한다(SettleDowned).
                     //  문에 눌린 몸은 빼 둔다 — 그 장면은 문 윗면 기준으로 그려 둔 것이라 몸이 움직이면 어긋난다.
                     if ((entity.Get<GameFramework.World.GroundState>()?.IsGrounded ?? false)
-                        && entity.Get<SkydiveDowned>().Cause != SkydiveRespawnCause.Door)
+                        && (hold != null || entity.Get<SkydiveDowned>().Cause != SkydiveRespawnCause.Door))
                     {
                         _downedOnGround.Add(entity);
                     }
@@ -875,8 +882,13 @@ namespace LOP
 
                 //  착지 반죽 — 내 몸 착지 속도 하나로 정해져 클·서가 같은 답을 낸다. 서버를 기다리지 않고 내 화면이 바로 쓰러진다(스펙 §8).
                 //  남의 몸은 입력을 늦게 알아 예측이 틀릴 수 있으니 클라는 걸지 않는다(_decidesLandingDown).
-                if ((_decidesLandingDown == null || _decidesLandingDown(diver))
-                    && SkydiveLanding.TryBeginDown(diver, _retries, tick, deltaTime, _config))
+                bool decides = _decidesLandingDown == null || _decidesLandingDown(diver);
+                if (decides && SkydiveLanding.TryBeginDown(diver, _retries, tick, deltaTime, _config))
+                {
+                    continue;
+                }
+                //  정하지 않는 몸은 반죽 대신 그 자리에 세워 서버 답을 기다린다(예고 연출, 스펙 §8.6).
+                if (decides == false && SkydiveLanding.TryBeginHold(diver, _retries, tick, deltaTime, _config))
                 {
                     continue;
                 }
