@@ -37,8 +37,9 @@ namespace LOP
             return true;
         }
 
-        /// <summary>서버 반죽 확정을 기다리며 몸을 세워 두는 시간. 왕복 시간(dev ~0.15초)보다 넉넉하게.</summary>
-        public const float HoldSeconds = 0.5f;
+        /// <summary>서버 반죽 확정을 기다리며 몸을 세워 두는 최대 시간 — 폰의 튀는 왕복 시간(0.4초대)과 스냅 유실까지 덮는 안전망.
+        /// 서버가 "안 쓰러짐"이라고 답하면 그때 바로 풀린다(<see cref="SkydiveLandingHold.ReleaseIfServerDenied"/>).</summary>
+        public const float HoldSeconds = 1.5f;
 
         /// <summary>
         /// 반죽을 정하지 않는 몸(클라의 남의 몸)이 치명 속도로 닿으면 그 자리에 세운다 — 반죽과 같은 조건.
@@ -55,7 +56,7 @@ namespace LOP
             {
                 return false;
             }
-            diver.Add(new SkydiveLandingHold { EndTick = FlappyTickDuration.EndTick(HoldSeconds, tick, deltaTime) });
+            diver.Add(new SkydiveLandingHold { StartTick = tick, EndTick = FlappyTickDuration.EndTick(HoldSeconds, tick, deltaTime) });
             GameFramework.World.EntityMotionExtensions.SetVelocity(diver, UnityEngine.Vector3.zero);
             return true;
         }

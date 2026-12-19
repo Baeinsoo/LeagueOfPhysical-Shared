@@ -33,12 +33,13 @@ namespace LOP
         public readonly DownedSavedState? Downed;
         //  서버 반죽을 기다리는 멈춤 — 안 담으면 되감은 뒤 공중에서 멈추거나 멈춤이 사라진다. 0 = 없음.
         public readonly long HoldEndTick;
+        public readonly long HoldStartTick;
 
         private SkydiveSavedState(float axis, bool gliding, float stamina,
                                   bool exhausted, SkydiveMotionState motion,
                                   System.Numerics.Vector3 drift, System.Numerics.Vector3 driftAnchor,
                                   long finishedTick, float finishDepth, bool isGrounded, int savePadId,
-                                  StormSavedState? storm, DownedSavedState? downed, long holdEndTick)
+                                  StormSavedState? storm, DownedSavedState? downed, long holdStartTick, long holdEndTick)
         {
             Axis = axis;
             Gliding = gliding;
@@ -53,6 +54,7 @@ namespace LOP
             SavePadId = savePadId;
             Storm = storm;
             Downed = downed;
+            HoldStartTick = holdStartTick;
             HoldEndTick = holdEndTick;
         }
 
@@ -75,6 +77,7 @@ namespace LOP
                 entity.Get<SkydiveSave>()?.PadId ?? SkydiveSave.None,
                 StormSavedState.Capture(entity),
                 DownedSavedState.Capture(entity),
+                entity.Get<SkydiveLandingHold>()?.StartTick ?? 0L,
                 entity.Get<SkydiveLandingHold>()?.EndTick ?? 0L);
         }
 
@@ -147,6 +150,7 @@ namespace LOP
                     hold = new SkydiveLandingHold();
                     entity.Add(hold);
                 }
+                hold.StartTick = HoldStartTick;
                 hold.EndTick = HoldEndTick;
             }
         }
