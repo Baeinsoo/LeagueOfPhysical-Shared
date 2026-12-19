@@ -33,6 +33,9 @@ namespace LOP
 
         // 매 틱 도는 코드라 목록을 새로 만들지 않고 비워서 다시 쓴다.
         private readonly List<GameFramework.World.Entity> _divers = new List<GameFramework.World.Entity>();
+        //  착지 반죽을 이 월드가 직접 정할 몸인가. 없으면 모든 몸(서버). 클라는 내 몸만 — 남의 반죽은
+        //  예측했다 취소되면 티가 나서 서버 확정을 받아 보인다(스펙 §8.5, 업계: 남의 사건은 서버가 보낸다).
+        private readonly System.Predicate<GameFramework.World.Entity> _decidesLandingDown;
         private readonly RetryField _retries;   // 별 맵 다시 떨어지기 — 착지 반죽보다 먼저 본다(서버 End 순서와 같게)
         //  땅에 닿은 채 쓰러진 몸 — 이동·충돌에선 빠지지만 밟던 판에는 실려 간다(CarryOnPlatforms).
         private readonly List<GameFramework.World.Entity> _downedOnGround = new List<GameFramework.World.Entity>();
@@ -76,7 +79,8 @@ namespace LOP
             StormHazardField storm = null,
             StormHazardSystem stormSystem = null,
             LaserField lasers = null,
-            RetryField retries = null)
+            RetryField retries = null,
+            System.Predicate<GameFramework.World.Entity> decidesLandingDown = null)
             : base(entityRegistry, eventBuffer)
         {
             _moveSystem = moveSystem;
@@ -97,6 +101,7 @@ namespace LOP
             _stormSystem = stormSystem;
             _lasers = lasers;
             _retries = retries;
+            _decidesLandingDown = decidesLandingDown;
             _beforePositionLookup = TryGetBeforeMovePosition;
         }
 
@@ -869,7 +874,9 @@ namespace LOP
                 }
 
                 //  착지 반죽 — 내 몸 착지 속도 하나로 정해져 클·서가 같은 답을 낸다. 서버를 기다리지 않고 내 화면이 바로 쓰러진다(스펙 §8).
-                if (SkydiveLanding.TryBeginDown(diver, _retries, tick, deltaTime, _config))
+                //  남의 몸은 입력을 늦게 알아 예측이 틀릴 수 있으니 클라는 걸지 않는다(_decidesLandingDown).
+                if ((_decidesLandingDown == null || _decidesLandingDown(diver))
+                    && SkydiveLanding.TryBeginDown(diver, _retries, tick, deltaTime, _config))
                 {
                     continue;
                 }
