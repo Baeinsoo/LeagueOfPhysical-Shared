@@ -37,6 +37,29 @@ namespace LOP
             return true;
         }
 
+        /// <summary>서버 반죽 확정을 기다리며 몸을 세워 두는 시간. 왕복 시간(dev ~0.15초)보다 넉넉하게.</summary>
+        public const float HoldSeconds = 0.5f;
+
+        /// <summary>
+        /// 반죽을 정하지 않는 몸(클라의 남의 몸)이 치명 속도로 닿으면 그 자리에 세운다 — 반죽과 같은 조건.
+        /// 서버 답이 <see cref="HoldSeconds"/> 안에 안 오면 풀린다.
+        /// </summary>
+        public static bool TryBeginHold(GameFramework.World.Entity diver, RetryField retries,
+                                        long tick, float deltaTime, in SkydiveConfig config)
+        {
+            if (SkydiveDown.IsDowned(diver) || diver.Has<SkydiveLandingHold>() || (diver.Get<FinishState>()?.Finished ?? false))
+            {
+                return false;
+            }
+            if (IsLethal(diver, config) == false || SkydiveRetry.ShouldRetry(diver, retries, out _))
+            {
+                return false;
+            }
+            diver.Add(new SkydiveLandingHold { EndTick = FlappyTickDuration.EndTick(HoldSeconds, tick, deltaTime) });
+            GameFramework.World.EntityMotionExtensions.SetVelocity(diver, UnityEngine.Vector3.zero);
+            return true;
+        }
+
         /// <summary>엉덩방아 칸인지 — 문턱은 넘었지만 치명은 아니다.</summary>
         public static bool IsStumble(float downwardSpeed, in SkydiveConfig config)
         {

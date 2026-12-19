@@ -31,12 +31,14 @@ namespace LOP
         public readonly StormSavedState? Storm;
         //  쓰러짐 — 안 담으면 되감은 뒤 쓰러짐이 남거나 사라진다.
         public readonly DownedSavedState? Downed;
+        //  서버 반죽을 기다리는 멈춤 — 안 담으면 되감은 뒤 공중에서 멈추거나 멈춤이 사라진다. 0 = 없음.
+        public readonly long HoldEndTick;
 
         private SkydiveSavedState(float axis, bool gliding, float stamina,
                                   bool exhausted, SkydiveMotionState motion,
                                   System.Numerics.Vector3 drift, System.Numerics.Vector3 driftAnchor,
                                   long finishedTick, float finishDepth, bool isGrounded, int savePadId,
-                                  StormSavedState? storm, DownedSavedState? downed)
+                                  StormSavedState? storm, DownedSavedState? downed, long holdEndTick)
         {
             Axis = axis;
             Gliding = gliding;
@@ -51,6 +53,7 @@ namespace LOP
             SavePadId = savePadId;
             Storm = storm;
             Downed = downed;
+            HoldEndTick = holdEndTick;
         }
 
         public static SkydiveSavedState Capture(GameFramework.World.Entity entity)
@@ -71,7 +74,8 @@ namespace LOP
                 entity.Get<GameFramework.World.GroundState>()?.IsGrounded ?? false,
                 entity.Get<SkydiveSave>()?.PadId ?? SkydiveSave.None,
                 StormSavedState.Capture(entity),
-                DownedSavedState.Capture(entity));
+                DownedSavedState.Capture(entity),
+                entity.Get<SkydiveLandingHold>()?.EndTick ?? 0L);
         }
 
         public void RestoreTo(GameFramework.World.Entity entity)
@@ -131,6 +135,20 @@ namespace LOP
             }
             Storm?.RestoreTo(entity);
             DownedSavedState.Restore(Downed, entity);
+            if (HoldEndTick == 0L)
+            {
+                entity.Remove<SkydiveLandingHold>();
+            }
+            else
+            {
+                var hold = entity.Get<SkydiveLandingHold>();
+                if (hold == null)
+                {
+                    hold = new SkydiveLandingHold();
+                    entity.Add(hold);
+                }
+                hold.EndTick = HoldEndTick;
+            }
         }
     }
 }

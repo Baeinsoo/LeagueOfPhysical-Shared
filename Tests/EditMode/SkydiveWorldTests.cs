@@ -159,6 +159,85 @@ namespace LOP.Tests
             Assert.AreEqual(0, diver.Get<StormState>().StunEndTick, "엉덩방아로 바꿔 걸지도 않는다");
         }
 
+        //  착지한 뒤 옆으로 밀어 두고 몇 틱 돌린다 — 멈춰 세운 몸은 그 자리에 있어야 한다.
+        static float SlideAfterLanding(SkydiveWorld world, Entity diver, int ticks)
+        {
+            float x0 = diver.Get<GameFramework.World.Transform>().Position.X;
+            for (int t = 11; t < 11 + ticks; t++)
+            {
+                diver.Get<Velocity>().Linear = new Vector3(6f, 0f, 0f).ToNumerics();
+                world.Tick(t, 0.02f);
+            }
+            return diver.Get<GameFramework.World.Transform>().Position.X - x0;
+        }
+
+        [Test]
+        public void 정하지_않는_몸이_치명_속도로_닿으면_서버_답까지_그_자리에_멈춰_선다()
+        {
+            //  남의 반죽은 서버를 기다린다 — 그 사이 일어나 걸으면 "섰다가 쓰러지는" 모습이 된다(스펙 §8.6, 예고 연출).
+            var (_, world, diver) = LandAt(45f, decidesLandingDown: e => false);
+            var hold = diver.Get<SkydiveLandingHold>();
+            Assert.IsNotNull(hold, "닿은 틱에 멈춤이 걸린다");
+            Assert.AreEqual(10 + 25, hold.EndTick, "0.5초 = 25틱");
+            Assert.IsNull(diver.Get<SkydiveDowned>(), "반죽은 여전히 서버 몫");
+            Assert.AreEqual(Vector3.zero, diver.Get<Velocity>().Linear.ToUnity(), "닿는 순간 멈춘다");
+
+            Assert.AreEqual(0f, SlideAfterLanding(world, diver, 5), 1e-4f, "멈춘 동안 옆으로 가지 않는다");
+        }
+
+        [Test]
+        public void 안전하게_닿은_몸은_멈추지_않고_움직인다()
+        {
+            var (_, world, diver) = LandAt(10f, decidesLandingDown: e => false);
+            Assert.IsNull(diver.Get<SkydiveLandingHold>());
+            Assert.Greater(SlideAfterLanding(world, diver, 5), 0.1f, "양성 대조 — 위 시험의 0이 이동이 원래 안 되는 탓이 아니다");
+        }
+
+        [Test]
+        public void 멈춤은_끝_틱이_지나면_풀려_다시_움직인다()
+        {
+            var (_, world, diver) = LandAt(45f, decidesLandingDown: e => false);
+            for (int t = 11; t <= 35; t++) world.Tick(t, 0.02f);
+            Assert.IsNull(diver.Get<SkydiveLandingHold>(), "서버 답이 끝내 안 오면(예측이 틀림) 풀린다");
+            float x0 = diver.Get<GameFramework.World.Transform>().Position.X;
+            diver.Get<Velocity>().Linear = new Vector3(6f, 0f, 0f).ToNumerics();
+            world.Tick(36, 0.02f);
+            Assert.Greater(diver.Get<GameFramework.World.Transform>().Position.X - x0, 0.01f);
+        }
+
+        [Test]
+        public void 서버_쓰러짐이_오면_멈춤은_떨어진다()
+        {
+            var (_, world, diver) = LandAt(45f, decidesLandingDown: e => false);
+            diver.Add(new SkydiveDowned { StartTick = 10, EndTick = 60, Cause = SkydiveRespawnCause.Landing });
+            world.Tick(11, 0.02f);
+            Assert.IsNull(diver.Get<SkydiveLandingHold>());
+        }
+
+        [Test]
+        public void 되감으면_멈춤도_그_틱_것으로_돌아온다()
+        {
+            var (_, world, diver) = LandAt(45f, decidesLandingDown: e => false);
+            world.SaveState(10);
+            diver.Remove<SkydiveLandingHold>();
+            Assert.IsTrue(world.LoadState(10));
+            Assert.AreEqual(35, diver.Get<SkydiveLandingHold>()?.EndTick, "저장한 틱엔 멈춤이 있었다");
+
+            diver.Remove<SkydiveLandingHold>();
+            world.SaveState(10);
+            diver.Add(new SkydiveLandingHold { EndTick = 35 });
+            Assert.IsTrue(world.LoadState(10));
+            Assert.IsNull(diver.Get<SkydiveLandingHold>(), "저장한 틱엔 멈춤이 없었다");
+        }
+
+        [Test]
+        public void 정하는_몸은_멈춤이_아니라_바로_쓰러진다()
+        {
+            var (_, _, diver) = LandAt(45f, decidesLandingDown: e => true);
+            Assert.IsNotNull(diver.Get<SkydiveDowned>());
+            Assert.IsNull(diver.Get<SkydiveLandingHold>());
+        }
+
         [Test]
         public void 이_클라가_정하는_몸은_치명_속도로_닿으면_착지_쓰러짐이_걸린다()
         {
