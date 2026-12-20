@@ -906,30 +906,33 @@ namespace LOP
                     continue;
                 }
 
+                //  결승이 레이저·셔터보다 먼저다 — 예전 서버도 결승을 Detection에서 적고 End의 빔·셔터가 결승한 몸을 건너뛰었다.
+                TryFinish(diver, tick);
+
                 //  레이저·셔터도 같은 자리에서 정한다(스펙 §8.7) — 빔과 셔터는 틱의 식이고 몸은 내 예측이라 클·서가 같은 답을 낸다.
                 //  같은 틱에 겹치면 착지가 먼저, 그 다음 레이저, 셔터 순이다(예전 서버 End 순서).
-                if (TryHazardDown(diver, decides, tick, deltaTime))
-                {
-                    continue;
-                }
-
-                //  별이 있는 맵은 별만 결승이다(사용자 10-07) — 놓치고 내려서면 결승이 아니라 다시 떨어지기.
-                if (_catchTargets != null && _catchTargets.All.Count > 0)
-                {
-                    continue;
-                }
-
-                //  완주는 "선을 넘는 것"이 아니라 "선 아래에서 살아서 접지"다(스펙 §2.0).
-                //  선을 먼저 넘고 한두 틱 뒤에 부딪히는 순간이 있어, 순서만으로는 완주한 뒤에
-                //  죽는 것을 못 막는다.
-                bool grounded = diver.Get<GameFramework.World.GroundState>()?.IsGrounded ?? false;
-                if (grounded == false || SkydiveLanding.IsLethal(diver, _config))
-                {
-                    continue;
-                }
-
-                _finishSystem.Tick(diver, tick);
+                TryHazardDown(diver, decides, tick, deltaTime);
             }
+        }
+
+        private void TryFinish(GameFramework.World.Entity diver, long tick)
+        {
+            //  별이 있는 맵은 별만 결승이다(사용자 10-07) — 놓치고 내려서면 결승이 아니라 다시 떨어지기.
+            if (_catchTargets != null && _catchTargets.All.Count > 0)
+            {
+                return;
+            }
+
+            //  완주는 "선을 넘는 것"이 아니라 "선 아래에서 살아서 접지"다(스펙 §2.0).
+            //  선을 먼저 넘고 한두 틱 뒤에 부딪히는 순간이 있어, 순서만으로는 완주한 뒤에
+            //  죽는 것을 못 막는다.
+            bool grounded = diver.Get<GameFramework.World.GroundState>()?.IsGrounded ?? false;
+            if (grounded == false || SkydiveLanding.IsLethal(diver, _config))
+            {
+                return;
+            }
+
+            _finishSystem.Tick(diver, tick);
         }
 
         private bool TryHazardDown(GameFramework.World.Entity diver, bool decides, long tick, float deltaTime)
@@ -944,7 +947,10 @@ namespace LOP
                 return false;   // 자리가 없는 몸(위치 컴포넌트 없음)
             }
             SkydiveRespawnCause cause;
-            if (SkydiveHazardDown.HitByLaser(diver, _lasers?.All, from, tick, _config, out int capped))
+            //  남의 몸은 레이저를 예측하지 않는다 — 빔은 얇고 남의 입력은 늦게 와서 자주 틀리고, 틀리면 공중에 멈췄다가 수십 m 튄다.
+            //  셔터는 판이 두껍고 천천히 닫혀 잘 안 틀리니 남의 몸도 세워 둔다.
+            int capped = 0;
+            if (decides && SkydiveHazardDown.HitByLaser(diver, _lasers?.All, from, tick, _config, out capped))
             {
                 cause = SkydiveRespawnCause.Laser;
             }

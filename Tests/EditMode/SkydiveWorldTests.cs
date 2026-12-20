@@ -2381,12 +2381,81 @@ namespace LOP.Tests
         }
 
         [Test]
-        public void 이_클라가_정하지_않는_몸은_레이저를_지나면_세워_둔다()
+        public void 남의_몸은_레이저를_지나도_세우지_않고_서버를_기다린다()
         {
+            //  빔은 얇고 남의 입력은 늦게 와 예측이 자주 틀린다 — 공중에 세워 뒀다가 서버 답에 수십 m 튀는 게 더 나쁘다.
             var (_, world, diver) = AboveBeam(decides: e => false);
             world.Tick(10, 0.02f);
             Assert.IsNull(diver.Get<SkydiveDowned>());
-            Assert.AreEqual(10, diver.Get<SkydiveLandingHold>()?.StartTick);
+            Assert.IsNull(diver.Get<SkydiveLandingHold>(), "남의 몸을 레이저로 세우면 안 된다");
+
+            var (_, mine, me) = AboveBeam();   // 양성 대조: 내 몸은 같은 낙하에 쓰러진다
+            mine.Tick(10, 0.02f);
+            Assert.AreEqual(SkydiveRespawnCause.Laser, me.Get<SkydiveDowned>()?.Cause);
+        }
+
+        [Test]
+        public void 한_틱에_빔을_통째로_건너도_쓰러진다()
+        {
+            //  틱 끝 자리는 빔 한참 아래 — 끝 자리만 보면 놓친다. 틱 시작 자리에서 쓸어야 잡힌다.
+            var registry = new EntityRegistry();
+            var diver = DiverAt("a", 0f, 1.0f);
+            diver.Get<Velocity>().Linear = new Vector3(0f, -200f, 0f).ToNumerics();
+            registry.Add(diver);
+            var world = World(registry, lasers: CrossingBeam());
+            world.GameplayStartTick = 0;
+            world.Tick(10, 0.02f);
+            Assert.Less(HeightOf(registry, "a") + Config().BodyHeight, -0.2f, "틱 끝에 몸이 빔 아래로 다 지나가 있어야 이 시험이 잰다");
+            Assert.AreEqual(SkydiveRespawnCause.Laser, diver.Get<SkydiveDowned>()?.Cause);
+        }
+
+        [Test]
+        public void 결승하는_틱에_빔이_켜져도_결승이_이긴다()
+        {
+            (EntityRegistry, Entity) Run(LaserField lasers)
+            {
+                var registry = new EntityRegistry();
+                var diver = FinishingDiver("a");
+                diver.Get<GameFramework.World.Transform>().Position = new Vector3(0f, 0.3f, 0f).ToNumerics();
+                diver.Get<Velocity>().Linear = new Vector3(0f, -Config().GlideFallSpeed, 0f).ToNumerics();
+                diver.Get<Posture>().Gliding = true;
+                registry.Add(diver);
+                var map = new HalfSpaceQuery();
+                map.AddGround(0f);
+                var world = World(registry, map, finish: GroundFinishLine(), lasers: lasers);
+                world.GameplayStartTick = 0;
+                for (int t = 0; t < 10 && Finished(registry, "a") == false && diver.Get<SkydiveDowned>() == null; t++) { world.Tick(t, 0.02f); }
+                return (registry, diver);
+            }
+
+            var (plain, plainDiver) = Run(null);
+            long landed = plainDiver.Get<FinishState>().FinishedTick;
+            Assert.IsTrue(Finished(plain, "a"), "빔 없이 안전하게 내려서 결승해야 이 시험이 잰다");
+
+            //  결승하는 그 틱에만 켜지는 빔(몸 높이 한가운데).
+            LaserField OnlyAt(long tick)
+            {
+                var lasers = new LaserField();
+                lasers.Add(new Laser(new System.Numerics.Vector3(-5f, 0.5f, 0f), length: 10f, radius: 0.1f,
+                    startAngle: 0f, angularSpeed: 0f, sweepHalfRange: 0f, period: 1000, onTicks: 1, phase: (int)(1000 - tick % 1000) % 1000));
+                return lasers;
+            }
+            var (_, beamed) = Run(OnlyAt(landed));
+            Assert.IsNull(beamed.Get<SkydiveDowned>(), "같은 틱이면 결승이 먼저다(예전 서버 순서)");
+            Assert.AreEqual(landed, beamed.Get<FinishState>().FinishedTick);
+
+            var (_, control) = Run(OnlyAt(landed - 1));   // 양성 대조: 한 틱 먼저 켜지면 빔이 잡는다
+            Assert.AreEqual(SkydiveRespawnCause.Laser, control.Get<SkydiveDowned>()?.Cause);
+        }
+
+        [Test]
+        public void 닫히는_중인_셔터에선_쓰러지지_않는다()
+        {
+            var (_, world, diver) = InClosedDoor();
+            world.Tick(12, 0.02f);   // 10~14 닫히는 중
+            Assert.IsNull(diver.Get<SkydiveDowned>(), "다 닫혀야 낀다");
+            world.Tick(15, 0.02f);
+            Assert.AreEqual(SkydiveRespawnCause.Door, diver.Get<SkydiveDowned>()?.Cause, "양성 대조: 다 닫힌 틱엔 낀다");
         }
 
         [Test]
