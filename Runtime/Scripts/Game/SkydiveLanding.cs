@@ -56,9 +56,19 @@ namespace LOP
             {
                 return false;
             }
+            BeginHold(diver, tick, deltaTime);
+            return true;
+        }
+
+        /// <summary>그 자리에 세워 서버 답을 기다린다. 착지·레이저·셔터가 같이 쓴다 — 조건은 부르는 쪽이 본다.</summary>
+        public static void BeginHold(GameFramework.World.Entity diver, long tick, float deltaTime)
+        {
+            if (diver.Has<SkydiveLandingHold>())
+            {
+                return;
+            }
             diver.Add(new SkydiveLandingHold { StartTick = tick, EndTick = FlappyTickDuration.EndTick(HoldSeconds, tick, deltaTime) });
             GameFramework.World.EntityMotionExtensions.SetVelocity(diver, UnityEngine.Vector3.zero);
-            return true;
         }
 
         /// <summary>엉덩방아 칸인지 — 문턱은 넘었지만 치명은 아니다.</summary>

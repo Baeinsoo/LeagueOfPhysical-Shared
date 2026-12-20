@@ -33,9 +33,9 @@ namespace LOP
 
         // 매 틱 도는 코드라 목록을 새로 만들지 않고 비워서 다시 쓴다.
         private readonly List<GameFramework.World.Entity> _divers = new List<GameFramework.World.Entity>();
-        //  착지 반죽을 이 월드가 직접 정할 몸인가. 없으면 모든 몸(서버). 클라는 내 몸만 — 남의 반죽은
-        //  예측했다 취소되면 티가 나서 서버 확정을 받아 보인다(스펙 §8.5, 업계: 남의 사건은 서버가 보낸다).
-        private readonly System.Predicate<GameFramework.World.Entity> _decidesLandingDown;
+        //  죽음(착지 반죽·레이저·셔터)을 이 월드가 직접 정할 몸인가. 없으면 모든 몸(서버). 클라는 내 몸만 — 남의 죽음은
+        //  예측했다 취소되면 티가 나서 서버 확정을 받아 보이고, 그동안 그 자리에 세운다(스펙 §8.5·§8.6·§8.7).
+        private readonly System.Predicate<GameFramework.World.Entity> _decidesDown;
         private readonly RetryField _retries;   // 별 맵 다시 떨어지기 — 착지 반죽보다 먼저 본다(서버 End 순서와 같게)
         //  땅에 닿은 채 쓰러진 몸 — 이동·충돌에선 빠지지만 밟던 판에는 실려 간다(CarryOnPlatforms).
         private readonly List<GameFramework.World.Entity> _downedOnGround = new List<GameFramework.World.Entity>();
@@ -47,6 +47,11 @@ namespace LOP
         //  자리가 있어야 한다. 매 틱 다시 채우는 계산용 메모라 저장/복원에는 넣지 않는다.
         private readonly Dictionary<string, (float downward, bool grounded, UnityEngine.Vector3 position)> _beforeMove
             = new Dictionary<string, (float, bool, UnityEngine.Vector3)>();
+
+        //  틱이 시작할 때(= 지난 틱이 끝난) 자리. 레이저는 이 자리부터 지금 자리까지 지나온 길로 잰다 — 판에 실려 가거나
+        //  밀려난 거리도 지나온 길이다. 매 틱 다시 채우는 계산용 메모라 저장/복원에는 넣지 않는다.
+        private readonly Dictionary<string, UnityEngine.Vector3> _tickStart = new Dictionary<string, UnityEngine.Vector3>();
+        private int _laserCapped;   // 판정 반복이 상한에 닿아 관대하게 통과시킨 횟수 — 잦으면 레이저가 조용히 약해진다
 
         //  매 틱 클로저를 새로 만들지 않도록 한 번만 묶어 둔다.
         private readonly BodyCollisionSystem.BeforePositionLookup _beforePositionLookup;
@@ -80,7 +85,7 @@ namespace LOP
             StormHazardSystem stormSystem = null,
             LaserField lasers = null,
             RetryField retries = null,
-            System.Predicate<GameFramework.World.Entity> decidesLandingDown = null)
+            System.Predicate<GameFramework.World.Entity> decidesDown = null)
             : base(entityRegistry, eventBuffer)
         {
             _moveSystem = moveSystem;
@@ -101,7 +106,7 @@ namespace LOP
             _stormSystem = stormSystem;
             _lasers = lasers;
             _retries = retries;
-            _decidesLandingDown = decidesLandingDown;
+            _decidesDown = decidesDown;
             _beforePositionLookup = TryGetBeforeMovePosition;
         }
 
@@ -118,7 +123,7 @@ namespace LOP
 
         protected override void Mutation(long tick, float deltaTime)
         {
-            CollectDivers(tick);
+            CollectDivers(tick, deltaTime);
 
             //  태풍의 눈: 휩쓸린 물체를 세운다. 맵이 들어온 뒤 첫 틱에 한 번 — 어떤 질의보다 먼저.
             if (_storm != null && _storm.IsEmpty == false && StormBodyRebuilder.EnsureBuilt(_obstacles, StormHazardLayout.TyphoonEyeMapId))
@@ -240,7 +245,7 @@ namespace LOP
                 ToWorldVelocity(_divers[i], tick, deltaTime);
             }
 
-            //  엉덩방아 — 착지 속도를 클·서가 같이 아니까 여기서 건다(반죽은 서버 End 단계).
+            //  엉덩방아 — 착지 속도를 클·서가 같이 아니까 여기서 건다(반죽·레이저·셔터는 Detection).
             //  맵 바닥에 닿을 때만 — 남의 몸 위는 그 몸도 떨어지는 중일 수 있어 세계 기준 낙하 속도가 부딪힌 세기가 아니다.
             //  세계 기준으로 돌린 뒤에 건다 — "제자리"는 발밑 땅 기준이라, 판 위면 판 속도로 맞춘다.
             for (int i = 0; i < _divers.Count; i++)
@@ -824,10 +829,11 @@ namespace LOP
 
         // id 순으로 세운다. 레지스트리 순회 순서는 정해져 있지 않은데, 처리 순서가 클·서에서
         // 같아야 두 쪽이 같은 결과에 이른다.
-        private void CollectDivers(long tick)
+        private void CollectDivers(long tick, float deltaTime)
         {
             _divers.Clear();
             _downedOnGround.Clear();
+            _tickStart.Clear();
             foreach (var entity in EntityRegistry.All)
             {
                 if (entity.Get<EntityKind>()?.Kind != EntityType.Character)
@@ -847,6 +853,8 @@ namespace LOP
                 //  서버 반죽을 기다리며 멈춘 몸은 쓰러진 몸과 같은 길로 다룬다 — 서버에선 그 몸이 이미 쓰러져 있다.
                 if (entity.Has<SkydiveDowned>() || hold != null)
                 {
+                    //  서버가 알려 준 레이저 쓰러짐에도 같은 보호가 붙어야 클·서가 갈리지 않는다.
+                    SkydiveHazardDown.GuardAfterLaser(entity, deltaTime);
                     //  쓰러진 몸은 이동·충돌·결승에서 빠진다. 땅에 닿아 있었으면 발밑 땅을 따라가기만 한다(SettleDowned).
                     //  문에 눌린 몸은 빼 둔다 — 그 장면은 문 윗면 기준으로 그려 둔 것이라 몸이 움직이면 어긋난다.
                     if ((entity.Get<GameFramework.World.GroundState>()?.IsGrounded ?? false)
@@ -857,6 +865,11 @@ namespace LOP
                     continue;
                 }
                 _divers.Add(entity);
+                var startTransform = entity.Get<GameFramework.World.Transform>();
+                if (startTransform != null)
+                {
+                    _tickStart[entity.Id] = startTransform.Position.ToUnity();
+                }
             }
             _divers.Sort((left, right) => string.CompareOrdinal(left.Id, right.Id));
             _downedOnGround.Sort((left, right) => string.CompareOrdinal(left.Id, right.Id));
@@ -881,14 +894,21 @@ namespace LOP
                 }
 
                 //  착지 반죽 — 내 몸 착지 속도 하나로 정해져 클·서가 같은 답을 낸다. 서버를 기다리지 않고 내 화면이 바로 쓰러진다(스펙 §8).
-                //  남의 몸은 입력을 늦게 알아 예측이 틀릴 수 있으니 클라는 걸지 않는다(_decidesLandingDown).
-                bool decides = _decidesLandingDown == null || _decidesLandingDown(diver);
+                //  남의 몸은 입력을 늦게 알아 예측이 틀릴 수 있으니 클라는 걸지 않는다(_decidesDown).
+                bool decides = _decidesDown == null || _decidesDown(diver);
                 if (decides && SkydiveLanding.TryBeginDown(diver, _retries, tick, deltaTime, _config))
                 {
                     continue;
                 }
                 //  정하지 않는 몸은 반죽 대신 그 자리에 세워 서버 답을 기다린다(예고 연출, 스펙 §8.6).
                 if (decides == false && SkydiveLanding.TryBeginHold(diver, _retries, tick, deltaTime, _config))
+                {
+                    continue;
+                }
+
+                //  레이저·셔터도 같은 자리에서 정한다(스펙 §8.7) — 빔과 셔터는 틱의 식이고 몸은 내 예측이라 클·서가 같은 답을 낸다.
+                //  같은 틱에 겹치면 착지가 먼저, 그 다음 레이저, 셔터 순이다(예전 서버 End 순서).
+                if (TryHazardDown(diver, decides, tick, deltaTime))
                 {
                     continue;
                 }
@@ -910,6 +930,52 @@ namespace LOP
 
                 _finishSystem.Tick(diver, tick);
             }
+        }
+
+        private bool TryHazardDown(GameFramework.World.Entity diver, bool decides, long tick, float deltaTime)
+        {
+            //  결승한 몸은 이미 이긴 사람이다 — 같은 틱에 빔·셔터에 닿아도 되돌리지 않는다.
+            if (diver.Get<FinishState>()?.Finished ?? false)
+            {
+                return false;
+            }
+            if (_tickStart.TryGetValue(diver.Id, out UnityEngine.Vector3 from) == false)
+            {
+                return false;   // 자리가 없는 몸(위치 컴포넌트 없음)
+            }
+            SkydiveRespawnCause cause;
+            if (SkydiveHazardDown.HitByLaser(diver, _lasers?.All, from, tick, _config, out int capped))
+            {
+                cause = SkydiveRespawnCause.Laser;
+            }
+            else if (SkydiveHazardDown.CrushedByDoor(diver, _doorField.All, tick, _config))
+            {
+                cause = SkydiveRespawnCause.Door;
+            }
+            else
+            {
+                if (capped > 0)
+                {
+                    _laserCapped += capped;
+                    if (_laserCapped % 100 == 1)
+                    {
+                        UnityEngine.Debug.LogWarning($"[Laser] 판정 반복 상한 도달 누적 {_laserCapped}회 — 잦으면 LaserSweep.MaxIterations를 올려야 한다");
+                    }
+                }
+                return false;
+            }
+
+            if (decides)
+            {
+                SkydiveDown.Begin(diver, cause, tick, deltaTime, _config);
+                SkydiveHazardDown.GuardAfterLaser(diver, deltaTime);
+            }
+            else
+            {
+                //  남의 몸 죽음은 서버 확정을 받는다 — 그동안 그 자리에 세워 둔다(착지와 같은 예고, 스펙 §8.6).
+                SkydiveLanding.BeginHold(diver, tick, deltaTime);
+            }
+            return true;
         }
 
         protected override void SaveGameState(long tick)

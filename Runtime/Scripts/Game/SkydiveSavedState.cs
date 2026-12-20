@@ -34,12 +34,15 @@ namespace LOP
         //  서버 반죽을 기다리는 멈춤 — 안 담으면 되감은 뒤 공중에서 멈추거나 멈춤이 사라진다. 0 = 없음.
         public readonly long HoldEndTick;
         public readonly long HoldStartTick;
+        //  레이저 부활 뒤 보호 — 안 담으면 되감은 뒤 보호가 남거나 사라져 빔 판정이 서버와 갈린다. 0 = 없음.
+        public readonly long LaserGraceEndTick;
 
         private SkydiveSavedState(float axis, bool gliding, float stamina,
                                   bool exhausted, SkydiveMotionState motion,
                                   System.Numerics.Vector3 drift, System.Numerics.Vector3 driftAnchor,
                                   long finishedTick, float finishDepth, bool isGrounded, int savePadId,
-                                  StormSavedState? storm, DownedSavedState? downed, long holdStartTick, long holdEndTick)
+                                  StormSavedState? storm, DownedSavedState? downed, long holdStartTick, long holdEndTick,
+                                  long laserGraceEndTick)
         {
             Axis = axis;
             Gliding = gliding;
@@ -56,6 +59,7 @@ namespace LOP
             Downed = downed;
             HoldStartTick = holdStartTick;
             HoldEndTick = holdEndTick;
+            LaserGraceEndTick = laserGraceEndTick;
         }
 
         public static SkydiveSavedState Capture(GameFramework.World.Entity entity)
@@ -78,7 +82,8 @@ namespace LOP
                 StormSavedState.Capture(entity),
                 DownedSavedState.Capture(entity),
                 entity.Get<SkydiveLandingHold>()?.StartTick ?? 0L,
-                entity.Get<SkydiveLandingHold>()?.EndTick ?? 0L);
+                entity.Get<SkydiveLandingHold>()?.EndTick ?? 0L,
+                entity.Get<SkydiveLaserGrace>()?.EndTick ?? 0L);
         }
 
         public void RestoreTo(GameFramework.World.Entity entity)
@@ -152,6 +157,20 @@ namespace LOP
                 }
                 hold.StartTick = HoldStartTick;
                 hold.EndTick = HoldEndTick;
+            }
+            if (LaserGraceEndTick == 0L)
+            {
+                entity.Remove<SkydiveLaserGrace>();
+            }
+            else
+            {
+                var grace = entity.Get<SkydiveLaserGrace>();
+                if (grace == null)
+                {
+                    grace = new SkydiveLaserGrace();
+                    entity.Add(grace);
+                }
+                grace.EndTick = LaserGraceEndTick;
             }
         }
     }
