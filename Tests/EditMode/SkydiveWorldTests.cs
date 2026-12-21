@@ -661,6 +661,40 @@ namespace LOP.Tests
         }
 
         [Test]
+        public void 서버_기절을_기다리는_남의_몸도_자세_입력은_먹는다()
+        {
+            //  리뷰 I-2: 기다림이 자세까지 잠그면 남의 패러세일이 예측으로 접혔다가 서버 답에 다시 펴진다(스펙 §8.8).
+            var registry = new EntityRegistry();
+            var diver = Diver("a");
+            diver.Get<InputBuffer>().Current = new InputCommand { Posture = 1f, Posing = true };
+            diver.Add(new StormState { PendingStunStartTick = 0, PendingStunEndTick = 1000 });
+            registry.Add(diver);
+            var world = World(registry, decidesDown: e => false);
+            world.GameplayStartTick = 0;
+
+            for (int i = 0; i < 30; i++) { world.Tick(i, 0.02f); }
+
+            Assert.IsTrue(diver.Get<StormState>().ControlLocked(29), "기다림은 걸려 있다 — 안 걸려서 초록이면 아무것도 안 잰 것");
+            Assert.AreEqual(1f, diver.Get<Posture>().Axis, 1e-2f);
+        }
+
+        [Test]
+        public void 보이는_기절_중엔_자세가_풀린다()
+        {
+            var registry = new EntityRegistry();
+            var diver = Diver("a");
+            diver.Get<InputBuffer>().Current = new InputCommand { Posture = 1f, Posing = true };
+            diver.Add(new StormState { StunEndTick = 1000 });
+            registry.Add(diver);
+            var world = World(registry);
+            world.GameplayStartTick = 0;
+
+            for (int i = 0; i < 30; i++) { world.Tick(i, 0.02f); }
+
+            Assert.AreEqual(0f, diver.Get<Posture>().Axis, 1e-2f, "양성 대조 — 기절은 예전처럼 자세를 푼다");
+        }
+
+        [Test]
         public void 자세_축은_한_틱에_끝까지_가지_않는다()
         {
             var registry = new EntityRegistry();

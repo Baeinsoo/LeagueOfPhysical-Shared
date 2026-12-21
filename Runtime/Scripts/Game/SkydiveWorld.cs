@@ -654,13 +654,13 @@ namespace LOP
             }
             velocity.Linear += (sideways.normalized * knockback).ToNumerics();
             state.ImpactReadyTick = tick + StormHazardSystem.Ticks(MovingImpact.CooldownSeconds, deltaTime);
+            bool decides = Decides(diver);
             var posture = diver.Get<Posture>();
-            if (posture != null)
+            if (posture != null && decides)
             {
-                posture.Gliding = false;
+                posture.Gliding = false;   //  남의 몸은 서버 스냅이 접는다(리뷰 I-2)
             }
             float stun = MovingImpact.StunSeconds(impact);
-            bool decides = Decides(diver);
             if (stun > 0f)
             {
                 StormHazardSystem.Stun(state, StormHazardKind.MovingImpact, tick, tick + StormHazardSystem.Ticks(stun, deltaTime), decides);
@@ -781,8 +781,8 @@ namespace LOP
                 return;
             }
 
-            //  기절·떠오르는 중엔 조작이 안 먹는다 — 대자로 풀리고 패러세일이 접힌다.
-            if (IsControlLocked(entity, tick))
+            //  기절·떠오르는 중엔 조작이 안 먹는다 — 대자로 풀리고 패러세일이 접힌다. 서버 기절을 기다리는 남의 몸은 자세를 그대로 둔다.
+            if (entity.Get<StormState>()?.PostureLocked(tick) ?? false)
             {
                 float unwind = _config.PostureRate * deltaTime;
                 posture.Axis = posture.Axis > unwind ? posture.Axis - unwind : 0f;

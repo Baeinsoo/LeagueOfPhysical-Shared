@@ -96,6 +96,52 @@ namespace LOP.Tests
         }
 
         [Test]
+        public void 정하지_않는_몸은_먹구름에_박혀도_패러세일을_접지_않는다()
+        {
+            //  리뷰 I-2: 패러세일 접힘은 가장 눈에 띄는 자세 변화다 — 남의 몸은 서버 스냅이 접는다.
+            var field = new StormHazardField();
+            field.Clouds.Add(new StormCloud(y: 200f, orbit: 0f, startDegrees: 0f, degreesPerTick: 0f, bob: 0f, bobPeriod: 0, radius: 4f));
+            var mine = Diver(new Vector3(0f, 202f, 0f) - Vector3.up * 0.9f, new Vector3(0f, -30f, 0f));
+            var other = Diver(new Vector3(0f, 202f, 0f) - Vector3.up * 0.9f, new Vector3(0f, -30f, 0f));
+            var sys = new StormHazardSystem();
+
+            sys.Detect(mine, 100, Dt, field, Config(), before: new Vector3(0f, 205f, 0f));
+            sys.Detect(other, 100, Dt, field, Config(), before: new Vector3(0f, 205f, 0f), decides: false);
+
+            Assert.IsFalse(mine.Get<Posture>().Gliding, "양성 대조 — 정하는 몸은 접힌다");
+            Assert.IsTrue(other.Get<Posture>().Gliding);
+        }
+
+        [Test]
+        public void 정하지_않는_몸도_소에게_연달아_맞지_않는다()
+        {
+            //  리뷰 M-1: 소 쉬는 시간이 맞은 종류(서버 값으로만 적힘)에 기대 있어, 남의 몸은 닿아 있는 매 틱 다시 밀렸다.
+            var field = new StormHazardField();
+            var cow = new CowRun(200f, 0f, 0f, 0f, 20f, 0);
+            field.Cows.Add(cow);
+            Vector3 at = cow.PositionAt(100);
+            Vector3 feet = at - Vector3.up * 0.9f + Vector3.forward * 1f;
+            var d = Diver(feet, Vector3.zero);
+            var sys = new StormHazardSystem();
+
+            sys.Detect(d, 100, Dt, field, Config(), before: feet, decides: false);
+            Assert.Greater(new Vector2(d.Get<Velocity>().Linear.X, d.Get<Velocity>().Linear.Z).magnitude, 10f, "실제로 맞았다");
+            d.Get<Velocity>().Linear = System.Numerics.Vector3.Zero;
+            sys.Detect(d, 101, Dt, field, Config(), before: feet, decides: false);
+
+            Assert.AreEqual(0f, d.Get<Velocity>().Linear.Length(), 1e-4f, "쉬는 시간 안엔 다시 밀지 않는다");
+        }
+
+        [Test]
+        public void 기다림보다_옛_스냅의_서버_기절은_이번_기다림을_풀지_않는다()
+        {
+            //  리뷰 M-3: 너무 늦어 재생을 생략하는 길은 지금 상태에 옛 스냅을 덮는다 — 예전 기절이 이번 기다림을 지우면 안 된다.
+            var s = new StormState { PendingStunStartTick = 100, PendingStunEndTick = 170 };
+            Assert.IsFalse(s.ResolvePending(snapTick: 95, serverStunEndTick: 120));
+            Assert.AreEqual(170, s.PendingStunEndTick);
+        }
+
+        [Test]
         public void 정하지_않는_몸은_갈매기에_맞아도_머리에_새를_얹지_않는다()
         {
             var field = new StormHazardField();
