@@ -233,13 +233,51 @@ namespace LOP
         public StormHazardKind LastHitKind;
         public long LastHitTick = -1;
 
-        public bool ControlLocked(long tick) => tick < StunEndTick || tick < LiftEndTick;
+        /// <summary>
+        /// 서버 기절을 기다리는 동안의 조작 잠금 — 이 클라가 기절을 정하지 않는 몸(남의 몸)에만 걸린다.
+        /// 기절 장면(지지직·별·납작·머리 위 새)은 서버 값(<see cref="StunEndTick"/>)이 와야 보이고, 그 사이 몸만 서버처럼 묶어 둔다
+        /// (풀어 두면 마지막 입력대로 걷다가 되감겨 "걷다가 털썩"이 된다). 와이어에 싣지 않는다 — 서버엔 없는 값이다.
+        /// </summary>
+        public long PendingStunStartTick, PendingStunEndTick;
+
+        /// <summary>서버 맞음이 클라 예측보다 이만큼 늦을 수 있다 — 그 사이 스냅의 "기절 없음"은 아직 답이 아니다(<see cref="SkydiveLandingHold.ServerLateTicks"/>와 같은 값).</summary>
+        public const long ServerLateTicks = SkydiveLandingHold.ServerLateTicks;
+
+        /// <summary>그 틱의 서버 스냅이 기다림을 부정하나 — 기다리는 중인데, 충분히 지났고, 서버는 기절이 아니다.</summary>
+        public bool PendingDenied(long snapTick, long serverStunEndTick)
+            => PendingDenied(PendingStunStartTick, PendingStunEndTick, snapTick, serverStunEndTick);
+
+        /// <inheritdoc cref="PendingDenied(long, long)"/>
+        public static bool PendingDenied(long pendingStartTick, long pendingEndTick, long snapTick, long serverStunEndTick)
+            => snapTick < pendingEndTick && snapTick >= pendingStartTick + ServerLateTicks && serverStunEndTick <= snapTick;
+
+        /// <summary>
+        /// 서버 스냅으로 기다림을 끝낸다. 서버 기절이 오면 그쪽이 잠금을 맡고, 충분히 지났는데 안 오면 예측이 틀린 것이라 푼다.
+        /// 끝냈으면 참.
+        /// </summary>
+        public bool ResolvePending(long snapTick, long serverStunEndTick)
+        {
+            if (PendingStunEndTick <= 0)
+            {
+                return false;
+            }
+            if (serverStunEndTick > snapTick || PendingDenied(snapTick, serverStunEndTick))
+            {
+                PendingStunStartTick = 0;
+                PendingStunEndTick = 0;
+                return true;
+            }
+            return false;
+        }
+
+        public bool ControlLocked(long tick) => tick < StunEndTick || tick < LiftEndTick || tick < PendingStunEndTick;
     }
 
     /// <summary>되감기용 사진.</summary>
     public readonly struct StormSavedState
     {
         public readonly long StunEndTick, LiftEndTick, CushionReadyTick, CloudReadyTick, GullReadyTick, UpdraftReadyTick, GullOnHeadEndTick, LastHitTick, ImpactReadyTick;
+        public readonly long PendingStunStartTick, PendingStunEndTick;
         public readonly float EjectX, EjectZ;
         public readonly StormHazardKind LastHitKind;
 
@@ -248,6 +286,7 @@ namespace LOP
             StunEndTick = s.StunEndTick; LiftEndTick = s.LiftEndTick; CushionReadyTick = s.CushionReadyTick; CloudReadyTick = s.CloudReadyTick;
             GullReadyTick = s.GullReadyTick; UpdraftReadyTick = s.UpdraftReadyTick; GullOnHeadEndTick = s.GullOnHeadEndTick; LastHitTick = s.LastHitTick; ImpactReadyTick = s.ImpactReadyTick;
             EjectX = s.EjectX; EjectZ = s.EjectZ; LastHitKind = s.LastHitKind;
+            PendingStunStartTick = s.PendingStunStartTick; PendingStunEndTick = s.PendingStunEndTick;
         }
 
         public static StormSavedState? Capture(GameFramework.World.Entity entity)
@@ -266,6 +305,7 @@ namespace LOP
             s.StunEndTick = StunEndTick; s.LiftEndTick = LiftEndTick; s.CushionReadyTick = CushionReadyTick; s.CloudReadyTick = CloudReadyTick;
             s.GullReadyTick = GullReadyTick; s.UpdraftReadyTick = UpdraftReadyTick; s.GullOnHeadEndTick = GullOnHeadEndTick; s.LastHitTick = LastHitTick; s.ImpactReadyTick = ImpactReadyTick;
             s.EjectX = EjectX; s.EjectZ = EjectZ; s.LastHitKind = LastHitKind;
+            s.PendingStunStartTick = PendingStunStartTick; s.PendingStunEndTick = PendingStunEndTick;
         }
     }
 
@@ -314,7 +354,7 @@ namespace LOP
             }
         }
 
-        public void Detect(GameFramework.World.Entity diver, long tick, float deltaTime, StormHazardField field, in SkydiveConfig config, Vector3 before)
+        public void Detect(GameFramework.World.Entity diver, long tick, float deltaTime, StormHazardField field, in SkydiveConfig config, Vector3 before, bool decides = true)
         {
             var state = diver.Get<StormState>();
             var velocity = diver.Get<GameFramework.World.Velocity>();
@@ -364,10 +404,9 @@ namespace LOP
                     {
                         Vector3 n = d.sqrMagnitude > 1e-6f ? d.normalized : Vector3.up;
                         velocity.Linear = new System.Numerics.Vector3(n.x * 14f, Mathf.Max(4f, n.y * 10f), n.z * 14f);
-                        state.StunEndTick = System.Math.Max(state.StunEndTick, tick + Ticks(StunSeconds, deltaTime));   // 더 긴 기절을 줄이지 않는다
                         state.CloudReadyTick = tick + Ticks(1.2f, deltaTime);
                         Unglide(diver);
-                        Hit(state, StormHazardKind.StormCloud, tick);
+                        Stun(state, StormHazardKind.StormCloud, tick, tick + Ticks(StunSeconds, deltaTime), decides);
                         return;
                     }
                 }
@@ -395,11 +434,13 @@ namespace LOP
                         {
                             Vector3 dir = flock.Heading;
                             velocity.Linear = new System.Numerics.Vector3(dir.x * 24f, Mathf.Max(velocity.Linear.Y, -8f), dir.z * 24f);
-                            state.StunEndTick = System.Math.Max(state.StunEndTick, tick + Ticks(GullStunSeconds, deltaTime));   // 더 긴 기절을 줄이지 않는다
-                            state.GullOnHeadEndTick = tick + Ticks(GullOnHeadSeconds, deltaTime);
+                            if (decides)
+                            {
+                                state.GullOnHeadEndTick = tick + Ticks(GullOnHeadSeconds, deltaTime);
+                            }
                             state.GullReadyTick = tick + Ticks(1.5f, deltaTime);
                             Unglide(diver);
-                            Hit(state, StormHazardKind.GullFlock, tick);
+                            Stun(state, StormHazardKind.GullFlock, tick, tick + Ticks(GullStunSeconds, deltaTime), decides);
                             return;
                         }
                     }
@@ -422,9 +463,8 @@ namespace LOP
                         Vector3 n = new Vector3(body.x - cow.x, 0f, body.z - cow.z);
                         n = n.sqrMagnitude > 1e-6f ? n.normalized : new Vector3(1f, 0f, 0f);
                         velocity.Linear = new System.Numerics.Vector3(n.x * CowPushSpeed, Mathf.Max(velocity.Linear.Y, -8f), n.z * CowPushSpeed);
-                        state.StunEndTick = System.Math.Max(state.StunEndTick, tick + Ticks(CowStunSeconds, deltaTime));
                         Unglide(diver);
-                        Hit(state, StormHazardKind.Cow, tick);
+                        Stun(state, StormHazardKind.Cow, tick, tick + Ticks(CowStunSeconds, deltaTime), decides);
                         return;
                     }
                 }
@@ -454,6 +494,25 @@ namespace LOP
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// 기절을 건다. 정하는 몸(서버의 모든 몸, 클라의 내 몸)은 기절 끝 틱·맞은 종류를 적어 바로 보이고,
+        /// 정하지 않는 몸(클라의 남의 몸)은 조작만 잠그고 서버 값을 기다린다(스펙 §8.8). 더 긴 기절을 줄이지 않는다.
+        /// </summary>
+        public static void Stun(StormState state, StormHazardKind kind, long tick, long endTick, bool decides)
+        {
+            if (decides)
+            {
+                state.StunEndTick = System.Math.Max(state.StunEndTick, endTick);
+                Hit(state, kind, tick);
+                return;
+            }
+            if (tick >= state.PendingStunEndTick)
+            {
+                state.PendingStunStartTick = tick;
+            }
+            state.PendingStunEndTick = System.Math.Max(state.PendingStunEndTick, endTick);
         }
 
         private static void Hit(StormState state, StormHazardKind kind, long tick)

@@ -85,9 +85,9 @@ namespace LOP
 
         /// <summary>
         /// 엉덩방아를 건다 — 몸개그 기절(<see cref="StormState"/>)에 얹어 조작 잠금·되감기·스냅샷 전달을 그대로 쓴다.
-        /// 미끄러지지 않게 수평 속도를 지운다.
+        /// 미끄러지지 않게 수평 속도를 지운다. 정하지 않는 몸(클라의 남의 몸)은 보이는 기절 없이 제자리에 묶어 서버를 기다린다.
         /// </summary>
-        public static void BeginStumble(GameFramework.World.Entity diver, long tick, float deltaTime, in SkydiveConfig config)
+        public static void BeginStumble(GameFramework.World.Entity diver, long tick, float deltaTime, in SkydiveConfig config, bool decides = true)
         {
             var storm = diver.Get<StormState>();
             //  이미 기절 중이면 덮지 않는다 — 종류를 덮으면 소 쉬는 시간이 지워지고, 긴 기절 내내 납작 연출이 늘어진다.
@@ -95,9 +95,7 @@ namespace LOP
             {
                 return;
             }
-            storm.StunEndTick = FlappyTickDuration.EndTick(config.StumbleSeconds, tick, deltaTime);
-            storm.LastHitKind = StormHazardKind.HardLanding;
-            storm.LastHitTick = tick;
+            StormHazardSystem.Stun(storm, StormHazardKind.HardLanding, tick, FlappyTickDuration.EndTick(config.StumbleSeconds, tick, deltaTime), decides);
             var velocity = diver.Get<GameFramework.World.Velocity>();
             if (velocity != null)
             {

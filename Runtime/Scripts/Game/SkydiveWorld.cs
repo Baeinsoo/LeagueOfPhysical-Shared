@@ -253,7 +253,7 @@ namespace LOP
                 bool onMap = _mapGrounded.TryGetValue(_divers[i].Id, out bool m) && m;
                 if (onMap && SkydiveLanding.IsStumble(_divers[i], _config))
                 {
-                    SkydiveLanding.BeginStumble(_divers[i], tick, deltaTime, _config);
+                    SkydiveLanding.BeginStumble(_divers[i], tick, deltaTime, _config, Decides(_divers[i]));
                 }
             }
 
@@ -266,7 +266,7 @@ namespace LOP
                     UnityEngine.Vector3 before = _beforeMove.TryGetValue(diver.Id, out var b)
                         ? b.position
                         : GameFramework.World.EntityMotionExtensions.GetPosition(diver);
-                    _stormSystem.Detect(diver, tick, deltaTime, _storm, _config, before);
+                    _stormSystem.Detect(diver, tick, deltaTime, _storm, _config, before, Decides(diver));
                 }
             }
 
@@ -654,18 +654,23 @@ namespace LOP
             }
             velocity.Linear += (sideways.normalized * knockback).ToNumerics();
             state.ImpactReadyTick = tick + StormHazardSystem.Ticks(MovingImpact.CooldownSeconds, deltaTime);
-            float stun = MovingImpact.StunSeconds(impact);
-            if (stun > 0f)
-            {
-                state.StunEndTick = System.Math.Max(state.StunEndTick, tick + StormHazardSystem.Ticks(stun, deltaTime));
-            }
             var posture = diver.Get<Posture>();
             if (posture != null)
             {
                 posture.Gliding = false;
             }
-            state.LastHitKind = StormHazardKind.MovingImpact;
-            state.LastHitTick = tick;
+            float stun = MovingImpact.StunSeconds(impact);
+            bool decides = Decides(diver);
+            if (stun > 0f)
+            {
+                StormHazardSystem.Stun(state, StormHazardKind.MovingImpact, tick, tick + StormHazardSystem.Ticks(stun, deltaTime), decides);
+            }
+            else if (decides)
+            {
+                //  기절 없이 밀리기만 해도 "쾅!"은 띄운다(예전 그대로). 남의 몸은 서버 값이 띄운다.
+                state.LastHitKind = StormHazardKind.MovingImpact;
+                state.LastHitTick = tick;
+            }
         }
 
         private static void ClearVelocityIntoSurface(GameFramework.World.Entity diver,
@@ -895,7 +900,7 @@ namespace LOP
 
                 //  착지 반죽 — 내 몸 착지 속도 하나로 정해져 클·서가 같은 답을 낸다. 서버를 기다리지 않고 내 화면이 바로 쓰러진다(스펙 §8).
                 //  남의 몸은 입력을 늦게 알아 예측이 틀릴 수 있으니 클라는 걸지 않는다(_decidesDown).
-                bool decides = _decidesDown == null || _decidesDown(diver);
+                bool decides = Decides(diver);
                 if (decides && SkydiveLanding.TryBeginDown(diver, _retries, tick, deltaTime, _config))
                 {
                     continue;
@@ -914,6 +919,12 @@ namespace LOP
                 TryHazardDown(diver, decides, tick, deltaTime);
             }
         }
+
+        /// <summary>
+        /// 이 월드가 이 몸의 눈에 띄는 사건(반죽·셔터·레이저 쓰러짐, 엉덩방아·기절)을 정하나. 서버는 모든 몸, 클라는 내 몸만 —
+        /// 남의 입력은 왕복 시간만큼 늦게 와 예측이 틀리기 쉽고, 틀린 사건은 되돌릴 때 티가 난다(스펙 §8.5·§8.8).
+        /// </summary>
+        private bool Decides(GameFramework.World.Entity diver) => _decidesDown == null || _decidesDown(diver);
 
         private void TryFinish(GameFramework.World.Entity diver, long tick)
         {
