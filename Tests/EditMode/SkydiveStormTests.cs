@@ -77,6 +77,130 @@ namespace LOP.Tests
         }
 
         [Test]
+        public void 정하지_않는_몸이_먹구름에_박히면_튕기기만_하고_기절은_서버를_기다린다()
+        {
+            //  남의 지지직은 서버 확정 뒤에 보인다 — 틀린 예측의 "지지직했다 멀쩡"이 티가 나서(스펙 §8.8).
+            var field = new StormHazardField();
+            field.Clouds.Add(new StormCloud(y: 200f, orbit: 0f, startDegrees: 0f, degreesPerTick: 0f, bob: 0f, bobPeriod: 0, radius: 4f));
+            var d = Diver(new Vector3(0f, 202f, 0f) - Vector3.up * 0.9f, new Vector3(0f, -30f, 0f));
+
+            new StormHazardSystem().Detect(d, 100, Dt, field, Config(), before: new Vector3(0f, 205f, 0f), decides: false);
+
+            var s = d.Get<StormState>();
+            Assert.Greater(d.Get<Velocity>().Linear.Y, 0f, "튕겨 나가는 움직임은 예측한다");
+            Assert.AreEqual(0, s.StunEndTick, "기절 끝 틱은 서버 값으로만");
+            Assert.AreEqual(-1, s.LastHitTick, "\"지지직!\"도 서버 값으로만");
+            Assert.IsTrue(s.ControlLocked(101), "기다리는 동안 조작은 잠근다 — 서버에선 이미 기절이다");
+            Assert.AreEqual(100, s.PendingStunStartTick);
+            Assert.Greater(s.CloudReadyTick, 100, "같은 구름에 매 틱 다시 튕기지 않는다");
+        }
+
+        [Test]
+        public void 정하지_않는_몸은_먹구름에_박혀도_패러세일을_접지_않는다()
+        {
+            //  리뷰 I-2: 패러세일 접힘은 가장 눈에 띄는 자세 변화다 — 남의 몸은 서버 스냅이 접는다.
+            var field = new StormHazardField();
+            field.Clouds.Add(new StormCloud(y: 200f, orbit: 0f, startDegrees: 0f, degreesPerTick: 0f, bob: 0f, bobPeriod: 0, radius: 4f));
+            var mine = Diver(new Vector3(0f, 202f, 0f) - Vector3.up * 0.9f, new Vector3(0f, -30f, 0f));
+            var other = Diver(new Vector3(0f, 202f, 0f) - Vector3.up * 0.9f, new Vector3(0f, -30f, 0f));
+            var sys = new StormHazardSystem();
+
+            sys.Detect(mine, 100, Dt, field, Config(), before: new Vector3(0f, 205f, 0f));
+            sys.Detect(other, 100, Dt, field, Config(), before: new Vector3(0f, 205f, 0f), decides: false);
+
+            Assert.IsFalse(mine.Get<Posture>().Gliding, "양성 대조 — 정하는 몸은 접힌다");
+            Assert.IsTrue(other.Get<Posture>().Gliding);
+        }
+
+        [Test]
+        public void 정하지_않는_몸도_소에게_연달아_맞지_않는다()
+        {
+            //  리뷰 M-1: 소 쉬는 시간이 맞은 종류(서버 값으로만 적힘)에 기대 있어, 남의 몸은 닿아 있는 매 틱 다시 밀렸다.
+            var field = new StormHazardField();
+            var cow = new CowRun(200f, 0f, 0f, 0f, 20f, 0);
+            field.Cows.Add(cow);
+            Vector3 at = cow.PositionAt(100);
+            Vector3 feet = at - Vector3.up * 0.9f + Vector3.forward * 1f;
+            var d = Diver(feet, Vector3.zero);
+            var sys = new StormHazardSystem();
+
+            sys.Detect(d, 100, Dt, field, Config(), before: feet, decides: false);
+            Assert.Greater(new Vector2(d.Get<Velocity>().Linear.X, d.Get<Velocity>().Linear.Z).magnitude, 10f, "실제로 맞았다");
+            d.Get<Velocity>().Linear = System.Numerics.Vector3.Zero;
+            sys.Detect(d, 101, Dt, field, Config(), before: feet, decides: false);
+
+            Assert.AreEqual(0f, d.Get<Velocity>().Linear.Length(), 1e-4f, "쉬는 시간 안엔 다시 밀지 않는다");
+        }
+
+        [Test]
+        public void 기다림보다_옛_스냅의_서버_기절은_이번_기다림을_풀지_않는다()
+        {
+            //  리뷰 M-3: 너무 늦어 재생을 생략하는 길은 지금 상태에 옛 스냅을 덮는다 — 예전 기절이 이번 기다림을 지우면 안 된다.
+            var s = new StormState { PendingStunStartTick = 100, PendingStunEndTick = 170 };
+            Assert.IsFalse(s.ResolvePending(snapTick: 95, serverStunEndTick: 120));
+            Assert.AreEqual(170, s.PendingStunEndTick);
+        }
+
+        [Test]
+        public void 정하지_않는_몸은_갈매기에_맞아도_머리에_새를_얹지_않는다()
+        {
+            var field = new StormHazardField();
+            var flock = new GullFlock(200f, 0f, 0f, 0f, 20f, 1, 0);   //  멈춘 떼 — 선두가 x=-10, 벽(60) 안
+            field.Flocks.Add(flock);
+            Vector3 bird = flock.BirdAt(0, 100);
+            var d = Diver(bird - Vector3.up * 0.9f, Vector3.zero);
+
+            new StormHazardSystem().Detect(d, 100, Dt, field, Config(), before: bird - Vector3.up * 0.9f, decides: false);
+
+            var s = d.Get<StormState>();
+            Assert.Greater(s.GullReadyTick, 100, "실제로 맞았다 — 안 맞아서 초록이면 아무것도 안 잰 것");
+            Assert.AreEqual(0, s.GullOnHeadEndTick, "머리 위 갈매기는 서버 값으로만");
+            Assert.AreEqual(0, s.StunEndTick);
+        }
+
+        [Test]
+        public void 서버가_기절을_안_보내면_기다림을_푼다()
+        {
+            var s = new StormState { PendingStunStartTick = 100, PendingStunEndTick = 170 };
+            Assert.IsFalse(s.ResolvePending(snapTick: 105, serverStunEndTick: 0), "너무 이른 스냅은 아직 답이 아니다 — 서버가 몇 틱 늦게 맞을 수 있다");
+            Assert.AreEqual(170, s.PendingStunEndTick);
+            Assert.IsTrue(s.ResolvePending(snapTick: 110, serverStunEndTick: 0), "충분히 지났는데 기절이 없으면 예측이 틀린 것");
+            Assert.AreEqual(0, s.PendingStunEndTick);
+            Assert.IsFalse(s.ControlLocked(120), "다시 움직인다");
+        }
+
+        [Test]
+        public void 서버가_기절을_보내면_기다림은_서버_기절에_넘긴다()
+        {
+            var s = new StormState { PendingStunStartTick = 100, PendingStunEndTick = 170 };
+            Assert.IsTrue(s.ResolvePending(snapTick: 102, serverStunEndTick: 160), "이른 스냅이라도 서버 기절이 오면 그것이 답이다");
+            Assert.AreEqual(0, s.PendingStunEndTick, "서버 기절보다 길게 잠그지 않는다");
+        }
+
+        [Test]
+        public void 기다림이_없으면_스냅이_와도_아무_일_없다()
+        {
+            var s = new StormState();
+            Assert.IsFalse(s.ResolvePending(snapTick: 500, serverStunEndTick: 0));
+            Assert.IsFalse(s.PendingDenied(snapTick: 500, serverStunEndTick: 0));
+        }
+
+        [Test]
+        public void 되감기_사진은_기다림도_되돌린다()
+        {
+            var d = Diver(Vector3.zero, Vector3.zero);
+            var s = d.Get<StormState>();
+            s.PendingStunStartTick = 100;
+            s.PendingStunEndTick = 170;
+            var saved = StormSavedState.Capture(d).Value;
+            s.PendingStunStartTick = 0;
+            s.PendingStunEndTick = 0;
+            saved.RestoreTo(d);
+            Assert.AreEqual(100, s.PendingStunStartTick);
+            Assert.AreEqual(170, s.PendingStunEndTick);
+        }
+
+        [Test]
         public void 이미_긴_기절_중에_짧은_기절이_와도_줄지_않는다()
         {
             var field = new StormHazardField();

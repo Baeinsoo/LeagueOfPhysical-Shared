@@ -161,6 +161,31 @@ namespace LOP.Tests
             Assert.AreEqual(0, diver.Get<StormState>().StunEndTick, "엉덩방아로 바꿔 걸지도 않는다");
         }
 
+        [Test]
+        public void 정하지_않는_몸은_엉덩방아를_보이지_않고_그_자리에서_서버를_기다린다()
+        {
+            //  남의 엉덩방아는 서버 확정 뒤에 보인다(스펙 §8.8). 그 사이 걸어가면 "걷다가 털썩"이 되므로 조작은 잠가 둔다.
+            var (_, world, diver) = LandAt(22f, decidesDown: e => false);
+            var storm = diver.Get<StormState>();
+            Assert.Greater(ImpactOfEntity(diver), 18f, "실제로 엉덩방아 칸 속도로 닿았다");
+            Assert.AreEqual(0, storm.StunEndTick, "기절 끝 틱은 서버 값으로만");
+            Assert.AreEqual(StormHazardKind.None, storm.LastHitKind, "\"쿵!\"·납작함도 서버 값으로만");
+            Assert.AreEqual(10, storm.PendingStunStartTick);
+            Assert.AreEqual(10 + 25, storm.PendingStunEndTick, "기다리는 길이는 엉덩방아와 같다");
+            Assert.IsTrue(storm.ControlLocked(11), "기다리는 동안 조작이 잠긴다");
+            var v = diver.Get<Velocity>().Linear;
+            Assert.AreEqual(0f, new Vector2(v.X, v.Z).magnitude, Tolerance, "미끄러지지 않고 제자리");
+        }
+
+        [Test]
+        public void 정하는_몸의_엉덩방아는_기다림이_아니라_바로_보인다()
+        {
+            var (_, _, diver) = LandAt(22f, decidesDown: e => true);
+            var storm = diver.Get<StormState>();
+            Assert.AreEqual(10 + 25, storm.StunEndTick);
+            Assert.AreEqual(0, storm.PendingStunEndTick, "내 몸은 기다릴 서버 답이 없다");
+        }
+
         //  착지한 뒤 옆으로 밀어 두고 몇 틱 돌린다 — 멈춰 세운 몸은 그 자리에 있어야 한다.
         static float SlideAfterLanding(SkydiveWorld world, Entity diver, int ticks)
         {
@@ -633,6 +658,40 @@ namespace LOP.Tests
             for (int i = 0; i < 30; i++) { world.Tick(i, 0.02f); }   // 0.6초 > 전환 0.25초
 
             Assert.AreEqual(1f, diver.Get<Posture>().Axis, 1e-2f);
+        }
+
+        [Test]
+        public void 서버_기절을_기다리는_남의_몸도_자세_입력은_먹는다()
+        {
+            //  리뷰 I-2: 기다림이 자세까지 잠그면 남의 패러세일이 예측으로 접혔다가 서버 답에 다시 펴진다(스펙 §8.8).
+            var registry = new EntityRegistry();
+            var diver = Diver("a");
+            diver.Get<InputBuffer>().Current = new InputCommand { Posture = 1f, Posing = true };
+            diver.Add(new StormState { PendingStunStartTick = 0, PendingStunEndTick = 1000 });
+            registry.Add(diver);
+            var world = World(registry, decidesDown: e => false);
+            world.GameplayStartTick = 0;
+
+            for (int i = 0; i < 30; i++) { world.Tick(i, 0.02f); }
+
+            Assert.IsTrue(diver.Get<StormState>().ControlLocked(29), "기다림은 걸려 있다 — 안 걸려서 초록이면 아무것도 안 잰 것");
+            Assert.AreEqual(1f, diver.Get<Posture>().Axis, 1e-2f);
+        }
+
+        [Test]
+        public void 보이는_기절_중엔_자세가_풀린다()
+        {
+            var registry = new EntityRegistry();
+            var diver = Diver("a");
+            diver.Get<InputBuffer>().Current = new InputCommand { Posture = 1f, Posing = true };
+            diver.Add(new StormState { StunEndTick = 1000 });
+            registry.Add(diver);
+            var world = World(registry);
+            world.GameplayStartTick = 0;
+
+            for (int i = 0; i < 30; i++) { world.Tick(i, 0.02f); }
+
+            Assert.AreEqual(0f, diver.Get<Posture>().Axis, 1e-2f, "양성 대조 — 기절은 예전처럼 자세를 푼다");
         }
 
         [Test]
@@ -1294,11 +1353,13 @@ namespace LOP.Tests
             return diver;
         }
 
-        SkydiveWorld RealWorld(EntityRegistry registry, ObstacleField obstacles, DoorField doors = null, SkydiveConfig? config = null)
+        SkydiveWorld RealWorld(EntityRegistry registry, ObstacleField obstacles, DoorField doors = null, SkydiveConfig? config = null,
+                               System.Predicate<Entity> decidesDown = null)
         {
             int env = LayerMask.GetMask("Default");
             var world = World(registry, new GameFramework.Physics.UnityCollisionQuery(), doors: doors, obstacles: obstacles, config: config,
-                              motionBridge: new MotionBridge(env, LayerMask.GetMask("Character"), 1f), layerMask: env);
+                              motionBridge: new MotionBridge(env, LayerMask.GetMask("Character"), 1f), layerMask: env,
+                              decidesDown: decidesDown);
             world.GameplayStartTick = 0;
             return world;
         }
@@ -1461,7 +1522,8 @@ namespace LOP.Tests
         }
 
         //  옆으로 지나가는 물체: 반지름 50m 궤도를 돈다 — 틱 0에 (50, y, 0)에서 +z로 간다.
-        (Entity diver, StormState state) ImpactScene(float mass, float metersPerSecond, out SkydiveWorld world)
+        (Entity diver, StormState state) ImpactScene(float mass, float metersPerSecond, out SkydiveWorld world,
+                                                     System.Predicate<Entity> decidesDown = null)
         {
             var obstacles = new ObstacleField();
             var floor = new GameObject("Floor");
@@ -1476,8 +1538,25 @@ namespace LOP.Tests
             var d = StandingDiver("a", new Vector3(50f, 0f, 2.6f), new InputCommand());
             d.Add(new StormState());
             registry.Add(d);
-            world = RealWorld(registry, obstacles);
+            world = RealWorld(registry, obstacles, decidesDown: decidesDown);
             return (d, d.Get<StormState>());
+        }
+
+        [Test]
+        public void 정하지_않는_몸은_물체에_맞아_튕기기만_하고_기절은_서버를_기다린다()
+        {
+            //  튕겨 나가는 움직임은 예측하고, 눈에 띄는 기절(쾅·빙글)은 서버 값이 와야 보인다(스펙 §8.8).
+            var (diver, state) = ImpactScene(400f, 20f, out SkydiveWorld world, decidesDown: e => false);
+            float fastest = 0f;
+            for (long t = 1; t <= 12; t++)
+            {
+                world.Tick(t, 0.02f);
+                fastest = Mathf.Max(fastest, diver.Get<Velocity>().Linear.Z);
+            }
+            Assert.Greater(fastest, 15f, "튕겨 나가는 움직임은 그대로 예측한다");
+            Assert.AreEqual(0, state.StunEndTick, "기절은 서버 값으로만");
+            Assert.AreEqual(StormHazardKind.None, state.LastHitKind, "\"쾅!\"도 서버 값으로만");
+            Assert.Greater(state.PendingStunEndTick, 0, "보이지 않는 조작 잠금은 건다");
         }
 
         [Test]
