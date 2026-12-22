@@ -22,13 +22,13 @@ public static partial class CharacterAppearanceInfoReflection {
   static CharacterAppearanceInfoReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "Ch1DaGFyYWN0ZXJBcHBlYXJhbmNlSW5mby5wcm90byJHChdDaGFyYWN0ZXJB",
+          "Ch1DaGFyYWN0ZXJBcHBlYXJhbmNlSW5mby5wcm90byJeChdDaGFyYWN0ZXJB",
           "cHBlYXJhbmNlSW5mbxIVCg1za2luX2NvbG9yX2lkGAEgASgFEhUKDWhhaXJf",
-          "Y29sb3JfaWQYAiABKAViBnByb3RvMw=="));
+          "Y29sb3JfaWQYAiABKAUSFQoNYm9keV9zdHlsZV9pZBgDIAEoBWIGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::CharacterAppearanceInfo), global::CharacterAppearanceInfo.Parser, new[]{ "SkinColorId", "HairColorId" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::CharacterAppearanceInfo), global::CharacterAppearanceInfo.Parser, new[]{ "SkinColorId", "HairColorId", "BodyStyleId" }, null, null, null, null)
         }));
   }
   #endregion
@@ -36,7 +36,7 @@ public static partial class CharacterAppearanceInfoReflection {
 }
 #region Messages
 /// <summary>
-/// 캐릭터 외형(피부·머리) — 값은 마스터데이터 TbAppearanceColor의 번호. 0이면 모름(클라가 기본값으로 그린다).
+/// 캐릭터 외형— 피부·머리 값은 마스터데이터 TbAppearanceColor의 번호. 0이면 모름(클라가 기본값으로 그린다).
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppearanceInfo>
@@ -75,6 +75,7 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
   public CharacterAppearanceInfo(CharacterAppearanceInfo other) : this() {
     skinColorId_ = other.skinColorId_;
     hairColorId_ = other.hairColorId_;
+    bodyStyleId_ = other.bodyStyleId_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -108,6 +109,21 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
     }
   }
 
+  /// <summary>Field number for the "body_style_id" field.</summary>
+  public const int BodyStyleIdFieldNumber = 3;
+  private int bodyStyleId_;
+  /// <summary>
+  /// 캐릭터 번호(1 소년, 2 소녀)
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int BodyStyleId {
+    get { return bodyStyleId_; }
+    set {
+      bodyStyleId_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -125,6 +141,7 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
     }
     if (SkinColorId != other.SkinColorId) return false;
     if (HairColorId != other.HairColorId) return false;
+    if (BodyStyleId != other.BodyStyleId) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -134,6 +151,7 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
     int hash = 1;
     if (SkinColorId != 0) hash ^= SkinColorId.GetHashCode();
     if (HairColorId != 0) hash ^= HairColorId.GetHashCode();
+    if (BodyStyleId != 0) hash ^= BodyStyleId.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -160,6 +178,10 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
       output.WriteRawTag(16);
       output.WriteInt32(HairColorId);
     }
+    if (BodyStyleId != 0) {
+      output.WriteRawTag(24);
+      output.WriteInt32(BodyStyleId);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -178,6 +200,10 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
       output.WriteRawTag(16);
       output.WriteInt32(HairColorId);
     }
+    if (BodyStyleId != 0) {
+      output.WriteRawTag(24);
+      output.WriteInt32(BodyStyleId);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -193,6 +219,9 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
     }
     if (HairColorId != 0) {
       size += 1 + pb::CodedOutputStream.ComputeInt32Size(HairColorId);
+    }
+    if (BodyStyleId != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeInt32Size(BodyStyleId);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -211,6 +240,9 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
     }
     if (other.HairColorId != 0) {
       HairColorId = other.HairColorId;
+    }
+    if (other.BodyStyleId != 0) {
+      BodyStyleId = other.BodyStyleId;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -239,6 +271,10 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
           HairColorId = input.ReadInt32();
           break;
         }
+        case 24: {
+          BodyStyleId = input.ReadInt32();
+          break;
+        }
       }
     }
   #endif
@@ -264,6 +300,10 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
         }
         case 16: {
           HairColorId = input.ReadInt32();
+          break;
+        }
+        case 24: {
+          BodyStyleId = input.ReadInt32();
           break;
         }
       }
