@@ -8,14 +8,14 @@ namespace LOP
     /// <summary>
     /// Flappy Race의 시뮬 코어. 클·서가 같은 구체 클래스를 돌려 결과가 갈리지 않게 한다.
     /// 한 틱: 맨 앞에서 풍차 날개를 이 틱의 각도로 세운다(누적이 아니라 대입 — FlappyWindmillField).
-    /// 진자·셔터·승강기·낙석도 풍차 다음에 세운다.
+    /// 진자·셔터·승강기·낙석·박자 움직임·달리는 칸도 풍차 다음에 세운다.
     /// ⓪ 출발틱 전이면 아무것도 굴리지 않고 속도만 0으로 둔다.
     /// ① 스턴 시간 감소 → ①' 장애물이 쳐서 들어오면 기절 → ② 부스트 패드를 밟았으면 공짜 대시 →
     /// ③ 속도(중력·플랩·고정 전진, 스턴 중이면 스킵 — 그 바로 앞에서 받은 날갯짓을 센다: 연속 날갯짓·고비 보상) →
     /// ④ 맵에서 밀어내기(스폰 겹침 등) → ⑤ 맵은 막으며 이동(MoveBlockedByMap)
     /// + 부딪히면 스턴 진입(무적 중에도 막힘, 재진입만 안 함).
     ///
-    /// <para><b>기절·무적인 새는 치는 장애물(진자·풍차·낙석)을 통과한다</b>(10-24 사용자 결정). 그것들에 밀리지도
+    /// <para><b>기절·무적인 새는 치는 장애물(진자·풍차·낙석·열차·굴착기)을 통과한다</b>(10-24 사용자 결정). 그것들에 밀리지도
     /// (④가 그 콜라이더만 빼고 민다), 막히지도(⑤의 sweep이 그 히트를 버린다), 다시 걸리지도(그 속이면 무적이 안
     /// 끝난다), 대시가 끊기지도 않는다. 전엔 기절해 멈춘 새를 장애물이 끌고 다니다가 무적이 끝나는 틱에 아직 겹쳐
     /// 있으면 곧바로 다시 기절시켜, 낙석·진자 구간에서 피할 수 없는 연속 기절이 났다.
@@ -44,6 +44,8 @@ namespace LOP
         private readonly FlappyShutterField _shutterField;
         private readonly FlappyLiftField _liftField;
         private readonly FlappyRockfallField _rockfallField;
+        private readonly FlappyCycleMoverField _cycleField;
+        private readonly FlappyPathMoverField _pathField;
         private readonly FlappyBoostPadField _boostPadField;
         private readonly FlappyMoteField _moteField;
         private readonly FlappyFlapComboSystem _flapCombo;
@@ -100,7 +102,9 @@ namespace LOP
             FlappyRockfallField rockfallField = null,
             FlappyMoteField moteField = null,
             //  null이면 연속 날갯짓을 안 센다 — 세는 일과 무관한 시험·도구가 그대로 돌게. 실제 판은 클·서 스코프가 늘 넣는다.
-            FlappyFlapComboSystem flapCombo = null)
+            FlappyFlapComboSystem flapCombo = null,
+            FlappyCycleMoverField cycleField = null,
+            FlappyPathMoverField pathField = null)
             : base(entityRegistry, eventBuffer)
         {
             _moveSystem = moveSystem;
@@ -118,6 +122,8 @@ namespace LOP
             _rockfallField = rockfallField;
             _moteField = moteField;
             _flapCombo = flapCombo;
+            _cycleField = cycleField;
+            _pathField = pathField;
 
             int hologramLayer = LayerMask.NameToLayer(FlappyHologram.LayerName);
             _hologramMask = hologramLayer >= 0 ? 1 << hologramLayer : 0;
@@ -132,6 +138,8 @@ namespace LOP
             _shutterField?.PoseForTick(tick, deltaTime);
             _liftField?.PoseForTick(tick, deltaTime);
             _rockfallField?.PoseForTick(tick, deltaTime);
+            _cycleField?.PoseForTick(tick, deltaTime);
+            _pathField?.PoseForTick(tick, deltaTime);
 
             CollectBirds();
 
@@ -172,7 +180,9 @@ namespace LOP
                 || (_pendulumField != null && _pendulumField.Count > 0)
                 || (_shutterField != null && _shutterField.Count > 0)
                 || (_liftField != null && _liftField.Count > 0)
-                || (_rockfallField != null && _rockfallField.Count > 0))
+                || (_rockfallField != null && _rockfallField.Count > 0)
+                || (_cycleField != null && _cycleField.Count > 0)
+                || (_pathField != null && _pathField.Count > 0))
             {
                 for (int i = 0; i < _birds.Count; i++)
                 {
@@ -241,7 +251,13 @@ namespace LOP
                 {
                     _flapCombo?.Flap(_birds[i]);
                 }
-                _moveSystem.Tick(_birds[i], deltaTime, dashing, finished);
+                float tailWind = 0f, tailWindCap = float.MaxValue;
+                if (_pathField != null && _pathField.Count > 0 && position != null)
+                {
+                    _pathField.TryTailWind(position.Value.X, position.Value.Y + BodyCenterLift(_birds[i]), tick, deltaTime,
+                                           out tailWind, out tailWindCap);
+                }
+                _moveSystem.Tick(_birds[i], deltaTime, dashing, finished, tailWind, tailWindCap);
             }
 
             //  새의 기울기(spec 2026-12-10 §1.1) — 이번 틱 속도가 정해진 뒤, 밀어내기·이동 앞이다. 머리 판정 원이 이 각도로 돌므로
@@ -289,6 +305,14 @@ namespace LOP
             }
         }
 
+        //  위치는 발밑이다 — 몸 가운데까지 올릴 높이(누운 몸은 반지름만큼, 선 몸은 키의 절반만큼. CapsuleEnds와 같은 식).
+        private static float BodyCenterLift(GameFramework.World.Entity bird)
+        {
+            var body = bird.Get<GameFramework.World.CapsuleShape>();
+            return body == null ? 0f
+                : body.Axis == GameFramework.World.CapsuleAxis.X ? body.Radius : body.Height * 0.5f;
+        }
+
         //  이번 틱에 지나간 구간에서 빛 알갱이를 먹는다. 이동이 다 끝난 자리로 보는 이유는 벽에 막혀
         //  못 간 만큼은 지나간 게 아니기 때문이다. 스턴 중엔 전진이 0이라 저절로 아무것도 안 먹는다.
         private void CollectMotes(GameFramework.World.Entity bird, System.Numerics.Vector3 before, System.Numerics.Vector3 after,
@@ -300,9 +324,7 @@ namespace LOP
             }
             var body = bird.Get<GameFramework.World.CapsuleShape>();
             float radius = body?.Radius ?? 0f;
-            //  위치는 발밑이다 — 몸 중심으로 올려서 잰다(누운 몸은 반지름만큼, 선 몸은 키의 절반만큼. CapsuleEnds와 같은 식).
-            float lift = body == null ? 0f
-                : body.Axis == GameFramework.World.CapsuleAxis.X ? body.Radius : body.Height * 0.5f;
+            float lift = BodyCenterLift(bird);
             //  움직이는 무더기(승강기 위)는 이번 틱의 높이로 — 승강기가 이번 틱에 서 있는 그 자리다.
             //  기수 머리로 닿아도 먹는다 — 알갱이 하나에 한 번만 센다(FlappyMoteField).
             var reach = FlappyMoteReach.For(radius, FlappyBodyShape.HeadOf(bird), _dashSystem.MoteReach);
