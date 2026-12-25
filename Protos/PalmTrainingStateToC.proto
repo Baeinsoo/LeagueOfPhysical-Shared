@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+message PalmPlayerWire
+{
+	string entity_id = 1;
+	int32 seat = 2;
+	// 지나간 제자 수
+	int32 idx = 3;
+	// 지금 제자에게서 틀린 횟수. 문제는 (seed, idx, tries)로 양쪽이 같은 식으로 만든다.
+	int32 tries = 4;
+	int32 last_miss_idx = 5;
+	int64 stun_until_tick = 6;
+	bool long_stun = 7;
+	int32 streak = 8;
+	int32 hits = 9;
+	int32 miss = 10;
+	// 완주 전에는 -1
+	int64 done_tick = 11;
+	int32 last_dir = 12;
+	bool last_ok = 13;
+	int64 last_tick = 14;
+	// 서버가 이 선수의 입력을 어느 틱 것까지 봤나. 클라는 이 틱 뒤의 내 쓸기만 다시 얹는다.
+	int64 input_tick = 15;
+}
+
+// 손바닥 수련 판 상태 전체(서버 → 클라). 바뀔 때와 0.5초마다 reliable로 간다.
+// @auto_generate
+message PalmTrainingStateToC
+{
+	int32 version = 1;
+	int32 phase = 2;
+	int64 start_tick = 3;
+	int64 end_tick = 4;
+	uint32 seed = 5;
+	int32 height = 6;
+	int64 tick = 7;
+	repeated PalmPlayerWire players = 8;
+}
