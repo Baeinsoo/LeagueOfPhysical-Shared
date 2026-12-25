@@ -5,13 +5,16 @@ namespace LOP
 {
     /// <summary>
     /// 뽑기 캡슐 목록. 캡슐마다 (번호, 자리, 생긴 틱, 깨진 틱)만 들고, "그 틱에 있었나"를 계산으로 답한다
-    /// (생긴 틱 ≤ 틱 &lt; 깨진 틱). 바닥 칸의 무너지는 틱처럼 서버 사실이라 되감기 저장 대상이 아니고,
+    /// (생긴 틱 ≤ 틱 &lt; 깨진 틱). 하늘에서 떨어지는 캡슐은 착지 틱이 생긴 틱이고, 그 전에 미리 목록에 들어온다. 바닥 칸의 무너지는 틱처럼 서버 사실이라 되감기 저장 대상이 아니고,
     /// 되감아 다시 계산해도 그 틱의 모양 그대로다. 번호 순으로 들고 있어 클·서가 같은 순서로 본다.
     /// </summary>
     public sealed class KnockbackCapsules
     {
         /// <summary>아직 안 깨진 캡슐의 깨진 틱.</summary>
         public const long Unbroken = long.MaxValue;
+
+        /// <summary>착지 뒤 이 틱 동안(0.3초) 겹친 몸을 한 번에 빼지 않고 조금씩 민다.</summary>
+        public const int LandingTicks = 15;
 
         public readonly struct Capsule
         {
@@ -27,6 +30,9 @@ namespace LOP
                 SpawnTick = spawnTick;
                 BrokenTick = brokenTick;
             }
+
+            /// <summary>막 착지해 밑에 있던 몸을 밀어내는 중인가.</summary>
+            public bool IsLandingAt(long tick) => IsAliveAt(tick) && tick < SpawnTick + LandingTicks;
 
             public bool IsAliveAt(long tick) => SpawnTick <= tick && tick < BrokenTick;
         }

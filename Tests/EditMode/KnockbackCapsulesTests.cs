@@ -44,6 +44,7 @@ namespace LOP.Tests
             { GameplayStartTick = 0 };
         }
 
+        static float X(Entity e) => e.Get<GameFramework.World.Transform>().Position.X;
         static float Z(Entity e) => e.Get<GameFramework.World.Transform>().Position.Z;
 
         // 캡슐(0,2)에 +z로 걸어 들어간 몸이 설 수 있는 가장 먼 자리.
@@ -109,6 +110,41 @@ namespace LOP.Tests
                 freeWorld.Tick(t, Dt);
             }
             Assert.Greater(Z(free), 2f);
+        }
+
+        [Test]
+        public void Capsules_LandingOnBody_PushesOutGradually()
+        {
+            var body = NewBody("a", 0.2f, 0f);
+            var world = MakeWorld(body);
+            world.Capsules.Add(1, Vector2.zero, 10);
+            for (long t = 1; t < 10; t++) world.Tick(t, Dt);
+            Assert.AreEqual(0.2f, X(body), 1e-4f, "닿기 전엔 밀지 않는다");
+
+            float before = X(body);
+            for (long t = 10; t < 10 + KnockbackCapsules.LandingTicks; t++)
+            {
+                world.Tick(t, Dt);
+                float moved = X(body) - before;
+                Assert.LessOrEqual(moved, 8f * Dt + 1e-4f, $"tick {t}: 순간 이동하지 않는다");
+                before = X(body);
+            }
+            Assert.GreaterOrEqual(X(body), 2f - BlockedZ - 1e-3f, "착지 시간이 끝나기 전에 다 빠져나온다");
+        }
+
+        [Test]
+        public void Capsules_LandingPush_SameAfterRewind()
+        {
+            var body = NewBody("a", 0.2f, 0f);
+            var world = MakeWorld(body);
+            world.Capsules.Add(1, Vector2.zero, 10);
+            for (long t = 1; t <= 12; t++) { world.Tick(t, Dt); world.SaveState(t); }
+            for (long t = 13; t <= 20; t++) world.Tick(t, Dt);
+            float live = X(body);
+            world.LoadState(12);
+            Assert.Less(X(body), live - 0.05f, "되감겨야 한다");
+            for (long t = 13; t <= 20; t++) world.Tick(t, Dt);
+            Assert.AreEqual(live, X(body), 1e-5f);
         }
 
         [Test]
