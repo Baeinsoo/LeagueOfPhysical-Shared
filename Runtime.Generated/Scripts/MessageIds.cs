@@ -32,5 +32,6 @@ namespace LOP
         public const ushort TriGrabRingStateToC            = 27;
         public const ushort TriGrabCardsToC                = 28;
         public const ushort BrickWallStateToC              = 29;
+        public const ushort PalmTrainingStateToC           = 30;
     }
 }
