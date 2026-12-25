@@ -33,6 +33,9 @@ namespace LOP
             set => extraDistances = value ?? System.Array.Empty<float>();
         }
 
+        /// <summary>맵이 공기 색(먼 배경·구간별 하늘)을 직접 그려 뒀나 — 그러면 클라가 안개와 하늘색을 덧칠하지 않는다.</summary>
+        public bool PaintedAir;
+
         /// <summary>x에서 카메라가 더 물러나는 거리(m). 점 사이는 곧게 잇고 양 끝 밖은 끝 값.</summary>
         public float ExtraDistanceAt(float x)
         {
