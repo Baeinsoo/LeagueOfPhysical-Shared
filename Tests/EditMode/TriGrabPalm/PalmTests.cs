@@ -169,6 +169,33 @@ namespace LOP.Tests.TriGrabPalm
 
         // ---- 예측 · 와이어 ----
 
+        //  서버는 늦게 닿은 쓸기를 도착한 틱으로 처리한다 — 멈춤이 내 예측보다 늦게 풀린다.
+        [Test]
+        public void Prediction_LateMiss_ServerStillStunned_ClientFallsBackToServer()
+        {
+            var m = Live(11, "me");
+            var server = m.Get("me");
+            var mine = new PalmPlayer();
+            mine.CopyFrom(server);
+            var local = new List<(long tick, int dir)>();
+            int wrong = Wrong(m.Sequence.Question(0, 0));
+            PalmMatch.ApplySwipe(m.Sequence, mine, wrong, 10);
+            Assert.AreEqual(PalmSwipeResult.Miss, m.TrySwipe("me", wrong, 18));
+
+            long free = mine.StunUntilTick;
+            int right = m.Sequence.Question(0, 1).Answer;
+            Assert.AreNotEqual(PalmSwipeResult.Ignored, PalmMatch.ApplySwipe(m.Sequence, mine, right, free));
+            local.Add((free, right));
+            Assert.AreEqual(PalmSwipeResult.Ignored, m.TrySwipe("me", right, free));
+            Assert.AreEqual(1, mine.Idx, "예측은 앞서 갔다");
+
+            server.InputTick = free;
+            PalmPrediction.Reconcile(m.Sequence, mine, server, free, local);
+            Assert.AreEqual(0, mine.Idx);
+            Assert.AreEqual(server.StunUntilTick, mine.StunUntilTick);
+            Assert.IsEmpty(local);
+        }
+
         [Test]
         public void Prediction_ReplayEqualsServer_WithMissesAndSwaps()
         {
