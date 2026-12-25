@@ -23,6 +23,37 @@ namespace LOP
             set => points = value ?? System.Array.Empty<Vector2>();
         }
 
+        //  점마다 카메라가 더 물러나는 거리(m). 비어 있거나 점 수와 다르면 늘 0 — 옛 맵은 그대로다.
+        [SerializeField] private float[] extraDistances = System.Array.Empty<float>();
+
+        /// <summary>점마다 카메라가 더 물러나는 거리(m) — 큰 기계가 한눈에 들어와야 하는 구간에만 준다.</summary>
+        public float[] ExtraDistances
+        {
+            get => extraDistances;
+            set => extraDistances = value ?? System.Array.Empty<float>();
+        }
+
+        /// <summary>x에서 카메라가 더 물러나는 거리(m). 점 사이는 곧게 잇고 양 끝 밖은 끝 값.</summary>
+        public float ExtraDistanceAt(float x)
+        {
+            if (points == null || extraDistances == null || points.Length == 0 || extraDistances.Length != points.Length)
+            {
+                return 0f;
+            }
+            if (x <= points[0].x)
+            {
+                return extraDistances[0];
+            }
+            for (int i = 1; i < points.Length; i++)
+            {
+                if (x <= points[i].x)
+                {
+                    return Mathf.Lerp(extraDistances[i - 1], extraDistances[i], (x - points[i - 1].x) / Mathf.Max(1e-6f, points[i].x - points[i - 1].x));
+                }
+            }
+            return extraDistances[extraDistances.Length - 1];
+        }
+
         /// <summary>통로 중심 높이: 점들을 선형 보간한다. 점이 없으면 0, 양 끝 밖은 끝 값(MineCourse.Lin과 같은 규칙).</summary>
         public float CenterAt(float x)
         {
