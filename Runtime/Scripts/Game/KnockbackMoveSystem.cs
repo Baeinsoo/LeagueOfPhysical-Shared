@@ -15,6 +15,8 @@ namespace LOP
         const float StandMinY = -0.05f;
         // 이보다 느리게 미끄러질 땐 몸을 돌리지 않는다(멈추는 중에 방향이 흔들리지 않게).
         const float FaceMinSpeed = 0.8f;
+        // 막 떨어진 캡슐이 밑에 있던 몸을 밀어내는 속도(m/s). 한 틱에 다 빼면 1 m 넘게 순간 이동한다.
+        const float LandingPushSpeed = 8f;
 
         readonly KnockbackFloor floor;
         readonly ICollisionQuery query;
@@ -24,7 +26,6 @@ namespace LOP
         readonly float stunGain;
         readonly float hazardSpeedScale;
         readonly float speedPerLevel;
-        readonly System.Collections.Generic.List<Vector2> aliveCapsules = new System.Collections.Generic.List<Vector2>();
 
         /// <summary>몸을 막는 캡슐 목록. 월드가 같은 한 개를 탄 막기에 쓴다.</summary>
         public KnockbackCapsules Capsules { get; }
@@ -85,7 +86,7 @@ namespace LOP
             //  떨어지는 몸은 캡슐 아래로 빠졌으니 막지 않는다.
             if (y >= StandMinY)
             {
-                PushOutOfCapsules(ref x, ref z, ref hx, ref hz, body.Radius, tick);
+                PushOutOfCapsules(ref x, ref z, ref hx, ref hz, body.Radius, tick, dt);
             }
 
             bool standing = y >= StandMinY && floor.IsSolid(x, z, tick) && vy <= 0f;
@@ -112,14 +113,19 @@ namespace LOP
 
         //  캡슐은 PhysX 콜라이더가 아니라 틱마다 있나 없나가 정해지는 사실이라, 콜라이더를 켜고 끄지 않고 여기서 원으로 민다.
         //  겹친 만큼 바깥으로 밀고, 캡슐 쪽으로 가던 속도만 없앤다(옆으로 미끄러지는 건 남는다).
-        private void PushOutOfCapsules(ref float x, ref float z, ref float vx, ref float vz, float bodyRadius, long tick)
+        private void PushOutOfCapsules(ref float x, ref float z, ref float vx, ref float vz, float bodyRadius, long tick, float dt)
         {
-            Capsules.CollectAliveCenters(tick, aliveCapsules);
+            var all = Capsules.All;
             float reach = Capsules.Radius + bodyRadius;
-            for (int i = 0; i < aliveCapsules.Count; i++)
+            for (int i = 0; i < all.Count; i++)
             {
-                float dx = x - aliveCapsules[i].x;
-                float dz = z - aliveCapsules[i].y;
+                var capsule = all[i];
+                if (capsule.IsAliveAt(tick) == false)
+                {
+                    continue;
+                }
+                float dx = x - capsule.Position.x;
+                float dz = z - capsule.Position.y;
                 float d2 = dx * dx + dz * dz;
                 if (d2 >= reach * reach)
                 {
@@ -139,8 +145,13 @@ namespace LOP
                     nx = 1f;
                     nz = 0f;
                 }
-                x = aliveCapsules[i].x + nx * reach;
-                z = aliveCapsules[i].y + nz * reach;
+                float push = reach - d;
+                if (capsule.IsLandingAt(tick))
+                {
+                    push = Mathf.Min(push, LandingPushSpeed * dt);
+                }
+                x += nx * push;
+                z += nz * push;
                 float into = vx * nx + vz * nz;
                 if (into < 0f)
                 {

@@ -58,6 +58,10 @@ namespace LOP
         /// <summary>원 단계 끝 반지름에 곱하는 값(넓은 원판 맵).</summary>
         public float ZoneRadiusScale { get; }
         public int CapsuleStartCount { get; }
+        /// <summary>첫 캡슐이 바닥에 닿는 시각(판 시작 기준).</summary>
+        public float CapsuleStartSeconds { get; }
+        /// <summary>착지 자리를 미리 보여 주는 시간.</summary>
+        public float CapsuleDropWarnSeconds { get; }
         public float CapsuleWaveFirstSeconds { get; }
         public float CapsuleWaveIntervalSeconds { get; }
         public float CapsuleWaveLastSeconds { get; }
@@ -125,11 +129,11 @@ namespace LOP
                                float crackCollapseSeconds = 1f,
                                int itemsEnabled = 0,
                                float zoneRadiusScale = 1f,
-                               int capsuleStartCount = 6,
-                               float capsuleWaveFirstSeconds = 20f,
-                               float capsuleWaveIntervalSeconds = 15f,
+                               int capsuleStartCount = 8,
+                               float capsuleWaveFirstSeconds = 15f,
+                               float capsuleWaveIntervalSeconds = 10f,
                                float capsuleWaveLastSeconds = 65f,
-                               int capsuleWaveCount = 2,
+                               int capsuleWaveCount = 3,
                                float capsuleRadius = 0.55f,
                                float capsuleEmptyChance = 0.2f,
                                int itemWeightSpeed = 35,
@@ -149,7 +153,9 @@ namespace LOP
                                int itemWeightSpread = 12,
                                int itemWeightShield = 12,
                                float spreadAngleDegrees = 15f,
-                               int itemOverflowGauge = 15)
+                               int itemOverflowGauge = 15,
+                               float capsuleStartSeconds = 5f,
+                               float capsuleDropWarnSeconds = 1.5f)
         {
             if (itemsEnabled != 0 && itemsEnabled != 1)
             {
@@ -159,8 +165,10 @@ namespace LOP
             ItemsEnabled = itemsEnabled == 1;
             ZoneRadiusScale = PositiveOrDefault(zoneRadiusScale, 1f, "zone_radius_scale");
             CapsuleStartCount = capsuleStartCount;
+            CapsuleStartSeconds = capsuleStartSeconds;
+            CapsuleDropWarnSeconds = Mathf.Max(0f, capsuleDropWarnSeconds);
             CapsuleWaveFirstSeconds = capsuleWaveFirstSeconds;
-            CapsuleWaveIntervalSeconds = PositiveOrDefault(capsuleWaveIntervalSeconds, 15f, "capsule_wave_interval_seconds");
+            CapsuleWaveIntervalSeconds = PositiveOrDefault(capsuleWaveIntervalSeconds, 10f, "capsule_wave_interval_seconds");
             CapsuleWaveLastSeconds = capsuleWaveLastSeconds;
             CapsuleWaveCount = capsuleWaveCount;
             CapsuleRadius = PositiveOrDefault(capsuleRadius, 0.55f, "capsule_radius");
@@ -267,6 +275,8 @@ namespace LOP
         public long MatchDurationTicks(float tickInterval)
             => (long)System.Math.Round(MatchDurationSeconds / tickInterval);
 
+        public int CapsuleStartTicks => Ticks(CapsuleStartSeconds);
+        public int CapsuleDropWarnTicks => Ticks(CapsuleDropWarnSeconds);
         public int CapsuleWaveFirstTicks => Ticks(CapsuleWaveFirstSeconds);
         public int CapsuleWaveIntervalTicks => Ticks(CapsuleWaveIntervalSeconds);
         public int CapsuleWaveLastTicks => Ticks(CapsuleWaveLastSeconds);
