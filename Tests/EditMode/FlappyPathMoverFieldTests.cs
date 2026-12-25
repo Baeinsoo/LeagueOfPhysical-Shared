@@ -166,6 +166,21 @@ namespace LOP.Tests
         }
 
         [Test]
+        public void 칸에_가까울수록_칸_빠르기로_붙잡힌다()
+        {
+            var car = Car(Rail(-100f, 200f, 0f, 0f), 5f, wind: true);
+            float rear = 5f - car.RearOffset;
+            float CapAt(float behind)
+            {
+                Assert.IsTrue(Field(car).TryTailWind(rear - behind, 1f, 0, Dt, out _, out float cap));
+                return cap;
+            }
+            Assert.AreEqual(car.Speed, CapAt(0.7f), 1e-3f, "붙잡는 거리에서는 칸과 같은 빠르기");
+            Assert.AreEqual(car.Speed + 1f, CapAt(0.9f), 1e-3f, "떨어진 만큼만 빨라진다");
+            Assert.Less(CapAt(0.4f), car.Speed, "더 붙으면 늦춘다");
+        }
+
+        [Test]
         public void 되감아_다시_계산해도_같은_자리에_선다()
         {
             var world = World(Field(Car(Rail(-100f, 200f, 0f, 0f), 6f, wind: true)), out var bird);
