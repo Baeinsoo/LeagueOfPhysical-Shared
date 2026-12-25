@@ -35,7 +35,10 @@ namespace LOP
         /// 결승선을 넘었나. 월드가 이미 아는 사실이라 <paramref name="dashing"/>과 같은 방식으로
         /// 넘겨받는다.
         /// </param>
-        public void Tick(GameFramework.World.Entity entity, float deltaTime, bool dashing, bool finished)
+        /// <param name="tailWind">열차 꼬리 바람의 세기 0~1. 0이면 바람이 없다.</param>
+        /// <param name="tailWindCap">바람 속에서 넘지 말아야 할 전진 속도(앞 칸을 들이받지 않게).</param>
+        public void Tick(GameFramework.World.Entity entity, float deltaTime, bool dashing, bool finished,
+            float tailWind = 0f, float tailWindCap = float.MaxValue)
         {
             var worldVelocity = entity.Get<GameFramework.World.Velocity>();
             if (worldVelocity == null)
@@ -80,13 +83,19 @@ namespace LOP
             }
 
             // 전진은 플레이어가 바꿀 수 없는 상수이고, 대시만 그것을 배수로 늘린다 — 이 게임에서
-            // 전진 속도가 조작의 결과가 되는 유일한 자리다. 배수는 대시 시작에 가장 크고 끝으로 갈수록
+            // 전진 속도가 조작의 결과가 되는 자리는 이것과 아래 꼬리 바람(자리 잡기)뿐이다. 배수는 대시 시작에 가장 크고 끝으로 갈수록
             // 1배로 줄어든다(<see cref="FlappyDashCurve"/>). 남은 시간을 모르면 시작 배수로 본다.
             // z를 0으로 붙잡아 코스 밖으로 새지 않게 한다.
             float dashRemaining = entity.Get<FlappyDash>()?.DashRemaining ?? config.DashDuration;
             velocity.x = dashing
                 ? config.ForwardSpeed * FlappyDashCurve.Multiplier(dashRemaining, config.DashDuration, config.DashMult)
                 : config.ForwardSpeed;
+            if (tailWind > 0f)
+            {
+                //  대시와 겹치면 더하지 않고 빠른 쪽을 쓴다. 바람이 기본 전진보다 느리게 만들지는 않는다.
+                float carried = config.ForwardSpeed + (FlappyTailWind.Speed - config.ForwardSpeed) * tailWind;
+                velocity.x = Mathf.Max(config.ForwardSpeed, Mathf.Min(Mathf.Max(velocity.x, carried), tailWindCap));
+            }
             velocity.z = 0f;
 
             worldVelocity.Linear = velocity.ToNumerics();
