@@ -17,7 +17,6 @@ namespace LOP.Tests.TriGrabPalm
         [Test]
         public void Questions_HaveExactlyOneRightAnswer_AndNoHonestPaint()
         {
-            int n = 0, none = 0, conflict = 0, decoy = 0;
             for (uint seed = 1; seed <= 60; seed++)
             {
                 var s = new PalmSequence(seed, PalmConfig.Height);
@@ -30,18 +29,36 @@ namespace LOP.Tests.TriGrabPalm
                         Assert.AreNotEqual(q.LeftWord, q.RightWord, "두 보기는 서로 다르다");
                         if (q.LeftWord != q.Ink) Assert.AreNotEqual(q.LeftWord, q.LeftInk, "오답 보기를 자기 색으로 칠하지 않는다");
                         if (q.RightWord != q.Ink) Assert.AreNotEqual(q.RightWord, q.RightInk, "오답 보기를 자기 색으로 칠하지 않는다");
-                        n++;
-                        if (q.Answer == PalmDir.Up) none++;
-                        if (q.Conflict)
-                        {
-                            conflict++;
-                            if (q.LeftWord == q.Word || q.RightWord == q.Word) decoy++;
-                        }
                     }
             }
-            Assert.AreEqual(0.25, none / (double)n, 0.03);
-            Assert.AreEqual(0.60, conflict / (double)n, 0.03);
-            Assert.Greater(decoy / (double)conflict, 0.65);
+        }
+
+        //  0.7처럼 뽑는 값보다 결과가 조금 높다 — 안 뽑혀도 다른 까닭으로 같은 모양이 나올 수 있어서다. 그래서 뽑는 값 이상만 본다.
+        [TestCase(0, 10, 0.50, 0.60, 0.20, 0.40)]
+        [TestCase(10, 25, 0.70, 0.75, 0.28, 0.60)]
+        [TestCase(25, 40, 0.85, 0.90, 0.33, 0.75)]
+        public void Questions_GetHarderTowardTheEnd(int from, int to, double conflictWant, double decoyWant, double noneWant, double paintWant)
+        {
+            int n = 0, none = 0, conflict = 0, decoy = 0, painted = 0;
+            for (uint seed = 1; seed <= 300; seed++)
+            {
+                var s = new PalmSequence(seed, PalmConfig.Height);
+                for (int i = from; i < to; i++)
+                    for (int t = 0; t < 2; t++)
+                    {
+                        var q = s.Question(i, t);
+                        n++;
+                        if (q.Answer == PalmDir.Up) none++;
+                        if (q.LeftWord != q.Ink && q.LeftInk == q.Ink || q.RightWord != q.Ink && q.RightInk == q.Ink) painted++;
+                        if (!q.Conflict) continue;
+                        conflict++;
+                        if (q.LeftWord == q.Word || q.RightWord == q.Word) decoy++;
+                    }
+            }
+            Assert.AreEqual(conflictWant, conflict / (double)n, 0.025);
+            Assert.AreEqual(noneWant, none / (double)n, 0.025);
+            Assert.That(decoy / (double)conflict, Is.InRange(decoyWant - 0.02, decoyWant + 0.12));
+            Assert.That(painted / (double)n, Is.InRange(paintWant - 0.02, paintWant + 0.14));
         }
 
         [Test]
