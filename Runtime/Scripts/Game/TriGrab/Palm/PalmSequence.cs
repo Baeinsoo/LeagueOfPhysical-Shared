@@ -43,10 +43,10 @@ namespace LOP.TriGrab.Palm
             for (int i = 0; i < height; i++)
             {
                 int dir;
-                do dir = PickDir(ref rng); while (dir == last && run >= PalmConfig.MaxSameDir);
+                do dir = PickDir(ref rng, PalmConfig.LevelOf(i)); while (dir == last && run >= PalmConfig.MaxSameDir);
                 run = dir == last ? run + 1 : 1;
                 last = dir;
-                _first[i] = Make(ref rng, dir);
+                _first[i] = Make(ref rng, dir, PalmConfig.LevelOf(i));
             }
         }
 
@@ -56,26 +56,27 @@ namespace LOP.TriGrab.Palm
             //  틀린 횟수만큼 처음부터 다시 굴린다. 바로 앞 문제와 똑같으면 바뀐 줄 모르니 한 번 더 뽑는다.
             var rng = new BrickRng(unchecked(_seed ^ ((uint)(idx + 1) * 0x9E3779B9u)));
             var q = _first[idx];
+            var level = PalmConfig.LevelOf(idx);
             for (int t = 0; t < tries; t++)
             {
                 PalmQuestion next;
-                do next = Make(ref rng, PickDir(ref rng)); while (next.Equals(q));
+                do next = Make(ref rng, PickDir(ref rng, level), level); while (next.Equals(q));
                 q = next;
             }
             return q;
         }
 
-        static int PickDir(ref BrickRng rng) =>
-            rng.NextDouble() < PalmConfig.NoneRatio ? PalmDir.Up : rng.Next(2);
+        static int PickDir(ref BrickRng rng, in PalmLevel level) =>
+            rng.NextDouble() < level.None ? PalmDir.Up : rng.Next(2);
 
-        static PalmQuestion Make(ref BrickRng rng, int answer)
+        static PalmQuestion Make(ref BrickRng rng, int answer, in PalmLevel level)
         {
             int ink = rng.Next(4);
-            int word = rng.NextDouble() < PalmConfig.ConflictRatio ? Other(ref rng, ink, ink) : ink;
+            int word = rng.NextDouble() < level.Conflict ? Other(ref rng, ink, ink) : ink;
             //  글자를 읽은 사람이 걸리게, 자주 쓰인 글자를 오답 보기로 넣는다.
-            int wrong = word != ink && rng.NextDouble() < PalmConfig.DecoyRatio ? word : Other(ref rng, ink, word);
+            int wrong = word != ink && rng.NextDouble() < level.Decoy ? word : Other(ref rng, ink, word);
             double paint = rng.NextDouble();
-            int wrongInk = paint < PalmConfig.WrongPaintedRatio ? ink : Other(ref rng, ink, wrong);
+            int wrongInk = paint < level.WrongPainted ? ink : Other(ref rng, ink, wrong);
 
             int second, secondInk;
             if (answer == PalmDir.Up)
@@ -86,8 +87,8 @@ namespace LOP.TriGrab.Palm
             else
             {
                 second = ink;
-                bool painted = paint >= PalmConfig.WrongPaintedRatio
-                    && paint < PalmConfig.WrongPaintedRatio + PalmConfig.RightPaintedRatio;
+                bool painted = paint >= level.WrongPainted
+                    && paint < level.WrongPainted + PalmConfig.RightPaintedRatio;
                 secondInk = painted ? ink : Other(ref rng, ink, ink);
             }
             bool secondLeft = answer == PalmDir.Up ? rng.Next(2) == 0 : answer == PalmDir.Left;
