@@ -11,4 +11,6 @@ message ArcheryHitToC
 	int32  slot_index      = 5;   // 그 무리의 몇 번째 표적
 	int64  hit_tick        = 6;   // 서버가 맞았다고 본 틱
 	int64  stun_until_tick = 7;   // 0이 아니면 쏜 사람은 이 틱까지 활을 못 든다(쏘면 안 되는 것)
+	int32  streak          = 8;   // 이 명중까지 이어 맞힌 수. 0이면 안 센다
+	int32  bonus_points    = 9;   // 이어 맞혀 더 받은 점수(points에는 안 들어 있다)
 }

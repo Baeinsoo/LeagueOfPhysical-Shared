@@ -39,6 +39,16 @@ namespace LOP
             return inRound < s.IntroTicks + s.HuntTicks ? ArcheryCatapultPhase.Hunt : ArcheryCatapultPhase.Result;
         }
 
+        /// <summary>마지막 라운드의 끝 몇 무리가 황금 타임인가.</summary>
+        public const int GoldenVolleys = 3;
+
+        /// <summary>황금 타임에 일반 과녁 점수에 곱하는 수.</summary>
+        public const int GoldenMultiplier = 2;
+
+        /// <summary>그 무리가 황금 타임(일반 과녁 점수 2배)인가. 무리 번호만 보므로 클·서가 늘 같은 답을 낸다.</summary>
+        public static bool IsGolden(ArcheryCatapultSettings s, int volley)
+            => volley < s.VolleyCount && volley >= s.VolleyCount - System.Math.Min(GoldenVolleys, s.VolleysPerRound);
+
         public static long RoundStartTick(ArcheryCatapultSettings s, int round, long start)
             => start + (long)round * s.RoundTicks;
 
@@ -114,5 +124,8 @@ namespace LOP
             long inRound = System.Math.Min(sinceFirstLaunch / s.VolleyPeriodTicks, s.VolleysPerRound - 1);
             return round * s.VolleysPerRound + (int)inRound;
         }
+
+        /// <summary>지금 떠 있는 과녁이 두 배인가 — "준비!" 동안에는 아직 앞 무리(1배)가 떠 있다.</summary>
+        public static bool IsGoldenAt(ArcheryCatapultSettings s, long tick, long start) => IsGolden(s, LiveVolleyAt(s, tick, start));
     }
 }

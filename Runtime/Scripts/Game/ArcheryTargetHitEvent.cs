@@ -10,6 +10,8 @@ namespace LOP
     /// <para>투석기 사냥은 <paramref name="waveIndex"/>·<paramref name="slotIndex"/>·<paramref name="hitTick"/>으로
     /// 표적 자리에 "OO +3"을 띄우고, <paramref name="stunUntilTick"/>(0이면 없음)으로 쏜 사람의 사격 금지를 맞춘다.
     /// 다른 코스는 기본값을 싣는다.</para>
+    /// <para><paramref name="streak"/>은 이 명중까지 이어 맞힌 수(0 = 안 센다), <paramref name="bonusPoints"/>는 그 덕에 더 받은 점수다 —
+    /// <paramref name="points"/>에는 안 들어 있다.</para>
     /// </summary>
     public sealed record ArcheryTargetHitEvent(
         string shooterId,
@@ -18,6 +20,8 @@ namespace LOP
         int waveIndex = -1,
         int slotIndex = -1,
         long hitTick = 0,
-        long stunUntilTick = 0
+        long stunUntilTick = 0,
+        int streak = 0,
+        int bonusPoints = 0
     ) : GameFramework.World.WorldEvent;
 }

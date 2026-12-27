@@ -62,6 +62,8 @@ namespace LOP
                             SlotIndex     = h.slotIndex,
                             HitTick       = h.hitTick,
                             StunUntilTick = h.stunUntilTick,
+                            Streak        = h.streak,
+                            BonusPoints   = h.bonusPoints,
                         }
                     };
                 case ArcheryRoundResultEvent r:
@@ -206,7 +208,9 @@ namespace LOP
                         waveIndex:     rec.ArcheryHit.WaveIndex,
                         slotIndex:     rec.ArcheryHit.SlotIndex,
                         hitTick:       rec.ArcheryHit.HitTick,
-                        stunUntilTick: rec.ArcheryHit.StunUntilTick);
+                        stunUntilTick: rec.ArcheryHit.StunUntilTick,
+                        streak:        rec.ArcheryHit.Streak,
+                        bonusPoints:   rec.ArcheryHit.BonusPoints);
                 case WorldEventToC.EventOneofCase.ArcheryRoundResult:
                 {
                     var list = new System.Collections.Generic.List<ArcheryRoundPlacement>();
