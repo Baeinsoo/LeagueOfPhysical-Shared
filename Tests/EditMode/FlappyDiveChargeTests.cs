@@ -133,7 +133,7 @@ namespace LOP.Tests
         static FlappyMapRulesField DeepRules()
         {
             var rules = new FlappyMapRulesField();
-            rules.Set(chaser: false, manualDash: true, diveCharge: true, diveRate: 2.2f, diveStartRate: 0.05f, diveRampSeconds: 0.8f);
+            rules.Set(chaser: false, manualDash: true, diveCharge: true, diveFullRate: 2.2f, diveStartRate: 0.05f, diveRampSeconds: 0.8f);
             return rules;
         }
 

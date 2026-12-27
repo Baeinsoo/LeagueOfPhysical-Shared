@@ -112,14 +112,14 @@ namespace LOP.Tests
         {
             var marker = Marker();
             marker.DiveCharge = true;
-            marker.DiveRate = 2.2f;
+            marker.DiveFullRate = 2.2f;
             marker.DiveStartRate = 0.05f;
             marker.DiveRampSeconds = 0.8f;
             var field = new FlappyMapRulesField();
 
             marker.Construct(field);
 
-            Assert.AreEqual((2.2f, 0.05f, 0.8f), (field.DiveRate, field.DiveStartRate, field.DiveRampSeconds));
+            Assert.AreEqual((2.2f, 0.05f, 0.8f), (field.DiveFullRate, field.DiveStartRate, field.DiveRampSeconds));
             field.Clear();
             Assert.AreEqual(0f, field.DiveRampSeconds, "맵이 사라지면 예전 방식으로");
         }

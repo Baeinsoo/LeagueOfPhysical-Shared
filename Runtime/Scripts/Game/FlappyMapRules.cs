@@ -48,8 +48,11 @@ namespace LOP
         /// <summary>막 떨어지기 시작했을 때 초당 차는 칸(<see cref="DiveRampSeconds"/>가 0보다 클 때만).</summary>
         public float DiveStartRate;
 
-        /// <summary>깊은 낙하: 날갯짓 없이 이만큼(초) 이어 떨어지는 동안 충전이 <see cref="DiveStartRate"/>에서 <see cref="DiveRate"/>까지 빨라진다. 0이면 늘 <see cref="DiveRate"/>.</summary>
+        /// <summary>깊은 낙하: 날갯짓 없이 이만큼(초) 이어 떨어지는 동안 충전이 <see cref="DiveStartRate"/>에서 <see cref="DiveFullRate"/>까지 빨라진다. 0이면 늘 <see cref="DiveRate"/>.</summary>
         public float DiveRampSeconds;
+
+        /// <summary>깊은 낙하의 가장 빠른 충전(초당 칸). <see cref="DiveRate"/>는 이 칸을 모르는 옛 앱을 위해 예전 값으로 둔다.</summary>
+        public float DiveFullRate;
 
         /// <summary>박아서(스턴) 잃는 게이지(칸). 이미 찬 칸은 지킨다 — 채우던 몫이 이보다 적으면 그만큼만.
         /// 알갱이·다이브로 채우는 맵에서만 쓴다.</summary>
@@ -87,7 +90,7 @@ namespace LOP
             //  어느 값이 돌았는지 서버 파드 로그에서도 보이게 한 줄 — 덮어쓰기를 안 켠 맵은 기본값이어야 한다.
             Debug.Log($"[FlappyMapRules] 연속 날갯짓 보상 {flapCombo.Describe()}");
             field.Set(Chaser, ManualDash, MoteCharge, MoteValue, MoteReach, DiveCharge, DiveMinFallRatio, DiveRate, StunLoss, flapCombo,
-                      DiveStartRate, DiveRampSeconds);
+                      DiveStartRate, DiveRampSeconds, DiveFullRate);
         }
 
         private void OnDestroy()

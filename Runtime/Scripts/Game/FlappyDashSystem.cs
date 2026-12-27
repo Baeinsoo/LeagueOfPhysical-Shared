@@ -124,7 +124,7 @@ namespace LOP
             {
                 return rules.DiveRate;
             }
-            return rules.DiveStartRate + (rules.DiveRate - rules.DiveStartRate) * System.Math.Min(1f, seconds / rules.DiveRampSeconds);
+            return rules.DiveStartRate + (rules.DiveFullRate - rules.DiveStartRate) * System.Math.Min(1f, seconds / rules.DiveRampSeconds);
         }
 
         /// <summary>
