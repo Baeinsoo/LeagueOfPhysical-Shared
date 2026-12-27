@@ -129,6 +129,81 @@ namespace LOP.Tests
             Assert.AreEqual(1.3f * Dt, bird2.Get<FlappyDash>().Charge, 1e-6f);
         }
 
+        //  깊은 낙하(12-27): 이어 떨어질수록 0.05 → 2.2칸/초로 0.8초에 걸쳐 빨라진다.
+        static FlappyMapRulesField DeepRules()
+        {
+            var rules = new FlappyMapRulesField();
+            rules.Set(chaser: false, manualDash: true, diveCharge: true, diveFullRate: 2.2f, diveStartRate: 0.05f, diveRampSeconds: 0.8f);
+            return rules;
+        }
+
+        static float Fall(FlappyDashSystem system, Entity bird, int ticks)
+        {
+            float before = bird.Get<FlappyDash>().Charge;
+            for (int i = 0; i < ticks; i++) { system.Tick(bird, Dt); }
+            return bird.Get<FlappyDash>().Charge - before;
+        }
+
+        [Test]
+        public void 깊은_낙하는_이어_떨어질수록_빨리_찬다()
+        {
+            var system = new FlappyDashSystem(Config(), DeepRules());
+            var bird = Bird(11.25f);
+            float first = Fall(system, bird, 1);
+            Assert.AreEqual((0.05f + 2.15f * (0.02f / 0.8f)) * Dt, first, 1e-6f, "첫 틱");
+
+            float early = Fall(system, bird, 9);     // 0.2초까지
+            Fall(system, bird, 30);                  // 0.8초까지
+            bird.Get<FlappyDash>().Charge = 0f;
+            float late = Fall(system, bird, 9);
+            Assert.AreEqual(2.2f * Dt * 9, late, 1e-4f, "0.8초 뒤로는 가장 빠른 값 그대로");
+            Assert.Greater(late, early * 3f);
+        }
+
+        [Test]
+        public void 끊어_떨어지면_한_번에_떨어진_것보다_훨씬_덜_찬다()
+        {
+            var system = new FlappyDashSystem(Config(), DeepRules());
+            var deep = Bird(11.25f);
+            float once = Fall(system, deep, 40);
+
+            var broken = Bird(11.25f);
+            float sum = 0f;
+            for (int i = 0; i < 4; i++)
+            {
+                broken.Get<Velocity>().Linear = new System.Numerics.Vector3(0f, -11.25f, 0f);
+                sum += Fall(system, broken, 10);
+                broken.Get<Velocity>().Linear = new System.Numerics.Vector3(0f, 10.125f, 0f);   // 날갯짓
+                sum += Fall(system, broken, 1);
+            }
+            Assert.Greater(once, sum * 2.5f);
+        }
+
+        [Test]
+        public void 날갯짓_대시_기절은_이어_떨어진_틱을_지운다()
+        {
+            var system = new FlappyDashSystem(Config(), DeepRules());
+
+            var flapped = Bird(11.25f);
+            Fall(system, flapped, 20);
+            Assert.AreEqual(20, flapped.Get<FlappyDash>().DiveTicks, "전제: 쌓였다");
+            flapped.Get<Velocity>().Linear = new System.Numerics.Vector3(0f, 10.125f, 0f);
+            Fall(system, flapped, 1);
+            Assert.AreEqual(0, flapped.Get<FlappyDash>().DiveTicks, "날갯짓");
+
+            var dashed = Bird(11.25f, charge: 1f);
+            Fall(system, dashed, 20);
+            Assert.IsTrue(system.TryActivate(dashed));
+            Fall(system, dashed, 1);
+            Assert.AreEqual(0, dashed.Get<FlappyDash>().DiveTicks, "대시");
+
+            var stunned = Bird(11.25f);
+            Fall(system, stunned, 20);
+            stunned.Add(new FlappyStun { StunRemaining = 1f });
+            Fall(system, stunned, 1);
+            Assert.AreEqual(0, stunned.Get<FlappyDash>().DiveTicks, "기절");
+        }
+
         [Test]
         public void 클래식_맵은_박아도_안_잃는다()
         {

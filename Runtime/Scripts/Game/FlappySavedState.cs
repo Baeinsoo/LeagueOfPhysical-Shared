@@ -1,7 +1,7 @@
 namespace LOP
 {
     /// <summary>
-    /// 되감기용 Flappy 고유 상태의 한 틱 사진 — 스턴 타이머, 대시(게이지·남은시간), 통과 기록, 연속 날갯짓 수.
+    /// 되감기용 Flappy 고유 상태의 한 틱 사진 — 스턴 타이머, 대시(게이지·남은시간·이어 떨어진 틱), 통과 기록, 연속 날갯짓 수.
     /// 위치·속도는
     /// <see cref="GameFramework.World.WorldBase"/>가 이미 담으므로 여기엔 그 밖의 것만 담는다.
     /// </summary>
@@ -11,6 +11,7 @@ namespace LOP
         public readonly float InvulnRemaining;
         public readonly float DashCharge;
         public readonly float DashRemaining;
+        public readonly int DiveTicks;
         public readonly long FinishedTick;
         public readonly float FinishDepth;
         public readonly int FlapCombo;
@@ -18,13 +19,14 @@ namespace LOP
         public readonly float HeadTilt;
 
         private FlappySavedState(float stunRemaining, float invulnRemaining,
-                                 float dashCharge, float dashRemaining,
+                                 float dashCharge, float dashRemaining, int diveTicks,
                                  long finishedTick, float finishDepth, int flapCombo, float headTilt)
         {
             StunRemaining = stunRemaining;
             InvulnRemaining = invulnRemaining;
             DashCharge = dashCharge;
             DashRemaining = dashRemaining;
+            DiveTicks = diveTicks;
             FinishedTick = finishedTick;
             FinishDepth = finishDepth;
             FlapCombo = flapCombo;
@@ -44,6 +46,7 @@ namespace LOP
                 stun?.InvulnRemaining ?? 0f,
                 dash?.Charge ?? 0f,
                 dash?.DashRemaining ?? 0f,
+                dash?.DiveTicks ?? 0,
                 finish?.FinishedTick ?? FinishState.NotFinished,
                 finish?.Depth ?? 0f,
                 combo?.Count ?? 0,
@@ -64,6 +67,7 @@ namespace LOP
             {
                 dash.Charge = DashCharge;
                 dash.DashRemaining = DashRemaining;
+                dash.DiveTicks = DiveTicks;
             }
 
             //  통과 기록도 되돌린다 — 클라가 통과를 예측하므로, 안 되돌리면 재생 뒤에도

@@ -38,6 +38,7 @@ namespace LOP.Tests
             dash.DashRemaining = 0f;
 
             world.Tick(1, 0.02f);
+            dash.DiveTicks = 17;
             world.SaveState(1);
             float chargeAtSave = dash.Charge;
             float remainingAtSave = dash.DashRemaining;
@@ -46,11 +47,13 @@ namespace LOP.Tests
             //  검사가 되지 않도록.
             dash.Charge = 0.123f;
             dash.DashRemaining = 0.456f;
+            dash.DiveTicks = 3;
 
             Assert.That(world.LoadState(1), Is.True);
 
             Assert.That(dash.Charge, Is.EqualTo(chargeAtSave).Within(0.0001f));
             Assert.That(dash.DashRemaining, Is.EqualTo(remainingAtSave).Within(0.0001f));
+            Assert.That(dash.DiveTicks, Is.EqualTo(17));
         }
 
         [Test]
