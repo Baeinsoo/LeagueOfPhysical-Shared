@@ -10,6 +10,13 @@ message InputCommandEntry
 	InputCommand input_command = 2;
 }
 
+// 한 번 누른 발사(필드 타입 — wire 직접 전송 안 함).
+message FirePress
+{
+	int64 tick = 1;
+	float aim_yaw = 2;   // 누른 순간의 조준 각도(도)
+}
+
 // @auto_generate
 message InputCommandToS
 {
@@ -23,4 +30,8 @@ message InputCommandToS
 	uint32 jump_history = 6;
 	// 같은 방식, 대시.
 	uint32 dash_history = 7;
+	// 넉백: 최근 32틱에 누른 발사. 방향이 필요해 비트로 못 접는다(spec 2026-12-27 §2).
+	repeated FirePress recent_fires = 8;
+	// 이 앱은 늦게 받아 준 발사를 그릴 줄 안다. 없으면(옛 앱) 서버가 늦은 발사를 살리지 않는다.
+	bool late_fire = 9;
 }

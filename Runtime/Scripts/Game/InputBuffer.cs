@@ -53,6 +53,15 @@ namespace LOP
         /// <summary>대시(<see cref="InputCommand.Dash"/>) 장부. 서버만 채운다.</summary>
         public OneShotLedger Dashes { get; } = new OneShotLedger();
 
+        /// <summary>늦게 온 발사(<see cref="InputCommand.Fire"/>)를 몇 틱까지 살릴지. 0 = 끔(기본). 넉백만 켠다 — 위 날갯짓 창과 따로다.</summary>
+        public int LateFireWindow { get; set; }
+
+        /// <summary>발사 장부. 서버만 채운다.</summary>
+        public OneShotLedger Fires { get; } = new OneShotLedger();
+
+        /// <summary>결론 안 난 발사를 누른 순간의 조준 각도(도). 열쇠 = 누른 틱.</summary>
+        public Dictionary<long, float> FireAims { get; } = new Dictionary<long, float>();
+
         /// <summary>입력 도착 타이밍 통계(Phase 4 서버 피드백). 서버만 채운다 — 클라는 사용 안 함.</summary>
         public GameFramework.Netcode.InputTimingTracker TimingTracker { get; } = new GameFramework.Netcode.InputTimingTracker();
     }

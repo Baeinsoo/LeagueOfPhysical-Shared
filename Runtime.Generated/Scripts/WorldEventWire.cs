@@ -92,6 +92,7 @@ namespace LOP
                             IsBomb    = ks.isBomb,
                             Range     = ks.range,
                             Lane      = ks.lane,
+                            PressedTick = ks.pressedTick,
                         }
                     };
                 case KnockbackHitEvent kh:
@@ -225,7 +226,8 @@ namespace LOP
                         direction: new Vector2(rec.KnockbackShot.DirX, rec.KnockbackShot.DirZ),
                         isBomb:    rec.KnockbackShot.IsBomb,
                         range:     rec.KnockbackShot.Range,
-                        lane:      rec.KnockbackShot.Lane);
+                        lane:      rec.KnockbackShot.Lane,
+                        pressedTick: rec.KnockbackShot.PressedTick);
                 case WorldEventToC.EventOneofCase.KnockbackHit:
                     return new KnockbackHitEvent(
                         shooterId: rec.KnockbackHit.ShooterId,

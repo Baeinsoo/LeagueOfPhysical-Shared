@@ -40,14 +40,13 @@ namespace LOP
             {
                 return false;
             }
-            // 날려지는 중이거나 바닥 없이 떨어지는 중엔 못 쏜다(눌린 입력은 그냥 버려진다).
-            var ground = body.Get<GameFramework.World.GroundState>();
-            if (tick < (body.Get<KnockbackBody>()?.KnockbackEndTick ?? long.MinValue)
-                || (ground != null && !ground.IsGrounded))
+            if (CanAct(body, tick) == false)
             {
                 return false;
             }
-            if (!input.Fire || gun.Ammo < 1 || tick < gun.CooldownEndTick)
+            //  늦게 온 발사는 쏜 사람 화면처럼 누른 틱부터 연사·충전을 센다. 제때 온 것은 두 틱이 같다.
+            long pressedTick = input.FirePressedTick ?? tick;
+            if (!input.Fire || gun.Ammo < 1 || pressedTick < gun.CooldownEndTick)
             {
                 return false;
             }
@@ -70,7 +69,29 @@ namespace LOP
                     into.Add(new KnockbackShot(body.Id, tick, sideOrigin, sideDirection, false, range, lane));
                 }
             }
-            if (gun.Skill == KnockbackSkill.Bomb || gun.Skill == KnockbackSkill.Spread)
+            var usedSkill = gun.Skill == KnockbackSkill.Bomb || gun.Skill == KnockbackSkill.Spread ? gun.Skill : KnockbackSkill.None;
+            Charge(gun, loadout, pressedTick, usedSkill);
+            Remember(gun, pressedTick, usedSkill, tick);
+
+            var linear = velocity.Linear;
+            linear.X -= direction.x * config.Recoil;
+            linear.Z -= direction.y * config.Recoil;
+            velocity.Linear = linear;
+            return true;
+        }
+
+        /// <summary>날려지는 중이거나 바닥 없이 떨어지는 중엔 못 쏜다(눌린 입력은 그냥 버려진다).</summary>
+        public static bool CanAct(GameFramework.World.Entity body, long tick)
+        {
+            var ground = body.Get<GameFramework.World.GroundState>();
+            return tick >= (body.Get<KnockbackBody>()?.KnockbackEndTick ?? long.MinValue)
+                && (ground == null || ground.IsGrounded);
+        }
+
+        /// <summary>한 발 값을 총에서 뺀다: 탄 한 칸, 충전·연사 시계, 쓴 스킬.</summary>
+        public void Charge(KnockbackGun gun, KnockbackLoadout loadout, long pressedTick, KnockbackSkill usedSkill)
+        {
+            if (usedSkill != KnockbackSkill.None && gun.Skill == usedSkill)
             {
                 gun.Skill = KnockbackSkill.None;
             }
@@ -78,16 +99,23 @@ namespace LOP
             // 가득 차 있다가 처음 줄어든 순간에만 충전 시계를 시작한다(이미 돌고 있으면 그대로).
             if (gun.Ammo == config.AmmoMaxFor(loadout))
             {
-                gun.NextReloadTick = tick + config.Ticks(config.ReloadSeconds);
+                gun.NextReloadTick = pressedTick + config.Ticks(config.ReloadSeconds);
             }
             gun.Ammo--;
-            gun.CooldownEndTick = tick + config.Ticks(config.FireCooldownSeconds);
+            gun.CooldownEndTick = pressedTick + config.Ticks(config.FireCooldownSeconds);
+        }
 
-            var linear = velocity.Linear;
-            linear.X -= direction.x * config.Recoil;
-            linear.Z -= direction.y * config.Recoil;
-            velocity.Linear = linear;
-            return true;
+        private readonly System.Collections.Generic.List<long> forgotten = new System.Collections.Generic.List<long>();
+
+        private void Remember(KnockbackGun gun, long pressedTick, KnockbackSkill usedSkill, long tick)
+        {
+            forgotten.Clear();
+            foreach (long t in gun.RecentFires.Keys)
+            {
+                if (t < tick - LateOneShotSystem.HistoryTicks * 2) forgotten.Add(t);
+            }
+            foreach (long t in forgotten) gun.RecentFires.Remove(t);
+            gun.RecentFires[pressedTick] = usedSkill;
         }
 
         public void Reload(GameFramework.World.Entity body, long tick)

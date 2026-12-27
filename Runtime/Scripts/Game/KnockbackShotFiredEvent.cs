@@ -10,6 +10,7 @@ namespace LOP
         Vector2 direction,
         bool isBomb = false,
         float range = 0f,  // 0이면 설정 사거리
-        int lane = 0       // 0 가운데, 1·2 산탄 양옆
+        int lane = 0,      // 0 가운데, 1·2 산탄 양옆
+        long pressedTick = 0  // 늦게 와서 fireTick에 쏜 탄이면 원래 누른 틱. 0 = 제때 쐈다
     ) : GameFramework.World.WorldEvent;
 }
