@@ -231,7 +231,7 @@ namespace LOP
                 long pressedTick = entity.Get<InputBuffer>().Current.FirePressedTick ?? 0;
                 foreach (var shot in firedScratch)
                 {
-                    if (removedShots.Contains(shot.Key) == false && Shots.Add(shot))
+                    if (removedShots.Contains(shot.Key) == false && IsReplacedPrediction(shot.Key) == false && Shots.Add(shot))
                     {
                         EventBuffer.Append(new KnockbackShotFiredEvent(shot.ShooterId, shot.FireTick, shot.Origin, shot.Direction, shot.IsBomb, shot.Range, shot.Lane, pressedTick));
                     }
@@ -284,6 +284,7 @@ namespace LOP
             capsuleBlockedShots.RemoveAll(s => s.IsSpent(tick, config.ShotSpeed, config.ShotRange, deltaTime));
             //  지운 탄의 사거리는 모르니, 가장 긴 사거리로 다 날아갔을 때까지 기억한다.
             removedShots.RemoveWhere(k => LongGone(k, tick, deltaTime));
+            droppedPredictions.RemoveWhere(k => LongGone(k, tick, deltaTime));
             if (movedShots.Count > 0)
             {
                 ownHitKeys.Clear();
@@ -303,6 +304,12 @@ namespace LOP
         //  사실이라 되감기가 지우면 안 된다(내 예측 탄은 재생이 다시 쏘지만 이것은 다시 쏘지 않는다).
         private readonly Dictionary<(string shooterId, long fireTick, int lane), (string shooterId, long fireTick, int lane)> movedShots
             = new Dictionary<(string, long, int), (string, long, int)>();
+        //  서버가 안 받아 줬거나 다른 틱으로 옮겨 버린 내 예측 탄. removedShots(서버가 맞았다고 확정)와 따로 둔다 —
+        //  늦은 발사가 나간 틱에 내가 또 예측으로 쐈으면 두 탄의 열쇠가 같아서, 섞으면 진짜 탄까지 지워진다.
+        private readonly HashSet<(string shooterId, long fireTick, int lane)> droppedPredictions = new HashSet<(string, long, int)>();
+
+        private bool IsReplacedPrediction((string shooterId, long fireTick, int lane) key)
+            => droppedPredictions.Contains(key) || movedShots.ContainsKey(key);
 
         /// <summary>서버가 내 발사를 늦게 받아 <paramref name="shot"/>으로 쐈다 — 예측했던 탄을 지우고 이것으로 바꾼다.</summary>
         public void ReplaceOwnShot(in KnockbackShot shot, long pressedTick)
@@ -313,6 +320,7 @@ namespace LOP
                 return;   // 맞음 소식이 먼저 왔다
             }
             movedShots[shot.Key] = (shot.ShooterId, pressedTick, shot.Lane);
+            ForgetPrediction(shot.Key);   // 같은 틱에 예측으로 쏜 다른 탄이 있을 수 있다
             Shots.Add(shot);
         }
 
@@ -324,9 +332,19 @@ namespace LOP
         {
             for (int lane = 0; lane <= 2; lane++)
             {
-                removedShots.Add((shooterId, pressedTick, lane));
-                Shots.Remove(shooterId, pressedTick, lane);
+                var key = (shooterId, pressedTick, lane);
+                droppedPredictions.Add(key);
+                if (movedShots.ContainsKey(key) == false)
+                {
+                    ForgetPrediction(key);
+                }
             }
+        }
+
+        private void ForgetPrediction((string shooterId, long fireTick, int lane) key)
+        {
+            Shots.Remove(key.shooterId, key.fireTick, key.lane);
+            capsuleBlockedShots.RemoveAll(s => s.Key == key);   // 캡슐이 깨지면 여기서 되살아난다
         }
 
         /// <summary>내가 쏜 것으로 예측했는데 서버가 안 받아 준 발사가 있나.</summary>
@@ -864,7 +882,7 @@ namespace LOP
             }
             foreach (var shot in state.Shots)
             {
-                if (IsSimulatedShooter(shot.ShooterId) && removedShots.Contains(shot.Key) == false)
+                if (IsSimulatedShooter(shot.ShooterId) && removedShots.Contains(shot.Key) == false && IsReplacedPrediction(shot.Key) == false)
                 {
                     Shots.Add(shot);
                 }
