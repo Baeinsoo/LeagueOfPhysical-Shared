@@ -15,7 +15,7 @@ namespace LOP
         Expired,
         /// <summary>더 새 날갯짓이 같은 틱 이후에 적용돼 의미가 없어졌다 — 날갯짓은 세로 속도를 덮어쓴다.</summary>
         Superseded,
-        /// <summary>원래 틱이나 지금 틱에 새가 날갯짓을 받을 수 없었다(기절·대시 중·완주·출발 전).</summary>
+        /// <summary>원래 틱이나 지금 틱에 새가 날갯짓을 받을 수 없었다(기절·못 끊는 대시 중·완주·출발 전).</summary>
         Invalid,
         /// <summary>구제 적용이 꺼진 측정 판 — 켜져 있었다면 구제됐을 것.</summary>
         Dropped,

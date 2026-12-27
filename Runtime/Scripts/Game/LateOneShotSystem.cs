@@ -218,7 +218,7 @@ namespace LOP
                 //  적용이 꺼진 측정 판은 main과 같아야 한다 — main은 커맨드가 유실된 틱의 날갯짓을 모른다.
                 if (buffer.LateOneShotApply)
                 {
-                    Press(buffer, isDash);
+                    Press(buffer, isDash, null);
                     Conclude(ledger, tick, OneShotOutcome.BitRecovered);
                     pressedNow = true;
                 }
@@ -249,7 +249,8 @@ namespace LOP
                     //  날갯짓은 세로 속도를 덮어써서 더 새 것 앞의 옛것은 결과에 안 남는다. 대시는 덮어쓰기가 아니라 만료로 센다.
                     Conclude(ledger, t, isDash ? OneShotOutcome.Expired : OneShotOutcome.Superseded);
                 }
-                else if (!Ready(readiness, t, isDash) || !Ready(readiness, tick - 1, isDash))
+                else if ((!Ready(readiness, t, isDash) || !Ready(readiness, tick - 1, isDash))
+                         && !(isDash && FreedByFlap(buffer, readiness, t, tick)))
                 {
                     Conclude(ledger, t, OneShotOutcome.Invalid);
                 }
@@ -258,7 +259,7 @@ namespace LOP
                     chosen = t;
                     if (buffer.LateOneShotApply)
                     {
-                        Press(buffer, isDash);
+                        Press(buffer, isDash, t);
                         Conclude(ledger, t, OneShotOutcome.Rescued);
                     }
                     else
@@ -291,11 +292,45 @@ namespace LOP
             return isDash ? readiness.DashReady(tick) : readiness.FlapReady(tick);
         }
 
-        private static void Press(InputBuffer buffer, bool isDash)
+        //  첫 대시를 날갯짓으로 끊고 바로 다시 지른 대시. 그 날갯짓도 늦었으면 서버는 아직 첫 대시 중이라 "못 받는 틱"으로 적혀 있다.
+        //  그 틱보다 먼저 누른 날갯짓을 실제로 받았다면 누른 사람 화면에선 이미 끊긴 뒤였다.
+        private static bool FreedByFlap(InputBuffer buffer, OneShotReadiness readiness, long pressedTick, long tick)
+        {
+            if (readiness == null
+                || !(readiness.DashReady(pressedTick) || readiness.DashAfterFlapReady(pressedTick))
+                || !(readiness.DashReady(tick - 1) || (buffer.Current.Jump && readiness.DashAfterFlapReady(tick - 1))))
+            {
+                return false;
+            }
+            long flap = LastAccepted(buffer.Flaps, pressedTick);
+            //  그 사이 다른 대시를 받았으면 끊긴 것은 옛 대시다 — 새 대시 중에 누른 것이라 원래도 무시됐다.
+            return flap != long.MinValue && LastAccepted(buffer.Dashes, pressedTick) <= flap;
+        }
+
+        private static long LastAccepted(OneShotLedger ledger, long upTo)
+        {
+            long last = long.MinValue;
+            foreach (var pair in ledger.Resolved)
+            {
+                bool accepted = pair.Value == OneShotOutcome.OnTime || pair.Value == OneShotOutcome.BitRecovered || pair.Value == OneShotOutcome.Rescued;
+                if (accepted && pair.Key <= upTo && pair.Key > last) last = pair.Key;
+            }
+            return last;
+        }
+
+        private static void Press(InputBuffer buffer, bool isDash, long? lateFrom)
         {
             var copy = buffer.Current.Clone();
-            if (isDash) copy.Dash = true;
-            else copy.Jump = true;
+            if (isDash)
+            {
+                copy.Dash = true;
+                copy.DashPressedTick = lateFrom;
+            }
+            else
+            {
+                copy.Jump = true;
+                copy.JumpPressedTick = lateFrom;
+            }
             buffer.Current = copy;
         }
 

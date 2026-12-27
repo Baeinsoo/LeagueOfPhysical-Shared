@@ -43,6 +43,17 @@ namespace LOP
             return remaining > 0f && remaining <= config.DashDuration - CancelGuardSeconds + FlappyTickDuration.Epsilon;
         }
 
+        /// <summary>날갯짓과 대시가 늦게 와 한 틱에 같이 켜졌을 때, 날갯짓이 그 대시를 끊었을 만큼 나중에 눌렸나.</summary>
+        public bool EndedByLaterFlap(InputCommand input, long tick, float deltaTime)
+        {
+            if (input.Jump == false || input.Dash == false)
+            {
+                return false;
+            }
+            long gap = (input.JumpPressedTick ?? tick) - (input.DashPressedTick ?? tick);
+            return gap * deltaTime >= CancelGuardSeconds - FlappyTickDuration.Epsilon;
+        }
+
         /// <summary>
         /// 한 칸(1.0)이 차 있고 대시 중이 아닐 때만 발동한다. 쓰는 것은 <b>딱 한 칸</b>이라
         /// 남은 칸과 덜 찬 몫은 그대로 남는다 — 그래야 두 칸을 모아 뒀다가 연달아 쓸 수 있다.
