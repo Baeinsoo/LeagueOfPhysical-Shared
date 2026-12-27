@@ -37,6 +37,7 @@ public class AddressablesMapLoaderTests
         public readonly PendingScene Scene = new PendingScene();
         public int SceneUnloads;
         public int FailedReleases;
+        public bool Downloading;
         private readonly ResourceManager resourceManager = new ResourceManager();
 
         //  실패는 다음 프레임의 갱신 때 알려진다 — 그 한 프레임을 흘린다.
@@ -45,6 +46,8 @@ public class AddressablesMapLoaderTests
             .Invoke(resourceManager, new object[] { 0.02f });
 
         protected override AsyncOperationHandle<SceneInstance> StartLoad(string mapId) => resourceManager.StartOperation(Scene, default);
+
+        protected override bool IsDownloading(AsyncOperationHandle<SceneInstance> loading) => Downloading;
 
         protected override void ReleaseFailed(AsyncOperationHandle<SceneInstance> failed) => FailedReleases++;
 
@@ -56,6 +59,7 @@ public class AddressablesMapLoaderTests
     }
 
     private SynchronizationContext context;
+    private Action<AsyncOperationHandle, Exception> exceptionHandler;
 
     //  이어지는 코드가 다음 프레임을 기다리지 않게 한다(시험은 프레임이 안 흐른다).
     [SetUp]
@@ -63,10 +67,17 @@ public class AddressablesMapLoaderTests
     {
         context = SynchronizationContext.Current;
         SynchronizationContext.SetSynchronizationContext(null);
+        //  일부러 낸 실패가 오류 로그로 잡혀 시험이 떨어지지 않게 — 다른 시험이 어드레서블을 먼저 쓰면 이 기록이 켜져 있다.
+        exceptionHandler = ResourceManager.ExceptionHandler;
+        ResourceManager.ExceptionHandler = null;
     }
 
     [TearDown]
-    public void TearDown() => SynchronizationContext.SetSynchronizationContext(context);
+    public void TearDown()
+    {
+        SynchronizationContext.SetSynchronizationContext(context);
+        ResourceManager.ExceptionHandler = exceptionHandler;
+    }
 
     private static void Settle(Task task) => Task.WaitAny(new[] { task }, 2000);
 
@@ -87,9 +98,9 @@ public class AddressablesMapLoaderTests
 
     // 느린 통신에서 맵을 받는 사이 판이 끝나 방을 나갔을 때(2026-12-27) — 나가기는 기다리지 않고, 늦게 뜬 맵은 남지 않는다.
     [Test]
-    public void 불러오는_중에_나가면_바로_나가고_늦게_뜬_맵은_스스로_내린다()
+    public void 내려받는_중에_나가면_바로_나가고_늦게_뜬_맵은_스스로_내린다()
     {
-        var loader = new Loader();
+        var loader = new Loader { Downloading = true };
         var load = loader.LoadAsync("맵");
 
         Assert.IsTrue(loader.UnloadAsync().IsCompleted, "나가기가 다운로드를 기다리면 안 된다");
@@ -98,6 +109,23 @@ public class AddressablesMapLoaderTests
         loader.Scene.Finish(true);
         Settle(load);
         Assert.AreEqual(1, loader.SceneUnloads);
+        Assert.AreEqual(TaskStatus.Canceled, load.Status);
+    }
+
+    // 재접속은 나가는 정리가 끝난 뒤 새 판을 띄운다 — 옛 맵이 남은 채 겹치면 새 판의 결승선을 지운다.
+    [Test]
+    public void 받아_둔_맵이면_다_떠서_내려갈_때까지_기다린다()
+    {
+        var loader = new Loader();
+        var load = loader.LoadAsync("맵");
+        var unload = loader.UnloadAsync();
+        Assert.IsFalse(unload.IsCompleted);
+
+        loader.Scene.Finish(true);
+        Settle(load);
+        Settle(unload);
+        Assert.AreEqual(1, loader.SceneUnloads);
+        Assert.AreEqual(TaskStatus.RanToCompletion, unload.Status);
         Assert.AreEqual(TaskStatus.Canceled, load.Status);
     }
 
