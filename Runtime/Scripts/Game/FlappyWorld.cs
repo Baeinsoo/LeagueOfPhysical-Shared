@@ -243,9 +243,16 @@ namespace LOP
                 }
 
                 bool finished = _birds[i].Get<FinishState>()?.Finished ?? false;
+                //  대시 중 날갯짓은 대시를 끊는다. 이동 앞이라 같은 틱에 바로 평소 속도로 날아오른다.
+                bool canCancel = finished == false && _dashSystem.CanCancelByFlap(_birds[i]);
+                bool flapReady = finished == false && (canCancel || _dashSystem.IsDashing(_birds[i]) == false);
+                if (canCancel && input != null && input.Jump)
+                {
+                    _dashSystem.Cancel(_birds[i]);
+                }
                 bool dashing = _dashSystem.IsDashing(_birds[i]);
-                readiness?.Record(tick, dashing == false && finished == false, dashReady);
-                //  연속 날갯짓(spec 2026-10-27): 이동 커널이 실제로 쓰는 날갯짓만 센다 — 대시 중·결승 뒤엔 커널이 날갯짓을 버린다.
+                readiness?.Record(tick, flapReady, dashReady);
+                //  연속 날갯짓(spec 2026-10-27): 이동 커널이 실제로 쓰는 날갯짓만 센다 — 못 끊는 대시 중·결승 뒤엔 커널이 날갯짓을 버린다.
                 //  대시 중 난타로 고비를 벌지 못하게 하는 것도 이 조건이다. 이동 앞이라 고비 보상이 이번 틱 게이지에 바로 든다.
                 if (input != null && input.Jump && dashing == false && finished == false)
                 {

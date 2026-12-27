@@ -57,7 +57,7 @@ namespace LOP.Tests
         [Test]
         public void 대시_중_날갯짓은_세지도_끊지도_않는다()
         {
-            //  커널은 대시 중 날갯짓을 버린다(수평 직선). 세면 위험 없는 직선 동안 난타로 고비를 번다.
+            //  막 시작한 대시는 날갯짓으로 안 끊기고 커널이 그 날갯짓을 버린다(수평 직선). 세면 위험 없는 직선 동안 난타로 고비를 번다.
             var world = Make(new FlappyWorldFixture.NeverHit(), out var bird);
             bird.Get<FlappyFlapCombo>().Count = 7;
             bird.Get<FlappyDash>().DashRemaining = 0.2f;   //  10틱
@@ -72,7 +72,7 @@ namespace LOP.Tests
             {
                 Step(world, bird, t, flap: true);
             }
-            Assert.Greater(Combo(bird), 7, "대시가 끝나면 이어서 센다(0으로 안 끊겼다)");
+            Assert.Greater(Combo(bird), 7, "대시가 끊기면 이어서 센다(0으로 안 끊겼다)");
         }
 
         [Test]
