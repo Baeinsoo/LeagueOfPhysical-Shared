@@ -122,20 +122,25 @@ namespace LOP.TriGrab.Brick
         /// <summary>
         /// 식기·잠금·기절은 누른 틱으로 잰다 — 늦게 닿아도 내 화면과 같은 답이 나온다.
         /// 완주만 도착한 틱으로 적는다 — 이미 알린 순위가 뒤집히지 않게.
+        /// 받지 않은 한 방도 판본을 올린다 — 내 화면은 이미 깨뜨렸을 테니 곧장 바로잡게.
         /// </summary>
-        public BrickStrikeResult TryStrike(string entityId, int dir, long pressedTick, long arrivedTick)
+        public BrickStrikeResult TryStrike(string entityId, int dir, long pressedTick, long arrivedTick, int question = BrickAim.AnyQuestion)
         {
             if (Phase != BrickPhase.Live) return BrickStrikeResult.Ignored;
             if (EndTick >= 0 && arrivedTick >= EndTick) return BrickStrikeResult.Ignored;
             var p = Get(entityId);
             if (p == null) return BrickStrikeResult.Ignored;
 
-            var r = ApplyStrike(Sequence, p, dir, pressedTick, arrivedTick);
+            bool wasDone = p.Done;
+            var r = ApplyStrike(Sequence, p, dir, pressedTick, arrivedTick, question);
+            if (!wasDone) Version++;
             if (r == BrickStrikeResult.Ignored) return r;
-            Version++;
             if (p.Done && EndTick < 0) EndTick = arrivedTick + BrickConfig.EndAfterFirstFinishTicks;
             return r;
         }
+
+        /// <summary>규칙은 그대로인데 상태를 한 번 더 알려야 할 때(너무 늦어 버린 입력).</summary>
+        public void Announce() => Version++;
 
         public void Tick(long tick)
         {
@@ -159,12 +164,17 @@ namespace LOP.TriGrab.Brick
 
         public static bool IsCooled(BrickPlayer p, long tick) => p.FuseUntilTick >= 0 && tick > p.FuseUntilTick;
 
-        /// <summary>한 선수에게만 적용한다. 끝 판정은 하지 않는다(클라 예측용).</summary>
-        public static BrickStrikeResult ApplyStrike(BrickSequence sequence, BrickPlayer p, int dir, long pressedTick, long arrivedTick)
+        /// <summary>
+        /// 한 선수에게만 적용한다. 끝 판정은 하지 않는다(클라 예측용).
+        /// <paramref name="question"/>은 무슨 문제를 보고 쳤나(<see cref="BrickAim"/>). 지금 문제가 아니면 틀린 것이 아니라 없던 일로 한다.
+        /// </summary>
+        public static BrickStrikeResult ApplyStrike(BrickSequence sequence, BrickPlayer p, int dir, long pressedTick, long arrivedTick,
+            int question = BrickAim.AnyQuestion)
         {
             if (p.Done || pressedTick < p.StunUntilTick || pressedTick < p.LockUntilTick) return BrickStrikeResult.Ignored;
             var cell = sequence.At(p.Idx, p.MissHere);
             if (cell == null || (!cell.Big && dir != 0 && dir != 1)) return BrickStrikeResult.Ignored;
+            if (!cell.Big && question != BrickAim.AnyQuestion && question != BrickAim.QuestionOf(p)) return BrickStrikeResult.Ignored;
 
             p.LastDir = dir;
             p.LastTick = pressedTick;
