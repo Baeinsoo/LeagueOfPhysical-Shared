@@ -51,8 +51,12 @@ namespace LOP
                 return false;
             }
             long gap = (input.JumpPressedTick ?? tick) - (input.DashPressedTick ?? tick);
-            return gap * deltaTime >= CancelGuardSeconds - FlappyTickDuration.Epsilon;
+            return gap >= GuardTicks(deltaTime);
         }
+
+        /// <summary>대시를 시작하고 몇 틱 뒤의 날갯짓부터 대시를 끊나.</summary>
+        public static int GuardTicks(float deltaTime)
+            => (int)System.Math.Ceiling((CancelGuardSeconds - FlappyTickDuration.Epsilon) / deltaTime);
 
         /// <summary>
         /// 한 칸(1.0)이 차 있고 대시 중이 아닐 때만 발동한다. 쓰는 것은 <b>딱 한 칸</b>이라

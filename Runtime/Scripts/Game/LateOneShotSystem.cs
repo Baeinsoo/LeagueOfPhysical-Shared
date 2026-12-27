@@ -293,7 +293,8 @@ namespace LOP
         }
 
         //  첫 대시를 날갯짓으로 끊고 바로 다시 지른 대시. 그 날갯짓도 늦었으면 서버는 아직 첫 대시 중이라 "못 받는 틱"으로 적혀 있다.
-        //  그 틱보다 먼저 누른 날갯짓을 실제로 받았다면 누른 사람 화면에선 이미 끊긴 뒤였다.
+        //  마지막 대시와 이번 대시 사이에 그 대시를 끊을 만한 날갯짓이 있었다면 누른 사람 화면에선 이미 끊긴 뒤였다.
+        //  막 시작한 대시에 무시된 날갯짓은 치지 않는다 — 치면 대시 중에 헛누른 대시가 뒤늦게 나간다.
         private static bool FreedByFlap(InputBuffer buffer, OneShotReadiness readiness, long pressedTick, long tick)
         {
             if (readiness == null
@@ -302,17 +303,19 @@ namespace LOP
             {
                 return false;
             }
-            long flap = LastAccepted(buffer.Flaps, pressedTick);
-            //  그 사이 다른 대시를 받았으면 끊긴 것은 옛 대시다 — 새 대시 중에 누른 것이라 원래도 무시됐다.
-            return flap != long.MinValue && LastAccepted(buffer.Dashes, pressedTick) <= flap;
+            long dash = LastPressed(buffer.Dashes, pressedTick, countSuperseded: false);
+            //  더 새 날갯짓에 밀린 것도 누른 사람 화면에선 대시를 끊었다.
+            long flap = LastPressed(buffer.Flaps, pressedTick, countSuperseded: true);
+            return dash != long.MinValue && flap != long.MinValue && flap - dash >= readiness.DashGuardTicks;
         }
 
-        private static long LastAccepted(OneShotLedger ledger, long upTo)
+        private static long LastPressed(OneShotLedger ledger, long upTo, bool countSuperseded)
         {
             long last = long.MinValue;
             foreach (var pair in ledger.Resolved)
             {
-                bool accepted = pair.Value == OneShotOutcome.OnTime || pair.Value == OneShotOutcome.BitRecovered || pair.Value == OneShotOutcome.Rescued;
+                bool accepted = pair.Value == OneShotOutcome.OnTime || pair.Value == OneShotOutcome.BitRecovered || pair.Value == OneShotOutcome.Rescued
+                                || (countSuperseded && pair.Value == OneShotOutcome.Superseded);
                 if (accepted && pair.Key <= upTo && pair.Key > last) last = pair.Key;
             }
             return last;

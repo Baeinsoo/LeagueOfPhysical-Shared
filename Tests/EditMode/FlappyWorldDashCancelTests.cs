@@ -214,6 +214,40 @@ namespace LOP.Tests
             Assert.IsFalse(Dashing(bird));
         }
 
+        [TestCase(1, 12, 0, TestName = "대시와_같이_누른_날갯짓은_끊은_게_아니다")]
+        [TestCase(3, 12, 0, TestName = "막_시작한_대시에_무시된_날갯짓은_끊은_게_아니다")]
+        [TestCase(3, 10, 10, TestName = "도착한_틱에_날갯짓이_있어도_대시_중에_누른_대시는_안_산다")]
+        public void 끊지_못한_날갯짓_뒤에_대시_중에_누른_대시는_늦게_와도_안_산다(int ignoredFlap, int arrives, int laterFlap)
+        {
+            var world = Make(out var bird, charge: 2f);
+            var late = new LateOneShotSystem();
+            for (long t = 1; t <= arrives; t++)
+            {
+                if (t == arrives) { late.Note(bird.Get<InputBuffer>(), 9, jump: false, dash: true, serverTick: t); }
+                ServerStep(world, bird, late, t, flap: t == ignoredFlap || t == laterFlap, dash: t == 1);
+            }
+            Assert.IsFalse(Dashing(bird));
+            Assert.GreaterOrEqual(bird.Get<FlappyDash>().Charge, 1f, "칸을 쓰지 않았다");
+        }
+
+        [Test]
+        public void 대시를_끊은_날갯짓이_더_새_날갯짓에_밀려도_다시_지른_대시는_산다()
+        {
+            var world = Make(out var bird, charge: 2f);
+            var late = new LateOneShotSystem();
+            for (long t = 1; t <= 10; t++)
+            {
+                if (t == 10)
+                {
+                    late.Note(bird.Get<InputBuffer>(), 7, jump: true, dash: false, serverTick: t);
+                    late.Note(bird.Get<InputBuffer>(), 8, jump: false, dash: true, serverTick: t);
+                    late.Note(bird.Get<InputBuffer>(), 9, jump: true, dash: false, serverTick: t);
+                }
+                ServerStep(world, bird, late, t, dash: t == 1);
+            }
+            Assert.AreEqual(0.2f, bird.Get<FlappyDash>().DashRemaining, 1e-4f);
+        }
+
         [Test]
         public void 끊을_수_있을_때_둘을_같이_누르면_끊고_새로_대시한다()
         {

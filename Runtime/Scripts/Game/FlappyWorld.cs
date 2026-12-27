@@ -215,6 +215,10 @@ namespace LOP
                 //  이 틱에 날갯짓·대시를 받을 수 있었나 — 서버가 늦게 온 입력을 살릴지 정할 때 본다(spec 2026-12-14).
                 //  읽기만 하는 기록이라 저장·복원 대상이 아니다. 받을 수 없는 틱도 꼭 적는다(고리 칸의 낡은 값을 덮는다).
                 var readiness = _birds[i].Get<OneShotReadiness>();
+                if (readiness != null)
+                {
+                    readiness.DashGuardTicks = FlappyDashSystem.GuardTicks(deltaTime);
+                }
                 if (_stunSystem.IsStunned(_birds[i]))
                 {
                     readiness?.Record(tick, false, false);

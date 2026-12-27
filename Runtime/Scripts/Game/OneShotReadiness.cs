@@ -17,6 +17,9 @@ namespace LOP
         private readonly bool[] dashAfterFlap = new bool[Capacity];
         private readonly bool[] fire = new bool[Capacity];
 
+        /// <summary>대시를 시작하고 이만큼(틱) 지나야 날갯짓이 대시를 끊는다. 월드가 채운다.</summary>
+        public int DashGuardTicks { get; set; }
+
         public OneShotReadiness()
         {
             for (int i = 0; i < Capacity; i++)
