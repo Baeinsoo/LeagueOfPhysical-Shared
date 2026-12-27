@@ -233,14 +233,19 @@ namespace LOP
         {
             get
             {
-                float far = 0f;
-                foreach (var kind in config.Kinds)
+                if (farthestTargetM < 0f)
                 {
-                    far = Mathf.Max(far, kind.DistanceMaxM + kind.Radius);
+                    farthestTargetM = 0f;
+                    foreach (var kind in config.Kinds)
+                    {
+                        farthestTargetM = Mathf.Max(farthestTargetM, kind.DistanceMaxM + kind.Radius);
+                    }
                 }
-                return far;
+                return farthestTargetM;
             }
         }
+
+        private float farthestTargetM = -1f;
 
         public int MultiplierAt(int index)
         {

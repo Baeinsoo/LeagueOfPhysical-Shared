@@ -124,5 +124,8 @@ namespace LOP
             long inRound = System.Math.Min(sinceFirstLaunch / s.VolleyPeriodTicks, s.VolleysPerRound - 1);
             return round * s.VolleysPerRound + (int)inRound;
         }
+
+        /// <summary>지금 떠 있는 과녁이 두 배인가 — "준비!" 동안에는 아직 앞 무리(1배)가 떠 있다.</summary>
+        public static bool IsGoldenAt(ArcheryCatapultSettings s, long tick, long start) => IsGolden(s, LiveVolleyAt(s, tick, start));
     }
 }
