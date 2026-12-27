@@ -224,6 +224,24 @@ namespace LOP
             }
         }
 
+        /// <summary>투석기 사냥: 그 무리가 속한 라운드(0부터). 다른 코스는 0.</summary>
+        public int RoundOfStep(int step)
+            => IsCatapult && config.Catapult.VolleysPerRound > 0 ? Mathf.Max(step, 0) / config.Catapult.VolleysPerRound : 0;
+
+        /// <summary>투석기 사냥: 과녁의 가장 먼 끝(m, 사대에서 앞으로). 화살이 여기를 지나면 더 맞을 것이 없다.</summary>
+        public float FarthestTargetM
+        {
+            get
+            {
+                float far = 0f;
+                foreach (var kind in config.Kinds)
+                {
+                    far = Mathf.Max(far, kind.DistanceMaxM + kind.Radius);
+                }
+                return far;
+            }
+        }
+
         public int MultiplierAt(int index)
         {
             if (IsShootOff == false || index < 0 || index >= StepCount)

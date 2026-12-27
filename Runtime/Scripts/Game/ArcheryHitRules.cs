@@ -61,11 +61,13 @@ namespace LOP
         ///
         /// <para>공유 과녁(한 발 승부)은 누구나 맞히고 안 사라진다 — 여럿이 같은 과녁에 꽂아야
         /// 비교가 된다.</para>
+        ///
+        /// <para>사과맨의 몸(<see cref="ArcheryTarget.StaysOnHit"/>)도 맞고 나서 계속 걷는다.</para>
         /// </summary>
         public static bool ConsumedOnHit(in ArcheryTarget target)
         {
             //  공유 과녁은 모두의 화살이 한 과녁에 꽂혀야 비교가 된다.
-            return target.IsShared == false && string.IsNullOrEmpty(target.OwnerUserId);
+            return target.IsShared == false && string.IsNullOrEmpty(target.OwnerUserId) && target.StaysOnHit == false;
         }
 
         /// <summary>
@@ -84,7 +86,7 @@ namespace LOP
             }
 
             //  성한 과녁에 음수가 적혀 있으면 점수를 몰래 깎는 대신 아무것도 주지 않는다.
-            return new ArcheryHitOutcome(Mathf.Max(points, 0), 0);
+            return new ArcheryHitOutcome(Mathf.Max(points, 0) * Mathf.Max(target.PointsMultiplier, 1), 0);
         }
 
         /// <summary>

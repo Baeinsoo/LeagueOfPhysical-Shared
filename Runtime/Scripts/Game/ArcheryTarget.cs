@@ -119,6 +119,15 @@ namespace LOP
         /// <summary>그네가 가운데를 지날 때 낮아지는 깊이(m). 0이면 안 낮아진다.</summary>
         public readonly float SwingDip;
 
+        /// <summary>맞혔을 때 얻는 점수에 곱하는 수(황금 타임 = 2). 1 이하면 그대로다. 벌점에는 안 곱한다.</summary>
+        public readonly int PointsMultiplier;
+
+        /// <summary>맞아도 안 사라지는가(사과맨의 몸). 한 사람의 실수로 남의 기회가 없어지지 않게 한다.</summary>
+        public readonly bool StaysOnHit;
+
+        /// <summary>이 과녁이 먹히면 함께 사라지는 자리 번호(사과 → 그 사과맨의 몸). 없으면 −1.</summary>
+        public readonly int LinkedSlot;
+
         public ArcheryTarget(int waveIndex, int slotIndex, Vector3 origin, float riseSpeed, long spawnTick,
                              float radius, int points, bool isTrap,
                              ArcheryTargetShape shape, IReadOnlyList<ArcheryRingBand> bands, Vector3 facing,
@@ -127,7 +136,8 @@ namespace LOP
                              Vector3 drift = default, float arcHeight = 0f, int stunTicks = 0, int kindId = 0,
                              bool isJackpot = false, float bobAmplitude = 0f, float bobHz = 0f, float spinHz = 0f,
                              float climbMps = 0f, float motionPhase = 0f,
-                             Vector3 swing = default, float swingDip = 0f)
+                             Vector3 swing = default, float swingDip = 0f,
+                             int pointsMultiplier = 1, bool staysOnHit = false, int linkedSlot = -1)
         {
             WaveIndex = waveIndex;
             SlotIndex = slotIndex;
@@ -157,6 +167,9 @@ namespace LOP
             MotionPhase = motionPhase;
             Swing = swing;
             SwingDip = swingDip;
+            PointsMultiplier = pointsMultiplier;
+            StaysOnHit = staysOnHit;
+            LinkedSlot = linkedSlot;
         }
     }
 }

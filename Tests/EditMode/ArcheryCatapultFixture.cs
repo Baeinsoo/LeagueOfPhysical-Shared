@@ -51,7 +51,14 @@ namespace LOP.Tests
             return list.ToArray();
         }
 
-        public static ArcheryConfig Config(bool withTraps = true, bool withJackpots = true)
+        //  사과맨: 거리 30~36 m, 3초, 걸음이 끝나는 자리 1~4 m, 몸 높이 2 m(무대 위). 사과 +5, 몸 −4점·사격 금지 2초.
+        public static ArcheryAppleMan AppleMan()
+            => new ArcheryAppleMan(
+                Kind(23, 0.4f, 5, 0, false, false, 30f, 36f, 0f, 0f, 0, new ArcheryCatapultMotion(lifeTicks: 150)),
+                Kind(24, 0.65f, -4, 0, true, false, 30f, 36f, 0f, 0f, 100,
+                     new ArcheryCatapultMotion(heightMinM: 2f, heightMaxM: 2f, spawnSideMinM: 1f, spawnSideMaxM: 4f, lifeTicks: 150)));
+
+        public static ArcheryConfig Config(bool withTraps = true, bool withJackpots = true, bool withAppleMan = false)
             => new ArcheryConfig(
                 wavePeriodTicks: 0, minTargets: 0, maxTargets: 0,
                 spawnRadius: 16f, spawnMinY: 3.5f, spawnMaxY: 13f, minSeparation: 0f,
@@ -59,7 +66,8 @@ namespace LOP.Tests
                 shakeFreeSeconds: 0f, shakeRampSeconds: 2.5f, shakeMaxDegrees: 0f,
                 riseHeightMin: 0.5f, riseHeightMax: 1.5f, staggerTicks: 0, restTicks: 0,
                 kinds: Kinds(withTraps, withJackpots), courseKind: ArcheryCourseKind.Catapult,
-                arrowMinSpeedMps: 90f, arrowMaxSpeedMps: 180f, catapult: Settings());
+                arrowMinSpeedMps: 90f, arrowMaxSpeedMps: 180f, catapult: Settings(),
+                appleMan: withAppleMan ? AppleMan() : null);
 
         private static ArcheryTargetKind Kind(int id, float radius, int points, int weight, bool trap, bool jackpot,
                                               float dMin, float dMax, float vMin, float vMax, int stun,

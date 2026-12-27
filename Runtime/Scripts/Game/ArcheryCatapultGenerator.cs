@@ -12,6 +12,9 @@ namespace LOP
     /// 방향 → 가로 속도 → 호 → 솟음 → 위상(종류가 그 움직임을 안 써도 늘 아홉 번). 끼워 넣으면 그 뒤가 전부 밀려
     /// 클·서가 다른 표적을 본다. 새 뽑기는 맨 끝에만 붙인다.</para>
     ///
+    /// <para><b>사과맨 무리</b>(<see cref="ArcheryAppleMan.AppearsAt"/>)는 대박·금지물 여부를 뽑기는 하되 버리고,
+    /// 일반 뽑기 뒤에 거리 → 가로 위치 두 번을 뽑는다. 둘이면 거울이라 한 번만 뽑는다.</para>
+    ///
     /// <para><b>나오는 자리(3차 spec §1)</b> — 투석기 없이 표적마다 궤적에 맞는 자리에서 나온다. 같은 아홉 번의 값을
     /// 종류의 데이터가 다르게 읽을 뿐이라 뽑는 횟수는 그대로다: 바깥 띠(<see cref="ArcheryCatapultMotion.SpawnSideMaxM"/>)가
     /// 있으면 가로 위치의 부호가 쪽, 크기가 띠 안 자리이고 방향은 늘 가운데 쪽(뽑은 방향은 버린다). 없으면
@@ -83,15 +86,27 @@ namespace LOP
             long launchTick = ArcheryCatapultSchedule.LaunchTick(s, volleyIndex, gameplayStartTick);
 
             //  3) 일반 — 한 번 뽑아 거울로 둘. 홀수면 마지막 짝은 A(+1) 하나만.
-            int normals = NormalCountFor(rosterCount);
+            bool withAppleMan = config.AppleMan != null && ArcheryAppleMan.AppearsAt(s, volleyIndex);
+            int men = withAppleMan ? ArcheryAppleMan.CountFor(rosterCount) : 0;
+            int multiplier = ArcheryCatapultSchedule.IsGolden(s, volleyIndex) ? ArcheryCatapultSchedule.GoldenMultiplier : 1;
+
+            //  사과맨이 둘이면 볼 것이 많아 일반 과녁은 한 짝만 띄운다.
+            int normals = men >= 2 ? MinNormalCount : NormalCountFor(rosterCount);
             for (int slot = 0; slot < normals; slot += 2)
             {
                 var pair = Draw(config.NormalKinds, ref rng);
-                into.Add(Make(volleyIndex, slot, pair, +1f, laneOrigin, laneForward, right, launchTick, tickInterval, s));
+                into.Add(Make(volleyIndex, slot, pair, +1f, laneOrigin, laneForward, right, launchTick, tickInterval, s, multiplier));
                 if (slot + 1 < normals)
                 {
-                    into.Add(Make(volleyIndex, slot + 1, pair, -1f, laneOrigin, laneForward, right, launchTick, tickInterval, s));
+                    into.Add(Make(volleyIndex, slot + 1, pair, -1f, laneOrigin, laneForward, right, launchTick, tickInterval, s, multiplier));
                 }
+            }
+
+            if (withAppleMan)
+            {
+                AddAppleMen(into, config.AppleMan, men, volleyIndex, volleyIndex / s.VolleysPerRound, ref rng,
+                            laneOrigin, laneForward, right, launchTick, tickInterval);
+                return;
             }
 
             //  4) 대박 5) 금지물 — 일반 뒤에 뽑으므로 이 데이터가 바뀌어도 일반 표적은 그대로다.
@@ -104,6 +119,36 @@ namespace LOP
             {
                 into.Add(Make(volleyIndex, TrapSlot, Draw(config.TrapKinds, ref rng), +1f,
                               laneOrigin, laneForward, right, launchTick, tickInterval, s));
+            }
+        }
+
+        //  바깥에서 가운데 쪽으로 걷는다. 데이터의 바깥 띠(spawn_side)는 <b>걸음이 끝나는 자리</b>다 — 걸은 거리만큼 더 바깥에서
+        //  출발하므로 라운드가 빨라져도 가운데를 넘지 않고, 둘이 나와도 서로 겹치지 않는다.
+        private static void AddAppleMen(List<ArcheryTarget> into, ArcheryAppleMan man, int count, int volley, int round,
+                                        ref GameFramework.Rng.DeterministicRandom rng,
+                                        Vector3 laneOrigin, Vector3 forward, Vector3 right, long launchTick, float tickInterval)
+        {
+            var body = man.Body;
+            float distance = rng.Range(body.DistanceMinM, body.DistanceMaxM);
+            float lateral = rng.Range(-1f, 1f);
+            float side = lateral < 0f ? -1f : 1f;
+            float speed = ArcheryAppleMan.SpeedAt(round);
+            float life = body.Motion.LifeTicks * tickInterval;
+            float start = body.Motion.SpawnSideMinM
+                        + (body.Motion.SpawnSideMaxM - body.Motion.SpawnSideMinM) * Mathf.Abs(lateral) + speed * life;
+
+            for (int i = 0; i < count; i++)
+            {
+                float mySide = i == 0 ? side : -side;
+                Vector3 drift = right * (-mySide * speed);
+                Vector3 bodyAt = laneOrigin + right * (mySide * start) + Vector3.up * body.Motion.HeightMinM + forward * distance;
+                into.Add(Part(man.Apple, ArcheryAppleMan.AppleSlot(i), bodyAt + Vector3.up * man.AppleRise, linked: ArcheryAppleMan.BodySlot(i)));
+                into.Add(Part(body, ArcheryAppleMan.BodySlot(i), bodyAt, linked: -1));
+
+                ArcheryTarget Part(in ArcheryTargetKind kind, int slot, Vector3 at, int linked)
+                    => new ArcheryTarget(volley, slot, at, 0f, launchTick, kind.Radius, kind.Points, kind.IsTrap, kind.Shape, kind.Bands,
+                                         -forward, life, string.Empty, 0f, 0f, drift: drift, stunTicks: kind.StunTicks, kindId: kind.Id,
+                                         staysOnHit: linked < 0, linkedSlot: linked);
             }
         }
 
@@ -127,7 +172,8 @@ namespace LOP
         //  mirror(+1/−1)를 가로 성분에만 곱해 짝이 정확히 거울이 되게 한다(부호 뒤집기는 float에서 오차가 없다).
         private static ArcheryTarget Make(int volley, int slot, in Throw t, float mirror,
                                           Vector3 laneOrigin, Vector3 forward, Vector3 right,
-                                          long launchTick, float tickInterval, ArcheryCatapultSettings s)
+                                          long launchTick, float tickInterval, ArcheryCatapultSettings s,
+                                          int pointsMultiplier = 1)
         {
             var kind = t.Kind;
             var m = kind.Motion;
@@ -159,7 +205,8 @@ namespace LOP
                                      isJackpot: kind.IsJackpot, bobAmplitude: m.BobAmplitudeM,
                                      bobHz: m.BobHz, spinHz: m.SpinHz,
                                      climbMps: t.Climb, motionPhase: t.Phase,
-                                     swing: right * (direction * m.SwingAmplitudeM), swingDip: m.SwingDipM);
+                                     swing: right * (direction * m.SwingAmplitudeM), swingDip: m.SwingDipM,
+                                     pointsMultiplier: pointsMultiplier);
         }
     }
 }
