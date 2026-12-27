@@ -6,7 +6,9 @@
         "baegames.LOP.Shared.Generated",
         "baegames.GameFramework.Runtime",
         "baegames.GameFramework.World",
-        "VContainer"
+        "VContainer",
+        "Unity.Addressables",
+        "Unity.ResourceManager"
     ],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
