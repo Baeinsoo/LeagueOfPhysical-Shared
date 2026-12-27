@@ -49,6 +49,13 @@ namespace LOP
 
         public float DiveRate { get; private set; } = DefaultDiveRate;
 
+        /// <summary>막 떨어지기 시작했을 때 초당 차는 칸. <see cref="DiveRampSeconds"/>가 0이면 안 쓴다.</summary>
+        public float DiveStartRate { get; private set; }
+
+        /// <summary>깊은 낙하: 날갯짓 없이 이만큼(초) 이어 떨어지는 동안 충전이 <see cref="DiveStartRate"/>에서 <see cref="DiveRate"/>까지
+        /// 점점 빨라진다. 0이면 처음부터 <see cref="DiveRate"/>(예전 방식).</summary>
+        public float DiveRampSeconds { get; private set; }
+
         public float StunLoss { get; private set; } = DefaultStunLoss;
 
         /// <summary>연속 날갯짓 고비와 보상(spec 2026-10-27-flappy-combo-dash-reward). 마커가 없는 맵·<see cref="Clear"/> 뒤는 기본이다
@@ -58,7 +65,8 @@ namespace LOP
         public void Set(bool chaser, bool manualDash, bool moteCharge = false,
                         float moteValue = DefaultMoteValue, float moteReach = DefaultMoteReach,
                         bool diveCharge = false, float diveMinFallRatio = DefaultDiveMinFallRatio, float diveRate = DefaultDiveRate,
-                        float stunLoss = DefaultStunLoss, FlappyFlapComboRules flapCombo = null)
+                        float stunLoss = DefaultStunLoss, FlappyFlapComboRules flapCombo = null,
+                        float diveStartRate = 0f, float diveRampSeconds = 0f)
         {
             Chaser = chaser;
             ManualDash = manualDash;
@@ -68,6 +76,8 @@ namespace LOP
             DiveCharge = diveCharge;
             DiveMinFallRatio = diveMinFallRatio;
             DiveRate = diveRate;
+            DiveStartRate = diveStartRate;
+            DiveRampSeconds = diveRampSeconds;
             StunLoss = stunLoss;
             FlapCombo = flapCombo ?? FlappyFlapComboRules.Default;
         }

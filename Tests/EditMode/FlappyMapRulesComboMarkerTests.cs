@@ -108,6 +108,23 @@ namespace LOP.Tests
         }
 
         [Test]
+        public void 깊은_낙하_값도_필드로_넘어간다()
+        {
+            var marker = Marker();
+            marker.DiveCharge = true;
+            marker.DiveRate = 2.2f;
+            marker.DiveStartRate = 0.05f;
+            marker.DiveRampSeconds = 0.8f;
+            var field = new FlappyMapRulesField();
+
+            marker.Construct(field);
+
+            Assert.AreEqual((2.2f, 0.05f, 0.8f), (field.DiveRate, field.DiveStartRate, field.DiveRampSeconds));
+            field.Clear();
+            Assert.AreEqual(0f, field.DiveRampSeconds, "맵이 사라지면 예전 방식으로");
+        }
+
+        [Test]
         public void 덮어쓰기를_켜고_간격이_0이면_보상_없는_맵()
         {
             var marker = Marker();

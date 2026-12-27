@@ -26,5 +26,9 @@ namespace LOP
 
         /// <summary>대시가 끝나기까지 남은 시간(초). 0이면 대시 중이 아니다.</summary>
         public float DashRemaining;
+
+        /// <summary>날갯짓 없이 충전 문턱을 넘는 빠르기로 이어 떨어진 틱 수. 길수록 게이지가 빨리 찬다(깊은 낙하 맵).
+        /// 시간이 아니라 틱 수인 이유: 소수를 쌓지 않아 클·서와 되감기 재생이 비트까지 같다.</summary>
+        public int DiveTicks;
     }
 }

@@ -116,6 +116,17 @@ namespace LOP
             dash.Charge = System.Math.Abs(charge - slot) < 1e-4f ? slot : charge;
         }
 
+        //  깊은 낙하 맵: 이어 떨어진 시간만큼 시작 값에서 최고 값까지 곧게 빨라진다. "일찍 날까, 더 참을까"가 여기서 갈린다 —
+        //  조금씩 끊어 떨어지면 늘 시작 값 근처라 거의 안 찬다.
+        private float DiveRateNow(float seconds)
+        {
+            if (rules.DiveRampSeconds <= 0f)
+            {
+                return rules.DiveRate;
+            }
+            return rules.DiveStartRate + (rules.DiveRate - rules.DiveStartRate) * System.Math.Min(1f, seconds / rules.DiveRampSeconds);
+        }
+
         /// <summary>
         /// 스턴이 실제로 걸렸을 때. 알갱이·다이브 맵이면 <see cref="FlappyMapRulesField.StunLoss"/>(맵 마커 값, 기본 0.3칸)만 잃고 이미 찬 칸은 지킨다
         /// — 채우던 몫이 그보다 적으면 그만큼만. 클래식 맵은 예전처럼 안 잃는다.
@@ -143,6 +154,7 @@ namespace LOP
             if (dash != null && EarnedGauge)
             {
                 dash.Charge = 0f;
+                dash.DiveTicks = 0;
             }
         }
 
@@ -190,10 +202,12 @@ namespace LOP
                 float min = config.MaxFallSpeed * rules.DiveMinFallRatio;
                 if (rules.ManualDash == false || stunned || dash.DashRemaining > 0f || fall < min || config.MaxFallSpeed <= min)
                 {
+                    dash.DiveTicks = 0;   // 날갯짓·대시·기절로 낙하가 끊겼다 — 처음 빠르기부터 다시
                     return;
                 }
                 float k = System.Math.Min(1f, (fall - min) / (config.MaxFallSpeed - min));
-                AddCharge(dash, rules.DiveRate * (0.4f + 0.6f * k) * deltaTime);
+                dash.DiveTicks++;
+                AddCharge(dash, DiveRateNow(dash.DiveTicks * deltaTime) * (0.4f + 0.6f * k) * deltaTime);
                 return;
             }
 

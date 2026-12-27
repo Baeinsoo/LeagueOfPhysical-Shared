@@ -99,4 +99,6 @@ message EntitySnap
 	int64 downed_start_tick = 82;
 	int64 downed_end_tick = 83;
 	int32 downed_cause = 84;
+	// Flappy: 날갯짓 없이 이어 떨어진 틱 수(깊은 낙하 — 길수록 게이지가 빨리 찬다). 개수라 끝 틱 관례(ADR-0015)와 무관하다.
+	int32 dive_ticks = 85;
 }
