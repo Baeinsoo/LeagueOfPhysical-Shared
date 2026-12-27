@@ -14,7 +14,11 @@ namespace LOP
         private readonly long[] ticks = new long[Capacity];
         private readonly bool[] flap = new bool[Capacity];
         private readonly bool[] dash = new bool[Capacity];
+        private readonly bool[] dashAfterFlap = new bool[Capacity];
         private readonly bool[] fire = new bool[Capacity];
+
+        /// <summary>대시를 시작하고 이만큼(틱) 지나야 날갯짓이 대시를 끊는다. 월드가 채운다.</summary>
+        public int DashGuardTicks { get; set; }
 
         public OneShotReadiness()
         {
@@ -24,12 +28,13 @@ namespace LOP
             }
         }
 
-        public void Record(long tick, bool flapReady, bool dashReady)
+        public void Record(long tick, bool flapReady, bool dashReady, bool dashAfterFlapReady = false)
         {
             int i = Slot(tick);
             ticks[i] = tick;
             flap[i] = flapReady;
             dash[i] = dashReady;
+            dashAfterFlap[i] = dashAfterFlapReady;
             fire[i] = false;
         }
 
@@ -57,6 +62,13 @@ namespace LOP
         {
             int i = Slot(tick);
             return ticks[i] == tick && dash[i];
+        }
+
+        /// <summary>대시 중이라 못 받았지만, 날갯짓으로 먼저 끊었다면 새 대시를 받을 수 있었던 틱인가.</summary>
+        public bool DashAfterFlapReady(long tick)
+        {
+            int i = Slot(tick);
+            return ticks[i] == tick && dashAfterFlap[i];
         }
 
         private static int Slot(long tick) => (int)(((tick % Capacity) + Capacity) % Capacity);

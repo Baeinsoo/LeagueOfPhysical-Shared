@@ -9,6 +9,9 @@ namespace LOP
     /// </summary>
     public class FlappyDashSystem
     {
+        /// <summary>대시를 막 시작한 이만큼(초)은 날갯짓으로 못 끊는다. 날갯짓을 이어 치던 손가락의 다음 탭이 대시를 바로 꺼뜨리지 않게.</summary>
+        public const float CancelGuardSeconds = 0.12f;
+
         private readonly FlappyConfig config;
         private readonly FlappyMapRulesField rules;
 
@@ -29,6 +32,31 @@ namespace LOP
             var dash = entity.Get<FlappyDash>();
             return dash != null && dash.DashRemaining > 0f;
         }
+
+        /// <summary>
+        /// 지금 날갯짓하면 대시를 끊을 수 있나(12-27 사용자 결정). 시작한 때를 따로 적지 않고 남은 시간으로 본다 —
+        /// 그래서 주고받을 값이 늘지 않는다. 부스트 패드처럼 더 길게 붙은 대시도 남은 시간이 같은 선 아래로 내려오면 끊긴다.
+        /// </summary>
+        public bool CanCancelByFlap(GameFramework.World.Entity entity)
+        {
+            float remaining = entity.Get<FlappyDash>()?.DashRemaining ?? 0f;
+            return remaining > 0f && remaining <= config.DashDuration - CancelGuardSeconds + FlappyTickDuration.Epsilon;
+        }
+
+        /// <summary>날갯짓과 대시가 늦게 와 한 틱에 같이 켜졌을 때, 날갯짓이 그 대시를 끊었을 만큼 나중에 눌렸나.</summary>
+        public bool EndedByLaterFlap(InputCommand input, long tick, float deltaTime)
+        {
+            if (input.Jump == false || input.Dash == false)
+            {
+                return false;
+            }
+            long gap = (input.JumpPressedTick ?? tick) - (input.DashPressedTick ?? tick);
+            return gap >= GuardTicks(deltaTime);
+        }
+
+        /// <summary>대시를 시작하고 몇 틱 뒤의 날갯짓부터 대시를 끊나.</summary>
+        public static int GuardTicks(float deltaTime)
+            => (int)System.Math.Ceiling((CancelGuardSeconds - FlappyTickDuration.Epsilon) / deltaTime);
 
         /// <summary>
         /// 한 칸(1.0)이 차 있고 대시 중이 아닐 때만 발동한다. 쓰는 것은 <b>딱 한 칸</b>이라
@@ -159,7 +187,7 @@ namespace LOP
         }
 
         /// <summary>
-        /// 대시를 그 자리에서 끝낸다. 스턴에 들어갈 때 부른다 — 멈춰 있는 동안 타이머만 계속 흐르면
+        /// 대시를 그 자리에서 끝낸다. 쓴 칸은 돌려주지 않는다. 날갯짓으로 끊을 때와 스턴에 들어갈 때 부른다 — 스턴으로 멈춰 있는 동안 타이머만 계속 흐르면
         /// 스턴이 풀렸을 때 남은 대시가 되살아나 "맞고 나서 갑자기 튀어나가는" 그림이 된다.
         /// </summary>
         public void Cancel(GameFramework.World.Entity entity)

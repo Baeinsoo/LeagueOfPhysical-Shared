@@ -215,6 +215,10 @@ namespace LOP
                 //  이 틱에 날갯짓·대시를 받을 수 있었나 — 서버가 늦게 온 입력을 살릴지 정할 때 본다(spec 2026-12-14).
                 //  읽기만 하는 기록이라 저장·복원 대상이 아니다. 받을 수 없는 틱도 꼭 적는다(고리 칸의 낡은 값을 덮는다).
                 var readiness = _birds[i].Get<OneShotReadiness>();
+                if (readiness != null)
+                {
+                    readiness.DashGuardTicks = FlappyDashSystem.GuardTicks(deltaTime);
+                }
                 if (_stunSystem.IsStunned(_birds[i]))
                 {
                     readiness?.Record(tick, false, false);
@@ -222,15 +226,25 @@ namespace LOP
                     _birds[i].Get<GameFramework.World.Velocity>().Linear = System.Numerics.Vector3.Zero;
                     continue;
                 }
+                var input = _birds[i].Get<InputBuffer>()?.Current;
+                bool finished = _birds[i].Get<FinishState>()?.Finished ?? false;
+                //  대시 중 날갯짓은 대시를 끊는다. 이동 앞이라 같은 틱에 바로 평소 속도로 날아오른다.
+                //  새 대시 발동보다 앞이라, 끊고 바로 다시 지른 대시가 같은 틱에 몰려 와도 산다.
+                bool canCancel = finished == false && _dashSystem.CanCancelByFlap(_birds[i]);
+                bool dashAfterFlapReady = canCancel && (_birds[i].Get<FlappyDash>()?.Charge ?? 0f) >= 1f;
+                if (canCancel && input != null && input.Jump)
+                {
+                    _dashSystem.Cancel(_birds[i]);
+                }
                 //  게이지가 한 칸 안 되면 그 틱의 대시는 실패했을 것이다 — 늦게 와서 그 사이 찬 게이지로 살리면 안 된다.
                 bool dashReady = _dashSystem.IsDashing(_birds[i]) == false
                                  && (_birds[i].Get<FlappyDash>()?.Charge ?? 0f) >= 1f;
                 //  발동은 시간 감소 뒤, 이동 앞이다. 뒤에 두면 누른 틱의 중력을 한 번 먹고
                 //  대시가 시작돼, 완전한 수평 직선이 아니라 살짝 처진 선이 된다.
-                var input = _birds[i].Get<InputBuffer>()?.Current;
-                if (input != null && input.Dash)
+                if (input != null && input.Dash && _dashSystem.TryActivate(_birds[i])
+                    && finished == false && _dashSystem.EndedByLaterFlap(input, tick, deltaTime))
                 {
-                    _dashSystem.TryActivate(_birds[i]);
+                    _dashSystem.Cancel(_birds[i]);   // 둘 다 늦게 왔다 — 누른 사람 화면에선 이미 끊은 대시다
                 }
 
                 //  패드를 밟았으면 공짜로 대시가 붙는다. 발동 뒤에 두는 이유는 같다 — 이동 앞이라야
@@ -242,10 +256,10 @@ namespace LOP
                     _dashSystem.Boost(_birds[i], boost);
                 }
 
-                bool finished = _birds[i].Get<FinishState>()?.Finished ?? false;
                 bool dashing = _dashSystem.IsDashing(_birds[i]);
-                readiness?.Record(tick, dashing == false && finished == false, dashReady);
-                //  연속 날갯짓(spec 2026-10-27): 이동 커널이 실제로 쓰는 날갯짓만 센다 — 대시 중·결승 뒤엔 커널이 날갯짓을 버린다.
+                bool flapReady = finished == false && (dashing == false || _dashSystem.CanCancelByFlap(_birds[i]));
+                readiness?.Record(tick, flapReady, dashReady, dashAfterFlapReady);
+                //  연속 날갯짓(spec 2026-10-27): 이동 커널이 실제로 쓰는 날갯짓만 센다 — 못 끊는 대시 중·결승 뒤엔 커널이 날갯짓을 버린다.
                 //  대시 중 난타로 고비를 벌지 못하게 하는 것도 이 조건이다. 이동 앞이라 고비 보상이 이번 틱 게이지에 바로 든다.
                 if (input != null && input.Jump && dashing == false && finished == false)
                 {
