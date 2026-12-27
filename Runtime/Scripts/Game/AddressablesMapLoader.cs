@@ -16,11 +16,20 @@ namespace LOP
     public class AddressablesMapLoader : IMapLoader
     {
         private AsyncOperationHandle<SceneInstance> handle;
+        private bool unloadRequested;
 
+        /// <exception cref="OperationCanceledException">불러오는 중에 <see cref="UnloadAsync"/>가 불렸다. 뜬 씬은 이미 내렸다.</exception>
         public async Task LoadAsync(string mapId)
         {
-            handle = Addressables.LoadSceneAsync(mapId, LoadSceneMode.Additive);
+            unloadRequested = false;
+            handle = StartLoad(mapId);
             await handle.Task;
+
+            if (unloadRequested)
+            {
+                await ReleaseAsync();
+                throw new OperationCanceledException($"맵을 불러오는 중에 나갔다: {mapId}");
+            }
 
             // handle.Task는 실패해도 예외 없이 끝난다 — 확인하지 않으면 맵 없이 판이 돈다.
             ThrowIfFailed(mapId, handle.Status == AsyncOperationStatus.Succeeded, handle.OperationException?.Message);
@@ -39,19 +48,41 @@ namespace LOP
                 "빌드라면 그 타깃의 어드레서블 카탈로그가 올라가 있는지 확인할 것.");
         }
 
+        /// <summary>
+        /// 맵을 내린다. 아직 불러오는 중이면 기다리지 않고 돌아가고, 다 뜬 뒤 <see cref="LoadAsync"/>가 내린다 —
+        /// 느린 다운로드 때문에 방을 못 나가면 안 된다.
+        /// </summary>
         public async Task UnloadAsync()
         {
-            if (!handle.IsValid())
+            unloadRequested = true;
+            if (handle.IsValid() && !handle.IsDone)
             {
                 return;
             }
-            if (handle.Status != AsyncOperationStatus.Succeeded)
+            await ReleaseAsync();
+        }
+
+        private async Task ReleaseAsync()
+        {
+            var loaded = handle;
+            handle = default;
+            if (!loaded.IsValid())
+            {
+                return;
+            }
+            if (loaded.Status != AsyncOperationStatus.Succeeded)
             {
                 // 뜬 씬이 없으니 내릴 것도 없다 — 핸들만 놓는다.
-                Addressables.Release(handle);
+                ReleaseFailed(loaded);
                 return;
             }
-            await Addressables.UnloadSceneAsync(handle).Task;
+            await UnloadSceneAsync(loaded);
         }
+
+        protected virtual AsyncOperationHandle<SceneInstance> StartLoad(string mapId) => Addressables.LoadSceneAsync(mapId, LoadSceneMode.Additive);
+
+        protected virtual void ReleaseFailed(AsyncOperationHandle<SceneInstance> failed) => Addressables.Release(failed);
+
+        protected virtual Task UnloadSceneAsync(AsyncOperationHandle<SceneInstance> loaded) => Addressables.UnloadSceneAsync(loaded).Task;
     }
 }
