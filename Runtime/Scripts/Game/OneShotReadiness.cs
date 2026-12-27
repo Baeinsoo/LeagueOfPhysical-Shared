@@ -14,6 +14,7 @@ namespace LOP
         private readonly long[] ticks = new long[Capacity];
         private readonly bool[] flap = new bool[Capacity];
         private readonly bool[] dash = new bool[Capacity];
+        private readonly bool[] fire = new bool[Capacity];
 
         public OneShotReadiness()
         {
@@ -29,6 +30,20 @@ namespace LOP
             ticks[i] = tick;
             flap[i] = flapReady;
             dash[i] = dashReady;
+            fire[i] = false;
+        }
+
+        /// <summary>발사만 있는 모드(넉백)용.</summary>
+        public void RecordFire(long tick, bool fireReady)
+        {
+            Record(tick, false, false);
+            fire[Slot(tick)] = fireReady;
+        }
+
+        public bool FireReady(long tick)
+        {
+            int i = Slot(tick);
+            return ticks[i] == tick && fire[i];
         }
 
         /// <summary>기록이 없거나 덮여 낡은 틱이면 false.</summary>

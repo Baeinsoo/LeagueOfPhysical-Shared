@@ -220,17 +220,20 @@ namespace LOP
                 }
 
                 fireSystem.Reload(entity, tick);
+                entity.Get<OneShotReadiness>()?.RecordFire(tick,
+                    KnockbackFireSystem.CanAct(entity, tick) && (entity.Get<KnockbackGun>()?.Ammo ?? 0) >= 1);
                 //  서버가 맞았다고 지운 탄은 되감기 재생이 같은 입력으로 다시 쏘아도 장부에 넣지 않는다(탄 수는 쏜 대로 준다).
                 firedScratch.Clear();
                 if (fireSystem.TryFire(entity, tick, firedScratch) == false)
                 {
                     continue;
                 }
+                long pressedTick = entity.Get<InputBuffer>().Current.FirePressedTick ?? 0;
                 foreach (var shot in firedScratch)
                 {
-                    if (removedShots.Contains(shot.Key) == false && Shots.Add(shot))
+                    if (removedShots.Contains(shot.Key) == false && IsReplacedPrediction(shot.Key) == false && Shots.Add(shot))
                     {
-                        EventBuffer.Append(new KnockbackShotFiredEvent(shot.ShooterId, shot.FireTick, shot.Origin, shot.Direction, shot.IsBomb, shot.Range, shot.Lane));
+                        EventBuffer.Append(new KnockbackShotFiredEvent(shot.ShooterId, shot.FireTick, shot.Origin, shot.Direction, shot.IsBomb, shot.Range, shot.Lane, pressedTick));
                     }
                 }
             }
@@ -280,8 +283,110 @@ namespace LOP
             Shots.RemoveSpent(tick, config.ShotSpeed, config.ShotRange, deltaTime);
             capsuleBlockedShots.RemoveAll(s => s.IsSpent(tick, config.ShotSpeed, config.ShotRange, deltaTime));
             //  지운 탄의 사거리는 모르니, 가장 긴 사거리로 다 날아갔을 때까지 기억한다.
-            removedShots.RemoveWhere(k => new KnockbackShot(k.shooterId, k.fireTick, UnityEngine.Vector2.zero, UnityEngine.Vector2.right)
-                .IsSpent(tick, config.ShotSpeed, config.MaxShotRange, deltaTime));
+            removedShots.RemoveWhere(k => LongGone(k, tick, deltaTime));
+            droppedPredictions.RemoveWhere(k => LongGone(k, tick, deltaTime));
+            if (movedShots.Count > 0)
+            {
+                ownHitKeys.Clear();
+                foreach (var key in movedShots.Keys)
+                {
+                    if (LongGone(key, tick, deltaTime)) ownHitKeys.Add(key);
+                }
+                foreach (var key in ownHitKeys) movedShots.Remove(key);
+            }
+        }
+
+        private bool LongGone((string shooterId, long fireTick, int lane) k, long tick, float deltaTime)
+            => new KnockbackShot(k.shooterId, k.fireTick, UnityEngine.Vector2.zero, UnityEngine.Vector2.right)
+                .IsSpent(tick, config.ShotSpeed, config.MaxShotRange, deltaTime);
+
+        //  서버가 늦게 받아 쏜 내 탄: 서버가 알려 준 새 탄 → 내가 예측했던 탄. 새 탄은 남의 탄처럼 서버가 한 번만 알려 준
+        //  사실이라 되감기가 지우면 안 된다(내 예측 탄은 재생이 다시 쏘지만 이것은 다시 쏘지 않는다).
+        private readonly Dictionary<(string shooterId, long fireTick, int lane), (string shooterId, long fireTick, int lane)> movedShots
+            = new Dictionary<(string, long, int), (string, long, int)>();
+        //  서버가 안 받아 줬거나 다른 틱으로 옮겨 버린 내 예측 탄. removedShots(서버가 맞았다고 확정)와 따로 둔다 —
+        //  늦은 발사가 나간 틱에 내가 또 예측으로 쐈으면 두 탄의 열쇠가 같아서, 섞으면 진짜 탄까지 지워진다.
+        private readonly HashSet<(string shooterId, long fireTick, int lane)> droppedPredictions = new HashSet<(string, long, int)>();
+
+        private bool IsReplacedPrediction((string shooterId, long fireTick, int lane) key)
+            => droppedPredictions.Contains(key) || movedShots.ContainsKey(key);
+
+        /// <summary>서버가 내 발사를 늦게 받아 <paramref name="shot"/>으로 쐈다 — 예측했던 탄을 지우고 이것으로 바꾼다.</summary>
+        public void ReplaceOwnShot(in KnockbackShot shot, long pressedTick)
+        {
+            DropFire(shot.ShooterId, pressedTick);
+            if (removedShots.Contains(shot.Key))
+            {
+                return;   // 맞음 소식이 먼저 왔다
+            }
+            movedShots[shot.Key] = (shot.ShooterId, pressedTick, shot.Lane);
+            ForgetPrediction(shot.Key);   // 같은 틱에 예측으로 쏜 다른 탄이 있을 수 있다
+            Shots.Add(shot);
+        }
+
+        /// <summary>이 탄이 예측했던 탄에서 옮겨 온 것이면 그 예측 탄의 열쇠. 그림이 자리를 이어 준다.</summary>
+        public bool TryGetMovedFrom((string shooterId, long fireTick, int lane) key, out (string shooterId, long fireTick, int lane) predicted)
+            => movedShots.TryGetValue(key, out predicted);
+
+        private void DropFire(string shooterId, long pressedTick)
+        {
+            for (int lane = 0; lane <= 2; lane++)
+            {
+                var key = (shooterId, pressedTick, lane);
+                droppedPredictions.Add(key);
+                if (movedShots.ContainsKey(key) == false)
+                {
+                    ForgetPrediction(key);
+                }
+            }
+        }
+
+        private void ForgetPrediction((string shooterId, long fireTick, int lane) key)
+        {
+            Shots.Remove(key.shooterId, key.fireTick, key.lane);
+            capsuleBlockedShots.RemoveAll(s => s.Key == key);   // 캡슐이 깨지면 여기서 되살아난다
+        }
+
+        /// <summary>내가 쏜 것으로 예측했는데 서버가 안 받아 준 발사가 있나.</summary>
+        public bool HasRefusedFire(GameFramework.World.Entity shooter, in KnockbackFireAcks acks)
+        {
+            var gun = shooter?.Get<KnockbackGun>();
+            if (gun == null) return false;
+            foreach (long t in gun.RecentFires.Keys)
+            {
+                if (acks.VerdictOf(t) == KnockbackFireVerdict.Refused) return true;
+            }
+            return false;
+        }
+
+        /// <summary>서버가 안 받아 준 내 예측 발사의 탄을 지운다.</summary>
+        public void DropRefusedFires(GameFramework.World.Entity shooter, in KnockbackFireAcks acks)
+        {
+            var gun = shooter?.Get<KnockbackGun>();
+            if (gun == null) return;
+            foreach (long t in new List<long>(gun.RecentFires.Keys))
+            {
+                if (acks.VerdictOf(t) != KnockbackFireVerdict.Refused) continue;
+                gun.RecentFires.Remove(t);
+                DropFire(shooter.Id, t);
+            }
+        }
+
+        /// <summary>
+        /// 서버 값이 담긴 <paramref name="gun"/>에서, 서버가 아직 모르는 내 발사 몫을 뺀다. 이렇게 맞춰 놓아야
+        /// "아직 안 알려졌을 뿐인 발사"를 어긋남으로 보고 되감지 않고, 되감더라도 그 발사가 없던 일이 되지 않는다.
+        /// </summary>
+        public void ChargePendingFires(GameFramework.World.Entity shooter, KnockbackGun gun, KnockbackLoadout loadout, in KnockbackFireAcks acks)
+        {
+            var mine = shooter?.Get<KnockbackGun>();
+            if (mine == null) return;
+            foreach (var pair in mine.RecentFires)
+            {
+                if (acks.VerdictOf(pair.Key) == KnockbackFireVerdict.Pending)
+                {
+                    fireSystem.Charge(gun, loadout, pair.Key, pair.Value);
+                }
+            }
         }
 
         private readonly List<UnityEngine.Vector2> ownHitPillars = new List<UnityEngine.Vector2>();
@@ -739,6 +844,11 @@ namespace LOP
                     gun.NextReloadTick = s.NextReloadTick;
                     gun.CooldownEndTick = s.CooldownEndTick;
                     gun.Skill = s.Skill;
+                    //  되감은 틱 뒤의 발사는 재생이 다시 쏘며 다시 적는다.
+                    foreach (long t in new List<long>(gun.RecentFires.Keys))
+                    {
+                        if (t > tick) gun.RecentFires.Remove(t);
+                    }
                 }
                 var body = entity.Get<KnockbackBody>();
                 if (body != null)
@@ -760,7 +870,7 @@ namespace LOP
             var rebuilt = new List<KnockbackShot>();
             foreach (var shot in Shots.Shots)
             {
-                if (IsSimulatedShooter(shot.ShooterId) == false)
+                if (IsSimulatedShooter(shot.ShooterId) == false || movedShots.ContainsKey(shot.Key))
                 {
                     rebuilt.Add(shot);
                 }
@@ -772,13 +882,13 @@ namespace LOP
             }
             foreach (var shot in state.Shots)
             {
-                if (IsSimulatedShooter(shot.ShooterId) && removedShots.Contains(shot.Key) == false)
+                if (IsSimulatedShooter(shot.ShooterId) && removedShots.Contains(shot.Key) == false && IsReplacedPrediction(shot.Key) == false)
                 {
                     Shots.Add(shot);
                 }
             }
             //  되감은 틱 뒤에 쏜 내 탄은 재생이 다시 쏜다 — 막힌 탄 목록에 남겨 두면 재생이 안 쏜 탄이 되살아난다.
-            capsuleBlockedShots.RemoveAll(s => s.FireTick > tick && IsSimulatedShooter(s.ShooterId));
+            capsuleBlockedShots.RemoveAll(s => s.FireTick > tick && IsSimulatedShooter(s.ShooterId) && movedShots.ContainsKey(s.Key) == false);
             //  되감은 틱 뒤에 내 몸을 맞혔다고 예측한 남의 탄은 아직 날아가는 중이었다 — 장부로 돌려놓아 재생이 다시 판정하게 한다.
             if (predictedHits.Count > 0)
             {

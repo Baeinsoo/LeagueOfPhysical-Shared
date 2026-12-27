@@ -88,6 +88,109 @@ namespace LOP
             ResolveKind(buffer, buffer.Dashes, tick, readiness, isDash: true);
         }
 
+        /// <summary>받은 발사 하나(누른 틱과 그때 조준 각도)를 기억한다. <see cref="Note"/>처럼 번호 거르기보다 먼저 부른다.</summary>
+        public void NoteFire(InputBuffer buffer, long tick, float aimYaw, long serverTick)
+        {
+            if (buffer.LateFireWindow <= 0)
+            {
+                return;
+            }
+            NoteOne(buffer.Fires, tick, serverTick);
+            if (buffer.Fires.Pending.Contains(tick) && buffer.FireAims.ContainsKey(tick) == false)
+            {
+                buffer.FireAims.Add(tick, aimYaw);
+            }
+        }
+
+        /// <summary>
+        /// 늦게 온 발사를 이번 틱에 쏠지 정한다(spec 2026-12-27 §1). 날갯짓과 다른 점: 옛것부터 하나만 받는다 —
+        /// 연사 대기 때문에 쏜 사람 화면에서 실제로 나간 것은 먼저 누른 쪽이다. 방향은 누른 순간의 조준을 쓴다.
+        /// 호출자는 <see cref="InputBuffer.Current"/>가 null 아님을 보장한다.
+        /// </summary>
+        public void ResolveFire(GameFramework.World.Entity body, InputBuffer buffer, long tick)
+        {
+            if (buffer.LateFireWindow <= 0)
+            {
+                return;
+            }
+            var ledger = buffer.Fires;
+            scratch.Clear();
+            foreach (long t in ledger.Pending)
+            {
+                if (t >= tick) break;
+                scratch.Add(t);
+            }
+
+            bool rescued = false;
+            foreach (long t in scratch)
+            {
+                if (tick - t > buffer.LateFireWindow)
+                {
+                    ConcludeFire(buffer, t, OneShotOutcome.Expired);
+                }
+                else if (FireStillValid(body, t, tick) == false)
+                {
+                    ConcludeFire(buffer, t, OneShotOutcome.Invalid);
+                }
+                else
+                {
+                    PressFire(buffer, t, t);
+                    ConcludeFire(buffer, t, OneShotOutcome.Rescued);
+                    ledger.Lateness[System.Math.Min(tick - t, HistoryTicks)]++;
+                    rescued = true;
+                    break;   // 남은 것은 다음 틱에 — 그때는 방금 쏜 것의 연사 대기에 걸린다
+                }
+            }
+
+            if (rescued)
+            {
+                if (ledger.Pending.Contains(tick)) ConcludeFire(buffer, tick, OneShotOutcome.Superseded);
+            }
+            else if (buffer.Current.Fire)
+            {
+                ConcludeFire(buffer, tick, OneShotOutcome.OnTime);
+            }
+            else if (ledger.Pending.Contains(tick))
+            {
+                PressFire(buffer, tick, null);
+                ConcludeFire(buffer, tick, OneShotOutcome.BitRecovered);
+            }
+
+            ForgetOld(ledger, tick);
+        }
+
+        //  누른 틱부터 지금까지 한 번도 빠짐없이 쏠 수 있었나. 직전 틱 끝에 맞았을 수도 있어 지금 상태도 본다.
+        private static bool FireStillValid(GameFramework.World.Entity body, long pressedTick, long tick)
+        {
+            var readiness = body.Get<OneShotReadiness>();
+            var gun = body.Get<KnockbackGun>();
+            if (readiness == null || gun == null || gun.Ammo < 1 || pressedTick < gun.CooldownEndTick
+                || KnockbackFireSystem.CanAct(body, tick) == false)
+            {
+                return false;
+            }
+            for (long t = pressedTick; t < tick; t++)
+            {
+                if (readiness.FireReady(t) == false) return false;
+            }
+            return true;
+        }
+
+        private static void PressFire(InputBuffer buffer, long pressedTick, long? lateFrom)
+        {
+            var copy = buffer.Current.Clone();
+            copy.Fire = true;
+            copy.AimYaw = buffer.FireAims[pressedTick];
+            copy.FirePressedTick = lateFrom;
+            buffer.Current = copy;
+        }
+
+        private static void ConcludeFire(InputBuffer buffer, long tick, OneShotOutcome outcome)
+        {
+            Conclude(buffer.Fires, tick, outcome);
+            buffer.FireAims.Remove(tick);
+        }
+
         private static void NoteOne(OneShotLedger ledger, long tick, long serverTick)
         {
             if (tick > serverTick + HistoryTicks || tick < serverTick - HistoryTicks)
@@ -166,6 +269,11 @@ namespace LOP
                 }
             }
 
+            ForgetOld(ledger, tick);
+        }
+
+        private void ForgetOld(OneShotLedger ledger, long tick)
+        {
             scratch.Clear();
             foreach (var pair in ledger.Resolved)
             {

@@ -203,6 +203,10 @@ namespace LOP.Tests
             var shot = (KnockbackShotFiredEvent)WorldEventWire.FromWire(
                 WorldEventWire.ToWire(new KnockbackShotFiredEvent("e3", 50, Vector2.zero, Vector2.up, false, 0f, 2)));
             Assert.AreEqual(2, shot.lane);
+            Assert.AreEqual(0, shot.pressedTick);
+            var late = (KnockbackShotFiredEvent)WorldEventWire.FromWire(
+                WorldEventWire.ToWire(new KnockbackShotFiredEvent("e3", 50, Vector2.zero, Vector2.up, false, 0f, 2, 45)));
+            Assert.AreEqual(45, late.pressedTick);
             var hit = (KnockbackHitEvent)WorldEventWire.FromWire(
                 WorldEventWire.ToWire(new KnockbackHitEvent("s", 40, "v", Vector2.right, 1)));
             Assert.AreEqual(1, hit.lane);

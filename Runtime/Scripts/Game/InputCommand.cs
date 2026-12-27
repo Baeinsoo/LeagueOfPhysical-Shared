@@ -59,6 +59,9 @@ namespace LOP
         /// <summary>쏜 틱에만 참인 이산 액션이다(<see cref="Release"/>와 같은 짝). 방향은 <see cref="AimYaw"/>에 실린다.</summary>
         public bool Fire { get; set; }
 
+        /// <summary>늦게 도착해 이번 틱에 쏘는 발사면 원래 누른 틱(서버의 <see cref="LateOneShotSystem"/>이 채운다). null = 이번 틱에 눌렀다.</summary>
+        public long? FirePressedTick { get; set; }
+
         /// <summary>CardRush: 카드 잡기. 누른 틱에만 참인 이산 액션이다(<see cref="Jump"/>·<see cref="Dash"/>·<see cref="Fire"/>와 같은 짝).</summary>
         public bool Grab { get; set; }
 

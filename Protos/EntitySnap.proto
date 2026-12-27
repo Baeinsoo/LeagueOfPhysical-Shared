@@ -101,4 +101,8 @@ message EntitySnap
 	int32 downed_cause = 84;
 	// Flappy: 날갯짓 없이 이어 떨어진 틱 수(깊은 낙하 — 길수록 게이지가 빨리 찬다). 개수라 끝 틱 관례(ADR-0015)와 무관하다.
 	int32 dive_ticks = 85;
+	// Knockback 늦은 발사(spec 2026-12-27 §2): 비트 i = (tick - i) 틱에 누른 발사.
+	uint32 fire_settled_bits = 86;   // 서버가 결론 냈다
+	uint32 fire_shot_bits = 87;      // 그 발사로 탄이 나갔다
+	bool late_fire_acks = 88;        // 위 두 비트를 실었나. 없으면(옛 서버) 클라는 결론을 모르는 채 옛 방식대로 맞춘다
 }

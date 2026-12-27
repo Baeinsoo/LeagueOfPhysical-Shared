@@ -25,16 +25,20 @@ public static partial class InputCommandToSReflection {
           "ChVJbnB1dENvbW1hbmRUb1MucHJvdG8aEklucHV0Q29tbWFuZC5wcm90bxoU",
           "UHJvdG9UcmFuc2Zvcm0ucHJvdG8iRwoRSW5wdXRDb21tYW5kRW50cnkSDAoE",
           "dGljaxgBIAEoAxIkCg1pbnB1dF9jb21tYW5kGAIgASgLMg0uSW5wdXRDb21t",
-          "YW5kIs0BCg9JbnB1dENvbW1hbmRUb1MSDAoEdGljaxgCIAEoAxIkCg1pbnB1",
-          "dF9jb21tYW5kGAMgASgLMg0uSW5wdXRDb21tYW5kEikKEGVudGl0eV90cmFu",
-          "c2Zvcm0YBCABKAsyDy5Qcm90b1RyYW5zZm9ybRIpCg1yZWNlbnRfaW5wdXRz",
-          "GAUgAygLMhIuSW5wdXRDb21tYW5kRW50cnkSFAoManVtcF9oaXN0b3J5GAYg",
-          "ASgNEhQKDGRhc2hfaGlzdG9yeRgHIAEoDUoECAEQAmIGcHJvdG8z"));
+          "YW5kIioKCUZpcmVQcmVzcxIMCgR0aWNrGAEgASgDEg8KB2FpbV95YXcYAiAB",
+          "KAIiggIKD0lucHV0Q29tbWFuZFRvUxIMCgR0aWNrGAIgASgDEiQKDWlucHV0",
+          "X2NvbW1hbmQYAyABKAsyDS5JbnB1dENvbW1hbmQSKQoQZW50aXR5X3RyYW5z",
+          "Zm9ybRgEIAEoCzIPLlByb3RvVHJhbnNmb3JtEikKDXJlY2VudF9pbnB1dHMY",
+          "BSADKAsyEi5JbnB1dENvbW1hbmRFbnRyeRIUCgxqdW1wX2hpc3RvcnkYBiAB",
+          "KA0SFAoMZGFzaF9oaXN0b3J5GAcgASgNEiAKDHJlY2VudF9maXJlcxgIIAMo",
+          "CzIKLkZpcmVQcmVzcxIRCglsYXRlX2ZpcmUYCSABKAhKBAgBEAJiBnByb3Rv",
+          "Mw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::InputCommandReflection.Descriptor, global::ProtoTransformReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
           new pbr::GeneratedClrTypeInfo(typeof(global::InputCommandEntry), global::InputCommandEntry.Parser, new[]{ "Tick", "InputCommand" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::InputCommandToS), global::InputCommandToS.Parser, new[]{ "Tick", "InputCommand", "EntityTransform", "RecentInputs", "JumpHistory", "DashHistory" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::FirePress), global::FirePress.Parser, new[]{ "Tick", "AimYaw" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::InputCommandToS), global::InputCommandToS.Parser, new[]{ "Tick", "InputCommand", "EntityTransform", "RecentInputs", "JumpHistory", "DashHistory", "RecentFires", "LateFire" }, null, null, null, null)
         }));
   }
   #endregion
@@ -289,6 +293,247 @@ public sealed partial class InputCommandEntry : pb::IMessage<InputCommandEntry>
 }
 
 /// <summary>
+/// 한 번 누른 발사(필드 타입 — wire 직접 전송 안 함).
+/// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+public sealed partial class FirePress : pb::IMessage<FirePress>
+#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    , pb::IBufferMessage
+#endif
+{
+  private static readonly pb::MessageParser<FirePress> _parser = new pb::MessageParser<FirePress>(() => new FirePress());
+  private pb::UnknownFieldSet _unknownFields;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pb::MessageParser<FirePress> Parser { get { return _parser; } }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pbr::MessageDescriptor Descriptor {
+    get { return global::InputCommandToSReflection.Descriptor.MessageTypes[1]; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  pbr::MessageDescriptor pb::IMessage.Descriptor {
+    get { return Descriptor; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public FirePress() {
+    OnConstruction();
+  }
+
+  partial void OnConstruction();
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public FirePress(FirePress other) : this() {
+    tick_ = other.tick_;
+    aimYaw_ = other.aimYaw_;
+    _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public FirePress Clone() {
+    return new FirePress(this);
+  }
+
+  /// <summary>Field number for the "tick" field.</summary>
+  public const int TickFieldNumber = 1;
+  private long tick_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public long Tick {
+    get { return tick_; }
+    set {
+      tick_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "aim_yaw" field.</summary>
+  public const int AimYawFieldNumber = 2;
+  private float aimYaw_;
+  /// <summary>
+  /// 누른 순간의 조준 각도(도)
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public float AimYaw {
+    get { return aimYaw_; }
+    set {
+      aimYaw_ = value;
+    }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override bool Equals(object other) {
+    return Equals(other as FirePress);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool Equals(FirePress other) {
+    if (ReferenceEquals(other, null)) {
+      return false;
+    }
+    if (ReferenceEquals(other, this)) {
+      return true;
+    }
+    if (Tick != other.Tick) return false;
+    if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(AimYaw, other.AimYaw)) return false;
+    return Equals(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override int GetHashCode() {
+    int hash = 1;
+    if (Tick != 0L) hash ^= Tick.GetHashCode();
+    if (AimYaw != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(AimYaw);
+    if (_unknownFields != null) {
+      hash ^= _unknownFields.GetHashCode();
+    }
+    return hash;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override string ToString() {
+    return pb::JsonFormatter.ToDiagnosticString(this);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void WriteTo(pb::CodedOutputStream output) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    output.WriteRawMessage(this);
+  #else
+    if (Tick != 0L) {
+      output.WriteRawTag(8);
+      output.WriteInt64(Tick);
+    }
+    if (AimYaw != 0F) {
+      output.WriteRawTag(21);
+      output.WriteFloat(AimYaw);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(output);
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+    if (Tick != 0L) {
+      output.WriteRawTag(8);
+      output.WriteInt64(Tick);
+    }
+    if (AimYaw != 0F) {
+      output.WriteRawTag(21);
+      output.WriteFloat(AimYaw);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(ref output);
+    }
+  }
+  #endif
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int CalculateSize() {
+    int size = 0;
+    if (Tick != 0L) {
+      size += 1 + pb::CodedOutputStream.ComputeInt64Size(Tick);
+    }
+    if (AimYaw != 0F) {
+      size += 1 + 4;
+    }
+    if (_unknownFields != null) {
+      size += _unknownFields.CalculateSize();
+    }
+    return size;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(FirePress other) {
+    if (other == null) {
+      return;
+    }
+    if (other.Tick != 0L) {
+      Tick = other.Tick;
+    }
+    if (other.AimYaw != 0F) {
+      AimYaw = other.AimYaw;
+    }
+    _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(pb::CodedInputStream input) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    input.ReadRawMessage(this);
+  #else
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+          break;
+        case 8: {
+          Tick = input.ReadInt64();
+          break;
+        }
+        case 21: {
+          AimYaw = input.ReadFloat();
+          break;
+        }
+      }
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+          break;
+        case 8: {
+          Tick = input.ReadInt64();
+          break;
+        }
+        case 21: {
+          AimYaw = input.ReadFloat();
+          break;
+        }
+      }
+    }
+  }
+  #endif
+
+}
+
+/// <summary>
 /// @auto_generate
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
@@ -306,7 +551,7 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public static pbr::MessageDescriptor Descriptor {
-    get { return global::InputCommandToSReflection.Descriptor.MessageTypes[1]; }
+    get { return global::InputCommandToSReflection.Descriptor.MessageTypes[2]; }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -332,6 +577,8 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
     recentInputs_ = other.recentInputs_.Clone();
     jumpHistory_ = other.jumpHistory_;
     dashHistory_ = other.dashHistory_;
+    recentFires_ = other.recentFires_.Clone();
+    lateFire_ = other.lateFire_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -418,6 +665,35 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
     }
   }
 
+  /// <summary>Field number for the "recent_fires" field.</summary>
+  public const int RecentFiresFieldNumber = 8;
+  private static readonly pb::FieldCodec<global::FirePress> _repeated_recentFires_codec
+      = pb::FieldCodec.ForMessage(66, global::FirePress.Parser);
+  private readonly pbc::RepeatedField<global::FirePress> recentFires_ = new pbc::RepeatedField<global::FirePress>();
+  /// <summary>
+  /// 넉백: 최근 32틱에 누른 발사. 방향이 필요해 비트로 못 접는다(spec 2026-12-27 §2).
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public pbc::RepeatedField<global::FirePress> RecentFires {
+    get { return recentFires_; }
+  }
+
+  /// <summary>Field number for the "late_fire" field.</summary>
+  public const int LateFireFieldNumber = 9;
+  private bool lateFire_;
+  /// <summary>
+  /// 이 앱은 늦게 받아 준 발사를 그릴 줄 안다. 없으면(옛 앱) 서버가 늦은 발사를 살리지 않는다.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool LateFire {
+    get { return lateFire_; }
+    set {
+      lateFire_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -439,6 +715,8 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
     if(!recentInputs_.Equals(other.recentInputs_)) return false;
     if (JumpHistory != other.JumpHistory) return false;
     if (DashHistory != other.DashHistory) return false;
+    if(!recentFires_.Equals(other.recentFires_)) return false;
+    if (LateFire != other.LateFire) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -452,6 +730,8 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
     hash ^= recentInputs_.GetHashCode();
     if (JumpHistory != 0) hash ^= JumpHistory.GetHashCode();
     if (DashHistory != 0) hash ^= DashHistory.GetHashCode();
+    hash ^= recentFires_.GetHashCode();
+    if (LateFire != false) hash ^= LateFire.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -491,6 +771,11 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
       output.WriteRawTag(56);
       output.WriteUInt32(DashHistory);
     }
+    recentFires_.WriteTo(output, _repeated_recentFires_codec);
+    if (LateFire != false) {
+      output.WriteRawTag(72);
+      output.WriteBool(LateFire);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -522,6 +807,11 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
       output.WriteRawTag(56);
       output.WriteUInt32(DashHistory);
     }
+    recentFires_.WriteTo(ref output, _repeated_recentFires_codec);
+    if (LateFire != false) {
+      output.WriteRawTag(72);
+      output.WriteBool(LateFire);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -547,6 +837,10 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
     }
     if (DashHistory != 0) {
       size += 1 + pb::CodedOutputStream.ComputeUInt32Size(DashHistory);
+    }
+    size += recentFires_.CalculateSize(_repeated_recentFires_codec);
+    if (LateFire != false) {
+      size += 1 + 1;
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -581,6 +875,10 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
     }
     if (other.DashHistory != 0) {
       DashHistory = other.DashHistory;
+    }
+    recentFires_.Add(other.recentFires_);
+    if (other.LateFire != false) {
+      LateFire = other.LateFire;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -631,6 +929,14 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
           DashHistory = input.ReadUInt32();
           break;
         }
+        case 66: {
+          recentFires_.AddEntriesFrom(input, _repeated_recentFires_codec);
+          break;
+        }
+        case 72: {
+          LateFire = input.ReadBool();
+          break;
+        }
       }
     }
   #endif
@@ -678,6 +984,14 @@ public sealed partial class InputCommandToS : pb::IMessage<InputCommandToS>
         }
         case 56: {
           DashHistory = input.ReadUInt32();
+          break;
+        }
+        case 66: {
+          recentFires_.AddEntriesFrom(ref input, _repeated_recentFires_codec);
+          break;
+        }
+        case 72: {
+          LateFire = input.ReadBool();
           break;
         }
       }
