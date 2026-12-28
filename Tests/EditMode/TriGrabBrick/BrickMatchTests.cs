@@ -78,8 +78,9 @@ namespace LOP.Tests.TriGrabBrick
         [Test]
         public void FuseLength_ShrinksAsComboGrows_ButNeverBelowTheFloor()
         {
-            Assert.AreEqual(95 - 7, BrickConfig.FuseTicks(0, 2));
-            Assert.AreEqual(95 - 35, BrickConfig.FuseTicks(0, 10));
+            Assert.AreEqual(95, BrickConfig.FuseTicks(0, BrickConfig.FullCharge), "처음 한 번 채울 때까지는 안 깎는다");
+            Assert.AreEqual(95 - 7, BrickConfig.FuseTicks(0, BrickConfig.FullCharge + 2));
+            Assert.AreEqual(95 - 35, BrickConfig.FuseTicks(0, BrickConfig.FullCharge + 10));
             Assert.AreEqual(BrickConfig.FuseMinTicks, BrickConfig.FuseTicks(0, 100));
             for (int idx = 0; idx <= BrickConfig.Height; idx++)
                 for (int combo = 1; combo < 80; combo++)
@@ -246,12 +247,13 @@ namespace LOP.Tests.TriGrabBrick
             double slow = Average(g => (55 + g.Next(30), 0.10));
             TestContext.WriteLine($"막 치기 {mash:0.0}초, 보통 {read:0.0}초, 느리게 {slow:0.0}초");
             Assert.Greater(mash, read * 1.5);
-            Assert.Greater(mash, slow);
+            Assert.Greater(mash, slow * 1.1);
         }
 
-        // 네 층 깨기는 가끔 나오는 한 방이어야 한다. 잘해도 한 판에 다섯 번 안쪽, 보통도 서너 번은 본다.
-        [TestCase(0.60, 0.03, 3.5, 5.0)]
-        [TestCase(0.95, 0.08, 2.5, 4.0)]
+        // 네 층 깨기는 가끔 나오는 한 방이어야 한다. 잘해도 한 판에 다섯 번쯤, 천천히 읽어도 한 번은 넘게 본다.
+        [TestCase(0.60, 0.03, 4.0, 5.4)]
+        [TestCase(0.95, 0.08, 3.0, 4.8)]
+        [TestCase(1.40, 0.10, 1.5, 3.5)]
         public void MegasPerRun_AreSpecialButReachable(double read, double wrong, double least, double most)
         {
             double sum = 0;
