@@ -6,373 +6,235 @@ namespace LOP.Tests.TriGrabBrick
 {
     public class BrickMatchTests
     {
-        static BrickMatch Make(int players, int height = 40)
+        const long Start = 100;
+
+        static BrickMatch NewMatch(int players = 1, uint seed = 7, int height = BrickConfig.Height)
         {
-            var m = new BrickMatch(42, height);
+            var m = new BrickMatch(seed, height);
             for (int i = 0; i < players; i++) m.AddPlayer("p" + i);
+            m.Start(Start);
             return m;
         }
 
-        static int Wrong(BrickPlayer p) => (p.Current.Answer + 1) % 4;
+        static int Right(BrickMatch m, BrickPlayer p) => m.Current(p).Answer;
+        static BrickStrikeResult Hit(BrickMatch m, BrickPlayer p, long t) => m.TryStrike(p.EntityId, Right(m, p), t, t);
+        static BrickStrikeResult Fail(BrickMatch m, BrickPlayer p, long t) => m.TryStrike(p.EntityId, 1 - Right(m, p), t, t);
 
-        static void Hit(BrickMatch m, string id, ref long tick)
+        // 빠르게 n번 맞힌다. 마지막으로 친 틱을 돌려준다
+        static long Combo(BrickMatch m, BrickPlayer p, int n, long t)
         {
-            var p = m.Get(id);
-            Assert.AreEqual(BrickSwipeResult.Hit, m.TrySwipe(id, p.Current.Answer, tick));
-            tick++;
+            for (int i = 0; i < n; i++) { t += 10; Assert.AreEqual(BrickStrikeResult.Hit, Hit(m, p, t)); }
+            return t;
         }
 
         [Test]
-        public void Swipe_BeforeStart_Ignored()
+        public void Hit_BreaksOneFloor_AndCharges()
         {
-            var m = Make(2);
-            int v = m.Version;
-            Assert.AreEqual(BrickSwipeResult.Ignored, m.TrySwipe("p0", m.Get("p0").Current.Answer, 0));
-            Assert.AreEqual(0, m.Get("p0").Idx);
-            Assert.AreEqual(v, m.Version);
+            var m = NewMatch(); var p = m.Players[0];
+            Assert.AreEqual(BrickStrikeResult.Hit, Hit(m, p, Start));
+            Assert.AreEqual((1, 1, 1, 1), (p.Idx, p.Combo, p.Charge, p.Hits));
+            Assert.AreEqual(BrickConfig.Height - 1, m.Remaining(p));
         }
 
         [Test]
-        public void Swipe_Correct_AdvancesAndStreak()
+        public void FifthQuickHit_BreaksFour()
         {
-            var m = Make(2); m.Start(0);
-            var p = m.Get("p0");
-            m.TrySwipe("p0", p.Current.Answer, 1);
-            Assert.AreEqual(1, p.Idx);
-            Assert.AreEqual(1, p.Streak);
-            Assert.AreEqual(1, p.Hits);
-            Assert.IsTrue(p.LastOk);
-            Assert.AreEqual(1, p.LastTick);
+            var m = NewMatch(); var p = m.Players[0];
+            long t = Combo(m, p, 4, Start);
+            Assert.AreEqual((4, 4), (p.Idx, p.Charge));
+            Assert.AreEqual(BrickStrikeResult.Mega, Hit(m, p, t + 10));
+            Assert.AreEqual((8, 0, 5, 1), (p.Idx, p.Charge, p.Combo, p.Megas));
         }
 
         [Test]
-        public void Swipe_Wrong_Stuns30Ticks_AndResetsStreak()
+        public void Fuse_CoolsOneTickAfterTheEnd()
         {
-            var m = Make(2); m.Start(0);
-            var p = m.Get("p0");
-            m.TrySwipe("p0", p.Current.Answer, 1);
-            Assert.AreEqual(BrickSwipeResult.Miss, m.TrySwipe("p0", Wrong(p), 2));
-            Assert.AreEqual(0, p.Streak);
-            Assert.AreEqual(1, p.Idx);
-            Assert.AreEqual(32, p.StunUntilTick);
-            Assert.AreEqual(1, p.Miss);
-            Assert.IsFalse(p.LastOk);
+            foreach (int late in new[] { 0, 1 })
+            {
+                var m = NewMatch(); var p = m.Players[0];
+                Combo(m, p, 4, Start);
+                long end = p.FuseUntilTick;
+                Assert.IsFalse(BrickMatch.IsCooled(p, end));
+                Assert.IsTrue(BrickMatch.IsCooled(p, end + 1));
+                Assert.AreEqual(late == 0 ? BrickStrikeResult.Mega : BrickStrikeResult.Hit, Hit(m, p, end + late));
+                Assert.AreEqual(late == 0 ? 5 : 1, p.Combo);
+                Assert.AreEqual(late == 0 ? 5 : 4, p.BestCombo);
+            }
         }
 
         [Test]
-        public void Swipe_WhileStunned_Ignored()
+        public void FuseLength_ShrinksToTheTop_AndGivesReadingTimeWhenItGetsHarder()
         {
-            var m = Make(2); m.Start(0);
-            var p = m.Get("p0");
-            m.TrySwipe("p0", Wrong(p), 2);
-            Assert.AreEqual(BrickSwipeResult.Ignored, m.TrySwipe("p0", p.Current.Answer, 31));
-            Assert.AreEqual(0, p.Idx);
-            Assert.AreEqual(BrickSwipeResult.Hit, m.TrySwipe("p0", p.Current.Answer, 32));
-            Assert.AreEqual(1, p.Idx);
-        }
-
-        static void FiveStreak(BrickMatch m, string id, ref long t) { for (int i = 0; i < 5; i++) Hit(m, id, ref t); }
-
-        [Test]
-        public void FiveStreak_DoesNotSendJunk_WhenDisabled()
-        {
-            Assert.IsFalse(BrickConfig.JunkEnabled);
-            var m = Make(3); m.Start(0);
-            long t = 1;
-            FiveStreak(m, "p0", ref t);
-            m.Tick(t + BrickConfig.JunkFlightTicks + 5);
-            Assert.AreEqual(0, m.Incoming.Count);
-            Assert.AreEqual(0, m.Get("p0").Sent);
-            Assert.AreEqual(0, m.Get("p1").Queue.Count(c => c.Junk));
+            var m = NewMatch(); var p = m.Players[0];
+            Hit(m, p, Start);
+            Assert.AreEqual(Start + BrickConfig.FuseTicks(1), p.FuseUntilTick);
+            Hit(m, p, Start + 10);
+            Assert.AreEqual(Start + 10 + BrickConfig.FuseTicks(2) + BrickConfig.LevelUpTicks, p.FuseUntilTick);
+            Assert.AreEqual(95, BrickConfig.FuseTicks(0));
+            Assert.AreEqual(75, BrickConfig.FuseTicks(BrickConfig.Height));
         }
 
         [Test]
-        public void Streak_StillCounts()
+        public void Miss_StunsAndClears_AndGivesANewProblem()
         {
-            var m = Make(2); m.Start(0);
-            long t = 1;
-            for (int i = 0; i < 7; i++) Hit(m, "p0", ref t);
-            Assert.AreEqual(7, m.Get("p0").Streak);
+            var m = NewMatch(); var p = m.Players[0];
+            long t = Combo(m, p, 3, Start) + 10;
+            var before = m.Current(p);
+            Assert.AreEqual(BrickStrikeResult.Miss, Fail(m, p, t));
+            Assert.AreEqual((3, 0, 0, 1), (p.Idx, p.Combo, p.Charge, p.Miss));
+            Assert.AreEqual(t + 45, p.StunUntilTick);
+            Assert.AreNotSame(before, m.Current(p));
+            Assert.AreEqual(BrickStrikeResult.Ignored, Hit(m, p, t + 44));
+            Assert.AreEqual(BrickStrikeResult.Hit, Hit(m, p, t + 45));
+        }
+
+        [TestCase(0, 90)]
+        [TestCase(2, 90)]
+        [TestCase(3, 45)]
+        public void MissAgainTooSoon_StunsTwiceAsLong(int hitsBetween, int expected)
+        {
+            var m = NewMatch(); var p = m.Players[0];
+            Fail(m, p, Start);
+            Assert.AreEqual(Start + 45, p.StunUntilTick, "첫 실수는 짧다");
+            long t = Combo(m, p, hitsBetween, p.StunUntilTick) + 10;
+            Fail(m, p, t);
+            Assert.AreEqual(t + expected, p.StunUntilTick);
         }
 
         [Test]
-        public void MatchStartTick_UnsetStart_StaysMaxValue_NoOverflow()
+        public void AfterHit_ShortLock()
         {
-            Assert.AreEqual(long.MaxValue, BrickConfig.MatchStartTick(long.MaxValue));
-            Assert.AreEqual(long.MaxValue, BrickConfig.MatchStartTick(long.MaxValue - BrickConfig.IntroTicks));
-            Assert.AreEqual(long.MaxValue - 1, BrickConfig.MatchStartTick(long.MaxValue - BrickConfig.IntroTicks - 1));
+            var m = NewMatch(); var p = m.Players[0];
+            Hit(m, p, Start);
+            Assert.AreEqual(BrickStrikeResult.Ignored, Hit(m, p, Start + 5));
+            Assert.AreEqual(BrickStrikeResult.Hit, Hit(m, p, Start + 6));
         }
 
         [Test]
-        public void MatchStartTick_AddsIntroTicks()
+        public void WrongDirectionCode_IsIgnored_NotAMiss()
         {
-            Assert.AreEqual(130, BrickConfig.IntroTicks);
-            Assert.AreEqual(1000 + BrickConfig.IntroTicks, BrickConfig.MatchStartTick(1000));
-        }
-
-        [Test]
-        public void Junk_FiveStreak_SendsToLeader_NotSelf_NotDone()
-        {
-            var m = Make(3); m.Start(0);
-            long t = 1;
-            Hit(m, "p1", ref t); Hit(m, "p1", ref t); // p1이 앞선다
-            FiveStreak(m, "p0", ref t);
-            m.SendJunk(m.Get("p0"), t - 1);
-            Assert.AreEqual(1, m.Incoming.Count);
-            Assert.AreEqual("p1", m.Incoming[0].To);
-            Assert.AreEqual("p0", m.Incoming[0].From);
-            Assert.AreEqual(1, m.Get("p0").Sent);
-
-            // 완주자는 받지 않는다: 두 사람 판에서 상대가 이미 완주
-            var m2 = Make(2, 6); m2.Start(0);
-            long t2 = 1;
-            for (int i = 0; i < 6; i++) Hit(m2, "p1", ref t2);
-            Assert.IsTrue(m2.Get("p1").Done);
-            m2.Incoming.Clear(); // p1이 보낸 방해는 따로 치운다
-            for (int i = 0; i < 5; i++) Hit(m2, "p0", ref t2);
-            m2.SendJunk(m2.Get("p0"), t2 - 1);
-            Assert.AreEqual(0, m2.Incoming.Count);
-            Assert.AreEqual(0, m2.Get("p0").Sent);
-        }
-
-        [Test]
-        public void Junk_Lands_AfterFlight_NextCell()
-        {
-            var m = Make(2); m.Start(0);
-            long t = 1;
-            FiveStreak(m, "p0", ref t);
-            long sent = t - 1;
-            m.SendJunk(m.Get("p0"), sent);
-            var q = m.Get("p1");
-            int idx = q.Idx, count = q.Queue.Count;
-            m.Tick(sent + 39);
-            Assert.AreEqual(1, m.Incoming.Count);
-            m.Tick(sent + 40);
-            Assert.AreEqual(0, m.Incoming.Count);
-            Assert.AreEqual(count + 1, q.Queue.Count);
-            Assert.IsTrue(q.Queue[idx + 1].Junk);
-            Assert.AreEqual(2, q.Queue[idx + 1].Hp);
-        }
-
-        [Test]
-        public void Junk_TwoHitsAnyDir_NoStun()
-        {
-            var m = Make(2); m.Start(0);
-            var p = m.Get("p0");
-            BrickMatch.InsertJunk(p, 1);
-            p.Idx = 0; p.Queue.RemoveAt(0); // 지금 칸을 방해 벽돌로
-            p.Queue.Insert(0, new BrickCell { Junk = true, Hp = 2 });
-            Assert.AreEqual(BrickSwipeResult.JunkHit, m.TrySwipe("p0", 0, 5));
-            Assert.AreEqual(0, p.Idx);
-            Assert.AreEqual(BrickSwipeResult.JunkBroke, m.TrySwipe("p0", 3, 6));
-            Assert.AreEqual(1, p.Idx);
-            Assert.AreEqual(0, p.StunUntilTick);
+            var m = NewMatch(); var p = m.Players[0];
+            Assert.AreEqual(BrickStrikeResult.Ignored, m.TryStrike("p0", 2, Start, Start));
+            Assert.AreEqual(BrickStrikeResult.Ignored, m.TryStrike("p0", 3, Start, Start));
             Assert.AreEqual(0, p.Miss);
         }
 
         [Test]
-        public void Finish_SetsDoneTick_AndEndTick500()
+        public void BigJar_AnyDirection_SixteenHits_ComboKept()
         {
-            var m = Make(2, 3); m.Start(0);
-            long t = 10;
-            for (int i = 0; i < 3; i++) Hit(m, "p0", ref t);
-            var p = m.Get("p0");
+            var m = NewMatch(); var p = m.Players[0];
+            p.Idx = 20; p.Combo = 3; p.Charge = 3; p.FuseUntilTick = -1;
+            long t = Start;
+            for (int i = 0; i < 15; i++, t += 3)
+                Assert.AreEqual(BrickStrikeResult.BigHit, m.TryStrike("p0", i % 4, t, t));
+            Assert.AreEqual(BrickStrikeResult.Ignored, m.TryStrike("p0", 0, t - 1, t - 1), "너무 빠른 연타는 안 센다");
+            Assert.AreEqual(BrickStrikeResult.BigBreak, m.TryStrike("p0", 1, t, t));
+            Assert.AreEqual((21, 3, 3, BrickConfig.BigHits), (p.Idx, p.Combo, p.Charge, p.BigHp));
+            Assert.AreEqual(0, p.Hits, "큰 장독은 정확도에 안 들어간다");
+            Assert.AreEqual(t + 18 + BrickConfig.FuseTicks(21), p.FuseUntilTick);
+            Assert.AreEqual(BrickStrikeResult.Ignored, Hit(m, p, t + 17));
+            Assert.AreEqual(BrickStrikeResult.Hit, Hit(m, p, t + 18));
+        }
+
+        [Test]
+        public void Mega_StopsAtBigJar_AndDentsIt()
+        {
+            var m = NewMatch(); var p = m.Players[0];
+            p.Idx = 18; p.Charge = 4; p.FuseUntilTick = Start + 50;
+            Assert.AreEqual(BrickStrikeResult.Mega, Hit(m, p, Start));
+            Assert.AreEqual((20, 16 - 4), (p.Idx, p.BigHp));
+            Assert.AreEqual(-1, p.FuseUntilTick, "큰 장독 앞에서는 안 식는다");
+        }
+
+        [Test]
+        public void Mega_NearTheTop_Finishes()
+        {
+            var m = NewMatch(); var p = m.Players[0];
+            p.Idx = 58; p.Charge = 4; p.FuseUntilTick = Start + 50;
+            Hit(m, p, Start);
             Assert.IsTrue(p.Done);
-            Assert.AreEqual(12, p.DoneTick);
-            Assert.AreEqual(512, m.EndTick);
+            Assert.AreEqual(0, m.Remaining(p));
+            Assert.AreEqual(BrickStrikeResult.Ignored, m.TryStrike("p0", 0, Start + 20, Start + 20));
         }
 
         [Test]
-        public void AllDone_Over()
+        public void LateStrike_JudgedByPressedTick_FinishedByArrivedTick()
         {
-            var m = Make(2, 2); m.Start(0);
-            long t = 1;
-            for (int i = 0; i < 2; i++) Hit(m, "p0", ref t);
-            m.Tick(t);
-            Assert.AreEqual(BrickPhase.Live, m.Phase);
-            for (int i = 0; i < 2; i++) Hit(m, "p1", ref t);
-            m.Tick(t);
-            Assert.AreEqual(BrickPhase.Over, m.Phase);
+            var m = NewMatch(); var p = m.Players[0];
+            p.Idx = 58; p.Charge = 4; p.FuseUntilTick = Start + 50;
+            Assert.AreEqual(BrickStrikeResult.Mega, m.TryStrike("p0", Right(m, p), Start + 50, Start + 58));
+            Assert.AreEqual(Start + 58, p.DoneTick);
+            Assert.AreEqual(Start + 58 + BrickConfig.EndAfterFirstFinishTicks, m.EndTick);
         }
 
         [Test]
-        public void FirstFinish_EndTick_Over()
+        public void MatchEnds_WhenAllActiveDone_OrAfterFirstFinish_OrAtCap()
         {
-            var m = Make(2, 2); m.Start(0);
-            long t = 1;
-            for (int i = 0; i < 2; i++) Hit(m, "p0", ref t);
-            m.Tick(m.EndTick - 1);
-            Assert.AreEqual(BrickPhase.Live, m.Phase);
-            m.Tick(m.EndTick);
-            Assert.AreEqual(BrickPhase.Over, m.Phase);
+            var m = NewMatch(2); m.Players[0].Idx = 59;
+            Hit(m, m.Players[0], Start);
+            m.Tick(m.EndTick - 1); Assert.AreEqual(BrickPhase.Live, m.Phase);
+            m.Tick(m.EndTick); Assert.AreEqual(BrickPhase.Over, m.Phase);
+
+            m = NewMatch(2); m.Players[0].Idx = 59; m.SetActive("p1", false);
+            Hit(m, m.Players[0], Start); m.Tick(Start);
+            Assert.AreEqual(BrickPhase.Over, m.Phase, "나간 사람은 기다리지 않는다");
+
+            m = NewMatch(2);
+            m.Tick(Start + BrickConfig.MatchCapTicks - 1); Assert.AreEqual(BrickPhase.Live, m.Phase);
+            m.Tick(Start + BrickConfig.MatchCapTicks); Assert.AreEqual(BrickPhase.Over, m.Phase);
         }
 
         [Test]
-        public void Cap9000_Over()
+        public void Placements_FinishOrder_ThenRemaining_TiesShare()
         {
-            var m = Make(2); m.Start(100);
-            m.Tick(9099);
-            Assert.AreEqual(BrickPhase.Live, m.Phase);
-            m.Tick(9100);
-            Assert.AreEqual(BrickPhase.Over, m.Phase);
+            var m = NewMatch(5);
+            m.Players[0].Idx = 10; m.Players[1].Idx = 60; m.Players[1].DoneTick = 500;
+            m.Players[2].Idx = 30; m.Players[3].Idx = 60; m.Players[3].DoneTick = 400; m.Players[4].Idx = 30;
+            var r = m.Placements().ToDictionary(x => x.entityId, x => x.place);
+            Assert.AreEqual((5, 2, 3, 1, 3), (r["p0"], r["p1"], r["p2"], r["p3"], r["p4"]));
         }
 
         [Test]
-        public void Placements_DoneByTick_ThenRemaining_Ties()
+        public void NotLive_Ignored()
         {
-            var m = Make(4, 3); m.Start(0);
-            long t = 1;
-            for (int i = 0; i < 3; i++) Hit(m, "p2", ref t); // 먼저 완주
-            for (int i = 0; i < 3; i++) Hit(m, "p0", ref t);
-            Hit(m, "p1", ref t);                              // 남은 2
-            // p3 남은 3
-            var pl = m.Placements().ToDictionary(x => x.entityId, x => x.place);
-            Assert.AreEqual(1, pl["p2"]);
-            Assert.AreEqual(2, pl["p0"]);
-            Assert.AreEqual(3, pl["p1"]);
-            Assert.AreEqual(4, pl["p3"]);
-
-            var m2 = Make(3, 3); m2.Start(0);
-            long t2 = 1;
-            Hit(m2, "p0", ref t2); Hit(m2, "p1", ref t2);
-            var pl2 = m2.Placements().ToDictionary(x => x.entityId, x => x.place);
-            Assert.AreEqual(1, pl2["p0"]);
-            Assert.AreEqual(1, pl2["p1"]);
-            Assert.AreEqual(3, pl2["p2"]);
+            var m = new BrickMatch(1); m.AddPlayer("a");
+            Assert.AreEqual(BrickStrikeResult.Ignored, m.TryStrike("a", 0, 1, 1));
+            Assert.AreEqual(BrickStrikeResult.Ignored, NewMatch().TryStrike("없는 사람", 0, Start, Start));
         }
 
+        // 막 치기가 읽는 사람을 못 이긴다(설계 2절). 막 치기는 받아 주는 가장 빠른 속도로 친다.
         [Test]
-        public void Version_ChangesOnEveryStateChange()
+        public void Mashing_LosesClearlyToReading()
         {
-            var m = new BrickMatch(1);
-            int v = m.Version;
-            m.AddPlayer("a"); m.AddPlayer("b");
-            Assert.Greater(m.Version, v); v = m.Version;
-            m.ShuffleSeats();
-            Assert.Greater(m.Version, v); v = m.Version;
-            m.Start(0);
-            Assert.Greater(m.Version, v); v = m.Version;
-            var p = m.Get("a");
-            m.TrySwipe("a", p.Current.Answer, 1);
-            Assert.Greater(m.Version, v); v = m.Version;
-            m.TrySwipe("a", (p.Current.Answer + 1) % 4, 2);
-            Assert.Greater(m.Version, v); v = m.Version;
-            m.TrySwipe("a", 0, 3); // 기절 중 — 무시
-            Assert.AreEqual(v, m.Version);
-            m.Tick(m.StartTick + 9000);
-            Assert.Greater(m.Version, v);
-        }
-
-        [Test]
-        public void ApplySwipe_MatchesTrySwipe_ForSinglePlayer()
-        {
-            var m = Make(1); m.Start(0);
-            var solo = new BrickPlayer();
-            solo.CopyFrom(m.Get("p0"));
-            var rng = new BrickRng(77);
-            for (long t = 1; t < 120; t++)
+            double Average(System.Func<BrickRng, (int wait, double wrong)> who)
             {
-                int dir = rng.Next(4);
-                var r1 = m.TrySwipe("p0", dir, t);
-                var r2 = BrickMatch.ApplySwipe(solo, dir, t);
-                Assert.AreEqual(r1, r2);
-                var p = m.Get("p0");
-                Assert.AreEqual(p.Idx, solo.Idx);
-                Assert.AreEqual(p.Streak, solo.Streak);
-                Assert.AreEqual(p.StunUntilTick, solo.StunUntilTick);
-                Assert.AreEqual(p.Miss, solo.Miss);
-                Assert.AreEqual(p.DoneTick, solo.DoneTick);
-                Assert.AreEqual(p.LastDir, solo.LastDir);
-            }
-        }
-
-        [Test]
-        public void ShuffleSeats_Deterministic()
-        {
-            var a = Make(4); var b = Make(4);
-            a.ShuffleSeats(); b.ShuffleSeats();
-            CollectionAssert.AreEqual(a.Players.Select(p => p.EntityId).ToArray(), b.Players.Select(p => p.EntityId).ToArray());
-            for (int i = 0; i < 4; i++) Assert.AreEqual(i, a.Players[i].Seat);
-            CollectionAssert.AreEquivalent(new[] { "p0", "p1", "p2", "p3" }, a.Players.Select(p => p.EntityId).ToArray());
-        }
-
-        [Test]
-        public void Rng_MatchesMulberry32Reference()
-        {
-            // 시안 JS mulberry(1)의 첫 값들과 같은지(독립 계산)
-            var r = new BrickRng(1);
-            uint a = 1;
-            for (int i = 0; i < 5; i++)
-            {
-                unchecked
+                long sum = 0;
+                const int runs = 200;
+                for (uint r = 1; r <= runs; r++)
                 {
-                    a += 0x6D2B79F5u;
-                    uint t = (a ^ (a >> 15)) * (1u | a);
-                    t = (t + (t ^ (t >> 7)) * (61u | t)) ^ t;
-                    Assert.AreEqual(t ^ (t >> 14), r.NextU());
+                    var m = NewMatch(1, r); var p = m.Players[0];
+                    var rng = new BrickRng(r * 977);
+                    long t = Start;
+                    while (!p.Done && t < Start + 100000)
+                    {
+                        var (wait, wrong) = who(rng);
+                        rng.NextU();
+                        bool big = m.Current(p).Big;
+                        t = System.Math.Max(System.Math.Max(t, p.StunUntilTick), p.LockUntilTick) + (big ? 6 : wait);
+                        bool miss = !big && rng.NextDouble() < wrong;
+                        m.TryStrike("p0", big ? 0 : miss ? 1 - Right(m, p) : Right(m, p), t, t);
+                    }
+                    Assert.IsTrue(p.Done);
+                    sum += p.DoneTick - Start;
                 }
+                return sum / (double)runs * BrickConfig.TickSeconds;
             }
-        }
-
-        [Test]
-        public void Swipe_AtOrAfterEndTick_Ignored()
-        {
-            var m = Make(2);
-            m.Start(0);
-            m.Restore(BrickPhase.Live, 0, 100, m.Version);
-            int idx = m.Get("p1").Idx;
-            Assert.AreEqual(BrickSwipeResult.Ignored, m.TrySwipe("p1", m.Get("p1").Current.Answer, 100));
-            Assert.AreEqual(idx, m.Get("p1").Idx);
-            Assert.AreNotEqual(BrickSwipeResult.Ignored, m.TrySwipe("p1", m.Get("p1").Current.Answer, 99));
-        }
-
-        [Test]
-        public void Junk_SkipsInactiveLeader_GoesToNextBest()
-        {
-            var m = Make(3); m.Start(0);
-            // p1이 1등(남은 수 가장 적음)이지만 나갔다
-            var p1 = m.Get("p1");
-            for (int i = 0; i < 6; i++) p1.Idx++;
-            m.SetActive("p1", false);
-            long t = 1;
-            for (int i = 0; i < BrickConfig.JunkEvery; i++) Hit(m, "p0", ref t);
-            m.SendJunk(m.Get("p0"), t - 1);
-            Assert.AreEqual(1, m.Incoming.Count);
-            Assert.AreEqual("p2", m.Incoming[0].To, "나간 1등 대신 다음 사람에게");
-        }
-
-        [Test]
-        public void Junk_ActiveLeader_StillTargeted_PositiveControl()
-        {
-            var m = Make(3); m.Start(0);
-            for (int i = 0; i < 6; i++) m.Get("p1").Idx++;
-            long t = 1;
-            for (int i = 0; i < BrickConfig.JunkEvery; i++) Hit(m, "p0", ref t);
-            m.SendJunk(m.Get("p0"), t - 1);
-            Assert.AreEqual("p1", m.Incoming[0].To);
-        }
-
-        [Test]
-        public void Over_WhenEveryActivePlayerDone_EvenIfAbsentOneIsNot()
-        {
-            var m = Make(3, 2); m.Start(0);
-            m.SetActive("p2", false);
-            long t = 1;
-            foreach (var id in new[] { "p0", "p1" })
-                while (!m.Get(id).Done) Hit(m, id, ref t);
-            m.Tick(t);
-            Assert.AreEqual(BrickPhase.Over, m.Phase);
-        }
-
-        [Test]
-        public void NotOver_WhenActivePlayerStillPlaying()
-        {
-            var m = Make(3, 2); m.Start(0);
-            m.SetActive("p2", false);
-            long t = 1;
-            while (!m.Get("p0").Done) Hit(m, "p0", ref t);
-            m.Tick(t);
-            Assert.AreEqual(BrickPhase.Live, m.Phase);
+            double mash = Average(_ => (1, 0.5));
+            double read = Average(g => (40 + g.Next(20), 0.08));
+            double slow = Average(g => (55 + g.Next(30), 0.10));
+            TestContext.WriteLine($"막 치기 {mash:0.0}초, 보통 {read:0.0}초, 느리게 {slow:0.0}초");
+            Assert.Greater(mash, read * 1.5);
+            Assert.Greater(mash, slow);
         }
     }
 }

@@ -2,52 +2,36 @@ using System;
 
 namespace LOP.TriGrab.Brick
 {
-    /// <summary>
-    /// 봇 한 마리의 두뇌(시안 기준 "보통"). 언제 쓸지·어느 쪽으로 쓸지만 정한다.
-    /// 상태는 난수 하나뿐이라 봇마다 하나씩 만든다.
-    /// </summary>
+    /// <summary>봇 한 마리의 두뇌. 언제 칠지·어느 쪽을 칠지만 정한다. 상태는 난수 하나뿐이라 봇마다 하나씩 만든다.</summary>
     public sealed class BrickBotBrain
     {
-        const double BaseDelay = 0.58;
-        const double JunkFactor = 0.55;
-        const double LayoutChangeDelay = 0.5;
-        const double FirstDelay = 0.2;
-        const double WrongBase = 0.09;
-        const double TrapMul = 2.2;
-        const double CongruentMul = 0.3;
+        const double ReadSeconds = 0.95;
+        static readonly double[] LevelPace = { 0.62, 0.85, 1.0 };
+        const double BigHitSeconds = 0.17;
+        const double FirstDelay = 0.4;
+        const double WrongEasy = 0.05, WrongHard = 0.10;
 
         BrickRng _rng;
 
         public BrickBotBrain(uint seed) { _rng = new BrickRng(seed); }
 
-        /// <summary>다음 쓸기를 할 틱.</summary>
-        public long NextSwipeTick(BrickPlayer p, long now, bool first)
+        /// <summary>다음에 칠 틱. 기절·잠금 중이면 풀린 뒤부터 읽기 시작한다.</summary>
+        public long NextStrikeTick(BrickSequence sequence, BrickPlayer p, long now, bool first)
         {
-            var cur = p.Current;
-            double sec = BaseDelay * (0.75 + _rng.NextDouble() * 0.55);
-            if (cur != null && cur.Junk) sec *= JunkFactor;
-
-            // 앞 벽돌과 판 배치가 달라졌으면 새 배치를 읽는 시간이 더 든다
-            if (cur != null && !cur.Junk && p.Idx > 0)
-            {
-                var prev = p.Queue[p.Idx - 1];
-                if (!prev.Junk && prev.Layout != cur.Layout)
-                    sec += LayoutChangeDelay * (0.7 + _rng.NextDouble() * 0.6);
-            }
+            var cell = sequence.At(p.Idx, p.MissHere);
+            double sec = cell == null || !cell.Big
+                ? ReadSeconds * (0.75 + _rng.NextDouble() * 0.55) * LevelPace[cell?.Level ?? 2]
+                : BigHitSeconds * (0.8 + _rng.NextDouble() * 0.4);
             if (first) sec += FirstDelay;
-            long tick = now + Math.Max(1, (long)Math.Round(sec / BrickConfig.TickSeconds));
-            // 기절 중에는 쓸기가 무시되니 풀린 뒤로 미룬다
-            return Math.Max(tick, p.StunUntilTick);
+            long from = Math.Max(now, Math.Max(p.StunUntilTick, p.LockUntilTick));
+            return from + Math.Max(1, (long)Math.Round(sec / BrickConfig.TickSeconds));
         }
 
-        /// <summary>쓸 방향. 함정(글자와 색이 다른 벽돌)에서 더 자주 틀린다. 방해 벽돌은 아무 쪽이나.</summary>
-        public int ChooseDir(BrickPlayer p)
+        public int ChooseDir(BrickSequence sequence, BrickPlayer p)
         {
-            var cur = p.Current;
-            if (cur == null || cur.Junk) return _rng.Next(4);
-            double wrong = WrongBase * (cur.Congruent ? CongruentMul : TrapMul);
-            if (_rng.NextDouble() < wrong) return (cur.Answer + 1 + _rng.Next(3)) % 4;
-            return cur.Answer;
+            var cell = sequence.At(p.Idx, p.MissHere);
+            if (cell == null || cell.Big) return _rng.Next(2);
+            return _rng.NextDouble() < (cell.Level == 2 ? WrongHard : WrongEasy) ? 1 - cell.Answer : cell.Answer;
         }
     }
 }

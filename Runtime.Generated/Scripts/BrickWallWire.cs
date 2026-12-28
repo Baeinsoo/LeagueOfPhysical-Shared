@@ -2,7 +2,7 @@ using LOP.TriGrab.Brick;
 
 namespace LOP.TriGrab
 {
-    /// <summary>벽 허물기 판 ↔ 와이어 메시지. 벽돌 순서는 씨앗으로 다시 짓고 방해 칸만 싣는다.</summary>
+    /// <summary>장독 와장창 판 ↔ 와이어 메시지. 문제는 싣지 않고 씨앗과 틀린 횟수로 다시 짓는다.</summary>
     public static class BrickWallWire
     {
         public static BrickWallStateToC ToWire(BrickMatch m, long tick)
@@ -14,51 +14,37 @@ namespace LOP.TriGrab
                 Seed = m.Seed, Height = m.Height, Tick = tick,
             };
             foreach (var p in m.Players)
-            {
-                var w = new BrickPlayerWire
+                msg.Players.Add(new BrickPlayerWire
                 {
                     EntityId = p.EntityId, Seat = p.Seat, Idx = p.Idx,
-                    StunUntilTick = p.StunUntilTick, Streak = p.Streak, Hits = p.Hits, Miss = p.Miss, Sent = p.Sent,
+                    Combo = p.Combo, BestCombo = p.BestCombo, Charge = p.Charge,
+                    Hits = p.Hits, Miss = p.Miss, Megas = p.Megas,
+                    MissHere = p.MissHere, HitsSinceMiss = p.HitsSinceMiss, BigHp = p.BigHp,
+                    StunUntilTick = p.StunUntilTick, LockUntilTick = p.LockUntilTick, FuseUntilTick = p.FuseUntilTick,
                     DoneTick = p.DoneTick, LastDir = p.LastDir, LastOk = p.LastOk, LastTick = p.LastTick,
                     InputTick = p.InputTick,
-                };
-                for (int i = 0; i < p.Queue.Count; i++)
-                {
-                    var c = p.Queue[i];
-                    if (c.Junk) w.Junks.Add(new BrickJunkWire { At = i, Emoji = c.Emoji, Hp = c.Hp });
-                }
-                msg.Players.Add(w);
-            }
-            foreach (var j in m.Incoming)
-                msg.Incoming.Add(new BrickIncomingWire { From = j.From, To = j.To, Emoji = j.Emoji, LandTick = j.LandTick });
+                });
             return msg;
         }
 
-        // 복원한 판은 표시·예측용일 뿐 권위가 아니다(방해 난수는 복원하지 않는다).
-        public static BrickMatch FromWire(BrickWallStateToC w)
+        /// <summary>복원한 판은 표시·예측용일 뿐 권위가 아니다. previous가 같은 판이면 문제 순서를 다시 짓지 않고 물려받는다.</summary>
+        public static BrickMatch FromWire(BrickWallStateToC w, BrickMatch previous = null)
         {
-            var m = new BrickMatch(w.Seed, w.Height);
+            var m = previous != null && previous.Seed == w.Seed && previous.Height == w.Height
+                ? new BrickMatch(w.Seed, previous.Sequence)
+                : new BrickMatch(w.Seed, w.Height);
             foreach (var pw in w.Players)
             {
                 var p = m.AddPlayer(pw.EntityId);
-                p.Seat = pw.Seat;
-                // 방해 칸은 큐 안 자리 순서대로 끼워 넣으면 원래 자리에 놓인다
-                var junks = new System.Collections.Generic.List<BrickJunkWire>(pw.Junks);
-                junks.Sort((a, b) => a.At.CompareTo(b.At));
-                foreach (var j in junks)
-                {
-                    int at = System.Math.Min(j.At, p.Queue.Count);
-                    p.Queue.Insert(at, new BrickCell { Junk = true, Emoji = j.Emoji, Hp = j.Hp });
-                }
-                p.Idx = pw.Idx;
-                p.StunUntilTick = pw.StunUntilTick;
-                p.Streak = pw.Streak; p.Hits = pw.Hits; p.Miss = pw.Miss; p.Sent = pw.Sent;
+                p.Seat = pw.Seat; p.Idx = pw.Idx;
+                p.Combo = pw.Combo; p.BestCombo = pw.BestCombo; p.Charge = pw.Charge;
+                p.Hits = pw.Hits; p.Miss = pw.Miss; p.Megas = pw.Megas;
+                p.MissHere = pw.MissHere; p.HitsSinceMiss = pw.HitsSinceMiss; p.BigHp = pw.BigHp;
+                p.StunUntilTick = pw.StunUntilTick; p.LockUntilTick = pw.LockUntilTick; p.FuseUntilTick = pw.FuseUntilTick;
                 p.DoneTick = pw.DoneTick;
                 p.LastDir = pw.LastDir; p.LastOk = pw.LastOk; p.LastTick = pw.LastTick;
                 p.InputTick = pw.InputTick;
             }
-            foreach (var iw in w.Incoming)
-                m.Incoming.Add(new BrickIncoming { From = iw.From, To = iw.To, Emoji = iw.Emoji, LandTick = iw.LandTick });
             m.Restore((BrickPhase)w.Phase, w.StartTick, w.EndTick, w.Version);
             return m;
         }

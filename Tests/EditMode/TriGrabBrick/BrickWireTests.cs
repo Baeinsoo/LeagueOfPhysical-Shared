@@ -6,6 +6,14 @@ namespace LOP.Tests.TriGrabBrick
 {
     public class BrickWireTests
     {
+        static BrickMatch Resend(BrickMatch m, long tick, BrickMatch previous = null)
+        {
+            var wire = new BrickWallStateToC();
+            wire.Deserialize(BrickWallWire.ToWire(m, tick).Serialize());
+            Assert.AreEqual(tick, wire.Tick);
+            return BrickWallWire.FromWire(wire, previous);
+        }
+
         [Test]
         public void MessageId_Is29()
         {
@@ -14,68 +22,51 @@ namespace LOP.Tests.TriGrabBrick
         }
 
         [Test]
-        public void RoundTrip_SameState()
+        public void RoundTrip_EveryField()
         {
             var m = new BrickMatch(77, 30);
-            m.AddPlayer("a"); m.AddPlayer("b"); m.AddPlayer("c");
-            m.ShuffleSeats();
+            m.AddPlayer("a"); m.AddPlayer("b");
             m.Start(100);
+            // 값이 모두 달라 칸을 바꿔 담으면 걸린다
             var a = m.Get("a");
-            // 방해 두 칸(하나는 뒤쪽), 상태 값들
-            BrickMatch.InsertJunk(a, 1);
-            a.Idx = 4;
-            BrickMatch.InsertJunk(a, 2);
-            a.Queue[a.Idx + 1].Hp = 1;
-            a.StunUntilTick = 250; a.Streak = 3; a.Hits = 7; a.Miss = 2; a.Sent = 1;
-            a.LastDir = 2; a.LastOk = true; a.LastTick = 240; a.InputTick = 258;
-            var b = m.Get("b");
-            b.Idx = b.Queue.Count; b.DoneTick = 500;
-            m.Incoming.Add(new BrickIncoming { From = "a", To = "c", Emoji = 2, LandTick = 300 });
+            a.Seat = 5; a.Idx = 11; a.Combo = 12; a.BestCombo = 13; a.Charge = 3; a.Hits = 14; a.Miss = 15; a.Megas = 16;
+            a.MissHere = 2; a.HitsSinceMiss = 17; a.BigHp = 9; a.StunUntilTick = 201; a.LockUntilTick = 202; a.FuseUntilTick = 203;
+            a.LastDir = 1; a.LastOk = true; a.LastTick = 204; a.InputTick = 205;
+            m.Restore(BrickPhase.Live, 100, 700, 42);
 
-            var wire = BrickWallWire.ToWire(m, 260);
-            var bytes = wire.Serialize();
-            var wire2 = new BrickWallStateToC();
-            wire2.Deserialize(bytes);
-            var r = BrickWallWire.FromWire(wire2);
+            var r = Resend(m, 260);
+            Assert.AreEqual((m.Seed, m.Height, m.Phase, m.StartTick, m.EndTick, m.Version),
+                (r.Seed, r.Height, r.Phase, r.StartTick, r.EndTick, r.Version));
+            foreach (var field in typeof(BrickPlayer).GetFields())
+                foreach (var id in new[] { "a", "b" })
+                    if (field.Name != nameof(BrickPlayer.Active))
+                        Assert.AreEqual(field.GetValue(m.Get(id)), field.GetValue(r.Get(id)), $"{id}.{field.Name}");
+        }
 
-            Assert.AreEqual(m.Seed, r.Seed);
-            Assert.AreEqual(m.Height, r.Height);
-            Assert.AreEqual(m.Phase, r.Phase);
-            Assert.AreEqual(m.StartTick, r.StartTick);
-            Assert.AreEqual(m.EndTick, r.EndTick);
-            Assert.AreEqual(m.Version, r.Version);
-            Assert.AreEqual(m.Players.Count, r.Players.Count);
-            for (int i = 0; i < m.Players.Count; i++)
+        // 틀려서 새로 나온 문제를 따로 안 보내도 같아야 한다(끊겼다 돌아온 사람 포함).
+        [Test]
+        public void ProblemAfterMisses_IsRebuiltTheSame()
+        {
+            var m = new BrickMatch(9); m.AddPlayer("a"); m.Start(0);
+            var a = m.Get("a");
+            for (int i = 0; i < 3; i++)
             {
-                var x = m.Players[i]; var y = r.Players[i];
-                Assert.AreEqual(x.EntityId, y.EntityId);
-                Assert.AreEqual(x.Seat, y.Seat);
-                Assert.AreEqual(x.Idx, y.Idx);
-                Assert.AreEqual(x.StunUntilTick, y.StunUntilTick);
-                Assert.AreEqual(x.Streak, y.Streak);
-                Assert.AreEqual(x.Hits, y.Hits);
-                Assert.AreEqual(x.Miss, y.Miss);
-                Assert.AreEqual(x.Sent, y.Sent);
-                Assert.AreEqual(x.DoneTick, y.DoneTick);
-                Assert.AreEqual(x.LastDir, y.LastDir);
-                Assert.AreEqual(x.LastOk, y.LastOk);
-                Assert.AreEqual(x.LastTick, y.LastTick);
-                Assert.AreEqual(x.InputTick, y.InputTick);
-                Assert.AreEqual(x.Queue.Count, y.Queue.Count);
-                for (int k = 0; k < x.Queue.Count; k++)
-                {
-                    Assert.AreEqual(x.Queue[k].Junk, y.Queue[k].Junk, "junk@" + k);
-                    Assert.AreEqual(x.Queue[k].Answer, y.Queue[k].Answer, "answer@" + k);
-                    Assert.AreEqual(x.Queue[k].Emoji, y.Queue[k].Emoji, "emoji@" + k);
-                    Assert.AreEqual(x.Queue[k].Hp, y.Queue[k].Hp, "hp@" + k);
-                    Assert.AreEqual(x.Queue[k].Layout, y.Queue[k].Layout, "layout@" + k);
-                }
+                long t = a.StunUntilTick + 1;
+                m.TryStrike("a", 1 - m.Current(a).Answer, t, t);
             }
-            Assert.AreEqual(1, r.Incoming.Count);
-            Assert.AreEqual("c", r.Incoming[0].To);
-            Assert.AreEqual(2, r.Incoming[0].Emoji);
-            Assert.AreEqual(300, r.Incoming[0].LandTick);
-            Assert.AreEqual(2, r.Get("a").Queue.FindAll(c => c.Junk).Count);
+            var r = Resend(m, 500);
+            var x = m.Current(a); var y = r.Current(r.Get("a"));
+            Assert.AreEqual(3, a.MissHere);
+            Assert.AreEqual((x.Ink, x.Word, x.Answer, x.Options[0], x.Options[1]), (y.Ink, y.Word, y.Answer, y.Options[0], y.Options[1]));
+        }
+
+        [Test]
+        public void SameMatch_ReusesProblems_NewSeedDoesNot()
+        {
+            var m = new BrickMatch(9); m.AddPlayer("a");
+            var first = Resend(m, 1);
+            Assert.AreSame(first.Sequence, Resend(m, 2, first).Sequence);
+            Assert.AreNotSame(first.Sequence, Resend(new BrickMatch(10), 3, first).Sequence);
         }
     }
 }
