@@ -29,25 +29,26 @@ public static partial class KnockbackStateToCReflection {
           "a29fY2hhaW4YBiABKAgiSQoSS25vY2tiYWNrQ3JhdGVXaXJlEgoKAmlkGAEg",
           "ASgFEhEKCWxhbmRfdGljaxgCIAEoAxIJCgF4GAMgASgCEgkKAXoYBCABKAIi",
           "SQoSS25vY2tiYWNrQ3JhY2tXaXJlEgwKBHRpbGUYASABKAUSDgoGY3JhY2tz",
-          "GAIgASgFEhUKDWNvbGxhcHNlX3RpY2sYAyABKAMiYQoUS25vY2tiYWNrQ2Fw",
+          "GAIgASgFEhUKDWNvbGxhcHNlX3RpY2sYAyABKAMidgoUS25vY2tiYWNrQ2Fw",
           "c3VsZVdpcmUSCgoCaWQYASABKAUSCQoBeBgCIAEoAhIJCgF6GAMgASgCEhIK",
-          "CnNwYXduX3RpY2sYBCABKAMSEwoLYnJva2VuX3RpY2sYBSABKAMiawoRS25v",
-          "Y2tiYWNrSXRlbVdpcmUSCgoCaWQYASABKAUSDAoEa2luZBgCIAEoBRIJCgF4",
-          "GAMgASgCEgkKAXoYBCABKAISEQoJZHJvcF90aWNrGAUgASgDEhMKC2V4cGly",
-          "ZV90aWNrGAYgASgDIqACChFLbm9ja2JhY2tTdGF0ZVRvQxIPCgd2ZXJzaW9u",
-          "GAEgASgFEiUKB3BsYXllcnMYAiADKAsyFC5Lbm9ja2JhY2tQbGF5ZXJXaXJl",
-          "EioKC3pvbmVfc3RhZ2VzGAMgAygLMhUuTW91bnRlZFpvbmVTdGFnZVdpcmUS",
-          "EgoKdGVhbV9jb3VudBgEIAEoBRIiCgVjcmF0ZRgFIAEoCzITLktub2NrYmFj",
-          "a0NyYXRlV2lyZRIjCgZjcmFja3MYBiADKAsyEy5Lbm9ja2JhY2tDcmFja1dp",
-          "cmUSJwoIY2Fwc3VsZXMYByADKAsyFS5Lbm9ja2JhY2tDYXBzdWxlV2lyZRIh",
-          "CgVpdGVtcxgIIAMoCzISLktub2NrYmFja0l0ZW1XaXJlYgZwcm90bzM="));
+          "CnNwYXduX3RpY2sYBCABKAMSEwoLYnJva2VuX3RpY2sYBSABKAMSEwoLZXhw",
+          "aXJlX3RpY2sYBiABKAMiawoRS25vY2tiYWNrSXRlbVdpcmUSCgoCaWQYASAB",
+          "KAUSDAoEa2luZBgCIAEoBRIJCgF4GAMgASgCEgkKAXoYBCABKAISEQoJZHJv",
+          "cF90aWNrGAUgASgDEhMKC2V4cGlyZV90aWNrGAYgASgDIqACChFLbm9ja2Jh",
+          "Y2tTdGF0ZVRvQxIPCgd2ZXJzaW9uGAEgASgFEiUKB3BsYXllcnMYAiADKAsy",
+          "FC5Lbm9ja2JhY2tQbGF5ZXJXaXJlEioKC3pvbmVfc3RhZ2VzGAMgAygLMhUu",
+          "TW91bnRlZFpvbmVTdGFnZVdpcmUSEgoKdGVhbV9jb3VudBgEIAEoBRIiCgVj",
+          "cmF0ZRgFIAEoCzITLktub2NrYmFja0NyYXRlV2lyZRIjCgZjcmFja3MYBiAD",
+          "KAsyEy5Lbm9ja2JhY2tDcmFja1dpcmUSJwoIY2Fwc3VsZXMYByADKAsyFS5L",
+          "bm9ja2JhY2tDYXBzdWxlV2lyZRIhCgVpdGVtcxgIIAMoCzISLktub2NrYmFj",
+          "a0l0ZW1XaXJlYgZwcm90bzM="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::MountedArcheryStateToCReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
           new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackPlayerWire), global::KnockbackPlayerWire.Parser, new[]{ "EntityId", "EliminatedTick", "DamagePercent", "Team", "KoBy", "KoChain" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackCrateWire), global::KnockbackCrateWire.Parser, new[]{ "Id", "LandTick", "X", "Z" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackCrackWire), global::KnockbackCrackWire.Parser, new[]{ "Tile", "Cracks", "CollapseTick" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackCapsuleWire), global::KnockbackCapsuleWire.Parser, new[]{ "Id", "X", "Z", "SpawnTick", "BrokenTick" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackCapsuleWire), global::KnockbackCapsuleWire.Parser, new[]{ "Id", "X", "Z", "SpawnTick", "BrokenTick", "ExpireTick" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackItemWire), global::KnockbackItemWire.Parser, new[]{ "Id", "Kind", "X", "Z", "DropTick", "ExpireTick" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackStateToC), global::KnockbackStateToC.Parser, new[]{ "Version", "Players", "ZoneStages", "TeamCount", "Crate", "Cracks", "Capsules", "Items" }, null, null, null, null)
         }));
@@ -1087,6 +1088,7 @@ public sealed partial class KnockbackCapsuleWire : pb::IMessage<KnockbackCapsule
     z_ = other.z_;
     spawnTick_ = other.spawnTick_;
     brokenTick_ = other.brokenTick_;
+    expireTick_ = other.expireTick_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -1159,6 +1161,21 @@ public sealed partial class KnockbackCapsuleWire : pb::IMessage<KnockbackCapsule
     }
   }
 
+  /// <summary>Field number for the "expire_tick" field.</summary>
+  public const int ExpireTickFieldNumber = 6;
+  private long expireTick_;
+  /// <summary>
+  /// 안 깨도 사라지는 틱. 0이면 안 사라진다
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public long ExpireTick {
+    get { return expireTick_; }
+    set {
+      expireTick_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -1179,6 +1196,7 @@ public sealed partial class KnockbackCapsuleWire : pb::IMessage<KnockbackCapsule
     if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Z, other.Z)) return false;
     if (SpawnTick != other.SpawnTick) return false;
     if (BrokenTick != other.BrokenTick) return false;
+    if (ExpireTick != other.ExpireTick) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -1191,6 +1209,7 @@ public sealed partial class KnockbackCapsuleWire : pb::IMessage<KnockbackCapsule
     if (Z != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Z);
     if (SpawnTick != 0L) hash ^= SpawnTick.GetHashCode();
     if (BrokenTick != 0L) hash ^= BrokenTick.GetHashCode();
+    if (ExpireTick != 0L) hash ^= ExpireTick.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -1229,6 +1248,10 @@ public sealed partial class KnockbackCapsuleWire : pb::IMessage<KnockbackCapsule
       output.WriteRawTag(40);
       output.WriteInt64(BrokenTick);
     }
+    if (ExpireTick != 0L) {
+      output.WriteRawTag(48);
+      output.WriteInt64(ExpireTick);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -1259,6 +1282,10 @@ public sealed partial class KnockbackCapsuleWire : pb::IMessage<KnockbackCapsule
       output.WriteRawTag(40);
       output.WriteInt64(BrokenTick);
     }
+    if (ExpireTick != 0L) {
+      output.WriteRawTag(48);
+      output.WriteInt64(ExpireTick);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -1283,6 +1310,9 @@ public sealed partial class KnockbackCapsuleWire : pb::IMessage<KnockbackCapsule
     }
     if (BrokenTick != 0L) {
       size += 1 + pb::CodedOutputStream.ComputeInt64Size(BrokenTick);
+    }
+    if (ExpireTick != 0L) {
+      size += 1 + pb::CodedOutputStream.ComputeInt64Size(ExpireTick);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -1310,6 +1340,9 @@ public sealed partial class KnockbackCapsuleWire : pb::IMessage<KnockbackCapsule
     }
     if (other.BrokenTick != 0L) {
       BrokenTick = other.BrokenTick;
+    }
+    if (other.ExpireTick != 0L) {
+      ExpireTick = other.ExpireTick;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -1348,6 +1381,10 @@ public sealed partial class KnockbackCapsuleWire : pb::IMessage<KnockbackCapsule
         }
         case 40: {
           BrokenTick = input.ReadInt64();
+          break;
+        }
+        case 48: {
+          ExpireTick = input.ReadInt64();
           break;
         }
       }
@@ -1389,6 +1426,10 @@ public sealed partial class KnockbackCapsuleWire : pb::IMessage<KnockbackCapsule
           BrokenTick = input.ReadInt64();
           break;
         }
+        case 48: {
+          ExpireTick = input.ReadInt64();
+          break;
+        }
       }
     }
   }
@@ -1397,7 +1438,7 @@ public sealed partial class KnockbackCapsuleWire : pb::IMessage<KnockbackCapsule
 }
 
 /// <summary>
-/// 캡슐에서 나와 바닥에 떨어진 아이템. kind: 1 속도, 2 사거리, 3 탄 +1, 4 되살아남, 5 폭탄
+/// 캡슐에서 나와 바닥에 떨어진 아이템. kind: 1 속도, 2 사거리, 3 탄 +1, 5 폭탄, 6 산탄, 7 방패, 8 왕주먹, 9 속사
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class KnockbackItemWire : pb::IMessage<KnockbackItemWire>

@@ -86,7 +86,7 @@ message EntitySnap
 	int32 knockback_range_level = 71;
 	int32 knockback_ammo_bonus = 72;
 	int32 knockback_super_gauge = 74;  // 0~100
-	// Knockback: 들고 있는 스킬 하나(KnockbackSkill — 0 없음, 1 폭탄, 2 산탄, 3 방패). 예측이 다음 발사·맞음을 이 값으로 정한다.
+	// Knockback: 들고 있는 스킬 하나(KnockbackSkill — 0 없음, 1 폭탄, 2 산탄, 3 방패, 4 속사). 예측이 다음 발사·맞음을 이 값으로 정한다.
 	int32 knockback_skill = 75;
 	// Skydive: 서버가 확정한 저장 발판 번호 + 1. 0 = 없음(스카이다이브 몸에만 싣는다).
 	int32 save_pad_id = 76;
@@ -104,5 +104,7 @@ message EntitySnap
 	// Knockback 늦은 발사(spec 2026-12-27 §2): 비트 i = (tick - i) 틱에 누른 발사.
 	uint32 fire_settled_bits = 86;   // 서버가 결론 냈다
 	uint32 fire_shot_bits = 87;      // 그 발사로 탄이 나갔다
+	int32 knockback_glove_level = 89;      // Knockback: 왕주먹 단계
+	int64 knockback_rapid_end_tick = 90;   // Knockback: 이 틱 전까지 속사(충전이 빠르다). 0 = 쓴 적 없음
 	bool late_fire_acks = 88;        // 위 두 비트를 실었나. 없으면(옛 서버) 클라는 결론을 모르는 채 옛 방식대로 맞춘다
 }

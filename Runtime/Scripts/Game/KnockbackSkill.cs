@@ -10,5 +10,7 @@ namespace LOP
         Spread = 2,
         /// <summary>다음 한 번 밀림을 통째로 막는다.</summary>
         Shield = 3,
+        /// <summary>다음 발사부터 정해진 시간 동안 충전이 빨라진다.</summary>
+        Rapid = 4,
     }
 }

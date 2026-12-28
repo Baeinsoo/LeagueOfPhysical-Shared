@@ -175,6 +175,8 @@ namespace LOP.Tests
             var wire = WorldEventWire.ToWire(new KnockbackShotFiredEvent("e3", 50, Vector2.zero, Vector2.up, false, 15f));
             var back = (KnockbackShotFiredEvent)WorldEventWire.FromWire(wire);
             Assert.AreEqual(15f, back.range, 1e-6f);
+            var big = new KnockbackShotFiredEvent("e3", 50, Vector2.zero, Vector2.up, glove: 2);
+            Assert.AreEqual(big, WorldEventWire.FromWire(WorldEventWire.ToWire(big)));
         }
 
         [Test]

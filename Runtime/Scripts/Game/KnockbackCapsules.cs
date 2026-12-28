@@ -22,9 +22,12 @@ namespace LOP
             public readonly Vector2 Position;
             public readonly long SpawnTick;
             public readonly long BrokenTick;
+            /// <summary>아무도 안 깨면 이 틱부터 없다. 서버가 처음부터 알려 줘 모두가 같은 틱에 치운다.</summary>
+            public readonly long ExpireTick;
 
-            public Capsule(int id, Vector2 position, long spawnTick, long brokenTick)
+            public Capsule(int id, Vector2 position, long spawnTick, long brokenTick, long expireTick = Unbroken)
             {
+                ExpireTick = expireTick;
                 Id = id;
                 Position = position;
                 SpawnTick = spawnTick;
@@ -34,7 +37,7 @@ namespace LOP
             /// <summary>막 착지해 밑에 있던 몸을 밀어내는 중인가.</summary>
             public bool IsLandingAt(long tick) => IsAliveAt(tick) && tick < SpawnTick + LandingTicks;
 
-            public bool IsAliveAt(long tick) => SpawnTick <= tick && tick < BrokenTick;
+            public bool IsAliveAt(long tick) => SpawnTick <= tick && tick < BrokenTick && tick < ExpireTick;
         }
 
         private readonly List<Capsule> capsules = new List<Capsule>();
@@ -49,7 +52,7 @@ namespace LOP
         }
 
         /// <summary>새 캡슐을 넣는다. 같은 번호가 이미 있으면 false.</summary>
-        public bool Add(int id, Vector2 pos, long spawnTick) => Insert(new Capsule(id, pos, spawnTick, Unbroken));
+        public bool Add(int id, Vector2 pos, long spawnTick, long expireTick = Unbroken) => Insert(new Capsule(id, pos, spawnTick, Unbroken, expireTick));
 
         /// <summary>캡슐이 그 틱부터 없다는 사실을 넣는다. 없는 번호면 false.</summary>
         public bool SetBroken(int id, long brokenTick)
@@ -60,7 +63,7 @@ namespace LOP
                 return false;
             }
             var c = capsules[i];
-            capsules[i] = new Capsule(c.Id, c.Position, c.SpawnTick, brokenTick);
+            capsules[i] = new Capsule(c.Id, c.Position, c.SpawnTick, brokenTick, c.ExpireTick);
             return true;
         }
 
@@ -71,6 +74,15 @@ namespace LOP
             foreach (var (id, pos, spawnTick, brokenTick) in all)
             {
                 Insert(new Capsule(id, pos, spawnTick, brokenTick < 0 ? Unbroken : brokenTick));
+            }
+        }
+
+        public void Replace(IEnumerable<Capsule> all)
+        {
+            capsules.Clear();
+            foreach (var capsule in all)
+            {
+                Insert(capsule);
             }
         }
 

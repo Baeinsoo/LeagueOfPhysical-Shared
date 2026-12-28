@@ -25,7 +25,7 @@ namespace LOP
         public static Vector2 HitPoint(in KnockbackShot shot, Vector2 bodyPosition, long tick, KnockbackConfig cfg, float dt)
         {
             Segment(shot, tick, cfg, dt, out var from, out var to);
-            KnockbackHitTest.SegmentHitsCircle(from, to, bodyPosition, cfg.HitRadius + cfg.ShotRadius, out float t);
+            KnockbackHitTest.SegmentHitsCircle(from, to, bodyPosition, cfg.HitRadius + cfg.ShotRadiusOf(shot), out float t);
             return Vector2.Lerp(from, to, t);
         }
 
@@ -85,9 +85,9 @@ namespace LOP
                 }
 
                 Segment(shot, tick, cfg, dt, out Vector2 from, out Vector2 to);
-                float wall = Mathf.Min(FirstPillar(from, to, standingPillars, pillarRadius + cfg.ShotRadius),
-                                       FirstCapsule(from, to, aliveCapsules, capsuleRadius + cfg.ShotRadius, out _));
-                if (FirstBody(shot, from, to, targets, cfg.HitRadius + cfg.ShotRadius, out string victim) < wall)
+                float wall = Mathf.Min(FirstPillar(from, to, standingPillars, pillarRadius + cfg.ShotRadiusOf(shot)),
+                                       FirstCapsule(from, to, aliveCapsules, capsuleRadius + cfg.ShotRadiusOf(shot), out _));
+                if (FirstBody(shot, from, to, targets, cfg.HitRadius + cfg.ShotRadiusOf(shot), out string victim) < wall)
                 {
                     hits.Add((shot, victim));
                 }
@@ -118,10 +118,10 @@ namespace LOP
                 }
 
                 Segment(shot, tick, cfg, dt, out Vector2 from, out Vector2 to);
-                float capsuleT = FirstCapsule(from, to, aliveCapsules, capsuleRadius + cfg.ShotRadius, out int capsuleId);
+                float capsuleT = FirstCapsule(from, to, aliveCapsules, capsuleRadius + cfg.ShotRadiusOf(shot), out int capsuleId);
                 if (capsuleT == float.MaxValue
-                    || FirstPillar(from, to, standingPillars, pillarRadius + cfg.ShotRadius) <= capsuleT
-                    || FirstBody(shot, from, to, targets, cfg.HitRadius + cfg.ShotRadius, out _) <= capsuleT)
+                    || FirstPillar(from, to, standingPillars, pillarRadius + cfg.ShotRadiusOf(shot)) <= capsuleT
+                    || FirstBody(shot, from, to, targets, cfg.HitRadius + cfg.ShotRadiusOf(shot), out _) <= capsuleT)
                 {
                     continue;
                 }

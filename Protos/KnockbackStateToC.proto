@@ -44,9 +44,11 @@ message KnockbackCapsuleWire
 	int64 spawn_tick = 4;
 	// 깨진 틱. 아직 안 깨졌으면 -1
 	int64 broken_tick = 5;
+	// 안 깨도 사라지는 틱. 0이면 안 사라진다
+	int64 expire_tick = 6;
 }
 
-// 캡슐에서 나와 바닥에 떨어진 아이템. kind: 1 속도, 2 사거리, 3 탄 +1, 4 되살아남, 5 폭탄
+// 캡슐에서 나와 바닥에 떨어진 아이템. kind: 1 속도, 2 사거리, 3 탄 +1, 5 폭탄, 6 산탄, 7 방패, 8 왕주먹, 9 속사
 message KnockbackItemWire
 {
 	int32 id = 1;

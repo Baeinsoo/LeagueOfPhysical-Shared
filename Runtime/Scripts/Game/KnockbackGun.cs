@@ -11,6 +11,8 @@ namespace LOP
         public long CooldownEndTick;
         //  스킬 칸(폭탄·산탄·방패 중 하나). 아이템 없는 맵의 상자 폭탄도 여기 든다 — 그 몸엔 KnockbackLoadout이 없다.
         public KnockbackSkill Skill;
+        /// <summary>이 틱 전까지 충전이 빠르다(속사). 0이면 쓴 적 없음.</summary>
+        public long RapidEndTick;
 
         /// <summary>
         /// 최근에 실제로 나간 발사: 누른 틱 → 그때 쓴 스킬. 서버는 스냅에 "탄이 나갔다"를 싣는 데,

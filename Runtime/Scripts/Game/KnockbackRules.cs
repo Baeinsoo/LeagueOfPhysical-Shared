@@ -6,10 +6,10 @@ namespace LOP
     public static class KnockbackRules
     {
         public static void ApplyHit(KnockbackBody body, GameFramework.World.Velocity velocity, Vector2 shotDirection,
-                                    long tick, KnockbackConfig config, float dt)
+                                    long tick, KnockbackConfig config, float dt, int glove = 0)
         {
             body.DamagePercent += config.DamagePerHit;
-            float strength = config.KnockbackBase + body.DamagePercent * config.KnockbackScale;
+            float strength = (config.KnockbackBase + body.DamagePercent * config.KnockbackScale) * config.GloveForceScale(glove);
 
             var dir = shotDirection.sqrMagnitude > 0f ? shotDirection.normalized : Vector2.zero;
             var v = velocity.Linear;

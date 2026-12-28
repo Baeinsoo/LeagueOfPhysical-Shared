@@ -18,9 +18,12 @@ namespace LOP
         public readonly float Range;
         //  갈래: 0 가운데(보통 탄은 늘 0), 1·2 산탄 양옆. 같은 틱에 쏜 산탄 세 발을 가른다.
         public readonly int Lane;
+        //  쏜 순간의 왕주먹 단계. 보통 탄에만 실린다(폭탄·산탄은 0). 크기와 미는 힘이 이 값으로 정해진다.
+        public readonly int Glove;
 
-        public KnockbackShot(string shooterId, long fireTick, Vector2 origin, Vector2 direction, bool isBomb = false, float range = 0f, int lane = 0)
+        public KnockbackShot(string shooterId, long fireTick, Vector2 origin, Vector2 direction, bool isBomb = false, float range = 0f, int lane = 0, int glove = 0)
         {
+            Glove = glove > 0 ? glove : 0;
             Lane = lane;
             IsBomb = isBomb;
             Range = range > 0f ? range : 0f;

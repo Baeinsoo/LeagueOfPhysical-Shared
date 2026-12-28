@@ -10,11 +10,13 @@ namespace LOP
         public const int MaxSpeedLevel = 3;
         public const int MaxRangeLevel = 3;
         public const int MaxAmmoBonus = 1;
+        public const int MaxGloveLevel = 2;
         public const int MaxSuperGauge = 100;
 
         public int SpeedLevel;
         public int RangeLevel;
         public int AmmoBonus;
+        public int GloveLevel;
         public int SuperGauge;
     }
 }

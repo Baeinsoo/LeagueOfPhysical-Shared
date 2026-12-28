@@ -10,6 +10,10 @@ namespace LOP
         Bomb = 5,
         Spread = 6,
         Shield = 7,
+        /// <summary>왕주먹 — 보통 장갑이 커지고 조금 더 세진다.</summary>
+        Glove = 8,
+        /// <summary>속사 — 다음 발사부터 잠깐 충전이 빨라진다.</summary>
+        Rapid = 9,
     }
 
     public static class KnockbackItemKinds
@@ -22,6 +26,7 @@ namespace LOP
                 case KnockbackItemKind.Bomb: return KnockbackSkill.Bomb;
                 case KnockbackItemKind.Spread: return KnockbackSkill.Spread;
                 case KnockbackItemKind.Shield: return KnockbackSkill.Shield;
+                case KnockbackItemKind.Rapid: return KnockbackSkill.Rapid;
                 default: return KnockbackSkill.None;
             }
         }

@@ -22,16 +22,16 @@ public static partial class KnockbackShotToCReflection {
   static KnockbackShotToCReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "ChZLbm9ja2JhY2tTaG90VG9DLnByb3RvIr8BChBLbm9ja2JhY2tTaG90VG9D",
+          "ChZLbm9ja2JhY2tTaG90VG9DLnByb3RvIs4BChBLbm9ja2JhY2tTaG90VG9D",
           "EhIKCnNob290ZXJfaWQYASABKAkSEQoJZmlyZV90aWNrGAIgASgDEhAKCG9y",
           "aWdpbl94GAMgASgCEhAKCG9yaWdpbl96GAQgASgCEg0KBWRpcl94GAUgASgC",
           "Eg0KBWRpcl96GAYgASgCEg8KB2lzX2JvbWIYByABKAgSDQoFcmFuZ2UYCCAB",
-          "KAISFAoMcHJlc3NlZF90aWNrGAogASgDEgwKBGxhbmUYCSABKAViBnByb3Rv",
-          "Mw=="));
+          "KAISFAoMcHJlc3NlZF90aWNrGAogASgDEgwKBGxhbmUYCSABKAUSDQoFZ2xv",
+          "dmUYCyABKAViBnByb3RvMw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackShotToC), global::KnockbackShotToC.Parser, new[]{ "ShooterId", "FireTick", "OriginX", "OriginZ", "DirX", "DirZ", "IsBomb", "Range", "PressedTick", "Lane" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackShotToC), global::KnockbackShotToC.Parser, new[]{ "ShooterId", "FireTick", "OriginX", "OriginZ", "DirX", "DirZ", "IsBomb", "Range", "PressedTick", "Lane", "Glove" }, null, null, null, null)
         }));
   }
   #endregion
@@ -87,6 +87,7 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
     range_ = other.range_;
     pressedTick_ = other.pressedTick_;
     lane_ = other.lane_;
+    glove_ = other.glove_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -231,6 +232,21 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
     }
   }
 
+  /// <summary>Field number for the "glove" field.</summary>
+  public const int GloveFieldNumber = 11;
+  private int glove_;
+  /// <summary>
+  /// 왕주먹 단계(보통 탄만). 크기와 미는 힘이 이 값으로 정해진다
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int Glove {
+    get { return glove_; }
+    set {
+      glove_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -256,6 +272,7 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
     if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Range, other.Range)) return false;
     if (PressedTick != other.PressedTick) return false;
     if (Lane != other.Lane) return false;
+    if (Glove != other.Glove) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -273,6 +290,7 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
     if (Range != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Range);
     if (PressedTick != 0L) hash ^= PressedTick.GetHashCode();
     if (Lane != 0) hash ^= Lane.GetHashCode();
+    if (Glove != 0) hash ^= Glove.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -331,6 +349,10 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
       output.WriteRawTag(80);
       output.WriteInt64(PressedTick);
     }
+    if (Glove != 0) {
+      output.WriteRawTag(88);
+      output.WriteInt32(Glove);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -381,6 +403,10 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
       output.WriteRawTag(80);
       output.WriteInt64(PressedTick);
     }
+    if (Glove != 0) {
+      output.WriteRawTag(88);
+      output.WriteInt32(Glove);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -420,6 +446,9 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
     }
     if (Lane != 0) {
       size += 1 + pb::CodedOutputStream.ComputeInt32Size(Lane);
+    }
+    if (Glove != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeInt32Size(Glove);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -462,6 +491,9 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
     }
     if (other.Lane != 0) {
       Lane = other.Lane;
+    }
+    if (other.Glove != 0) {
+      Glove = other.Glove;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -522,6 +554,10 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
           PressedTick = input.ReadInt64();
           break;
         }
+        case 88: {
+          Glove = input.ReadInt32();
+          break;
+        }
       }
     }
   #endif
@@ -579,6 +615,10 @@ public sealed partial class KnockbackShotToC : pb::IMessage<KnockbackShotToC>
         }
         case 80: {
           PressedTick = input.ReadInt64();
+          break;
+        }
+        case 88: {
+          Glove = input.ReadInt32();
           break;
         }
       }
