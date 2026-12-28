@@ -37,13 +37,14 @@ namespace LOP.Tests.TriGrabBrick
         }
 
         [Test]
-        public void FifthQuickHit_BreaksFour()
+        public void SixQuickHits_ThenOneBreaksFour()
         {
             var m = NewMatch(); var p = m.Players[0];
-            long t = Combo(m, p, 4, Start);
-            Assert.AreEqual((4, 4), (p.Idx, p.Charge));
+            long t = Combo(m, p, 6, Start);
+            Assert.AreEqual((6, 6, 0), (p.Idx, p.Charge, p.Megas));
             Assert.AreEqual(BrickStrikeResult.Mega, Hit(m, p, t + 10));
-            Assert.AreEqual((8, 0, 5, 1), (p.Idx, p.Charge, p.Combo, p.Megas));
+            Assert.AreEqual((10, 0, 7, 1), (p.Idx, p.Charge, p.Combo, p.Megas));
+            Assert.AreEqual(t + 10 + BrickConfig.MegaRestTicks + BrickConfig.FuseTicks(10, 7), p.FuseUntilTick, "깨지는 장면만큼 더 준다");
         }
 
         [Test]
@@ -52,13 +53,13 @@ namespace LOP.Tests.TriGrabBrick
             foreach (int late in new[] { 0, 1 })
             {
                 var m = NewMatch(); var p = m.Players[0];
-                Combo(m, p, 4, Start);
+                Combo(m, p, 6, Start);
                 long end = p.FuseUntilTick;
                 Assert.IsFalse(BrickMatch.IsCooled(p, end));
                 Assert.IsTrue(BrickMatch.IsCooled(p, end + 1));
                 Assert.AreEqual(late == 0 ? BrickStrikeResult.Mega : BrickStrikeResult.Hit, Hit(m, p, end + late));
-                Assert.AreEqual(late == 0 ? 5 : 1, p.Combo);
-                Assert.AreEqual(late == 0 ? 5 : 4, p.BestCombo);
+                Assert.AreEqual(late == 0 ? 7 : 1, p.Combo);
+                Assert.AreEqual(late == 0 ? 7 : 6, p.BestCombo);
             }
         }
 
@@ -67,11 +68,23 @@ namespace LOP.Tests.TriGrabBrick
         {
             var m = NewMatch(); var p = m.Players[0];
             Hit(m, p, Start);
-            Assert.AreEqual(Start + BrickConfig.FuseTicks(1), p.FuseUntilTick);
+            Assert.AreEqual(Start + BrickConfig.FuseTicks(1, 1), p.FuseUntilTick);
             Hit(m, p, Start + 10);
-            Assert.AreEqual(Start + 10 + BrickConfig.FuseTicks(2) + BrickConfig.LevelUpTicks, p.FuseUntilTick);
-            Assert.AreEqual(95, BrickConfig.FuseTicks(0));
-            Assert.AreEqual(75, BrickConfig.FuseTicks(BrickConfig.Height));
+            Assert.AreEqual(Start + 10 + BrickConfig.FuseTicks(2, 2) + BrickConfig.LevelUpTicks, p.FuseUntilTick);
+            Assert.AreEqual(95, BrickConfig.FuseTicks(0, 0));
+            Assert.AreEqual(75, BrickConfig.FuseTicks(BrickConfig.Height, 0));
+        }
+
+        [Test]
+        public void FuseLength_ShrinksAsComboGrows_ButNeverBelowTheFloor()
+        {
+            Assert.AreEqual(95, BrickConfig.FuseTicks(0, BrickConfig.FullCharge), "처음 한 번 채울 때까지는 안 깎는다");
+            Assert.AreEqual(95 - 7, BrickConfig.FuseTicks(0, BrickConfig.FullCharge + 2));
+            Assert.AreEqual(95 - 35, BrickConfig.FuseTicks(0, BrickConfig.FullCharge + 10));
+            Assert.AreEqual(BrickConfig.FuseMinTicks, BrickConfig.FuseTicks(0, 100));
+            for (int idx = 0; idx <= BrickConfig.Height; idx++)
+                for (int combo = 1; combo < 80; combo++)
+                    Assert.LessOrEqual(BrickConfig.FuseTicks(idx, combo), BrickConfig.FuseTicks(idx, combo - 1));
         }
 
         [Test]
@@ -131,7 +144,7 @@ namespace LOP.Tests.TriGrabBrick
             Assert.AreEqual(BrickStrikeResult.BigBreak, m.TryStrike("p0", 1, t, t));
             Assert.AreEqual((21, 3, 3, BrickConfig.BigHits), (p.Idx, p.Combo, p.Charge, p.BigHp));
             Assert.AreEqual(0, p.Hits, "큰 장독은 정확도에 안 들어간다");
-            Assert.AreEqual(t + 18 + BrickConfig.FuseTicks(21), p.FuseUntilTick);
+            Assert.AreEqual(t + 18 + BrickConfig.BigRestTicks + BrickConfig.FuseTicks(21, 3), p.FuseUntilTick);
             Assert.AreEqual(BrickStrikeResult.Ignored, Hit(m, p, t + 17));
             Assert.AreEqual(BrickStrikeResult.Hit, Hit(m, p, t + 18));
         }
@@ -140,7 +153,7 @@ namespace LOP.Tests.TriGrabBrick
         public void Mega_StopsAtBigJar_AndDentsIt()
         {
             var m = NewMatch(); var p = m.Players[0];
-            p.Idx = 18; p.Charge = 4; p.FuseUntilTick = Start + 50;
+            p.Idx = 18; p.Charge = BrickConfig.FullCharge; p.FuseUntilTick = Start + 50;
             Assert.AreEqual(BrickStrikeResult.Mega, Hit(m, p, Start));
             Assert.AreEqual((20, 16 - 4), (p.Idx, p.BigHp));
             Assert.AreEqual(-1, p.FuseUntilTick, "큰 장독 앞에서는 안 식는다");
@@ -150,7 +163,7 @@ namespace LOP.Tests.TriGrabBrick
         public void Mega_NearTheTop_Finishes()
         {
             var m = NewMatch(); var p = m.Players[0];
-            p.Idx = 58; p.Charge = 4; p.FuseUntilTick = Start + 50;
+            p.Idx = 58; p.Charge = BrickConfig.FullCharge; p.FuseUntilTick = Start + 50;
             Hit(m, p, Start);
             Assert.IsTrue(p.Done);
             Assert.AreEqual(0, m.Remaining(p));
@@ -161,7 +174,7 @@ namespace LOP.Tests.TriGrabBrick
         public void LateStrike_JudgedByPressedTick_FinishedByArrivedTick()
         {
             var m = NewMatch(); var p = m.Players[0];
-            p.Idx = 58; p.Charge = 4; p.FuseUntilTick = Start + 50;
+            p.Idx = 58; p.Charge = BrickConfig.FullCharge; p.FuseUntilTick = Start + 50;
             Assert.AreEqual(BrickStrikeResult.Mega, m.TryStrike("p0", Right(m, p), Start + 50, Start + 58));
             Assert.AreEqual(Start + 58, p.DoneTick);
             Assert.AreEqual(Start + 58 + BrickConfig.EndAfterFirstFinishTicks, m.EndTick);
@@ -234,7 +247,35 @@ namespace LOP.Tests.TriGrabBrick
             double slow = Average(g => (55 + g.Next(30), 0.10));
             TestContext.WriteLine($"막 치기 {mash:0.0}초, 보통 {read:0.0}초, 느리게 {slow:0.0}초");
             Assert.Greater(mash, read * 1.5);
-            Assert.Greater(mash, slow);
+            Assert.Greater(mash, slow * 1.1);
+        }
+
+        // 네 층 깨기는 가끔 나오는 한 방이어야 한다. 잘해도 한 판에 다섯 번쯤, 천천히 읽어도 한 번은 넘게 본다.
+        [TestCase(0.60, 0.03, 4.0, 5.4)]
+        [TestCase(0.95, 0.08, 3.0, 4.8)]
+        [TestCase(1.40, 0.10, 1.5, 3.5)]
+        public void MegasPerRun_AreSpecialButReachable(double read, double wrong, double least, double most)
+        {
+            double sum = 0;
+            const int runs = 300;
+            for (uint r = 1; r <= runs; r++)
+            {
+                var m = NewMatch(1, r); var p = m.Players[0];
+                var rng = new BrickRng(r * 977);
+                long t = Start;
+                bool mega = false;
+                while (!p.Done)
+                {
+                    bool big = m.Current(p).Big;
+                    double sec = big ? 0.13 : read * (0.7 + 0.6 * rng.NextDouble()) + (mega ? 0.35 : 0);
+                    t = System.Math.Max(System.Math.Max(t, p.StunUntilTick), p.LockUntilTick) + (long)System.Math.Round(sec / BrickConfig.TickSeconds);
+                    bool miss = !big && rng.NextDouble() < wrong;
+                    mega = m.TryStrike("p0", big ? 0 : miss ? 1 - Right(m, p) : Right(m, p), t, t) == BrickStrikeResult.Mega;
+                }
+                sum += p.Megas;
+            }
+            TestContext.WriteLine($"읽기 {read}초, 틀림 {wrong:P0}: {sum / runs:0.0}번");
+            Assert.That(sum / runs, Is.InRange(least, most));
         }
     }
 }

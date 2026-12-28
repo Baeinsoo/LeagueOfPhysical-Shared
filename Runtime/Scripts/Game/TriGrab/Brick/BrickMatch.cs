@@ -203,7 +203,7 @@ namespace LOP.TriGrab.Brick
                 p.BigHp = System.Math.Max(1, p.BigHp - power * BrickConfig.BigHitsPerSpareFloor);
             p.MissHere = 0;
             p.LockUntilTick = pressedTick + BrickConfig.HitLockTicks;
-            LightFuse(sequence, p, pressedTick, cell.Level);
+            LightFuse(sequence, p, pressedTick + (mega ? BrickConfig.MegaRestTicks : 0), cell.Level);
             FinishIfTop(sequence, p, arrivedTick);
             return mega ? BrickStrikeResult.Mega : BrickStrikeResult.Hit;
         }
@@ -219,7 +219,7 @@ namespace LOP.TriGrab.Brick
             p.BigHp = BrickConfig.BigHits;
             p.Idx++;
             p.LockUntilTick = pressedTick + BrickConfig.BigBreakLockTicks;
-            LightFuse(sequence, p, p.LockUntilTick, 2);
+            LightFuse(sequence, p, p.LockUntilTick + BrickConfig.BigRestTicks, 2);
             FinishIfTop(sequence, p, arrivedTick);
             return BrickStrikeResult.BigBreak;
         }
@@ -228,7 +228,7 @@ namespace LOP.TriGrab.Brick
         {
             var next = sequence.At(p.Idx, 0);
             p.FuseUntilTick = next == null || next.Big ? -1
-                : from + BrickConfig.FuseTicks(p.Idx) + (next.Level > brokenLevel ? BrickConfig.LevelUpTicks : 0);
+                : from + BrickConfig.FuseTicks(p.Idx, p.Combo) + (next.Level > brokenLevel ? BrickConfig.LevelUpTicks : 0);
         }
 
         static void FinishIfTop(BrickSequence sequence, BrickPlayer p, long arrivedTick)

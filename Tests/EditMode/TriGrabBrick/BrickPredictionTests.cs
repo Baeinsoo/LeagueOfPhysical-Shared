@@ -56,14 +56,15 @@ namespace LOP.Tests.TriGrabBrick
             for (int i = 0; i < 12; i++, t += 12)
             {
                 int a = server.Sequence.At(mine.Idx, mine.MissHere).Answer;
-                int dir = i == 6 ? 1 - a : a;
-                if (i == 7) t = mine.StunUntilTick;
+                int dir = i == 8 ? 1 - a : a;
+                if (i == 9) t = mine.StunUntilTick;
                 a = server.Sequence.At(mine.Idx, mine.MissHere).Answer;
-                dir = i == 6 ? 1 - a : a;
+                dir = i == 8 ? 1 - a : a;
                 int question = BrickAim.QuestionOf(mine);
                 BrickMatch.ApplyStrike(server.Sequence, mine, dir, t, t, question);
                 local.Add((t, dir, question));
             }
+            Assert.AreEqual((1, 1), (mine.Megas, mine.Miss), "준비: 네 층 깨기와 틀림이 다 들어 있다");
             // 서버는 앞의 다섯 번만 봤다
             for (int i = 0; i < 5; i++) server.TryStrike("me", local[i].Item2, local[i].Item1, local[i].Item1);
             server.Players[0].InputTick = local[4].Item1;
