@@ -18,7 +18,7 @@ namespace LOP.TriGrab.Brick
         /// <summary>다음에 칠 틱. 기절·잠금 중이면 풀린 뒤부터 읽기 시작한다.</summary>
         public long NextStrikeTick(BrickSequence sequence, BrickPlayer p, long now, bool first)
         {
-            var cell = sequence.At(p.Idx, p.MissHere);
+            var cell = sequence.At(p);
             double sec = cell == null || !cell.Big
                 ? ReadSeconds * (0.75 + _rng.NextDouble() * 0.55) * LevelPace[cell?.Level ?? 2]
                 : BigHitSeconds * (0.8 + _rng.NextDouble() * 0.4);
@@ -29,7 +29,7 @@ namespace LOP.TriGrab.Brick
 
         public int ChooseDir(BrickSequence sequence, BrickPlayer p)
         {
-            var cell = sequence.At(p.Idx, p.MissHere);
+            var cell = sequence.At(p);
             if (cell == null || cell.Big) return _rng.Next(2);
             return _rng.NextDouble() < (cell.Level == 2 ? WrongHard : WrongEasy) ? 1 - cell.Answer : cell.Answer;
         }
