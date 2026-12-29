@@ -11,12 +11,16 @@ namespace LOP
         public readonly Vector2 FaceOffset;
         public readonly float Distance;
 
-        public ArcheryRoundShot(string shooterId, bool hit, Vector2 faceOffset, float distance)
+        /// <summary>과녁 띠 점수(0~10). 못 맞혔으면 0.</summary>
+        public readonly int Points;
+
+        public ArcheryRoundShot(string shooterId, bool hit, Vector2 faceOffset, float distance, int points)
         {
             ShooterId = shooterId;
             Hit = hit;
             FaceOffset = faceOffset;
             Distance = distance;
+            Points = points;
         }
     }
 
@@ -43,12 +47,12 @@ namespace LOP
     }
 
     /// <summary>
-    /// 한 발 승부의 라운드 순위. 가운데에 가까운 순서로 <c>(인원 − 1 − 순위) × 배수</c>점을 준다.
-    /// 못 맞힌 사람은 맞힌 사람 모두의 뒤, 공동 꼴찌로 0점이다.
+    /// 한 라운드의 순위. 가운데에 가까운 순서이고, 못 맞힌 사람은 맞힌 사람 모두의 뒤에서 공동 꼴찌다.
+    /// 점수는 과녁에 적힌 그대로다 — 바늘이 얼마나 내려오나는 <see cref="ArcheryNeedle"/>이 이 점수로 정한다.
     /// </summary>
     public static class ArcheryShootOffRanking
     {
-        public static List<ArcheryRoundPlacement> Rank(IReadOnlyList<ArcheryRoundShot> shots, int multiplier)
+        public static List<ArcheryRoundPlacement> Rank(IReadOnlyList<ArcheryRoundShot> shots)
         {
             var sorted = new List<ArcheryRoundShot>(shots);
             //  결과 순서가 입력 순서(엔티티 순회)에 기대지 않게 id로 끝까지 가른다.
@@ -68,7 +72,6 @@ namespace LOP
             {
                 var shot = sorted[i];
                 int rank;
-                int points;
                 if (shot.Hit)
                 {
                     //  공동 순위: 나보다 확실히 가까운 사람 수가 내 순위다.
@@ -77,15 +80,13 @@ namespace LOP
                     {
                         rank++;
                     }
-                    points = (count - 1 - rank) * multiplier;
                 }
                 else
                 {
                     rank = count - 1;
-                    points = 0;
                 }
                 result.Add(new ArcheryRoundPlacement(shot.ShooterId, shot.Hit, shot.FaceOffset,
-                                                     shot.Distance, rank, points));
+                                                     shot.Distance, rank, shot.Points));
             }
             return result;
         }

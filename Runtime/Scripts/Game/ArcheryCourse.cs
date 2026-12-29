@@ -34,6 +34,10 @@ namespace LOP
         private int[] order;
         private long[] stepStartTicks;
 
+        //  한 발 승부: 이미 끝난 라운드가 실제로 끝난 틱. 모두 쏘면 시간이 남아도 바로 끝내므로 서버가 정해 알려 준다.
+        private readonly List<long> closedTicks = new List<long>();
+        private int rosterCount;
+
         public ArcheryCourse(ArcheryConfig config, IMatchSeed matchSeed, IReadOnlyList<string> owners,
                              float tickInterval, System.Func<ArcheryRangeLayout> layoutSource = null)
         {
@@ -42,6 +46,7 @@ namespace LOP
             this.layoutSource = layoutSource ?? ArcheryRangeLayout.FromOpenScenes;
             this.matchSeed = matchSeed;
             this.owners = owners ?? new string[0];
+            rosterCount = this.owners.Count;
             this.tickInterval = tickInterval;
         }
 
@@ -95,6 +100,7 @@ namespace LOP
             get
             {
                 if (IsCatapult) { return config.Catapult.MatchTicks; }
+                //  한 발 승부에서는 상한이다 — 모두 일찍 쏘면 이보다 먼저 끝난다.
                 if (IsLaned == false)
                 {
                     return config.MatchDurationTicks;
@@ -128,6 +134,24 @@ namespace LOP
             if (gameplayStartTick == long.MaxValue || tick < gameplayStartTick)
             {
                 return -1;
+            }
+
+            if (IsShootOff)
+            {
+                if (tick >= RoundCloseTick(StepCount - 1, gameplayStartTick) + config.Range.StepGapTicks)
+                {
+                    return StepCount;
+                }
+                if (!TryEnsureBuilt())
+                {
+                    return -1;   // 맵 씬이 아직 안 떴다
+                }
+                int round = StepCount - 1;
+                while (round > 0 && tick < RoundStartTick(round, gameplayStartTick))
+                {
+                    round--;
+                }
+                return round;
             }
 
             long elapsed = tick - gameplayStartTick;
@@ -188,8 +212,10 @@ namespace LOP
 
             var stand = config.Range.Stands[order[index]];
             var kind = config.Range.Kind;
-            long spawnTick = gameplayStartTick + stepStartTicks[index];
-            float lifetime = stand.ExposureTicks * tickInterval;
+            long spawnTick = IsShootOff ? RoundStartTick(index, gameplayStartTick)
+                                        : gameplayStartTick + stepStartTicks[index];
+            //  한 발 승부는 결과를 보는 동안에도 화살이 꽂힌 과녁이 서 있다. 그때 못 쏘게 하는 것은 월드가 한다.
+            float lifetime = (stand.ExposureTicks + (IsShootOff ? config.Range.StepGapTicks : 0)) * tickInterval;
 
             //  이 자리에 정해진 크기가 있으면 그걸 쓴다. 거리마다 과녁을 다르게 하는 것은 실제
             //  양궁 규격과 같다 — 가까우면 작은 과녁. 한 크기로 두면 가까운 자리는 거저 10점,
@@ -256,15 +282,59 @@ namespace LOP
             return Mathf.Max(1, config.Range.Stands[index].PointsMultiplier);
         }
 
-        //  한 발 승부는 순서를 안 섞으므로 씬 없이도 계산된다 — 순서 = 데이터 순서.
-        public long RoundCloseTick(int index, long gameplayStartTick)
+        /// <summary>한 발 승부: 그 라운드 과녁이 서는 틱. 앞 라운드가 일찍 끝났으면 그만큼 당겨진다.</summary>
+        public long RoundStartTick(int index, long gameplayStartTick)
         {
-            long cursor = gameplayStartTick;
-            for (int i = 0; i < index; i++)
+            //  순서를 안 섞으므로 씬 없이도 계산된다 — 순서 = 데이터 순서.
+            int from = System.Math.Min(index, closedTicks.Count);
+            long cursor = from == 0 ? gameplayStartTick : closedTicks[from - 1] + config.Range.StepGapTicks;
+            for (int i = from; i < index; i++)
             {
                 cursor += config.Range.Stands[i].ExposureTicks + config.Range.StepGapTicks;
             }
-            return cursor + config.Range.Stands[index].ExposureTicks;
+            return cursor;
+        }
+
+        public long RoundCloseTick(int index, long gameplayStartTick)
+            => index < closedTicks.Count
+                ? closedTicks[index]
+                : RoundStartTick(index, gameplayStartTick) + config.Range.Stands[index].ExposureTicks;
+
+        /// <summary>
+        /// 한 발 승부: 이 라운드에 마지막으로 쏠 수 있는 틱. 가장 약하게 쏜 화살도 시간이 끝나기 전에 닿는다.
+        /// 라운드가 일찍 끝나도 이 값은 안 바뀐다 — 바뀌면 되감아 다시 돌릴 때 이미 쏜 화살이 "늦게 쏜 것"이 된다.
+        /// </summary>
+        public long LastShotTick(int index, long gameplayStartTick)
+            => RoundStartTick(index, gameplayStartTick) + config.Range.Stands[index].ExposureTicks
+             - SlowestFlightTicks(index) - LastShotMarginTicks;
+
+        private const int LastShotMarginTicks = 5;
+
+        /// <summary>한 발 승부: 가장 약하게 쏜 화살이 이 라운드 과녁에 닿기까지 걸리는 틱.</summary>
+        public int SlowestFlightTicks(int index)
+        {
+            float ticks = config.Range.Stands[index].DistanceM / config.ArrowMinSpeed / tickInterval;
+            return Mathf.CeilToInt(ticks - 0.01f);   // 딱 떨어지는 값이 소수 오차로 한 틱 늘지 않게
+        }
+
+        /// <summary>끝까지 당긴 화살의 속도(m/s).</summary>
+        public float ArrowMaxSpeed => config.ArrowMaxSpeed;
+
+        /// <summary>끝난 라운드들이 실제로 끝난 틱(앞에서부터). 서버가 클라에 보내는 값이다.</summary>
+        public IReadOnlyList<long> ClosedTicks => closedTicks;
+
+        /// <summary>서버: 다음 라운드를 이 틱에 끝낸다.</summary>
+        public void CloseNextRound(long tick) => closedTicks.Add(tick);
+
+        /// <summary>클라: 서버가 알려 준 대로 맞춘다. 더 짧은(늦게 도착한 옛) 목록은 버린다.</summary>
+        public void ApplyClosedTicks(IReadOnlyList<long> ticks)
+        {
+            if (ticks.Count < closedTicks.Count)
+            {
+                return;
+            }
+            closedTicks.Clear();
+            closedTicks.AddRange(ticks);
         }
 
         public float StandDistanceAt(int index)
@@ -296,8 +366,12 @@ namespace LOP
         public int ExposureTicksAt(int index)
             => IsShootOff && index >= 0 && index < StepCount ? config.Range.Stands[index].ExposureTicks : 0;
 
-        /// <summary>매치 명단의 사람 수(판 시작 때 정해진다).</summary>
-        public int RosterCount => owners.Count;
+        /// <summary>
+        /// 판에 선 사람 수(판 시작 때 정해진다). 시험용 봇이 끼면 매치 명단보다 많다 — 그때는 서버가 <see cref="SetRosterCount"/>로 정하고 클라에 알린다.
+        /// </summary>
+        public int RosterCount => rosterCount;
+
+        public void SetRosterCount(int count) => rosterCount = count;
 
         /// <summary>결과 화면이 닫히는 틱 = 다음 라운드 과녁이 서기 이만큼 전(1.2초).</summary>
         public const int ResultLeadTicks = 60;
@@ -307,8 +381,8 @@ namespace LOP
             => RoundCloseTick(index, gameplayStartTick) + config.Range.StepGapTicks - ResultLeadTicks;
 
         /// <summary>
-        /// 지금 몇 라운드 몫의 자리에 앉아 있어야 하나. 라운드 i의 결과 화면이 닫히면 i+1 자리로 옮긴다 —
-        /// 결과를 보는 동안에는 자리가 안 바뀐다. 판이 끝나면 마지막 라운드 자리에 그대로 둔다.
+        /// 지금 겨눌 준비를 하는 라운드. 라운드 i의 결과 화면이 닫히면 i+1이다.
+        /// 판이 끝나면 마지막 라운드에 그대로 둔다.
         /// </summary>
         public int SeatRoundAt(long tick, long gameplayStartTick)
         {
@@ -328,7 +402,7 @@ namespace LOP
 
         /// <summary>
         /// 명단 순번 <paramref name="rosterIndex"/>인 사람이 이 틱에 설 자리(왼쪽부터 0).
-        /// 한 발 승부는 결과 화면이 닫힐 때 한 칸씩 돌고, 투석기는 라운드마다 씨앗으로 섞는다(첫 라운드는 입장 순서).
+        /// 한 발 승부는 판 내내 제자리이고, 투석기는 라운드마다 씨앗으로 섞는다(첫 라운드는 입장 순서).
         /// </summary>
         public int SeatSlotAt(int rosterIndex, int count, long tick, long gameplayStartTick)
         {
@@ -337,7 +411,7 @@ namespace LOP
                 ArcheryCatapultSchedule.PhaseAt(config.Catapult, tick, gameplayStartTick, out int round);
                 return ArcheryCatapultSeats.SlotOf(rosterIndex, Mathf.Max(round, 0), count, matchSeed.Value);
             }
-            return ArcheryShootOffSeats.SlotOf(rosterIndex, SeatRoundAt(tick, gameplayStartTick), count);
+            return rosterIndex;
         }
 
         public ArcheryRangeLayout.Lane? SharedLane

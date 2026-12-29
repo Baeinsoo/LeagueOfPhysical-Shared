@@ -14,5 +14,8 @@ namespace LOP
 
         /// <summary>함정을 맞혀 깎인 합.</summary>
         public const string Lost = "lost";
+
+        /// <summary>1이면 점수 칸의 값이 점수가 아니라 바늘까지 남은 칸이다(물풍선 양궁).</summary>
+        public const string ScoreIsSteps = "scoreIsSteps";
     }
 }
