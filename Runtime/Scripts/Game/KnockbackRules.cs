@@ -22,6 +22,10 @@ namespace LOP
             body.KnockbackEndTick = StunEndTick(body, tick, config);
         }
 
+        /// <summary>위험도가 한계에 닿았나. 한계가 0이면 늘 false.</summary>
+        public static bool AtDangerLimit(int damagePercent, KnockbackConfig config)
+            => config.DangerLimit > 0 && damagePercent >= config.DangerLimit;
+
         /// <summary>방패를 들고 있으면 써 버리고 true — 그 밀림(탄·폭발·필살기)은 통째로 막는다.</summary>
         public static bool TryShieldBlock(KnockbackGun gun)
         {

@@ -23,29 +23,29 @@ public static partial class KnockbackStateToCReflection {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
           "ChdLbm9ja2JhY2tTdGF0ZVRvQy5wcm90bxocTW91bnRlZEFyY2hlcnlTdGF0",
-          "ZVRvQy5wcm90byKIAQoTS25vY2tiYWNrUGxheWVyV2lyZRIRCgllbnRpdHlf",
+          "ZVRvQy5wcm90byKbAQoTS25vY2tiYWNrUGxheWVyV2lyZRIRCgllbnRpdHlf",
           "aWQYASABKAkSFwoPZWxpbWluYXRlZF90aWNrGAIgASgDEhYKDmRhbWFnZV9w",
           "ZXJjZW50GAMgASgFEgwKBHRlYW0YBCABKAUSDQoFa29fYnkYBSABKAkSEAoI",
-          "a29fY2hhaW4YBiABKAgiSQoSS25vY2tiYWNrQ3JhdGVXaXJlEgoKAmlkGAEg",
-          "ASgFEhEKCWxhbmRfdGljaxgCIAEoAxIJCgF4GAMgASgCEgkKAXoYBCABKAIi",
-          "SQoSS25vY2tiYWNrQ3JhY2tXaXJlEgwKBHRpbGUYASABKAUSDgoGY3JhY2tz",
-          "GAIgASgFEhUKDWNvbGxhcHNlX3RpY2sYAyABKAMidgoUS25vY2tiYWNrQ2Fw",
-          "c3VsZVdpcmUSCgoCaWQYASABKAUSCQoBeBgCIAEoAhIJCgF6GAMgASgCEhIK",
-          "CnNwYXduX3RpY2sYBCABKAMSEwoLYnJva2VuX3RpY2sYBSABKAMSEwoLZXhw",
-          "aXJlX3RpY2sYBiABKAMiawoRS25vY2tiYWNrSXRlbVdpcmUSCgoCaWQYASAB",
-          "KAUSDAoEa2luZBgCIAEoBRIJCgF4GAMgASgCEgkKAXoYBCABKAISEQoJZHJv",
-          "cF90aWNrGAUgASgDEhMKC2V4cGlyZV90aWNrGAYgASgDIqACChFLbm9ja2Jh",
-          "Y2tTdGF0ZVRvQxIPCgd2ZXJzaW9uGAEgASgFEiUKB3BsYXllcnMYAiADKAsy",
-          "FC5Lbm9ja2JhY2tQbGF5ZXJXaXJlEioKC3pvbmVfc3RhZ2VzGAMgAygLMhUu",
-          "TW91bnRlZFpvbmVTdGFnZVdpcmUSEgoKdGVhbV9jb3VudBgEIAEoBRIiCgVj",
-          "cmF0ZRgFIAEoCzITLktub2NrYmFja0NyYXRlV2lyZRIjCgZjcmFja3MYBiAD",
-          "KAsyEy5Lbm9ja2JhY2tDcmFja1dpcmUSJwoIY2Fwc3VsZXMYByADKAsyFS5L",
-          "bm9ja2JhY2tDYXBzdWxlV2lyZRIhCgVpdGVtcxgIIAMoCzISLktub2NrYmFj",
-          "a0l0ZW1XaXJlYgZwcm90bzM="));
+          "a29fY2hhaW4YBiABKAgSEQoJbGltaXRfb3V0GAcgASgIIkkKEktub2NrYmFj",
+          "a0NyYXRlV2lyZRIKCgJpZBgBIAEoBRIRCglsYW5kX3RpY2sYAiABKAMSCQoB",
+          "eBgDIAEoAhIJCgF6GAQgASgCIkkKEktub2NrYmFja0NyYWNrV2lyZRIMCgR0",
+          "aWxlGAEgASgFEg4KBmNyYWNrcxgCIAEoBRIVCg1jb2xsYXBzZV90aWNrGAMg",
+          "ASgDInYKFEtub2NrYmFja0NhcHN1bGVXaXJlEgoKAmlkGAEgASgFEgkKAXgY",
+          "AiABKAISCQoBehgDIAEoAhISCgpzcGF3bl90aWNrGAQgASgDEhMKC2Jyb2tl",
+          "bl90aWNrGAUgASgDEhMKC2V4cGlyZV90aWNrGAYgASgDImsKEUtub2NrYmFj",
+          "a0l0ZW1XaXJlEgoKAmlkGAEgASgFEgwKBGtpbmQYAiABKAUSCQoBeBgDIAEo",
+          "AhIJCgF6GAQgASgCEhEKCWRyb3BfdGljaxgFIAEoAxITCgtleHBpcmVfdGlj",
+          "axgGIAEoAyKgAgoRS25vY2tiYWNrU3RhdGVUb0MSDwoHdmVyc2lvbhgBIAEo",
+          "BRIlCgdwbGF5ZXJzGAIgAygLMhQuS25vY2tiYWNrUGxheWVyV2lyZRIqCgt6",
+          "b25lX3N0YWdlcxgDIAMoCzIVLk1vdW50ZWRab25lU3RhZ2VXaXJlEhIKCnRl",
+          "YW1fY291bnQYBCABKAUSIgoFY3JhdGUYBSABKAsyEy5Lbm9ja2JhY2tDcmF0",
+          "ZVdpcmUSIwoGY3JhY2tzGAYgAygLMhMuS25vY2tiYWNrQ3JhY2tXaXJlEicK",
+          "CGNhcHN1bGVzGAcgAygLMhUuS25vY2tiYWNrQ2Fwc3VsZVdpcmUSIQoFaXRl",
+          "bXMYCCADKAsyEi5Lbm9ja2JhY2tJdGVtV2lyZWIGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::MountedArcheryStateToCReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackPlayerWire), global::KnockbackPlayerWire.Parser, new[]{ "EntityId", "EliminatedTick", "DamagePercent", "Team", "KoBy", "KoChain" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackPlayerWire), global::KnockbackPlayerWire.Parser, new[]{ "EntityId", "EliminatedTick", "DamagePercent", "Team", "KoBy", "KoChain", "LimitOut" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackCrateWire), global::KnockbackCrateWire.Parser, new[]{ "Id", "LandTick", "X", "Z" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackCrackWire), global::KnockbackCrackWire.Parser, new[]{ "Tile", "Cracks", "CollapseTick" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::KnockbackCapsuleWire), global::KnockbackCapsuleWire.Parser, new[]{ "Id", "X", "Z", "SpawnTick", "BrokenTick", "ExpireTick" }, null, null, null, null),
@@ -101,6 +101,7 @@ public sealed partial class KnockbackPlayerWire : pb::IMessage<KnockbackPlayerWi
     team_ = other.team_;
     koBy_ = other.koBy_;
     koChain_ = other.koChain_;
+    limitOut_ = other.limitOut_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -194,6 +195,21 @@ public sealed partial class KnockbackPlayerWire : pb::IMessage<KnockbackPlayerWi
     }
   }
 
+  /// <summary>Field number for the "limit_out" field.</summary>
+  public const int LimitOutFieldNumber = 7;
+  private bool limitOut_;
+  /// <summary>
+  /// 떨어진 게 아니라 위험도가 한계(300%)에 닿아 탈락했나
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool LimitOut {
+    get { return limitOut_; }
+    set {
+      limitOut_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -215,6 +231,7 @@ public sealed partial class KnockbackPlayerWire : pb::IMessage<KnockbackPlayerWi
     if (Team != other.Team) return false;
     if (KoBy != other.KoBy) return false;
     if (KoChain != other.KoChain) return false;
+    if (LimitOut != other.LimitOut) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -228,6 +245,7 @@ public sealed partial class KnockbackPlayerWire : pb::IMessage<KnockbackPlayerWi
     if (Team != 0) hash ^= Team.GetHashCode();
     if (KoBy.Length != 0) hash ^= KoBy.GetHashCode();
     if (KoChain != false) hash ^= KoChain.GetHashCode();
+    if (LimitOut != false) hash ^= LimitOut.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -270,6 +288,10 @@ public sealed partial class KnockbackPlayerWire : pb::IMessage<KnockbackPlayerWi
       output.WriteRawTag(48);
       output.WriteBool(KoChain);
     }
+    if (LimitOut != false) {
+      output.WriteRawTag(56);
+      output.WriteBool(LimitOut);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -304,6 +326,10 @@ public sealed partial class KnockbackPlayerWire : pb::IMessage<KnockbackPlayerWi
       output.WriteRawTag(48);
       output.WriteBool(KoChain);
     }
+    if (LimitOut != false) {
+      output.WriteRawTag(56);
+      output.WriteBool(LimitOut);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -330,6 +356,9 @@ public sealed partial class KnockbackPlayerWire : pb::IMessage<KnockbackPlayerWi
       size += 1 + pb::CodedOutputStream.ComputeStringSize(KoBy);
     }
     if (KoChain != false) {
+      size += 1 + 1;
+    }
+    if (LimitOut != false) {
       size += 1 + 1;
     }
     if (_unknownFields != null) {
@@ -361,6 +390,9 @@ public sealed partial class KnockbackPlayerWire : pb::IMessage<KnockbackPlayerWi
     }
     if (other.KoChain != false) {
       KoChain = other.KoChain;
+    }
+    if (other.LimitOut != false) {
+      LimitOut = other.LimitOut;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -405,6 +437,10 @@ public sealed partial class KnockbackPlayerWire : pb::IMessage<KnockbackPlayerWi
           KoChain = input.ReadBool();
           break;
         }
+        case 56: {
+          LimitOut = input.ReadBool();
+          break;
+        }
       }
     }
   #endif
@@ -446,6 +482,10 @@ public sealed partial class KnockbackPlayerWire : pb::IMessage<KnockbackPlayerWi
         }
         case 48: {
           KoChain = input.ReadBool();
+          break;
+        }
+        case 56: {
+          LimitOut = input.ReadBool();
           break;
         }
       }

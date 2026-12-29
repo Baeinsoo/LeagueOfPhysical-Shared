@@ -101,6 +101,10 @@ namespace LOP
         /// <summary>속사가 이어지는 시간과 그동안의 충전 시간.</summary>
         public float RapidSeconds { get; }
         public float RapidReloadSeconds { get; }
+        /// <summary>위험도(%)가 이 값에 닿으면 그 자리에서 탈락. 0이면 이 규칙이 없다.</summary>
+        public int DangerLimit { get; }
+        /// <summary>위험 지대 방식에서 마지막 원이 끝난 뒤 바깥부터 전부 무너지기까지의 시간.</summary>
+        public float SuddenDeathSeconds { get; }
 
         //  시뮬 틱 간격. 초를 틱으로 바꿀 때 클·서가 같은 값을 쓴다.
         public const float TickInterval = 0.02f;
@@ -172,8 +176,12 @@ namespace LOP
                                float gloveRadiusPerLevel = 0.3f,
                                float gloveForcePerLevel = 0.05f,
                                float rapidSeconds = 5f,
-                               float rapidReloadSeconds = 0.7f)
+                               float rapidReloadSeconds = 0.7f,
+                               int dangerLimit = 0,
+                               float suddenDeathSeconds = 15f)
         {
+            DangerLimit = Mathf.Max(0, dangerLimit);
+            SuddenDeathSeconds = PositiveOrDefault(suddenDeathSeconds, 15f, "sudden_death_seconds");
             CapsuleLifeSeconds = Mathf.Max(0f, capsuleLifeSeconds);
             ItemWeightGlove = itemWeightGlove;
             ItemWeightRapid = itemWeightRapid;
@@ -292,9 +300,6 @@ namespace LOP
         public int HazardDamageIntervalTicks => HazardDamagePerSecond > 0f
             ? Mathf.Max(1, Mathf.RoundToInt(1f / HazardDamagePerSecond / TickInterval))
             : 0;
-
-        /// <summary>위험 지대 방식에서 마지막 원이 끝난 뒤 바깥부터 전부 무너지기까지의 시간. 값을 바꿔 보게 되면 그때 표로 뺀다.</summary>
-        public const float SuddenDeathSeconds = 15f;
 
         public long MatchDurationTicks(float tickInterval)
             => (long)System.Math.Round(MatchDurationSeconds / tickInterval);
