@@ -44,7 +44,7 @@ namespace LOP.Tests.TriGrabBrick
             Assert.AreEqual((6, 6, 0), (p.Idx, p.Charge, p.Megas));
             Assert.AreEqual(BrickStrikeResult.Mega, Hit(m, p, t + 10));
             Assert.AreEqual((10, 0, 7, 1), (p.Idx, p.Charge, p.Combo, p.Megas));
-            Assert.AreEqual(t + 10 + BrickConfig.MegaRestTicks + BrickConfig.FuseTicks(10, 7), p.FuseUntilTick, "깨지는 장면만큼 더 준다");
+            Assert.AreEqual(t + 10 + BrickConfig.MegaRestTicks + BrickConfig.FuseTicks(7), p.FuseUntilTick, "깨지는 장면만큼 더 준다");
         }
 
         [Test]
@@ -64,27 +64,56 @@ namespace LOP.Tests.TriGrabBrick
         }
 
         [Test]
-        public void FuseLength_ShrinksToTheTop_AndGivesReadingTimeWhenItGetsHarder()
+        public void FuseLength_GivesReadingTimeWhenItGetsHarder()
         {
             var m = NewMatch(); var p = m.Players[0];
             Hit(m, p, Start);
-            Assert.AreEqual(Start + BrickConfig.FuseTicks(1, 1), p.FuseUntilTick);
+            Assert.AreEqual(Start + BrickConfig.FuseTicks(1), p.FuseUntilTick);
             Hit(m, p, Start + 10);
-            Assert.AreEqual(Start + 10 + BrickConfig.FuseTicks(2, 2) + BrickConfig.LevelUpTicks, p.FuseUntilTick);
-            Assert.AreEqual(95, BrickConfig.FuseTicks(0, 0));
-            Assert.AreEqual(75, BrickConfig.FuseTicks(BrickConfig.Height, 0));
+            Assert.AreEqual(Start + 10 + BrickConfig.FuseTicks(2) + BrickConfig.LevelUpTicks, p.FuseUntilTick);
         }
 
         [Test]
-        public void FuseLength_ShrinksAsComboGrows_ButNeverBelowTheFloor()
+        public void FuseLength_StepsDownWithEveryMega_AndResetsWithTheCombo()
         {
-            Assert.AreEqual(95, BrickConfig.FuseTicks(0, BrickConfig.FullCharge), "처음 한 번 채울 때까지는 안 깎는다");
-            Assert.AreEqual(95 - 7, BrickConfig.FuseTicks(0, BrickConfig.FullCharge + 2));
-            Assert.AreEqual(95 - 35, BrickConfig.FuseTicks(0, BrickConfig.FullCharge + 10));
-            Assert.AreEqual(BrickConfig.FuseMinTicks, BrickConfig.FuseTicks(0, 100));
-            for (int idx = 0; idx <= BrickConfig.Height; idx++)
-                for (int combo = 1; combo < 80; combo++)
-                    Assert.LessOrEqual(BrickConfig.FuseTicks(idx, combo), BrickConfig.FuseTicks(idx, combo - 1));
+            int[] steps = { 90, 62, 46, 38, 34, 34 };
+            for (int stage = 0; stage < steps.Length; stage++)
+                for (int k = 0; k < BrickConfig.CombosPerMega; k++)
+                    Assert.AreEqual(steps[stage], BrickConfig.FuseTicks(stage * BrickConfig.CombosPerMega + k), $"{stage}단계 {k}");
+
+            foreach (bool miss in new[] { true, false })
+            {
+                var m = NewMatch(); var p = m.Players[0];
+                long t = Start;
+                for (int i = 0; i < 14; i++) Hit(m, p, t += 20);
+                Assert.AreEqual(14, p.Combo);
+                if (miss)
+                {
+                    Fail(m, p, t += 20);
+                    t = p.StunUntilTick;
+                }
+                else t = p.FuseUntilTick + 1;
+                while (m.Current(p).Big) Hit(m, p, t += 20);
+                Hit(m, p, t += 200);
+                Assert.AreEqual((1, t + 90), (p.Combo, p.FuseUntilTick), miss ? "틀린 뒤" : "식은 뒤");
+            }
+        }
+
+        [Test]
+        public void FuseStage_CountsMegasInThisCombo()
+        {
+            var m = NewMatch(); var p = m.Players[0];
+            long t = Start;
+            int megas = 0;
+            for (int i = 0; i < 14; i++)
+            {
+                Assert.AreEqual(megas, BrickConfig.FuseStage(p.Combo), $"콤보 {p.Combo}");
+                if (Hit(m, p, t) == BrickStrikeResult.Mega) megas++;
+                t += 20;
+            }
+            Assert.AreEqual(2, megas);
+            Assert.AreEqual(2, BrickConfig.FuseStage(p.Combo));
+            Assert.AreEqual(0, BrickConfig.FuseStage(0));
         }
 
         [Test]
@@ -144,7 +173,7 @@ namespace LOP.Tests.TriGrabBrick
             Assert.AreEqual(BrickStrikeResult.BigBreak, m.TryStrike("p0", 1, t, t));
             Assert.AreEqual((21, 3, 3, BrickConfig.BigHits), (p.Idx, p.Combo, p.Charge, p.BigHp));
             Assert.AreEqual(0, p.Hits, "큰 장독은 정확도에 안 들어간다");
-            Assert.AreEqual(t + 18 + BrickConfig.BigRestTicks + BrickConfig.FuseTicks(21, 3), p.FuseUntilTick);
+            Assert.AreEqual(t + 18 + BrickConfig.BigRestTicks + BrickConfig.FuseTicks(3), p.FuseUntilTick);
             Assert.AreEqual(BrickStrikeResult.Ignored, Hit(m, p, t + 17));
             Assert.AreEqual(BrickStrikeResult.Hit, Hit(m, p, t + 18));
         }

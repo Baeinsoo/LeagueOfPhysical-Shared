@@ -16,13 +16,12 @@ namespace LOP.TriGrab.Brick
         public const int FullCharge = 6;
         public const int SmashFloors = 4;
 
-        /// <summary>맞힌 뒤 이 안에 또 맞혀야 콤보가 안 식는다. 위로 갈수록, 콤보가 쌓일수록 짧아진다.</summary>
-        public const int FuseStartTicks = 95, FuseEndTicks = 75;
-        /// <summary>처음 한 번 채운 뒤부터, 콤보 하나마다 식는 시간이 이만큼 준다(틱의 절반 단위). 아무리 쌓여도 <see cref="FuseMinTicks"/>보다 짧아지지 않는다.</summary>
-        public const int FuseHalfTicksPerCombo = 7;
-        public const int FuseMinTicks = 40;
+        /// <summary>네 층을 한 번 터뜨리기까지의 콤보(별 여섯 + 터뜨리는 한 방).</summary>
+        public const int CombosPerMega = FullCharge + 1;
+        /// <summary>맞힌 뒤 이 안에 또 맞혀야 콤보가 안 식는다. 콤보를 이은 채 네 층을 터뜨릴 때마다 한 칸씩 짧아진다.</summary>
+        static readonly int[] FuseByStage = { 90, 62, 46, 38, 34 };
         /// <summary>네 층을 깬 뒤, 큰 장독을 깬 뒤에 더 주는 시간. 깨지는 장면이 지나가고 연타하던 손이 멈춰야 읽을 수 있다.</summary>
-        public const int MegaRestTicks = 18, BigRestTicks = 40;
+        public const int MegaRestTicks = 26, BigRestTicks = 40;
         /// <summary>문제가 한 단계 어려워지는 첫 층에서 더 주는 읽을 시간.</summary>
         public const int LevelUpTicks = 75;
 
@@ -52,8 +51,10 @@ namespace LOP.TriGrab.Brick
         /// <summary>0 글자와 색이 같다, 1 글자와 색이 다르다, 2 보기 글씨에도 속임 색.</summary>
         public static int LevelAt(int idx) => idx < 2 ? 0 : idx < 5 ? 1 : 2;
 
-        /// <summary>맞힌 뒤 콤보가 식기까지. 위층일수록, 콤보가 높을수록 짧다 — 잘하는 사람일수록 서둘러야 한다. 처음 채울 때는 안 깎아 천천히 읽어도 한 번은 터뜨린다.</summary>
-        public static int FuseTicks(int idx, int combo) => System.Math.Max(FuseMinTicks,
-            FuseStartTicks - (FuseStartTicks - FuseEndTicks) * idx / Height - FuseHalfTicksPerCombo * System.Math.Max(0, combo - FullCharge) / 2);
+        /// <summary>이 콤보에서 네 층을 몇 번 터뜨렸나. 충전은 콤보와 함께 오르고 함께 0이 되므로 콤보만으로 안다.</summary>
+        public static int FuseStage(int combo) => System.Math.Max(0, combo) / CombosPerMega;
+
+        /// <summary>맞힌 뒤 콤보가 식기까지. 처음 터뜨릴 때까지는 넉넉해 천천히 읽어도 한 번은 터뜨린다.</summary>
+        public static int FuseTicks(int combo) => FuseByStage[System.Math.Min(FuseStage(combo), FuseByStage.Length - 1)];
     }
 }

@@ -228,7 +228,7 @@ namespace LOP.TriGrab.Brick
         {
             var next = sequence.At(p.Idx, 0);
             p.FuseUntilTick = next == null || next.Big ? -1
-                : from + BrickConfig.FuseTicks(p.Idx, p.Combo) + (next.Level > brokenLevel ? BrickConfig.LevelUpTicks : 0);
+                : from + BrickConfig.FuseTicks(p.Combo) + (next.Level > brokenLevel ? BrickConfig.LevelUpTicks : 0);
         }
 
         static void FinishIfTop(BrickSequence sequence, BrickPlayer p, long arrivedTick)

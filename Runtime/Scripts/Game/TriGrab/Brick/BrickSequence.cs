@@ -90,22 +90,33 @@ namespace LOP.TriGrab.Brick
             }
             c.Options[c.Answer] = c.Ink;
             c.Options[1 - c.Answer] = wrong;
-            Paint(ref rng, c, wrong);
+            Paint(ref rng, c);
             return c;
         }
 
-        static void Paint(ref BrickRng rng, BrickCell c, int wrong)
+        // 칠은 "정답이냐 오답이냐"가 아니라 "가운데 글자와 같은 말이 적힌 쪽이냐"로만 고른다.
+        // 정답을 보고 칠하면 칠 모양이 힌트가 되어, 가운데의 색을 안 읽고도 맞힐 수 있다.
+        static void Paint(ref BrickRng rng, BrickCell c)
         {
-            for (int i = 0; i < 2; i++) c.Paints[i] = c.Level < 2 ? c.Options[i] : Other(ref rng, c.Options[i], c.Ink);
-            if (c.Level < 2) return;
-            // 보기 글씨를 문제와 같은 색으로 칠해, 색끼리만 맞추면 걸리게 한다
-            double r = rng.NextDouble();
-            if (r < 0.55)
+            int a = c.Options[0], b = c.Options[1];
+            if (c.Level < 2)
             {
-                c.Paints[1 - c.Answer] = c.Ink;
-                if (rng.NextDouble() < 0.6) c.Paints[c.Answer] = wrong;
+                c.Paints[0] = a;
+                c.Paints[1] = b;
+                return;
             }
-            else if (r < 0.88) c.Paints[c.Answer] = c.Ink;
+            double r = rng.NextDouble();
+            if (c.Word != a && c.Word != b)
+            {
+                // 둘 다 제 색 / 서로 바꾼 색 / 둘 다 상관없는 색
+                for (int i = 0; i < 2; i++)
+                    c.Paints[i] = r < 0.45 ? c.Options[i] : r < 0.75 ? c.Options[1 - i] : Other(ref rng, a, b);
+                return;
+            }
+            // 같은 말이 적힌 쪽을 반대쪽 색으로 자주 칠한다. 그쪽이 오답이면 가운데와 똑같이 생긴 함정이 된다.
+            int same = c.Word == a ? 0 : 1, other = 1 - same;
+            c.Paints[same] = r < 0.72 ? c.Options[other] : r < 0.86 ? c.Options[same] : Other(ref rng, a, b);
+            c.Paints[other] = r < 0.52 ? c.Options[same] : r < 0.86 ? c.Options[other] : Other(ref rng, a, b);
         }
 
         static int Other(ref BrickRng rng, int a, int b = -1)
