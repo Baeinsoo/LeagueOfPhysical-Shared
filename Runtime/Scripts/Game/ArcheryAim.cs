@@ -32,5 +32,11 @@ namespace LOP
         /// <para>끝 틱만 두는 것은 적중 틱보다 앞으로 되감는 일이 없다는 전제 때문이다 — 그런 되감기가 생기면 시작 틱도 둬야 한다.</para>
         /// </summary>
         public long StunnedUntilTick = long.MinValue;
+
+        /// <summary>
+        /// 늦게 닿은 입력을 어느 틱 것까지 반영했나. 같은 입력이 겹쳐 오거나 옛것이 나중에 와도 두 번 반영하지 않는다.
+        /// 서버만 쓴다.
+        /// </summary>
+        public long CaughtUpTick = long.MinValue;
     }
 }
