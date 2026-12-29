@@ -10,7 +10,10 @@ public class MatchOpeningTests
     [TestCase(11, 2, 105)]
     [TestCase(11, 1, 100)]
     [TestCase(11, 0, 100)]
-    [TestCase(13, 8, 100)]
+    [TestCase(5, 8, 375)]
+    [TestCase(7, 4, 195)]
+    [TestCase(14, 1, 100)]
+    [TestCase(1, 8, 100)]
     [TestCase(0, 8, 100)]
     public void 소개_시간은_종목과_인원으로_정해진다(int gameModeId, int players, long expected)
     {
@@ -19,10 +22,10 @@ public class MatchOpeningTests
     }
 
     [Test]
-    public void 소개가_있는_종목은_넉백_둘뿐()
+    public void 지금_고를_수_있는_종목은_모두_소개가_있다()
     {
-        Assert.IsTrue(MatchOpening.HasLineup(11));
-        Assert.IsTrue(MatchOpening.HasLineup(12));
-        Assert.IsFalse(MatchOpening.HasLineup(6));
+        for (int id = 5; id <= 14; id++) Assert.IsTrue(MatchOpening.HasLineup(id), id.ToString());
+        for (int id = 0; id <= 4; id++) Assert.IsFalse(MatchOpening.HasLineup(id), id.ToString());
+        Assert.IsFalse(MatchOpening.HasLineup(15), "아직 없는 종목은 자리를 마련한 뒤에 켠다");
     }
 }

@@ -19,8 +19,8 @@ namespace LOP
 
         public const long TicksPerPlayer = 45;
 
-        /// <summary>선수 소개 자리가 마련된 종목인가 — 넉백 생존전(11)·팀전(12).</summary>
-        public static bool HasLineup(int gameModeId) => gameModeId == 11 || gameModeId == 12;
+        /// <summary>선수 소개 자리가 마련된 종목인가 — 활쏘기(5)부터 브레인 러시(14)까지. 새 종목은 자리를 마련한 뒤 넣는다.</summary>
+        public static bool HasLineup(int gameModeId) => gameModeId >= 5 && gameModeId <= 14;
 
         public static long IntroTicks(int gameModeId, int playerCount) => HasLineup(gameModeId)
             ? Math.Max(MinIntroTicks, EnterTicks + TicksPerPlayer * playerCount)
