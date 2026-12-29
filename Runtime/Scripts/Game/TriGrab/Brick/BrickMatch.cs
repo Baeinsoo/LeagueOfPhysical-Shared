@@ -13,7 +13,7 @@ namespace LOP.TriGrab.Brick
         public int Idx;
         public int Combo, BestCombo, Charge;
         public int Hits, Miss, Megas;
-        /// <summary>이 층에서 틀린 횟수 — 새 문제를 정한다.</summary>
+        /// <summary>이 층에서 틀린 횟수.</summary>
         public int MissHere;
         /// <summary>마지막으로 틀린 뒤 맞힌 횟수.</summary>
         public int HitsSinceMiss;
@@ -92,7 +92,7 @@ namespace LOP.TriGrab.Brick
         public int Remaining(BrickPlayer p) => Height - p.Idx;
 
         /// <summary>지금 풀 문제. 다 깼으면 null.</summary>
-        public BrickCell Current(BrickPlayer p) => Sequence.At(p.Idx, p.MissHere);
+        public BrickCell Current(BrickPlayer p) => Sequence.At(p);
 
         public void ShuffleSeats()
         {
@@ -172,7 +172,7 @@ namespace LOP.TriGrab.Brick
             int question = BrickAim.AnyQuestion)
         {
             if (p.Done || pressedTick < p.StunUntilTick || pressedTick < p.LockUntilTick) return BrickStrikeResult.Ignored;
-            var cell = sequence.At(p.Idx, p.MissHere);
+            var cell = sequence.At(p);
             if (cell == null || (!cell.Big && dir != 0 && dir != 1)) return BrickStrikeResult.Ignored;
             if (!cell.Big && question != BrickAim.AnyQuestion && question != BrickAim.QuestionOf(p)) return BrickStrikeResult.Ignored;
 
@@ -202,7 +202,7 @@ namespace LOP.TriGrab.Brick
             if (power > 0 && p.Idx < sequence.Height)
                 p.BigHp = System.Math.Max(1, p.BigHp - power * BrickConfig.BigHitsPerSpareFloor);
             p.MissHere = 0;
-            p.LockUntilTick = pressedTick + BrickConfig.HitLockTicks;
+            p.LockUntilTick = pressedTick + (mega ? BrickConfig.MegaLockTicks : BrickConfig.HitLockTicks);
             LightFuse(sequence, p, pressedTick + (mega ? BrickConfig.MegaRestTicks : 0), cell.Level);
             FinishIfTop(sequence, p, arrivedTick);
             return mega ? BrickStrikeResult.Mega : BrickStrikeResult.Hit;
@@ -226,9 +226,8 @@ namespace LOP.TriGrab.Brick
 
         static void LightFuse(BrickSequence sequence, BrickPlayer p, long from, int brokenLevel)
         {
-            var next = sequence.At(p.Idx, 0);
-            p.FuseUntilTick = next == null || next.Big ? -1
-                : from + BrickConfig.FuseTicks(p.Combo) + (next.Level > brokenLevel ? BrickConfig.LevelUpTicks : 0);
+            p.FuseUntilTick = p.Idx >= sequence.Height || BrickConfig.IsBigFloor(p.Idx) ? -1
+                : from + BrickConfig.FuseTicks(p.Combo) + (BrickConfig.LevelAt(p.Idx) > brokenLevel ? BrickConfig.LevelUpTicks : 0);
         }
 
         static void FinishIfTop(BrickSequence sequence, BrickPlayer p, long arrivedTick)

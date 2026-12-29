@@ -16,7 +16,7 @@ namespace LOP.Tests.TriGrabBrick
         {
             var a = new BrickSequence(123, H);
             var b = new BrickSequence(123, H);
-            // 물어보는 순서가 달라도 같아야 한다
+            // 물어보는 순서가 달라도 같아야 한다(서버와 내 화면은 서로 다른 때에 묻는다)
             for (int i = H - 1; i >= 0; i--) b.At(i, 2);
             for (int i = 0; i < H; i++)
                 for (int miss = 0; miss < 4; miss++)
@@ -152,25 +152,103 @@ namespace LOP.Tests.TriGrabBrick
             Assert.Less(best / (double)n, 0.65);
         }
 
-        // 가운데 글씨와 똑같이 생긴 오답 — 가장 헷갈리는 문제가 세 번에 한 번은 나온다.
-        [Test]
-        public void LookalikeTrap_ShowsUpAboutOnceInThree()
+        // 손이 달리기 시작할 때 한 번 걸리게: 쉬운 문제 2~4개 뒤에 센 함정 하나.
+        // 네 층이 한꺼번에 깨지면 안 본 층이 생긴다 — 층 순서가 아니라 실제로 치면서 본 문제들로 잰다.
+        struct Seen { public BrickCell Cell; public bool Fresh; }
+
+        static System.Collections.Generic.List<Seen> Play(uint seed, double wrong)
         {
-            int n = 0, trap = 0;
+            var m = new BrickMatch(seed);
+            var p = m.AddPlayer("a");
+            m.Start(0);
+            var g = new BrickRng(seed * 977 + 5);
+            var seen = new System.Collections.Generic.List<Seen>();
+            long t = 0;
+            bool fresh = true;
+            while (!p.Done && t < 100000)
+            {
+                var c = m.Current(p);
+                t = System.Math.Max(t, System.Math.Max(p.StunUntilTick, p.LockUntilTick)) + (c.Big ? 5 : 20);
+                bool miss = !c.Big && g.NextDouble() < wrong;
+                if (!c.Big) seen.Add(new Seen { Cell = c, Fresh = fresh });
+                m.TryStrike("a", c.Big ? 0 : miss ? 1 - c.Answer : c.Answer, t, t);
+                fresh = c.Big || miss;
+            }
+            Assert.IsTrue(p.Done, "준비: 끝까지 간다");
+            return seen;
+        }
+
+        [TestCase(0.0)]
+        [TestCase(0.08)]
+        [TestCase(0.25)]
+        public void Traps_ComeAfterAFewCalmOnes_InWhatThePlayerActuallySees(double wrong)
+        {
+            int n = 0, traps = 0, first = 0;
+            var runs = new int[5];
+            var firstAt = new int[20];
             for (uint seed = 1; seed <= 400; seed++)
             {
-                var s = new BrickSequence(seed, H);
-                for (int i = 6; i < H; i++)
+                int calm = 0;
+                bool counted = false, any = false;
+                var seen = Play(seed, wrong);
+                for (int i = 0; i < seen.Count; i++)
                 {
-                    var c = s.At(i, 0);
-                    if (c.Big) continue;
-                    n++;
-                    int wrong = 1 - c.Answer;
-                    if (c.Options[wrong] == c.Word && c.Paints[wrong] == c.Ink) trap++;
+                    var c = seen[i].Cell;
+                    if (seen[i].Fresh) { counted = false; calm = 0; }
+                    if (c.Level == 2) n++;
+                    if (!c.Trap) { calm++; continue; }
+                    Assert.IsFalse(seen[i].Fresh, "큰 장독이나 틀린 뒤 첫 문제는 쉬운 문제");
+                    traps++;
+                    if (counted) { Assert.That(calm, Is.InRange(2, 4), $"씨앗 {seed} {i}번째"); runs[calm]++; }
+                    if (!any && i < firstAt.Length) { firstAt[i]++; first++; }
+                    any = counted = true;
+                    calm = 0;
                 }
             }
-            TestContext.WriteLine($"{trap / (double)n:P1}");
-            Assert.That(trap / (double)n, Is.InRange(0.28, 0.38));
+            TestContext.WriteLine($"함정 {traps / (double)n:P1}, 사이 {string.Join("/", runs)}, 처음 {string.Join("/", firstAt)}");
+            Assert.That(traps / (double)n, Is.InRange(0.15, 0.30));
+            int all = runs[2] + runs[3] + runs[4];
+            for (int k = 2; k <= 4; k++) Assert.Greater(runs[k], all / 6, $"쉬운 문제 {k}개 뒤에도 나온다");
+            foreach (int at in firstAt) Assert.Less(at, first * 0.6, "첫 함정 자리를 외울 수 없다");
+        }
+
+        [TestCase(0.0)]
+        [TestCase(0.08)]
+        [TestCase(0.25)]
+        public void Trap_IsTheWordJustIgnored_AndCalmOnesAreNot_InWhatThePlayerActuallySees(double wrong)
+        {
+            for (uint seed = 1; seed <= 400; seed++)
+            {
+                var seen = Play(seed, wrong);
+                for (int i = 1; i < seen.Count; i++)
+                {
+                    BrickCell p = seen[i - 1].Cell, c = seen[i].Cell;
+                    int bad = 1 - c.Answer, ignored = p.Options[1 - p.Answer];
+                    string where = $"씨앗 {seed} {i}번째";
+                    if (c.Trap)
+                    {
+                        Assert.AreEqual(ignored, c.Ink, where);
+                        Assert.AreEqual((c.Word, c.Ink), (c.Options[bad], c.Paints[bad]), "오답이 가운데와 똑같이 생겼다");
+                        Assert.AreEqual(p.Answer, bad, "방금 친 자리에 있다");
+                    }
+                    else if (c.Level == 2)
+                    {
+                        Assert.AreNotEqual(ignored, c.Ink, where);
+                        Assert.IsFalse(c.Options[bad] == p.Ink && bad == p.Answer, "방금 정답이 같은 자리에 오답으로 남지 않는다");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void AfterAMiss_TheQuestionLooksDifferent()
+        {
+            for (uint seed = 1; seed <= 400; seed++)
+            {
+                var seen = Play(seed, 0.4);
+                for (int i = 1; i < seen.Count; i++)
+                    if (seen[i].Fresh) Assert.IsFalse(Same(seen[i - 1].Cell, seen[i].Cell), $"씨앗 {seed} {i}번째");
+            }
         }
     }
 }

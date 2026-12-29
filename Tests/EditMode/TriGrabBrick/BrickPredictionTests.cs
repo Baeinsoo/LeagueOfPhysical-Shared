@@ -29,7 +29,7 @@ namespace LOP.Tests.TriGrabBrick
             int megas = 0, cooled = 0;
             while (!mine.Done)
             {
-                var cell = server.Sequence.At(mine.Idx, mine.MissHere);
+                var cell = server.Sequence.At(mine);
                 // 식는 경계를 자주 밟게 한다
                 if (!cell.Big && mine.FuseUntilTick >= 0 && rng.Next(4) == 0) t = System.Math.Max(t + 1, mine.FuseUntilTick + rng.Next(2));
                 else t += 1 + rng.Next(cell.Big ? 5 : 35);
@@ -55,10 +55,10 @@ namespace LOP.Tests.TriGrabBrick
             long t = Start;
             for (int i = 0; i < 12; i++, t += 12)
             {
-                int a = server.Sequence.At(mine.Idx, mine.MissHere).Answer;
+                int a = server.Sequence.At(mine).Answer;
                 int dir = i == 8 ? 1 - a : a;
                 if (i == 9) t = mine.StunUntilTick;
-                a = server.Sequence.At(mine.Idx, mine.MissHere).Answer;
+                a = server.Sequence.At(mine).Answer;
                 dir = i == 8 ? 1 - a : a;
                 int question = BrickAim.QuestionOf(mine);
                 BrickMatch.ApplyStrike(server.Sequence, mine, dir, t, t, question);
@@ -93,9 +93,9 @@ namespace LOP.Tests.TriGrabBrick
         public void Aim_CarriesDirectionAndQuestion([Values(0, 1)] int dir)
         {
             for (int floor = 0; floor < BrickConfig.Height; floor++)
-                for (int miss = 0; miss < 8; miss++)
+                for (int miss = 0; miss < 160; miss++)
                 {
-                    int question = BrickAim.QuestionOf(new BrickPlayer { Idx = floor, MissHere = miss });
+                    int question = BrickAim.QuestionOf(new BrickPlayer { Idx = floor, Hits = floor + 20, Miss = miss });
                     float yaw = BrickAim.Yaw(dir, question);
                     Assert.AreEqual((dir, question), (BrickAim.DirOf(yaw), BrickAim.QuestionOf(yaw)), $"{floor}층 {miss}번");
                 }
@@ -112,7 +112,7 @@ namespace LOP.Tests.TriGrabBrick
             for (int i = 0; i < 6; i++, t += 12)
             {
                 int question = BrickAim.QuestionOf(mine);
-                int answer = server.Sequence.At(mine.Idx, mine.MissHere).Answer;
+                int answer = server.Sequence.At(mine).Answer;
                 BrickMatch.ApplyStrike(server.Sequence, mine, answer, t, t, question);
                 if (i == 2) continue;
                 int before = server.Version;
@@ -134,7 +134,7 @@ namespace LOP.Tests.TriGrabBrick
             for (int i = 0; i < 4; i++, t += 12)
             {
                 int question = BrickAim.QuestionOf(mine);
-                int answer = server.Sequence.At(mine.Idx, mine.MissHere).Answer;
+                int answer = server.Sequence.At(mine).Answer;
                 BrickMatch.ApplyStrike(server.Sequence, mine, answer, t, t, question);
                 local.Add((t, answer, question));
             }
