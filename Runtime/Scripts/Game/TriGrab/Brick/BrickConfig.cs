@@ -21,7 +21,7 @@ namespace LOP.TriGrab.Brick
         /// <summary>맞힌 뒤 이 안에 또 맞혀야 콤보가 안 식는다. 콤보를 이은 채 네 층을 터뜨릴 때마다 한 칸씩 짧아진다.</summary>
         static readonly int[] FuseByStage = { 90, 62, 46, 38, 34 };
         /// <summary>네 층을 깬 뒤, 큰 장독을 깬 뒤에 더 주는 시간. 깨지는 장면이 지나가고 연타하던 손이 멈춰야 읽을 수 있다.</summary>
-        public const int MegaRestTicks = 22, BigRestTicks = 40;
+        public const int MegaRestTicks = 26, BigRestTicks = 40;
         /// <summary>문제가 한 단계 어려워지는 첫 층에서 더 주는 읽을 시간.</summary>
         public const int LevelUpTicks = 75;
 

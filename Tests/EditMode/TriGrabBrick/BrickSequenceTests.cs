@@ -124,6 +124,34 @@ namespace LOP.Tests.TriGrabBrick
             foreach (int hit in new[] { swap, stay, left }) Assert.That(R(hit), Is.InRange(0.46, 0.54));
         }
 
+        // 문제의 색을 안 보고 글자와 작은 장독의 칠만으로 가장 잘 찍어도(어떤 요령이든) 통하지 않는다.
+        // "제 색으로 칠해진 장독이 늘 정답" 같은 틈을 하나하나 적는 대신, 보이는 모양마다 더 잦은 쪽을 골라 본다.
+        [Test]
+        public void EveryTrickWithoutTheQuestionColor_StaysNearAGuess()
+        {
+            var seen = new System.Collections.Generic.Dictionary<(int, int, int), int[]>();
+            int n = 0;
+            for (uint seed = 1; seed <= 400; seed++)
+            {
+                var s = new BrickSequence(seed, H);
+                for (int i = 6; i < H; i++)
+                {
+                    var c = s.At(i, 0);
+                    if (c.Big) continue;
+                    n++;
+                    int Look(int k) => c.Paints[k] == c.Options[k] ? 0 : c.Paints[k] == c.Options[1 - k] ? 1 : c.Paints[k] == c.Word ? 2 : 3;
+                    int at = c.Options[0] == c.Word ? 0 : c.Options[1] == c.Word ? 1 : -1;
+                    var key = (at, Look(0), Look(1));
+                    if (!seen.TryGetValue(key, out var hits)) seen[key] = hits = new int[2];
+                    hits[c.Answer]++;
+                }
+            }
+            int best = 0;
+            foreach (var hits in seen.Values) best += System.Math.Max(hits[0], hits[1]);
+            TestContext.WriteLine($"{best / (double)n:P1}");
+            Assert.Less(best / (double)n, 0.65);
+        }
+
         // 가운데 글씨와 똑같이 생긴 오답 — 가장 헷갈리는 문제가 세 번에 한 번은 나온다.
         [Test]
         public void LookalikeTrap_ShowsUpAboutOnceInThree()

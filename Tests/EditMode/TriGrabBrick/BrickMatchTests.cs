@@ -80,6 +80,23 @@ namespace LOP.Tests.TriGrabBrick
             for (int stage = 0; stage < steps.Length; stage++)
                 for (int k = 0; k < BrickConfig.CombosPerMega; k++)
                     Assert.AreEqual(steps[stage], BrickConfig.FuseTicks(stage * BrickConfig.CombosPerMega + k), $"{stage}단계 {k}");
+
+            foreach (bool miss in new[] { true, false })
+            {
+                var m = NewMatch(); var p = m.Players[0];
+                long t = Start;
+                for (int i = 0; i < 14; i++) Hit(m, p, t += 20);
+                Assert.AreEqual(14, p.Combo);
+                if (miss)
+                {
+                    Fail(m, p, t += 20);
+                    t = p.StunUntilTick;
+                }
+                else t = p.FuseUntilTick + 1;
+                while (m.Current(p).Big) Hit(m, p, t += 20);
+                Hit(m, p, t += 200);
+                Assert.AreEqual((1, t + 90), (p.Combo, p.FuseUntilTick), miss ? "틀린 뒤" : "식은 뒤");
+            }
         }
 
         [Test]
