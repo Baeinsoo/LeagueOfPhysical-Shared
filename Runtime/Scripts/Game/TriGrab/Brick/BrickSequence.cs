@@ -98,14 +98,17 @@ namespace LOP.TriGrab.Brick
         {
             for (int i = 0; i < 2; i++) c.Paints[i] = c.Level < 2 ? c.Options[i] : Other(ref rng, c.Options[i], c.Ink);
             if (c.Level < 2) return;
-            // 보기 글씨를 문제와 같은 색으로 칠해, 색끼리만 맞추면 걸리게 한다
+            // 보기 글씨를 문제와 같은 색으로 칠해, 색끼리만 맞추면 걸리게 한다.
+            // 글자까지 오답과 같으면 오답이 문제와 똑같이 생긴다 — 가장 헷갈리는 문제라 이때 더 자주 칠한다.
+            bool lookalike = c.Word == wrong;
+            double onWrong = lookalike ? 0.72 : 0.40, onAnswer = lookalike ? 0.20 : 0.45;
             double r = rng.NextDouble();
-            if (r < 0.55)
+            if (r < onWrong)
             {
                 c.Paints[1 - c.Answer] = c.Ink;
-                if (rng.NextDouble() < 0.6) c.Paints[c.Answer] = wrong;
+                if (lookalike || rng.NextDouble() < 0.5) c.Paints[c.Answer] = wrong;
             }
-            else if (r < 0.88) c.Paints[c.Answer] = c.Ink;
+            else if (r < onWrong + onAnswer) c.Paints[c.Answer] = c.Ink;
         }
 
         static int Other(ref BrickRng rng, int a, int b = -1)

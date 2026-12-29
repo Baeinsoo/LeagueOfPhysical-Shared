@@ -93,7 +93,7 @@ namespace LOP.Tests.TriGrabBrick
         [Test]
         public void NoShortcut_BeatsReadingTheColor()
         {
-            int n = 0, word = 0, notWord = 0, swap = 0, stay = 0, left = 0, ignored = 0;
+            int n = 0, word = 0, notWord = 0, swap = 0, stay = 0, left = 0, ignored = 0, plain = 0, both = 0;
             for (uint seed = 1; seed <= 400; seed++)
             {
                 var s = new BrickSequence(seed, H);
@@ -112,12 +112,37 @@ namespace LOP.Tests.TriGrabBrick
                     int old = p.Options[1 - p.Answer];
                     int g = c.Options[0] == old ? 0 : c.Options[1] == old ? 1 : -1;
                     ignored += g < 0 ? 1 : g == c.Answer ? 2 : 0;
+                    int inked = c.Paints[0] == c.Ink ? 0 : c.Paints[1] == c.Ink ? 1 : -1;
+                    plain += inked < 0 ? 1 : inked != c.Answer ? 2 : 0;
+                    int skip = w >= 0 ? w : inked;
+                    both += skip < 0 ? 1 : skip != c.Answer ? 2 : 0;
                 }
             }
             double R(int hit) => hit / (double)n;
-            TestContext.WriteLine($"글자 {R(word):0.00} 반대 {R(notWord):0.00} 바꾸기 {R(swap):0.00} 그대로 {R(stay):0.00} 왼쪽 {R(left):0.00} 무시한 말 {R(ignored):0.00}");
-            foreach (int hit in new[] { word, notWord }) Assert.Less(R(hit), 0.65);
+            TestContext.WriteLine($"글자 {R(word):0.00} 반대 {R(notWord):0.00} 바꾸기 {R(swap):0.00} 그대로 {R(stay):0.00} 왼쪽 {R(left):0.00} 무시한 말 {R(ignored):0.00} 같은 칠 피하기 {R(plain):0.00} 둘 다 피하기 {R(both):0.00}");
+            foreach (int hit in new[] { word, notWord, plain, both }) Assert.Less(R(hit), 0.65);
             foreach (int hit in new[] { swap, stay, left }) Assert.That(R(hit), Is.InRange(0.46, 0.54));
+        }
+
+        // 가운데 글씨와 똑같이 생긴 오답 — 가장 헷갈리는 문제가 세 번에 한 번은 나온다.
+        [Test]
+        public void LookalikeTrap_ShowsUpAboutOnceInThree()
+        {
+            int n = 0, trap = 0;
+            for (uint seed = 1; seed <= 400; seed++)
+            {
+                var s = new BrickSequence(seed, H);
+                for (int i = 6; i < H; i++)
+                {
+                    var c = s.At(i, 0);
+                    if (c.Big) continue;
+                    n++;
+                    int wrong = 1 - c.Answer;
+                    if (c.Options[wrong] == c.Word && c.Paints[wrong] == c.Ink) trap++;
+                }
+            }
+            TestContext.WriteLine($"{trap / (double)n:P1}");
+            Assert.That(trap / (double)n, Is.InRange(0.28, 0.38));
         }
     }
 }
