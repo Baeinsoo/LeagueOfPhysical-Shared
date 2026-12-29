@@ -726,6 +726,17 @@ namespace LOP.Tests
             Assert.Less((landed - pointed).magnitude, 1e-3f);
         }
 
+        [TestCase(75f)]
+        [TestCase(89.9f)]
+        [TestCase(120f)]
+        public void 과녁을_한참_벗어나_옆으로_쏘면_위로_솟구치지_않는다(float yaw)
+        {
+            var course = ShootOffCourse();
+            var velocity = ArcheryTrajectory.DirectionFrom(yaw, 0f) * 65f;
+            var shot = course.ZeroedToTarget(new ArcheryShot("u", 0, new Vector3(0f, 1.4f, 0f), velocity), 1);
+            Assert.AreEqual(velocity, shot.Velocity);
+        }
+
         [Test]
         public void 사거리의_화살은_낙차를_그대로_둔다()
         {

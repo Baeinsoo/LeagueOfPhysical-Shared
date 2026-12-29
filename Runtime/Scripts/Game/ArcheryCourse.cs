@@ -279,9 +279,9 @@ namespace LOP
             Vector3 forward = layout.Lanes[0].Forward;
             float speed = Vector3.Dot(shot.Velocity, forward);
             float distance = Vector3.Dot(center.Value - shot.Origin, forward);
-            if (speed <= 0.01f || distance <= 0f)
+            if (distance <= 0f || speed <= shot.Velocity.magnitude * 0.5f)
             {
-                return shot;   // 과녁 반대쪽으로 쐈다
+                return shot;   // 옆이나 뒤로 쐈다. 옆일수록 과녁 면까지 오래 걸려 보정이 끝없이 커진다
             }
             Vector3 velocity = shot.Velocity + Vector3.up * (0.5f * ArcheryTrajectory.Gravity * distance / speed);
             return new ArcheryShot(shot.ShooterId, shot.FireTick, shot.Origin, velocity, shot.Wind);
