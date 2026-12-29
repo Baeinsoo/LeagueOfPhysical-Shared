@@ -21,16 +21,18 @@ namespace LOP
     public static class ArcheryShake
     {
         /// <summary>
-        /// 플로트가 한 바퀴 도는 빠르기(초당). <b>쉴 때의 호흡수(분당 15회)</b>에 맞춘 값이다 —
+        /// 맵 데이터가 빠르기를 안 적었을 때의 위아래 흔들림(초당 왕복). <b>쉴 때의 호흡수(분당 15회)</b>에 맞춘 값이다 —
         /// 사람이 활을 버틸 때 조준점을 가장 크게 움직이는 것이 호흡이기 때문이다.
         ///
-        /// <para>⚠️ <b>이 값이 이 파일의 핵심이다.</b> 전에는 0.7·1.7·8.7Hz 사인 셋을 더했는데
-        /// 실물에서 "보정이 사실상 불가능"했다. 크기가 아니라 <b>속도</b>가 문제였다 — 사람이 보고
-        /// 반응하는 데 0.2초가 걸리는데 1.7Hz(주기 0.59초)짜리는 반응했을 때 이미 반대로 가 있다.
-        /// 사람이 눈으로 보고 따라갈 수 있는 건 대략 0.5Hz 아래뿐이다. 올릴 거면 그 한계를
-        /// 먼저 떠올릴 것.</para>
+        /// <para>⚠️ <b>빠르기를 올릴 때 조심할 것.</b> 전에는 0.7·1.7·8.7Hz 사인 셋을 더했는데 실물에서
+        /// "보정이 사실상 불가능"했다. 사람이 보고 반응하는 데 0.2초가 걸려, 눈으로 따라가며 고칠 수 있는 건
+        /// 대략 0.5Hz 아래뿐이다. 물풍선 양궁(1Hz 안팎)은 따라가는 게 아니라 <b>멎는 순간을 기다려</b> 쏘는
+        /// 판이라 더 빨라도 된다 — 멎은 동안은 폭이 작아 거의 안 벗어난다.</para>
         /// </summary>
-        private const float FloatHz = 0.25f;
+        public const float DefaultPitchHz = 0.25f;
+
+        /// <summary>좌우는 위아래의 두 배 — 그래야 조준점이 누운 8자를 그린다.</summary>
+        public const float DefaultYawHz = 2f * DefaultPitchHz;
 
         /// <summary>
         /// 이만큼 당기고 있었을 때의 조준 흔들림(도). x는 좌우, y는 위아래이며 <b>위가 양수</b>다
@@ -63,16 +65,15 @@ namespace LOP
             //  float의 정밀도가 그 자리에서 1 근처로 떨어진다. 즉 흔들림이 뭉개진다.
             float phase = (phaseSeed & 0xFFFF) / 65536f;
 
-            //  가로가 세로의 **두 배** 속도로 돌면 조준점이 누운 8자(∞)를 그린다. 이 2:1이
+            //  기본값은 가로가 세로의 **두 배** 속도라 조준점이 누운 8자(∞)를 그린다. 이 2:1이
             //  업계에서 쓰는 모양이고 — 원을 그리면 한 방향으로만 도는 게 티가 나고, 서로
             //  안 맞는 주기를 섞으면 불규칙해서 못 배운다 — 8자는 닫힌 곡선이라 **외워서
             //  탈 수 있으면서** 같은 자리에 멈추지 않는다. 세로가 느린 쪽인 것도 이유가 있다:
             //  활을 버틸 때 조준점을 위아래로 미는 것이 호흡이다.
-            float turns = heldSeconds * FloatHz + phase;
-            float yaw = Mathf.Sin(2f * Mathf.PI * 2f * turns);
-            float pitch = Mathf.Sin(2f * Mathf.PI * turns);
+            float yaw = Mathf.Sin(2f * Mathf.PI * (heldSeconds * config.ShakeYawHz + 2f * phase));
+            float pitch = Mathf.Sin(2f * Mathf.PI * (heldSeconds * config.ShakePitchHz + phase));
 
-            return new Vector2(yaw * amplitude, pitch * amplitude);
+            return new Vector2(yaw * amplitude, pitch * amplitude * config.ShakePitchRatio);
         }
 
         /// <summary>

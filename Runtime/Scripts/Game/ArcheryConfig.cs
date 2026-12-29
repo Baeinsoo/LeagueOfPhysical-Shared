@@ -116,6 +116,15 @@ namespace LOP
 
         public float ShakeSettleEndSeconds { get; }
 
+        /// <summary>좌우 흔들림이 1초에 몇 번 오가나.</summary>
+        public float ShakeYawHz { get; }
+
+        /// <summary>위아래 흔들림이 1초에 몇 번 오가나.</summary>
+        public float ShakePitchHz { get; }
+
+        /// <summary>좌우 폭을 1로 본 위아래 폭.</summary>
+        public float ShakePitchRatio { get; }
+
         /// <summary>함정이 아닌 종류만. 비어 있으면 성한 과녁이 안 뜬다.</summary>
         public IReadOnlyList<ArcheryTargetKind> CleanKinds { get; }
 
@@ -176,7 +185,11 @@ namespace LOP
                              ArcheryAppleMan appleMan = null,
                              float shakeSettleDegrees = 0f,
                              float shakeSettleFromSeconds = 0f,
-                             float shakeSettleEndSeconds = 0f)
+                             float shakeSettleEndSeconds = 0f,
+                             //  아래 셋은 0이면 기본값(호흡 빠르기의 8자)이다.
+                             float shakeYawHz = 0f,
+                             float shakePitchHz = 0f,
+                             float shakePitchRatio = 0f)
         {
             WavePeriodTicks = wavePeriodTicks;
             MinTargets = minTargets;
@@ -194,6 +207,9 @@ namespace LOP
             ShakeSettleDegrees = shakeSettleDegrees;
             ShakeSettleFromSeconds = shakeSettleFromSeconds;
             ShakeSettleEndSeconds = shakeSettleEndSeconds;
+            ShakeYawHz = shakeYawHz > 0f ? shakeYawHz : ArcheryShake.DefaultYawHz;
+            ShakePitchHz = shakePitchHz > 0f ? shakePitchHz : ArcheryShake.DefaultPitchHz;
+            ShakePitchRatio = shakePitchRatio > 0f ? shakePitchRatio : 1f;
             RiseHeightMin = riseHeightMin;
             RiseHeightMax = riseHeightMax;
             StaggerTicks = staggerTicks;
