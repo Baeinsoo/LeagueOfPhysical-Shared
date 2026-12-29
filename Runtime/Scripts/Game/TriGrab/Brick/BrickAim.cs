@@ -9,7 +9,8 @@ namespace LOP.TriGrab.Brick
         /// <summary>문제를 따지지 않는다.</summary>
         public const int AnyQuestion = -1;
 
-        public static int QuestionOf(BrickPlayer p) => p.Idx * 8 + (p.MissHere & 7);
+        /// <summary>몇 번째로 받은 문제인가와 층. 둘 다 같아야 같은 문제다.</summary>
+        public static int QuestionOf(BrickPlayer p) => (p.Hits + p.Miss) * 64 + p.Idx;
 
         public static float Yaw(int dir, int question) => dir * 90f + question * 360f;
 
