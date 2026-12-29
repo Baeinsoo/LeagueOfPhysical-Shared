@@ -98,6 +98,7 @@ namespace LOP
                 bool mayDraw = true, letGo = false;
                 if (course.IsShootOff)
                 {
+                    FireLateRelease(entity, tick, wave);
                     long last = wave >= 0 && wave < course.StepCount
                         ? course.LastShotTick(wave, GameplayStartTick) : long.MinValue;
                     mayDraw = tick <= last && entity.Get<ArcheryQuiver>()?.Remaining != 0;
@@ -107,17 +108,45 @@ namespace LOP
                 var shot = aimSystem.Tick(entity, tick, tickInterval, mayDraw, letGo);
                 if (shot.HasValue)
                 {
-                    var fired = course.ZeroedToTarget(shot.Value, wave).WithWind(course.WindAt(tick, GameplayStartTick));
-                    shotBook.Add(fired);
-
-                    // 남은 이 사건으로만 내 발사를 안다 — 입력 메아리는 늦게 와서 안 읽힌다.
-                    // 바람은 싣지 않는다 — 받는 쪽이 발사 틱으로 다시 계산한다.
-                    EventBuffer.Append(new ArcheryShotFiredEvent(
-                        fired.ShooterId, fired.FireTick, fired.Origin, fired.Velocity));
+                    Launch(shot.Value, wave);
                 }
             }
 
             shotBook.RemoveExpired(tick, tickInterval);
+        }
+
+        //  늦은 입력은 서버만 안다(클라 버퍼에선 늘 비어 있다). 이 라운드에 쏠 수 있던 틱에 뗀 것만 받는다.
+        private void FireLateRelease(GameFramework.World.Entity entity, long tick, int wave)
+        {
+            var late = entity.Get<InputBuffer>()?.LateCommands;
+            if (late == null || late.Count == 0 || wave < 0 || wave >= course.StepCount)
+            {
+                return;
+            }
+            foreach (var pair in late)
+            {
+                if (pair.Key < course.RoundStartTick(wave, GameplayStartTick) || pair.Key > course.LastShotTick(wave, GameplayStartTick))
+                {
+                    continue;
+                }
+                var shot = aimSystem.LateRelease(entity, pair.Key, pair.Value, tick, tickInterval);
+                if (shot.HasValue)
+                {
+                    Launch(shot.Value, wave);
+                    return;
+                }
+            }
+        }
+
+        private void Launch(in ArcheryShot shot, int wave)
+        {
+            var fired = course.ZeroedToTarget(shot, wave).WithWind(course.WindAt(shot.FireTick, GameplayStartTick));
+            shotBook.Add(fired);
+
+            // 남은 이 사건으로만 내 발사를 안다 — 입력 메아리는 늦게 와서 안 읽힌다.
+            // 바람은 싣지 않는다 — 받는 쪽이 발사 틱으로 다시 계산한다.
+            EventBuffer.Append(new ArcheryShotFiredEvent(
+                fired.ShooterId, fired.FireTick, fired.Origin, fired.Velocity));
         }
 
         private readonly List<GameFramework.World.Entity> seated = new List<GameFramework.World.Entity>();

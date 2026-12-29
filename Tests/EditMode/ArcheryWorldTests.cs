@@ -308,6 +308,68 @@ namespace LOP.Tests
             Assert.AreEqual(last, world.Shots[0].FireTick);
         }
 
+        //  서버 자리: [0, released)까지 당김이 제때 오고, 뗀 입력은 late틱 늦게 닿는다. 그동안은 직전 입력(당김)으로 메워진다.
+        private static void ReleaseLate(ArcheryWorld world, Entity archer, long released, int late)
+        {
+            Hold(archer);
+            for (long t = 0; t < released + late; t++) { world.Tick(t, TickInterval); }
+            var buffer = archer.Get<InputBuffer>();
+            buffer.LateCommands.Add(new System.Collections.Generic.KeyValuePair<long, InputCommand>(
+                released, new InputCommand { Release = true, AimYaw = 2f, AimPitch = 1f }));
+            buffer.Current = new InputCommand { AimYaw = 9f };
+            world.Tick(released + late, TickInterval);
+            buffer.LateCommands.Clear();
+        }
+
+        [TestCase(1)]
+        [TestCase(8)]
+        public void 뗀_입력이_늦게_닿아도_뗀_틱에_쏜_화살이_그대로_나간다(int late)
+        {
+            var (onTime, archerA, _) = OneArcher();
+            Hold(archerA);
+            for (long t = 0; t < 15; t++) { onTime.Tick(t, TickInterval); }
+            archerA.Get<InputBuffer>().Current = new InputCommand { Release = true, AimYaw = 2f, AimPitch = 1f };
+            onTime.Tick(15, TickInterval);
+
+            var (world, archer, _) = OneArcher();
+            ReleaseLate(world, archer, released: 15, late: late);
+
+            Assert.AreEqual(1, world.Shots.Count);
+            Assert.AreEqual(15, world.Shots[0].FireTick);
+            Assert.AreEqual(0f, (onTime.Shots[0].Velocity - world.Shots[0].Velocity).magnitude, 1e-3f, "덜 당긴 채 뗀 힘까지 같아야 한다");
+            Assert.AreEqual(0, archer.Get<ArcheryQuiver>().Remaining);
+        }
+
+        [Test]
+        public void 너무_늦게_닿은_뗌은_쏘지_않는다()
+        {
+            var (world, archer, _) = OneArcher();
+            ReleaseLate(world, archer, released: 40, late: 9);
+            Assert.AreEqual(0, world.Shots.Count);
+        }
+
+        [Test]
+        public void 당긴_적이_없으면_늦은_뗌으로도_안_나간다()
+        {
+            var (world, archer, _) = OneArcher();
+            for (long t = 0; t < 40; t++) { world.Tick(t, TickInterval); }
+            var buffer = archer.Get<InputBuffer>();
+            buffer.LateCommands.Add(new System.Collections.Generic.KeyValuePair<long, InputCommand>(
+                38, new InputCommand { Release = true }));
+            buffer.Current = new InputCommand();
+            world.Tick(40, TickInterval);
+            Assert.AreEqual(0, world.Shots.Count);
+        }
+
+        [Test]
+        public void 시간이_다_돼_저절로_나간_뒤_닿은_늦은_뗌은_한_발을_더_쏘지_않는다()
+        {
+            var (world, archer, course) = OneArcher();
+            ReleaseLate(world, archer, released: course.LastShotTick(0, 0) - 1, late: 4);
+            Assert.AreEqual(1, world.Shots.Count);
+            Assert.AreEqual(course.LastShotTick(0, 0), world.Shots[0].FireTick);
+        }
+
         [Test]
         public void 시간이_지나면_다음_라운드까지_활을_못_든다()
         {

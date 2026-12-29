@@ -219,6 +219,48 @@ namespace LOP
                 return null;
             }
 
+            var shot = Shoot(entity, aim, tick, drawAtRelease, tickInterval);
+
+            //  화살은 지금 나가지만 시위는 제자리로 돌아오는 데 시간이 걸린다 — 0으로 떨어뜨리지
+            //  않는다. 그래야 줌이 한 프레임에 튀지 않는다.
+            aim.Drawing = false;
+            return shot;
+        }
+
+        /// <summary>늦게 닿은 "뗌"을 몇 틱까지 살리나. 서버가 빈 입력을 직전 입력으로 메워 주는 길이와 같다 — 그 뒤엔 당김이 풀려 있다.</summary>
+        public const int LateReleaseTicks = 8;
+
+        /// <summary>
+        /// 서버에 늦게 닿은 "뗌"을 뗀 틱에 쏜 화살로 되살린다. 쏜 사람 화면에서는 그 화살이 이미 날아가고 있어서,
+        /// 버리면 과녁에 꽂힌 화살이 "빗나감"이 된다. 그동안 서버에서는 계속 당기고 있던 것으로 되어 있다.
+        /// </summary>
+        public ArcheryShot? LateRelease(GameFramework.World.Entity entity, long releasedTick, InputCommand command,
+                                        long tick, float tickInterval)
+        {
+            var aim = entity.Get<ArcheryAim>();
+            if (command.Release == false || aim == null || aim.Drawing == false
+                || releasedTick >= tick || tick - releasedTick > LateReleaseTicks
+                || entity.Get<ArcheryQuiver>()?.Remaining <= 0)
+            {
+                return null;
+            }
+
+            //  뗀 뒤에 더 당겨진 만큼은 뺀다.
+            float drawAtRelease = Mathf.Min(aim.DrawRatio, (releasedTick - aim.DrawStartTick) * drawRisePerSecond * tickInterval);
+            if (drawAtRelease < DrawThreshold)
+            {
+                return null;
+            }
+
+            aim.Yaw = command.AimYaw;
+            aim.Pitch = command.AimPitch;
+            var shot = Shoot(entity, aim, releasedTick, drawAtRelease, tickInterval);
+            aim.Drawing = false;
+            return shot;
+        }
+
+        private ArcheryShot Shoot(GameFramework.World.Entity entity, ArcheryAim aim, long tick, float drawAtRelease, float tickInterval)
+        {
             float speed = SpeedFor(drawAtRelease, config.ArrowMinSpeed, config.ArrowMaxSpeed);
             Vector3 origin = entity.Get<GameFramework.World.Transform>().Position.ToUnity()
                            + new Vector3(0f, eyeHeight, 0f);
@@ -234,14 +276,12 @@ namespace LOP
             int phaseSeed = ArcheryShake.PhaseSeedOf(entity.Id);
             Vector3 velocity = DirectionFor(aim.Yaw, aim.Pitch, heldSeconds, drawAtRelease, phaseSeed, config) * speed;
 
+            var quiver = entity.Get<ArcheryQuiver>();
             if (quiver != null)
             {
                 quiver.Remaining--;
             }
 
-            //  화살은 지금 나가지만 시위는 제자리로 돌아오는 데 시간이 걸린다 — 0으로 떨어뜨리지
-            //  않는다. 그래야 줌이 한 프레임에 튀지 않는다.
-            aim.Drawing = false;
             return new ArcheryShot(entity.Id, tick, origin, velocity);
         }
     }
