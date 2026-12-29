@@ -76,7 +76,7 @@ namespace LOP.Tests.TriGrabBrick
         [Test]
         public void FuseLength_StepsDownWithEveryMega_AndResetsWithTheCombo()
         {
-            int[] steps = { 90, 62, 48, 40, 36, 32, 32 };
+            int[] steps = { 90, 58, 44, 36, 30, 26, 23, 23 };
             for (int stage = 0; stage < steps.Length; stage++)
                 for (int k = 0; k < BrickConfig.CombosPerMega; k++)
                     Assert.AreEqual(steps[stage], BrickConfig.FuseTicks(stage * BrickConfig.CombosPerMega + k), $"{stage}단계 {k}");

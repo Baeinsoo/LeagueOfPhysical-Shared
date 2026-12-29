@@ -19,7 +19,7 @@ namespace LOP.TriGrab.Brick
         /// <summary>네 층을 한 번 터뜨리기까지의 콤보(별 넷 + 터뜨리는 한 방).</summary>
         public const int CombosPerMega = FullCharge + 1;
         /// <summary>맞힌 뒤 이 안에 또 맞혀야 콤보가 안 식는다. 콤보를 이은 채 네 층을 터뜨릴 때마다 한 칸씩 짧아진다.</summary>
-        static readonly int[] FuseByStage = { 90, 62, 48, 40, 36, 32 };
+        static readonly int[] FuseByStage = { 90, 58, 44, 36, 30, 26, 23 };
         /// <summary>네 층을 깬 뒤, 큰 장독을 깬 뒤에 더 주는 시간. 깨지는 장면이 지나가고 연타하던 손이 멈춰야 읽을 수 있다.</summary>
         public const int MegaRestTicks = 26, BigRestTicks = 40;
         /// <summary>문제가 한 단계 어려워지는 첫 층에서 더 주는 읽을 시간.</summary>
