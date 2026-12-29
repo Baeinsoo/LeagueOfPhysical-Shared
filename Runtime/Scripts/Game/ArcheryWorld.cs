@@ -95,7 +95,16 @@ namespace LOP
 
                 Refill(entity, wave);
 
-                var shot = aimSystem.Tick(entity, tick, tickInterval);
+                bool mayDraw = true, letGo = false;
+                if (course.IsShootOff)
+                {
+                    long last = wave >= 0 && wave < course.StepCount
+                        ? course.LastShotTick(wave, GameplayStartTick) : long.MinValue;
+                    mayDraw = tick <= last && entity.Get<ArcheryQuiver>()?.Remaining != 0;
+                    letGo = tick == last;
+                }
+
+                var shot = aimSystem.Tick(entity, tick, tickInterval, mayDraw, letGo);
                 if (shot.HasValue)
                 {
                     var fired = shot.Value.WithWind(course.WindAt(tick, GameplayStartTick));
@@ -114,7 +123,7 @@ namespace LOP
         private readonly List<GameFramework.World.Entity> seated = new List<GameFramework.World.Entity>();
 
         /// <summary>
-        /// 한 발 승부·투석기: 사수를 이번 라운드 자리에 세운다(<see cref="ArcheryShootOffSeats"/>). 틱에서 바로
+        /// 한 발 승부·투석기: 사수를 제 자리에 세운다(<see cref="ArcheryShootOffSeats"/>). 틱에서 바로
         /// 계산하므로 클·서가 따로 돌려도 같은 자리가 나오고, 되감아 다시 돌려도 같다. 조준(화살이 떠나는
         /// 자리)보다 먼저 해야 쏜 자리가 실제로 서 있던 자리가 된다. 명단은 사대를 가진 몸의 id 순서다.
         /// 회전은 건드리지 않는다 — 몸의 방향은 조준이 정한다.
@@ -158,7 +167,12 @@ namespace LOP
                     continue;
                 }
                 int slot = course.SeatSlotAt(i, seated.Count, tick, GameplayStartTick);
-                Vector3 at = lane.Value.ShooterPosition + right * ArcheryShootOffSeats.LateralOffset(slot, seated.Count);
+                float side = ArcheryShootOffSeats.LateralOffset(slot, seated.Count);
+                Vector3 at = lane.Value.ShooterPosition + right * side;
+                if (course.IsShootOff)
+                {
+                    at += lane.Value.Forward * ArcheryShootOffSeats.ForwardOffset(side);
+                }
                 transform.Position = at.ToNumerics();
             }
         }
@@ -258,7 +272,9 @@ namespace LOP
                 return;
             }
 
-            quiver.Remaining = course.ArrowsPerStand;
+            bool isOut = course.IsShootOff
+                && ArcheryNeedle.IsOut(course.RosterCount, entity.Get<ArcheryScore>()?.Lost ?? 0);
+            quiver.Remaining = isOut ? 0 : course.ArrowsPerStand;
             quiver.RefilledWave = wave;
         }
 

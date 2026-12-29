@@ -84,6 +84,26 @@ namespace LOP
         /// 찾아야 했다 — 주기가 길어지면 그 방식이 통째로 무너진다.</para>
         /// </summary>
         public static float AmplitudeDegrees(float heldSeconds, float drawRatio, ArcheryConfig config)
+            => Mathf.Max(HoldDegrees(heldSeconds, config), SettleDegrees(heldSeconds, config)) * Mathf.Clamp01(drawRatio);
+
+        /// <summary>막 당긴 활의 출렁임(도). 잡고 있으면 가라앉는다. 이 단계가 없는 맵은 늘 0.</summary>
+        private static float SettleDegrees(float heldSeconds, ArcheryConfig config)
+        {
+            if (config.ShakeSettleDegrees <= 0f)
+            {
+                return 0f;
+            }
+            return config.ShakeSettleDegrees
+                 * (1f - Mathf.InverseLerp(config.ShakeSettleFromSeconds, config.ShakeSettleEndSeconds, heldSeconds));
+        }
+
+        /// <summary>지금이 쏘기 좋은 순간인가 — 출렁임은 멎었고 팔은 아직 안 지쳤다. 출렁이는 단계가 없는 맵은 늘 거짓.</summary>
+        public static bool IsCalm(float heldSeconds, ArcheryConfig config)
+            => config.ShakeSettleDegrees > 0f
+            && heldSeconds >= config.ShakeSettleEndSeconds && heldSeconds <= config.ShakeFreeSeconds;
+
+        /// <summary>버티느라 지쳐서 떨리는 폭(도). 끝까지 당겼을 때 기준이다.</summary>
+        public static float HoldDegrees(float heldSeconds, ArcheryConfig config)
         {
             if (config.ShakeMaxDegrees <= 0f)
             {
@@ -96,9 +116,7 @@ namespace LOP
                 : (config.ShakeRampSeconds > 0f ? Mathf.Clamp01(ramped / config.ShakeRampSeconds) : 1f);
 
             float baseRatio = Mathf.Clamp01(config.ShakeBaseRatio);
-            return config.ShakeMaxDegrees
-                 * (baseRatio + (1f - baseRatio) * fatigue)
-                 * Mathf.Clamp01(drawRatio);
+            return config.ShakeMaxDegrees * (baseRatio + (1f - baseRatio) * fatigue);
         }
 
         /// <summary>사람마다 다른 위상을 준다. 같은 사람이면 언제 물어도 같다.</summary>

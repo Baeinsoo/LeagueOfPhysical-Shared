@@ -22,13 +22,14 @@ public static partial class ArcheryStateToCReflection {
   static ArcheryStateToCReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "ChVBcmNoZXJ5U3RhdGVUb0MucHJvdG8iPAoPQXJjaGVyeVN0YXRlVG9DEhIK",
-          "CndhdmVfaW5kZXgYASABKAUSFQoNY29uc3VtZWRfbWFzaxgCIAEoBWIGcHJv",
-          "dG8z"));
+          "ChVBcmNoZXJ5U3RhdGVUb0MucHJvdG8ibgoPQXJjaGVyeVN0YXRlVG9DEhIK",
+          "CndhdmVfaW5kZXgYASABKAUSFQoNY29uc3VtZWRfbWFzaxgCIAEoBRIaChJy",
+          "b3VuZF9jbG9zZWRfdGlja3MYAyADKAMSFAoMcm9zdGVyX2NvdW50GAQgASgF",
+          "YgZwcm90bzM="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::ArcheryStateToC), global::ArcheryStateToC.Parser, new[]{ "WaveIndex", "ConsumedMask" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::ArcheryStateToC), global::ArcheryStateToC.Parser, new[]{ "WaveIndex", "ConsumedMask", "RoundClosedTicks", "RosterCount" }, null, null, null, null)
         }));
   }
   #endregion
@@ -78,6 +79,8 @@ public sealed partial class ArcheryStateToC : pb::IMessage<ArcheryStateToC>
   public ArcheryStateToC(ArcheryStateToC other) : this() {
     waveIndex_ = other.waveIndex_;
     consumedMask_ = other.consumedMask_;
+    roundClosedTicks_ = other.roundClosedTicks_.Clone();
+    rosterCount_ = other.rosterCount_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -117,6 +120,35 @@ public sealed partial class ArcheryStateToC : pb::IMessage<ArcheryStateToC>
     }
   }
 
+  /// <summary>Field number for the "round_closed_ticks" field.</summary>
+  public const int RoundClosedTicksFieldNumber = 3;
+  private static readonly pb::FieldCodec<long> _repeated_roundClosedTicks_codec
+      = pb::FieldCodec.ForInt64(26);
+  private readonly pbc::RepeatedField<long> roundClosedTicks_ = new pbc::RepeatedField<long>();
+  /// <summary>
+  /// 물풍선 양궁: 끝난 라운드들이 실제로 끝난 틱(앞에서부터). 모두 쏘면 시간이 남아도 끝나므로 서버가 알려 준다.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public pbc::RepeatedField<long> RoundClosedTicks {
+    get { return roundClosedTicks_; }
+  }
+
+  /// <summary>Field number for the "roster_count" field.</summary>
+  public const int RosterCountFieldNumber = 4;
+  private int rosterCount_;
+  /// <summary>
+  /// 물풍선 양궁: 판에 선 사람 수(시험용 봇 포함). 다른 코스는 0.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int RosterCount {
+    get { return rosterCount_; }
+    set {
+      rosterCount_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -134,6 +166,8 @@ public sealed partial class ArcheryStateToC : pb::IMessage<ArcheryStateToC>
     }
     if (WaveIndex != other.WaveIndex) return false;
     if (ConsumedMask != other.ConsumedMask) return false;
+    if(!roundClosedTicks_.Equals(other.roundClosedTicks_)) return false;
+    if (RosterCount != other.RosterCount) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -143,6 +177,8 @@ public sealed partial class ArcheryStateToC : pb::IMessage<ArcheryStateToC>
     int hash = 1;
     if (WaveIndex != 0) hash ^= WaveIndex.GetHashCode();
     if (ConsumedMask != 0) hash ^= ConsumedMask.GetHashCode();
+    hash ^= roundClosedTicks_.GetHashCode();
+    if (RosterCount != 0) hash ^= RosterCount.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -169,6 +205,11 @@ public sealed partial class ArcheryStateToC : pb::IMessage<ArcheryStateToC>
       output.WriteRawTag(16);
       output.WriteInt32(ConsumedMask);
     }
+    roundClosedTicks_.WriteTo(output, _repeated_roundClosedTicks_codec);
+    if (RosterCount != 0) {
+      output.WriteRawTag(32);
+      output.WriteInt32(RosterCount);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -187,6 +228,11 @@ public sealed partial class ArcheryStateToC : pb::IMessage<ArcheryStateToC>
       output.WriteRawTag(16);
       output.WriteInt32(ConsumedMask);
     }
+    roundClosedTicks_.WriteTo(ref output, _repeated_roundClosedTicks_codec);
+    if (RosterCount != 0) {
+      output.WriteRawTag(32);
+      output.WriteInt32(RosterCount);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -202,6 +248,10 @@ public sealed partial class ArcheryStateToC : pb::IMessage<ArcheryStateToC>
     }
     if (ConsumedMask != 0) {
       size += 1 + pb::CodedOutputStream.ComputeInt32Size(ConsumedMask);
+    }
+    size += roundClosedTicks_.CalculateSize(_repeated_roundClosedTicks_codec);
+    if (RosterCount != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeInt32Size(RosterCount);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -220,6 +270,10 @@ public sealed partial class ArcheryStateToC : pb::IMessage<ArcheryStateToC>
     }
     if (other.ConsumedMask != 0) {
       ConsumedMask = other.ConsumedMask;
+    }
+    roundClosedTicks_.Add(other.roundClosedTicks_);
+    if (other.RosterCount != 0) {
+      RosterCount = other.RosterCount;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -248,6 +302,15 @@ public sealed partial class ArcheryStateToC : pb::IMessage<ArcheryStateToC>
           ConsumedMask = input.ReadInt32();
           break;
         }
+        case 26:
+        case 24: {
+          roundClosedTicks_.AddEntriesFrom(input, _repeated_roundClosedTicks_codec);
+          break;
+        }
+        case 32: {
+          RosterCount = input.ReadInt32();
+          break;
+        }
       }
     }
   #endif
@@ -273,6 +336,15 @@ public sealed partial class ArcheryStateToC : pb::IMessage<ArcheryStateToC>
         }
         case 16: {
           ConsumedMask = input.ReadInt32();
+          break;
+        }
+        case 26:
+        case 24: {
+          roundClosedTicks_.AddEntriesFrom(ref input, _repeated_roundClosedTicks_codec);
+          break;
+        }
+        case 32: {
+          RosterCount = input.ReadInt32();
           break;
         }
       }

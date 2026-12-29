@@ -316,5 +316,28 @@ namespace LOP.Tests
             Assert.Fail("30초 안에 주기를 못 쟀다 — 파형이 0을 두 번 안 지난다");
             return 0f;
         }
+
+        private static ArcheryConfig SettleConfig()
+            => new ArcheryConfig(120, 3, 5, 3.5f, 0.3f, 0.6f, 1.2f, 0f, 1f,
+                                 shakeFreeSeconds: 2.2f, shakeRampSeconds: 1.6f, shakeMaxDegrees: 0.36f,
+                                 riseHeightMin: 1.2f, riseHeightMax: 2.4f, staggerTicks: 12, restTicks: 20,
+                                 kinds: null, shakeBaseRatio: 0.1f,
+                                 shakeSettleDegrees: 0.25f, shakeSettleFromSeconds: 0.4f, shakeSettleEndSeconds: 1.1f);
+
+        [Test]
+        public void 막_당기면_출렁이다_멎고_오래_버티면_다시_떨린다()
+        {
+            var c = SettleConfig();
+            Assert.AreEqual(0.25f, ArcheryShake.AmplitudeDegrees(0.3f, 1f, c), 1e-4f);
+            Assert.AreEqual(0.036f, ArcheryShake.AmplitudeDegrees(1.5f, 1f, c), 1e-4f);
+            Assert.AreEqual(0.36f, ArcheryShake.AmplitudeDegrees(3.8f, 1f, c), 1e-4f);
+        }
+
+        [TestCase(1.0f, false)]
+        [TestCase(1.2f, true)]
+        [TestCase(2.2f, true)]
+        [TestCase(2.4f, false)]
+        public void 멎은_동안만_쏘기_좋은_순간이다(float held, bool calm)
+            => Assert.AreEqual(calm, ArcheryShake.IsCalm(held, SettleConfig()));
     }
 }

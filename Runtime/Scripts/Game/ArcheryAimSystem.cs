@@ -133,7 +133,10 @@ namespace LOP
         }
 
         /// <summary>떼는 틱에만 화살을 돌려준다. 나머지 틱은 null이다.</summary>
-        public ArcheryShot? Tick(GameFramework.World.Entity entity, long tick, float tickInterval)
+        /// <param name="mayDraw">거짓이면 활을 못 든다(쏠 차례가 아니다). 사격 금지와 똑같이 다룬다.</param>
+        /// <param name="letGo">참이면 이 틱에 손을 뗀 것으로 본다 — 시간이 다 되면 당긴 화살이 저절로 나간다.</param>
+        public ArcheryShot? Tick(GameFramework.World.Entity entity, long tick, float tickInterval,
+                                 bool mayDraw = true, bool letGo = false)
         {
             var aim = entity.Get<ArcheryAim>();
             var command = entity.Get<InputBuffer>()?.Current;
@@ -161,7 +164,7 @@ namespace LOP
 
             //  사격 금지 동안에는 누르고 있어도 안 당긴 것으로 본다 — 시위는 아래에서 평소처럼 0으로 풀린다.
             //  금지가 풀린 틱에도 누르고 있으면 그 틱부터 새 당김이 0에서 시작한다(아래 "새로 찍는다"가 그 일을 한다).
-            bool stunned = tick <= aim.StunnedUntilTick;
+            bool stunned = tick <= aim.StunnedUntilTick || mayDraw == false;
             bool drawing = command.Drawing && stunned == false;
 
             //  당기기 시작한 틱은 "안 당기다가 당기기 시작한" 그 틱에만 새로 찍는다.
@@ -189,7 +192,7 @@ namespace LOP
                 return null;   // 떼도 안 나간다
             }
 
-            if (command.Release == false)
+            if (command.Release == false && letGo == false)
             {
                 aim.Drawing = drawing;
                 return null;

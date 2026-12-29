@@ -106,6 +106,16 @@ namespace LOP
         /// </summary>
         public float ShakeBaseRatio { get; }
 
+        /// <summary>
+        /// 막 당겼을 때 출렁이는 폭(도). <see cref="ShakeSettleFromSeconds"/>부터 가라앉아 <see cref="ShakeSettleEndSeconds"/>에 멎는다 —
+        /// 그때부터 <see cref="ShakeFreeSeconds"/>까지가 쏘기 좋은 순간이다. 0이면 이 단계가 없다.
+        /// </summary>
+        public float ShakeSettleDegrees { get; }
+
+        public float ShakeSettleFromSeconds { get; }
+
+        public float ShakeSettleEndSeconds { get; }
+
         /// <summary>함정이 아닌 종류만. 비어 있으면 성한 과녁이 안 뜬다.</summary>
         public IReadOnlyList<ArcheryTargetKind> CleanKinds { get; }
 
@@ -163,7 +173,10 @@ namespace LOP
                              float arrowMinSpeedMps = 0f,
                              float arrowMaxSpeedMps = 0f,
                              ArcheryCatapultSettings catapult = null,
-                             ArcheryAppleMan appleMan = null)
+                             ArcheryAppleMan appleMan = null,
+                             float shakeSettleDegrees = 0f,
+                             float shakeSettleFromSeconds = 0f,
+                             float shakeSettleEndSeconds = 0f)
         {
             WavePeriodTicks = wavePeriodTicks;
             MinTargets = minTargets;
@@ -178,6 +191,9 @@ namespace LOP
             ShakeRampSeconds = shakeRampSeconds;
             ShakeMaxDegrees = shakeMaxDegrees;
             ShakeBaseRatio = shakeBaseRatio;
+            ShakeSettleDegrees = shakeSettleDegrees;
+            ShakeSettleFromSeconds = shakeSettleFromSeconds;
+            ShakeSettleEndSeconds = shakeSettleEndSeconds;
             RiseHeightMin = riseHeightMin;
             RiseHeightMax = riseHeightMax;
             StaggerTicks = staggerTicks;

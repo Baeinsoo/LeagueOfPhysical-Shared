@@ -569,6 +569,54 @@ namespace LOP.Tests
         }
 
         [Test]
+        public void 일찍_끝난_라운드_뒤는_그만큼_당겨진다()
+        {
+            var course = ShootOffCourse();
+            course.CloseNextRound(1000 + 120);
+            Assert.AreEqual(1120, course.RoundCloseTick(0, 1000));
+            Assert.AreEqual(1120 + 200, course.RoundStartTick(1, 1000));
+            Assert.AreEqual(1120 + 200 + 250, course.RoundCloseTick(1, 1000));
+            Assert.AreEqual(0, course.IndexAt(1319, 1000));
+            Assert.AreEqual(1, course.IndexAt(1320, 1000));
+            Assert.AreEqual(4, course.IndexAt(1320 + 450 * 2 + 500, 1000));
+
+            var targets = new List<ArcheryTarget>();
+            course.Fill(targets, 1, 1000);
+            Assert.IsFalse(ArcheryTargetMotion.IsAlive(targets[0], 1319, 0.02f));
+            Assert.IsTrue(ArcheryTargetMotion.IsAlive(targets[0], 1321, 0.02f));
+        }
+
+        [Test]
+        public void 과녁은_결과를_보는_동안에도_서_있다()
+        {
+            var targets = new List<ArcheryTarget>();
+            ShootOffCourse().Fill(targets, 0, 0);
+            Assert.IsTrue(ArcheryTargetMotion.IsAlive(targets[0], 440, 0.02f));
+        }
+
+        [Test]
+        public void 마지막에_쏜_화살도_시간이_끝나기_전에_닿고_일찍_끝나도_그_틱은_안_바뀐다()
+        {
+            var course = ShootOffCourse();
+            long last = course.LastShotTick(1, 1000);   // 30 m, 가장 느린 화살 60 m/s = 25틱
+            Assert.AreEqual(1450 + 250 - 25 - 5, last);
+
+            course.CloseNextRound(1250);
+            course.CloseNextRound(1500);
+            Assert.AreEqual(last, course.LastShotTick(1, 1000));
+        }
+
+        [Test]
+        public void 늦게_온_짧은_소식은_버린다()
+        {
+            var course = ShootOffCourse();
+            course.ApplyClosedTicks(new long[] { 1100, 1500 });
+            course.ApplyClosedTicks(new long[] { 1100 });
+            Assert.AreEqual(2, course.ClosedTicks.Count);
+            Assert.AreEqual(1700, course.RoundStartTick(2, 1000));
+        }
+
+        [Test]
         public void 자리는_결과_화면이_닫힐_때_다음_라운드_몫으로_바뀐다()
         {
             //  노출 250·250·250·300, 틈 200. 라운드 0은 250에 닫히고 결과는 250+200-60=390에 닫힌다.

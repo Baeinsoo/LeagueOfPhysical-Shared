@@ -255,7 +255,7 @@ namespace LOP.Tests
         }
 
         [Test]
-        public void ShootOff에서는_각자_제_자리에_나란히_서고_결과_화면이_닫히면_한_칸씩_돈다()
+        public void ShootOff에서는_각자_제_자리에_나란히_서고_라운드가_바뀌어도_그대로다()
         {
             var layout = OneLane();   // 사대는 원점, +z를 본다 → 오른쪽은 +x
             var config = TwoRoundShootOffConfig();
@@ -267,20 +267,69 @@ namespace LOP.Tests
             var world = ArcheryWorldFixture.Still(registry, new ArcheryAimSystem(config), course, TickInterval);
             world.GameplayStartTick = 0;
 
-            world.Tick(0, TickInterval);
-            //  id 순서 a·b·c가 자리 0·1·2 — 왼쪽부터.
-            Assert.AreEqual(-1.6f, a.Get<GameFramework.World.Transform>().Position.X, 1e-4f);
-            Assert.AreEqual(0f, b.Get<GameFramework.World.Transform>().Position.X, 1e-4f);
-            Assert.AreEqual(1.6f, c.Get<GameFramework.World.Transform>().Position.X, 1e-4f);
-
-            for (long t = 1; t <= 390; t++)
+            for (long t = 0; t <= 460; t++)
             {
                 world.Tick(t, TickInterval);
+                if (t != 0 && t != 460) { continue; }
+                Assert.AreEqual(-1.6f, a.Get<GameFramework.World.Transform>().Position.X, 1e-4f);
+                Assert.AreEqual(0f, b.Get<GameFramework.World.Transform>().Position.X, 1e-4f);
+                Assert.AreEqual(1.6f, c.Get<GameFramework.World.Transform>().Position.X, 1e-4f);
             }
-            //  한 칸씩 돌았다: a는 가운데, b는 오른쪽, c는 왼쪽.
-            Assert.AreEqual(0f, a.Get<GameFramework.World.Transform>().Position.X, 1e-4f);
-            Assert.AreEqual(1.6f, b.Get<GameFramework.World.Transform>().Position.X, 1e-4f);
-            Assert.AreEqual(-1.6f, c.Get<GameFramework.World.Transform>().Position.X, 1e-4f);
+        }
+
+        private (ArcheryWorld world, Entity archer, ArcheryCourse course) OneArcher(int lost = 0)
+        {
+            var layout = OneLane();
+            var config = TwoRoundShootOffConfig();
+            var course = new ArcheryCourse(config, new ZeroSeed(), new[] { "a" }, TickInterval, () => layout);
+            var registry = new EntityRegistry();
+            var archer = Seated(registry, "a");
+            archer.Add(new ArcheryQuiver());
+            archer.Add(new ArcheryScore { Lost = lost });
+            var world = ArcheryWorldFixture.Still(registry, new ArcheryAimSystem(config), course, TickInterval);
+            world.GameplayStartTick = 0;
+            return (world, archer, course);
+        }
+
+        private static void Hold(Entity archer)
+            => archer.Get<InputBuffer>().Current = new InputCommand { Drawing = true, DrawRatio = 1f };
+
+        [Test]
+        public void 시간이_다_되면_당기고_있던_화살이_저절로_나간다()
+        {
+            var (world, archer, course) = OneArcher();
+            long last = course.LastShotTick(0, 0);
+            Hold(archer);
+            for (long t = 0; t < last; t++) { world.Tick(t, TickInterval); }
+            Assert.AreEqual(0, world.Shots.Count);
+
+            world.Tick(last, TickInterval);
+            Assert.AreEqual(1, world.Shots.Count);
+            Assert.AreEqual(last, world.Shots[0].FireTick);
+        }
+
+        [Test]
+        public void 시간이_지나면_다음_라운드까지_활을_못_든다()
+        {
+            var (world, archer, course) = OneArcher();
+            Hold(archer);
+            for (long t = course.LastShotTick(0, 0) + 1; t < course.RoundStartTick(1, 0); t++)
+            {
+                world.Tick(t, TickInterval);
+                Assert.IsFalse(archer.Get<ArcheryAim>().Drawing, $"틱 {t}");
+            }
+            world.Tick(course.RoundStartTick(1, 0), TickInterval);
+            Assert.IsTrue(archer.Get<ArcheryAim>().Drawing);
+        }
+
+        [Test]
+        public void 탈락한_사람은_화살을_못_받는다()
+        {
+            var (world, archer, _) = OneArcher(lost: ArcheryNeedle.StartSteps(1));
+            Hold(archer);
+            world.Tick(0, TickInterval);
+            Assert.AreEqual(0, archer.Get<ArcheryQuiver>().Remaining);
+            Assert.IsFalse(archer.Get<ArcheryAim>().Drawing);
         }
 
         [Test]
