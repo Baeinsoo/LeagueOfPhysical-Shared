@@ -98,7 +98,7 @@ namespace LOP
                 bool mayDraw = true, letGo = false;
                 if (course.IsShootOff)
                 {
-                    FireLateRelease(entity, tick, wave);
+                    CatchUpLateInputs(entity, tick, wave);
                     long last = wave >= 0 && wave < course.StepCount
                         ? course.LastShotTick(wave, GameplayStartTick) : long.MinValue;
                     mayDraw = tick <= last && entity.Get<ArcheryQuiver>()?.Remaining != 0;
@@ -115,26 +115,50 @@ namespace LOP
             shotBook.RemoveExpired(tick, tickInterval);
         }
 
-        //  늦은 입력은 서버만 안다(클라 버퍼에선 늘 비어 있다). 이 라운드에 쏠 수 있던 틱에 뗀 것만 받는다.
-        private void FireLateRelease(GameFramework.World.Entity entity, long tick, int wave)
+        //  늦은 입력은 서버만 안다(클라 버퍼에선 늘 비어 있다). 누른 순서대로 반영한다 — 당김 시작이나 취소가
+        //  늦은 것도 알아야 뒤이어 온 뗌이 쏜 사람 화면과 같은 화살이 된다.
+        private void CatchUpLateInputs(GameFramework.World.Entity entity, long tick, int wave)
         {
-            var late = entity.Get<InputBuffer>()?.LateCommands;
-            if (late == null || late.Count == 0 || wave < 0 || wave >= course.StepCount)
+            var buffer = entity.Get<InputBuffer>();
+            var aim = entity.Get<ArcheryAim>();
+            if (buffer == null || aim == null || buffer.LateCommands.Count == 0 || wave < 0 || wave >= course.StepCount)
             {
                 return;
             }
-            foreach (var pair in late)
+            foreach (var late in buffer.LateCommands)
             {
-                if (pair.Key < course.RoundStartTick(wave, GameplayStartTick) || pair.Key > course.LastShotTick(wave, GameplayStartTick))
+                if (late.Key <= aim.CaughtUpTick || late.Key < course.RoundStartTick(wave, GameplayStartTick) || late.Key > course.LastShotTick(wave, GameplayStartTick))
                 {
                     continue;
                 }
-                var shot = aimSystem.LateRelease(entity, pair.Key, pair.Value, tick, tickInterval);
+                var shot = aimSystem.CatchUp(entity, late.Key, late.Value, tick, tickInterval);
                 if (shot.HasValue)
                 {
                     Launch(shot.Value, wave);
-                    return;
                 }
+            }
+
+            //  이번 틱 입력이 아직 없어서 짐작으로 메운 것이면, 방금 닿은 더 새 입력으로 다시 메운다.
+            //  안 그러면 입력이 계속 늦는 동안 "안 당김"으로 메워져 당김이 풀린다.
+            var newest = buffer.LateCommands[buffer.LateCommands.Count - 1];
+            if (newest.Key <= aim.CaughtUpTick)
+            {
+                return;
+            }
+            aim.CaughtUpTick = newest.Key;
+            bool guessed = buffer.PredictedTicks > 0 || buffer.LastReceived == null;
+            if (guessed && tick - newest.Key <= ArcheryAimSystem.LateInputTicks)
+            {
+                buffer.LastReceived = newest.Value;
+                buffer.PredictedTicks = 0;
+                buffer.Current = new InputCommand
+                {
+                    Drawing = newest.Value.Drawing,
+                    DrawRatio = newest.Value.DrawRatio,
+                    AimYaw = newest.Value.AimYaw,
+                    AimPitch = newest.Value.AimPitch,
+                    ViewTick = newest.Value.ViewTick,
+                };
             }
         }
 

@@ -370,6 +370,85 @@ namespace LOP.Tests
             Assert.AreEqual(course.LastShotTick(0, 0), world.Shots[0].FireTick);
         }
 
+        //  서버의 진짜 입력 처리 순서(늦은 것 버리기 → 꺼내기 → 없으면 메우기)로 돌린다. arrives(t) = 틱 t에 보낸 묶음이 닿는 서버 틱.
+        private static void RunServer(ArcheryWorld world, Entity archer, long until,
+                                      System.Func<long, InputCommand> pressed, System.Func<long, long> arrives)
+        {
+            var system = new InputBufferSystem();
+            var buffer = archer.Get<InputBuffer>();
+            for (long now = 0; now <= until; now++)
+            {
+                for (long packet = System.Math.Max(0, now - 20); packet <= now; packet++)
+                {
+                    if (arrives(packet) != now) { continue; }
+                    //  앱은 최근 3틱 입력을 겹쳐 보낸다.
+                    for (long t = System.Math.Max(0, packet - 2); t <= packet; t++)
+                    {
+                        var command = pressed(t);
+                        command.SequenceNumber = t;
+                        system.Enqueue(buffer, t, command);
+                    }
+                }
+                system.PruneBefore(buffer, now);
+                if (system.Consume(buffer, now) == null) { system.PredictMissing(buffer, 8); }
+                world.Tick(now, TickInterval);
+            }
+        }
+
+        private static InputCommand DrawThenLetGo(long t, long from, long release) => new InputCommand
+        {
+            Drawing = t >= from && t < release, DrawRatio = t >= from && t < release ? 1f : 0f, Release = t == release, AimYaw = 2f, AimPitch = 1f,
+        };
+
+        //  start = 이 틱 입력부터 계속 늦는다. 0이면 당기기 시작한 것까지 늦고, 20이면 당기는 도중부터 늦는다.
+        [TestCase(20, 1, 60)]
+        [TestCase(20, 8, 60)]
+        [TestCase(0, 1, 60)]
+        [TestCase(0, 6, 60)]
+        [TestCase(0, 6, 25)]
+        public void 입력이_계속_늦어도_제때_온_것과_같은_화살이_나간다(int start, int late, int release)
+        {
+            var (onTime, archerA, _) = OneArcher();
+            RunServer(onTime, archerA, 80, t => DrawThenLetGo(t, 10, release), t => t);
+            var (world, archer, _) = OneArcher();
+            RunServer(world, archer, 80, t => DrawThenLetGo(t, 10, release), t => t >= start ? t + late : t);
+
+            Assert.AreEqual(1, onTime.Shots.Count);
+            Assert.AreEqual(1, world.Shots.Count);
+            Assert.AreEqual(release, world.Shots[0].FireTick);
+            Assert.AreEqual(0f, (onTime.Shots[0].Velocity - world.Shots[0].Velocity).magnitude, 1e-3f);
+            Assert.AreEqual(10, archer.Get<ArcheryAim>().DrawStartTick);
+        }
+
+        [Test]
+        public void 늦음이_들쭉날쭉해도_화살이_나간다()
+        {
+            var (world, archer, _) = OneArcher();
+            RunServer(world, archer, 80, t => DrawThenLetGo(t, 10, 60), t => t < 20 ? t : t + (t % 3 == 0 ? 4 : 2));
+            Assert.AreEqual(1, world.Shots.Count);
+            Assert.AreEqual(60, world.Shots[0].FireTick);
+        }
+
+        [Test]
+        public void 순서가_뒤바뀐_옛_묶음은_당김을_끊지_않는다()
+        {
+            //  34부터 당겼는데, 그 앞(33)에 보낸 묶음이 뒤늦게 40에 닿는다.
+            var (world, archer, _) = OneArcher();
+            RunServer(world, archer, 80, t => DrawThenLetGo(t, 34, 70), t => t == 33 ? 40 : t < 20 ? t : t + 2);
+            Assert.AreEqual(1, world.Shots.Count);
+            Assert.AreEqual(34, archer.Get<ArcheryAim>().DrawStartTick);
+        }
+
+        [Test]
+        public void 늦게_닿은_취소_뒤에_톡_친_것은_쏘지_않는다()
+        {
+            //  10~29 당기다 취소, 34~37 살짝 당기고 뗐다 — 쏜 사람 화면에선 덜 당겨서 안 나갔다.
+            var (world, archer, _) = OneArcher();
+            RunServer(world, archer, 60, t => t < 30 ? DrawThenLetGo(t, 10, 1000) : DrawThenLetGo(t, 34, 38),
+                      t => t < 28 ? t : t + 6);
+            Assert.AreEqual(0, world.Shots.Count);
+        }
+
         [Test]
         public void 시간이_지나면_다음_라운드까지_활을_못_든다()
         {

@@ -227,26 +227,43 @@ namespace LOP
             return shot;
         }
 
-        /// <summary>늦게 닿은 "뗌"을 몇 틱까지 살리나. 서버가 빈 입력을 직전 입력으로 메워 주는 길이와 같다 — 그 뒤엔 당김이 풀려 있다.</summary>
-        public const int LateReleaseTicks = 8;
+        /// <summary>늦게 닿은 입력을 몇 틱까지 받아 주나. 가장 가까운 과녁까지 약 10틱이라, 더 늦으면 화살이 이미 과녁을 지난 뒤다.</summary>
+        public const int LateInputTicks = 8;
 
         /// <summary>
-        /// 서버에 늦게 닿은 "뗌"을 뗀 틱에 쏜 화살로 되살린다. 쏜 사람 화면에서는 그 화살이 이미 날아가고 있어서,
-        /// 버리면 과녁에 꽂힌 화살이 "빗나감"이 된다. 그동안 서버에서는 계속 당기고 있던 것으로 되어 있다.
+        /// 서버에 늦게 닿은 입력 하나를 조준 상태에 뒤늦게 반영한다. 뗌이면 뗀 틱에 쏜 화살을 돌려준다 —
+        /// 쏜 사람 화면에서는 그 화살이 이미 날아가고 있어서, 버리면 과녁에 꽂힌 화살이 "빗나감"이 된다.
         /// </summary>
-        public ArcheryShot? LateRelease(GameFramework.World.Entity entity, long releasedTick, InputCommand command,
-                                        long tick, float tickInterval)
+        public ArcheryShot? CatchUp(GameFramework.World.Entity entity, long inputTick, InputCommand command,
+                                    long tick, float tickInterval)
         {
             var aim = entity.Get<ArcheryAim>();
-            if (command.Release == false || aim == null || aim.Drawing == false
-                || releasedTick >= tick || tick - releasedTick > LateReleaseTicks
+            if (aim == null || inputTick >= tick || tick - inputTick > LateInputTicks
                 || entity.Get<ArcheryQuiver>()?.Remaining <= 0)
             {
                 return null;
             }
 
+            if (command.Drawing && command.Release == false)
+            {
+                if (aim.Drawing == false)
+                {
+                    aim.Drawing = true;
+                    aim.DrawStartTick = inputTick;
+                    aim.DrawRatio = DrawnFor(tick - inputTick, tickInterval);
+                }
+                return null;
+            }
+
+            bool wasDrawing = aim.Drawing;
+            aim.Drawing = false;
+            if (command.Release == false || wasDrawing == false)
+            {
+                return null;
+            }
+
             //  뗀 뒤에 더 당겨진 만큼은 뺀다.
-            float drawAtRelease = Mathf.Min(aim.DrawRatio, (releasedTick - aim.DrawStartTick) * drawRisePerSecond * tickInterval);
+            float drawAtRelease = Mathf.Min(aim.DrawRatio, DrawnFor(inputTick - aim.DrawStartTick, tickInterval));
             if (drawAtRelease < DrawThreshold)
             {
                 return null;
@@ -254,10 +271,10 @@ namespace LOP
 
             aim.Yaw = command.AimYaw;
             aim.Pitch = command.AimPitch;
-            var shot = Shoot(entity, aim, releasedTick, drawAtRelease, tickInterval);
-            aim.Drawing = false;
-            return shot;
+            return Shoot(entity, aim, inputTick, drawAtRelease, tickInterval);
         }
+
+        private float DrawnFor(long ticks, float tickInterval) => Mathf.Clamp01(ticks * drawRisePerSecond * tickInterval);
 
         private ArcheryShot Shoot(GameFramework.World.Entity entity, ArcheryAim aim, long tick, float drawAtRelease, float tickInterval)
         {
