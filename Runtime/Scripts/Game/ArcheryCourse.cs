@@ -226,7 +226,7 @@ namespace LOP
             if (IsShootOff)
             {
                 var shared = layout.Lanes[0];
-                into.Add(new ArcheryTarget(index, 0, shared.Stands[stand.StandIndex], 0f, spawnTick,
+                into.Add(new ArcheryTarget(index, 0, ShootOffCenter(index), 0f, spawnTick,
                                            faceRadius, kind.Points, kind.IsTrap, kind.Shape, kind.Bands,
                                            -shared.Forward, lifetime, string.Empty,
                                            stand.LateralSpan, stand.LateralPeriod, isShared: true));
@@ -248,6 +248,43 @@ namespace LOP
                                            lifetime, owners[slot],
                                            stand.LateralSpan, stand.LateralPeriod));
             }
+        }
+
+        /// <summary>한 발 승부: 과녁 아래 끝이 땅에서 이만큼은 떠 있는다(m). 씬의 자리는 작은 과녁 높이라 큰 과녁은 땅에 묻힌다.</summary>
+        public const float FaceClearanceMeters = 0.6f;
+
+        /// <summary>한 발 승부: 그 라운드 과녁이 서는 가운데 자리. 맵 씬이 아직이거나 없는 라운드면 null.</summary>
+        public Vector3? ShootOffCenterAt(int index)
+            => IsShootOff && index >= 0 && index < StepCount && TryEnsureBuilt() ? ShootOffCenter(index) : (Vector3?)null;
+
+        private Vector3 ShootOffCenter(int index)
+        {
+            var lane = layout.Lanes[0];
+            Vector3 center = lane.Stands[config.Range.Stands[order[index]].StandIndex];
+            center.y = Mathf.Max(center.y, lane.ShooterPosition.y + FaceRadiusAt(index) + FaceClearanceMeters);
+            return center;
+        }
+
+        /// <summary>
+        /// 한 발 승부: 화살이 날며 떨어지는 만큼 미리 위로 쏜다 — 과녁 면에서 조준점이 가리킨 곳에 그대로 맞는다.
+        /// 거리마다 낙차를 외워야 하면 "가운데에 놓고 쏜다"가 통하지 않는다.
+        /// </summary>
+        public ArcheryShot ZeroedToTarget(in ArcheryShot shot, int index)
+        {
+            var center = ShootOffCenterAt(index);
+            if (center.HasValue == false)
+            {
+                return shot;
+            }
+            Vector3 forward = layout.Lanes[0].Forward;
+            float speed = Vector3.Dot(shot.Velocity, forward);
+            float distance = Vector3.Dot(center.Value - shot.Origin, forward);
+            if (speed <= 0.01f || distance <= 0f)
+            {
+                return shot;   // 과녁 반대쪽으로 쐈다
+            }
+            Vector3 velocity = shot.Velocity + Vector3.up * (0.5f * ArcheryTrajectory.Gravity * distance / speed);
+            return new ArcheryShot(shot.ShooterId, shot.FireTick, shot.Origin, velocity, shot.Wind);
         }
 
         /// <summary>투석기 사냥: 그 무리가 속한 라운드(0부터). 다른 코스는 0.</summary>
