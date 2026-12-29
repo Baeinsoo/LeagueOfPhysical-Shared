@@ -202,7 +202,7 @@ namespace LOP.TriGrab.Brick
             if (power > 0 && p.Idx < sequence.Height)
                 p.BigHp = System.Math.Max(1, p.BigHp - power * BrickConfig.BigHitsPerSpareFloor);
             p.MissHere = 0;
-            p.LockUntilTick = pressedTick + (mega ? BrickConfig.MegaLockTicks : BrickConfig.HitLockTicks);
+            p.LockUntilTick = pressedTick + BrickConfig.HitLockTicks;
             LightFuse(sequence, p, pressedTick + (mega ? BrickConfig.MegaRestTicks : 0), cell.Level);
             FinishIfTop(sequence, p, arrivedTick);
             return mega ? BrickStrikeResult.Mega : BrickStrikeResult.Hit;

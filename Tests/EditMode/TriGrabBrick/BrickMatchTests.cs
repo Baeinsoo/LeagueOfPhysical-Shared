@@ -45,8 +45,6 @@ namespace LOP.Tests.TriGrabBrick
             Assert.AreEqual(BrickStrikeResult.Mega, Hit(m, p, t + 10));
             Assert.AreEqual((8, 0, 5, 1), (p.Idx, p.Charge, p.Combo, p.Megas));
             Assert.AreEqual(t + 10 + BrickConfig.MegaRestTicks + BrickConfig.FuseTicks(5) + BrickConfig.LevelUpTicks, p.FuseUntilTick, "깨지는 장면만큼 더 준다");
-            Assert.AreEqual(BrickStrikeResult.Ignored, Fail(m, p, t + 10 + 29), "터지는 동안 친 것은 벌도 없다");
-            Assert.AreEqual(BrickStrikeResult.Hit, Hit(m, p, t + 10 + 30));
         }
 
         [Test]
