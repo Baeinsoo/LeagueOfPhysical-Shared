@@ -7,6 +7,8 @@ namespace LOP.TriGrab.Brick
     {
         public bool Big;
         public int Level;
+        /// <summary>쉬운 문제 몇 개 뒤에 하나씩 끼는 센 함정.</summary>
+        public bool Trap;
         public int Ink, Word;
         public int Answer;
         /// <summary>좌우 작은 장독에 적힌 색 이름과, 그 글씨를 칠한 색.</summary>
@@ -18,9 +20,14 @@ namespace LOP.TriGrab.Brick
     /// </summary>
     public sealed class BrickSequence
     {
-        const double SameAsInk = 0.25, SameAsNeither = 0.55;
-        /// <summary>방금 무시한 말이 이번엔 정답 / 방금 정답이던 말이 같은 자리에 오답으로 남음.</summary>
-        const double IgnoredBecomesAnswer = 0.7, AnswerStaysAsWrong = 0.3;
+        /// <summary>함정 사이에 놓이는 쉬운 문제 수. 손이 저절로 달리기 시작할 때 한 번 걸리게 하고, 간격은 외울 수 없게 흔든다.</summary>
+        const int CalmLeast = 2, CalmMost = 4;
+        /// <summary>쉬운 문제: 가운데 글자가 정답과 같음 / 어느 보기에도 없음 / 나머지는 오답과 같음.</summary>
+        const double SameAsInk = 0.40, SameAsNeither = 0.35;
+        /// <summary>함정이 늘 반대쪽이 정답이라, 쉬운 문제에서 그만큼 덜 바꿔 "늘 반대쪽"이 통하지 않게 한다.</summary>
+        const double CalmSwap = 0.33;
+        /// <summary>함정이 바로 앞 문제의 두 말을 그대로 다시 쓰는 비율. 나머지는 오답만 다른 말이다.</summary>
+        const double SameTwoWords = 0.65;
 
         readonly uint _seed;
         readonly BrickCell[] _cells;
@@ -33,10 +40,25 @@ namespace LOP.TriGrab.Brick
             _seed = seed;
             _cells = new BrickCell[height];
             var rng = new BrickRng(seed);
+            int calm = CalmLeast;
             for (int i = 0; i < height; i++)
-                _cells[i] = BrickConfig.IsBigFloor(i)
-                    ? new BrickCell { Big = true, Level = 2 }
-                    : Make(ref rng, BrickConfig.LevelAt(i), i > 0 ? _cells[i - 1] : null);
+            {
+                if (BrickConfig.IsBigFloor(i))
+                {
+                    _cells[i] = new BrickCell { Big = true, Level = 2 };
+                    continue;
+                }
+                int level = BrickConfig.LevelAt(i);
+                var prev = i > 0 && !_cells[i - 1].Big ? _cells[i - 1] : null;
+                if (level == 2 && prev != null && calm <= 0)
+                {
+                    _cells[i] = MakeTrap(ref rng, prev);
+                    calm = CalmLeast + rng.Next(CalmMost - CalmLeast + 1);
+                    continue;
+                }
+                _cells[i] = Make(ref rng, level, prev);
+                if (level == 2) calm--;
+            }
         }
 
         /// <summary>이 층의 문제. 틀릴 때마다 새 문제가 된다. 꼭대기를 넘으면 null.</summary>
@@ -63,34 +85,33 @@ namespace LOP.TriGrab.Brick
             a.Ink == b.Ink && a.Word == b.Word && a.Options[0] == b.Options[0] && a.Options[1] == b.Options[1]
             && a.Paints[0] == b.Paints[0] && a.Paints[1] == b.Paints[1];
 
+        // 쉬운 문제: 바로 앞 문제가 발목을 잡지 않는다 — 방금 무시한 말이 정답이 되거나, 방금 정답이 같은 자리에 오답으로 남지 않는다.
         static BrickCell Make(ref BrickRng rng, int level, BrickCell prev)
         {
-            var c = new BrickCell { Level = level, Ink = rng.Next(BrickConfig.ColorCount), Answer = rng.Next(2) };
-            bool canTrap = level == 2 && prev != null && !prev.Big;
-            int wrong;
-            if (canTrap && rng.NextDouble() < AnswerStaysAsWrong)
-            {
-                wrong = c.Word = prev.Ink;
-                c.Ink = Other(ref rng, prev.Ink);
-                c.Answer = 1 - prev.Answer;
-            }
-            else
-            {
-                if (canTrap)
-                {
-                    if (rng.NextDouble() < IgnoredBecomesAnswer) c.Ink = prev.Options[1 - prev.Answer];
-                    // 위 함정은 늘 반대쪽이 정답이라, 여기서 그만큼 덜 바꿔 "늘 반대쪽"이 통하지 않게 한다
-                    double swap = (0.5 - AnswerStaysAsWrong) / (1 - AnswerStaysAsWrong);
-                    c.Answer = rng.NextDouble() < swap ? 1 - prev.Answer : prev.Answer;
-                }
-                wrong = Other(ref rng, c.Ink);
-                // 글자가 정답과 같을 때·어느 보기에도 없을 때·오답과 같을 때를 섞어, 글자만 봐서는 못 맞힌다
-                double r = rng.NextDouble() * (canTrap ? 1 - AnswerStaysAsWrong : 1);
-                c.Word = level == 0 || r < SameAsInk ? c.Ink : r < SameAsNeither ? Other(ref rng, c.Ink, wrong) : wrong;
-            }
+            var c = new BrickCell { Level = level };
+            bool after = level == 2 && prev != null;
+            int ignored = after ? prev.Options[1 - prev.Answer] : -1;
+            c.Ink = Other(ref rng, ignored);
+            c.Answer = !after ? rng.Next(2) : rng.NextDouble() < CalmSwap ? 1 - prev.Answer : prev.Answer;
+            int wrong = Other(ref rng, c.Ink, after && c.Answer != prev.Answer ? prev.Ink : -1);
+            double r = rng.NextDouble();
+            c.Word = level == 0 || r < SameAsInk ? c.Ink : r < SameAsInk + SameAsNeither ? Other(ref rng, c.Ink, wrong) : wrong;
             c.Options[c.Answer] = c.Ink;
             c.Options[1 - c.Answer] = wrong;
             Paint(ref rng, c);
+            return c;
+        }
+
+        // 함정: 방금 무시한 말이 정답이고, 가운데와 똑같이 생긴 오답이 방금 친 자리에 있다.
+        static BrickCell MakeTrap(ref BrickRng rng, BrickCell prev)
+        {
+            var c = new BrickCell { Level = 2, Trap = true, Ink = prev.Options[1 - prev.Answer], Answer = 1 - prev.Answer };
+            int wrong = rng.NextDouble() < SameTwoWords ? prev.Ink : Other(ref rng, c.Ink, prev.Ink);
+            c.Word = wrong;
+            c.Options[c.Answer] = c.Ink;
+            c.Options[1 - c.Answer] = wrong;
+            c.Paints[c.Answer] = wrong;
+            c.Paints[1 - c.Answer] = c.Ink;
             return c;
         }
 
@@ -113,10 +134,10 @@ namespace LOP.TriGrab.Brick
                     c.Paints[i] = r < 0.45 ? c.Options[i] : r < 0.75 ? c.Options[1 - i] : Other(ref rng, a, b);
                 return;
             }
-            // 같은 말이 적힌 쪽을 반대쪽 색으로 자주 칠한다. 그쪽이 오답이면 가운데와 똑같이 생긴 함정이 된다.
+            // 같은 말이 적힌 쪽도 가끔 반대쪽 색으로 칠한다. 함정에만 그러면 칠 모양이 함정이라고 알려 준다.
             int same = c.Word == a ? 0 : 1, other = 1 - same;
-            c.Paints[same] = r < 0.72 ? c.Options[other] : r < 0.86 ? c.Options[same] : Other(ref rng, a, b);
-            c.Paints[other] = r < 0.52 ? c.Options[same] : r < 0.86 ? c.Options[other] : Other(ref rng, a, b);
+            c.Paints[same] = r < 0.42 ? c.Options[other] : r < 0.80 ? c.Options[same] : Other(ref rng, a, b);
+            c.Paints[other] = r < 0.36 ? c.Options[same] : r < 0.80 ? c.Options[other] : Other(ref rng, a, b);
         }
 
         static int Other(ref BrickRng rng, int a, int b = -1)
