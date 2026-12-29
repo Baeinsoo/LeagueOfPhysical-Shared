@@ -690,6 +690,50 @@ namespace LOP.Tests
         }
 
         [Test]
+        public void ShootOff의_큰_과녁은_땅에_안_묻히게_올라선다()
+        {
+            var stands = new List<ArcheryRangeStand>
+            {
+                new ArcheryRangeStand(0, 10f, 250, 0f, 0f, faceRadiusM: 1.5f),
+                new ArcheryRangeStand(0, 10f, 250, 0f, 0f, faceRadiusM: 0.4f),
+            };
+            var layout = Layout(laneCount: 1);
+            var config = new ArcheryConfig(120, 3, 5, 3.5f, 0.3f, 0.6f, 1.2f, 0f, 1f, 1.2f, 2.5f, 0f, 1.2f, 2.4f, 12, 20,
+                                           new List<ArcheryTargetKind> { FaceKind() }, ArcheryCourseKind.ShootOff, 0,
+                                           new ArcheryRangeSettings(FaceKind(), stands, stepGapTicks: 200));
+            var course = new ArcheryCourse(config, new FixedSeed(1UL), new[] { "u" }, 0.02f, () => layout);
+            var targets = new List<ArcheryTarget>();
+            course.Fill(targets, 0, 0);
+            Assert.AreEqual(1.5f + ArcheryCourse.FaceClearanceMeters, targets[0].Origin.y, 1e-4f);
+            Assert.AreEqual(targets[0].Origin, course.ShootOffCenterAt(0).Value);
+            course.Fill(targets, 1, 0);
+            Assert.AreEqual(1.3f, targets[0].Origin.y, 1e-4f, "작은 과녁은 씬의 높이 그대로");
+            Assert.IsNull(course.ShootOffCenterAt(2));
+        }
+
+        [TestCase(50f, 0f)]
+        [TestCase(100f, 0f)]
+        [TestCase(70f, 12f)]
+        public void ShootOff의_화살은_과녁_면에서_조준점이_가리킨_곳에_맞는다(float speed, float yaw)
+        {
+            var course = ShootOffCourse();
+            var eye = new Vector3(3f, 1.4f, 0f);
+            Vector3 aim = ArcheryTrajectory.DirectionFrom(yaw, 2f);
+            var shot = course.ZeroedToTarget(new ArcheryShot("u", 0, eye, aim * speed), 1);   // 라운드 1은 30m
+
+            Vector3 pointed = eye + aim * (30f / aim.z);
+            Vector3 landed = ArcheryTrajectory.PositionAt(shot, 30f / (aim.z * speed));
+            Assert.Less((landed - pointed).magnitude, 1e-3f);
+        }
+
+        [Test]
+        public void 사거리의_화살은_낙차를_그대로_둔다()
+        {
+            var shot = new ArcheryShot("u", 0, new Vector3(0f, 1.4f, 0f), new Vector3(0f, 0f, 50f));
+            Assert.AreEqual(shot.Velocity, RangeCourse().ZeroedToTarget(shot, 0).Velocity);
+        }
+
+        [Test]
         public void 레이아웃이_없으면_바람은_0()
         {
             var course = new ArcheryCourse(ShootOffConfig(), new FixedSeed(1UL), new[] { "u" }, 0.02f,

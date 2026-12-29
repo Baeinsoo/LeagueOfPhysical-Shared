@@ -107,7 +107,7 @@ namespace LOP
                 var shot = aimSystem.Tick(entity, tick, tickInterval, mayDraw, letGo);
                 if (shot.HasValue)
                 {
-                    var fired = shot.Value.WithWind(course.WindAt(tick, GameplayStartTick));
+                    var fired = course.ZeroedToTarget(shot.Value, wave).WithWind(course.WindAt(tick, GameplayStartTick));
                     shotBook.Add(fired);
 
                     // 남은 이 사건으로만 내 발사를 안다 — 입력 메아리는 늦게 와서 안 읽힌다.
