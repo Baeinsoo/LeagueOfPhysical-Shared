@@ -13,19 +13,21 @@ namespace LOP.TriGrab.Brick
         public const int ForgiveHits = 3;
 
         /// <summary>빠르게 이만큼 맞히면 다음 한 방에 <see cref="SmashFloors"/>층이 깨진다.</summary>
-        public const int FullCharge = 6;
+        public const int FullCharge = 4;
         public const int SmashFloors = 4;
 
-        /// <summary>네 층을 한 번 터뜨리기까지의 콤보(별 여섯 + 터뜨리는 한 방).</summary>
+        /// <summary>네 층을 한 번 터뜨리기까지의 콤보(별 넷 + 터뜨리는 한 방).</summary>
         public const int CombosPerMega = FullCharge + 1;
         /// <summary>맞힌 뒤 이 안에 또 맞혀야 콤보가 안 식는다. 콤보를 이은 채 네 층을 터뜨릴 때마다 한 칸씩 짧아진다.</summary>
-        static readonly int[] FuseByStage = { 90, 62, 46, 38, 34 };
+        static readonly int[] FuseByStage = { 90, 62, 48, 40, 36, 32 };
         /// <summary>네 층을 깬 뒤, 큰 장독을 깬 뒤에 더 주는 시간. 깨지는 장면이 지나가고 연타하던 손이 멈춰야 읽을 수 있다.</summary>
-        public const int MegaRestTicks = 26, BigRestTicks = 40;
+        public const int MegaRestTicks = 44, BigRestTicks = 40;
         /// <summary>문제가 한 단계 어려워지는 첫 층에서 더 주는 읽을 시간.</summary>
         public const int LevelUpTicks = 75;
 
         public const int HitLockTicks = 6;
+        /// <summary>네 층을 터뜨린 뒤 못 치는 시간(0.6초). 터지는 장면을 볼 틈이고, 그동안 콤보도 안 식는다. 봇도 같이 쉰다.</summary>
+        public const int MegaLockTicks = 30;
         public const int BigHits = 16;
         /// <summary>큰 장독을 치는 가장 짧은 간격. 자동 연타를 막는다.</summary>
         public const int BigHitGapTicks = 3;

@@ -152,25 +152,59 @@ namespace LOP.Tests.TriGrabBrick
             Assert.Less(best / (double)n, 0.65);
         }
 
-        // 가운데 글씨와 똑같이 생긴 오답 — 가장 헷갈리는 문제가 세 번에 한 번은 나온다.
+        // 손이 달리기 시작할 때 한 번 걸리게: 쉬운 문제 2~4개 뒤에 센 함정 하나.
         [Test]
-        public void LookalikeTrap_ShowsUpAboutOnceInThree()
+        public void Traps_ComeAfterAFewCalmOnes()
         {
-            int n = 0, trap = 0;
+            int n = 0, traps = 0;
+            var runs = new int[5];
             for (uint seed = 1; seed <= 400; seed++)
+            {
+                var s = new BrickSequence(seed, H);
+                int calm = 0;
+                bool broken = true;
+                for (int i = 5; i < H; i++)
+                {
+                    var c = s.At(i, 0);
+                    if (c.Big) { calm = 0; broken = true; continue; }
+                    n++;
+                    if (!c.Trap) { calm++; continue; }
+                    traps++;
+                    Assert.IsFalse(s.At(i - 1, 0).Big, "큰 장독 바로 뒤는 쉬운 문제");
+                    if (!broken) runs[calm]++;
+                    calm = 0;
+                    broken = false;
+                }
+            }
+            TestContext.WriteLine($"함정 {traps / (double)n:P1}, 사이 {string.Join("/", runs)}");
+            Assert.That(traps / (double)n, Is.InRange(0.20, 0.30));
+            Assert.AreEqual((0, 0), (runs[0], runs[1]));
+            for (int k = 2; k <= 4; k++) Assert.Greater(runs[k], traps / 8, $"쉬운 문제 {k}개 뒤에도 나온다");
+        }
+
+        [Test]
+        public void Trap_IsTheWordJustIgnored_AgainstATwinOfTheQuestion_AndCalmOnesAreNot()
+        {
+            for (uint seed = 1; seed <= 200; seed++)
             {
                 var s = new BrickSequence(seed, H);
                 for (int i = 6; i < H; i++)
                 {
+                    var p = s.At(i - 1, 0);
                     var c = s.At(i, 0);
-                    if (c.Big) continue;
-                    n++;
-                    int wrong = 1 - c.Answer;
-                    if (c.Options[wrong] == c.Word && c.Paints[wrong] == c.Ink) trap++;
+                    if (c.Big || p.Big) continue;
+                    int wrong = 1 - c.Answer, ignored = p.Options[1 - p.Answer];
+                    if (c.Trap)
+                    {
+                        Assert.AreEqual(ignored, c.Ink);
+                        Assert.AreEqual((c.Word, c.Ink), (c.Options[wrong], c.Paints[wrong]), "오답이 가운데와 똑같이 생겼다");
+                        Assert.AreEqual(p.Answer, wrong, "방금 친 자리에 있다");
+                        continue;
+                    }
+                    Assert.AreNotEqual(ignored, c.Ink);
+                    Assert.IsFalse(c.Options[wrong] == p.Ink && wrong == p.Answer, "방금 정답이 같은 자리에 오답으로 남지 않는다");
                 }
             }
-            TestContext.WriteLine($"{trap / (double)n:P1}");
-            Assert.That(trap / (double)n, Is.InRange(0.28, 0.38));
         }
     }
 }

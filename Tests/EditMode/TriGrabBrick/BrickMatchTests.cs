@@ -37,14 +37,16 @@ namespace LOP.Tests.TriGrabBrick
         }
 
         [Test]
-        public void SixQuickHits_ThenOneBreaksFour()
+        public void FourQuickHits_ThenOneBreaksFour()
         {
             var m = NewMatch(); var p = m.Players[0];
-            long t = Combo(m, p, 6, Start);
-            Assert.AreEqual((6, 6, 0), (p.Idx, p.Charge, p.Megas));
+            long t = Combo(m, p, 4, Start);
+            Assert.AreEqual((4, 4, 0), (p.Idx, p.Charge, p.Megas));
             Assert.AreEqual(BrickStrikeResult.Mega, Hit(m, p, t + 10));
-            Assert.AreEqual((10, 0, 7, 1), (p.Idx, p.Charge, p.Combo, p.Megas));
-            Assert.AreEqual(t + 10 + BrickConfig.MegaRestTicks + BrickConfig.FuseTicks(7), p.FuseUntilTick, "깨지는 장면만큼 더 준다");
+            Assert.AreEqual((8, 0, 5, 1), (p.Idx, p.Charge, p.Combo, p.Megas));
+            Assert.AreEqual(t + 10 + BrickConfig.MegaRestTicks + BrickConfig.FuseTicks(5) + BrickConfig.LevelUpTicks, p.FuseUntilTick, "깨지는 장면만큼 더 준다");
+            Assert.AreEqual(BrickStrikeResult.Ignored, Fail(m, p, t + 10 + 29), "터지는 동안 친 것은 벌도 없다");
+            Assert.AreEqual(BrickStrikeResult.Hit, Hit(m, p, t + 10 + 30));
         }
 
         [Test]
@@ -53,13 +55,13 @@ namespace LOP.Tests.TriGrabBrick
             foreach (int late in new[] { 0, 1 })
             {
                 var m = NewMatch(); var p = m.Players[0];
-                Combo(m, p, 6, Start);
+                Combo(m, p, 4, Start);
                 long end = p.FuseUntilTick;
                 Assert.IsFalse(BrickMatch.IsCooled(p, end));
                 Assert.IsTrue(BrickMatch.IsCooled(p, end + 1));
                 Assert.AreEqual(late == 0 ? BrickStrikeResult.Mega : BrickStrikeResult.Hit, Hit(m, p, end + late));
-                Assert.AreEqual(late == 0 ? 7 : 1, p.Combo);
-                Assert.AreEqual(late == 0 ? 7 : 6, p.BestCombo);
+                Assert.AreEqual(late == 0 ? 5 : 1, p.Combo);
+                Assert.AreEqual(late == 0 ? 5 : 4, p.BestCombo);
             }
         }
 
@@ -76,7 +78,7 @@ namespace LOP.Tests.TriGrabBrick
         [Test]
         public void FuseLength_StepsDownWithEveryMega_AndResetsWithTheCombo()
         {
-            int[] steps = { 90, 62, 46, 38, 34, 34 };
+            int[] steps = { 90, 62, 48, 40, 36, 32, 32 };
             for (int stage = 0; stage < steps.Length; stage++)
                 for (int k = 0; k < BrickConfig.CombosPerMega; k++)
                     Assert.AreEqual(steps[stage], BrickConfig.FuseTicks(stage * BrickConfig.CombosPerMega + k), $"{stage}단계 {k}");
@@ -85,11 +87,11 @@ namespace LOP.Tests.TriGrabBrick
             {
                 var m = NewMatch(); var p = m.Players[0];
                 long t = Start;
-                for (int i = 0; i < 14; i++) Hit(m, p, t += 20);
-                Assert.AreEqual(14, p.Combo);
+                for (int i = 0; i < 10; i++) Hit(m, p, t += 32);
+                Assert.AreEqual(10, p.Combo);
                 if (miss)
                 {
-                    Fail(m, p, t += 20);
+                    Fail(m, p, t += 32);
                     t = p.StunUntilTick;
                 }
                 else t = p.FuseUntilTick + 1;
@@ -105,11 +107,11 @@ namespace LOP.Tests.TriGrabBrick
             var m = NewMatch(); var p = m.Players[0];
             long t = Start;
             int megas = 0;
-            for (int i = 0; i < 14; i++)
+            for (int i = 0; i < 10; i++)
             {
                 Assert.AreEqual(megas, BrickConfig.FuseStage(p.Combo), $"콤보 {p.Combo}");
                 if (Hit(m, p, t) == BrickStrikeResult.Mega) megas++;
-                t += 20;
+                t += 32;
             }
             Assert.AreEqual(2, megas);
             Assert.AreEqual(2, BrickConfig.FuseStage(p.Combo));
@@ -279,10 +281,10 @@ namespace LOP.Tests.TriGrabBrick
             Assert.Greater(mash, slow * 1.1);
         }
 
-        // 네 층 깨기는 가끔 나오는 한 방이어야 한다. 잘해도 한 판에 다섯 번쯤, 천천히 읽어도 한 번은 넘게 본다.
-        [TestCase(0.60, 0.03, 4.0, 5.4)]
-        [TestCase(0.95, 0.08, 3.0, 4.8)]
-        [TestCase(1.40, 0.10, 1.5, 3.5)]
+        // 네 층 깨기는 가끔 나오는 한 방이어야 한다. 한 판에 많아야 일곱 번이고, 천천히 읽어도 서너 번은 본다. 어려운 것은 이어서 터뜨리기다.
+        [TestCase(0.60, 0.03, 5.5, 7.0)]
+        [TestCase(0.95, 0.08, 4.5, 6.3)]
+        [TestCase(1.40, 0.10, 3.5, 5.5)]
         public void MegasPerRun_AreSpecialButReachable(double read, double wrong, double least, double most)
         {
             double sum = 0;
