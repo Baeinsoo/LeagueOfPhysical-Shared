@@ -9,6 +9,13 @@ namespace LOP
                                     long tick, KnockbackConfig config, float dt, int glove = 0)
         {
             body.DamagePercent += config.DamagePerHit;
+            if (AtDangerLimit(body.DamagePercent, config))
+            {
+                //  서버가 그 자리에서 탈락시킨다 — 밀면 소식이 오기 전에 내 화면의 몸만 멀리 날아가 있다.
+                velocity.Linear = new System.Numerics.Vector3(0f, velocity.Linear.Y, 0f);
+                body.KnockbackEndTick = StunEndTick(body, tick, config);
+                return;
+            }
             float strength = (config.KnockbackBase + body.DamagePercent * config.KnockbackScale) * config.GloveForceScale(glove);
 
             var dir = shotDirection.sqrMagnitude > 0f ? shotDirection.normalized : Vector2.zero;
