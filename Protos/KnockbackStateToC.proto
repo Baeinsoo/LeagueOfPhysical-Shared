@@ -15,6 +15,8 @@ message KnockbackPlayerWire
 	string ko_by = 5;
 	// 장외시킨 것이 날아가는 몸에 부딪힌 연쇄(탄이 직접 날린 게 아님)였나
 	bool ko_chain = 6;
+	// 떨어진 게 아니라 위험도가 한계(300%)에 닿아 탈락했나
+	bool limit_out = 7;
 }
 
 // 떨어졌거나 떨어질 예정인 상자(충격파 폭탄이 든). 번호는 1부터, 상자마다 다르다.

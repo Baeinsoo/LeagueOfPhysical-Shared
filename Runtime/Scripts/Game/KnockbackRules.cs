@@ -9,6 +9,13 @@ namespace LOP
                                     long tick, KnockbackConfig config, float dt, int glove = 0)
         {
             body.DamagePercent += config.DamagePerHit;
+            if (AtDangerLimit(body.DamagePercent, config))
+            {
+                //  서버가 그 자리에서 탈락시킨다 — 밀면 소식이 오기 전에 내 화면의 몸만 멀리 날아가 있다.
+                velocity.Linear = new System.Numerics.Vector3(0f, velocity.Linear.Y, 0f);
+                body.KnockbackEndTick = StunEndTick(body, tick, config);
+                return;
+            }
             float strength = (config.KnockbackBase + body.DamagePercent * config.KnockbackScale) * config.GloveForceScale(glove);
 
             var dir = shotDirection.sqrMagnitude > 0f ? shotDirection.normalized : Vector2.zero;
@@ -21,6 +28,10 @@ namespace LOP
 
             body.KnockbackEndTick = StunEndTick(body, tick, config);
         }
+
+        /// <summary>위험도가 한계에 닿았나. 한계가 0이면 늘 false.</summary>
+        public static bool AtDangerLimit(int damagePercent, KnockbackConfig config)
+            => config.DangerLimit > 0 && damagePercent >= config.DangerLimit;
 
         /// <summary>방패를 들고 있으면 써 버리고 true — 그 밀림(탄·폭발·필살기)은 통째로 막는다.</summary>
         public static bool TryShieldBlock(KnockbackGun gun)
