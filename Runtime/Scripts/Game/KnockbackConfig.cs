@@ -91,6 +91,16 @@ namespace LOP
         public float SuperRadius { get; }
         public float SuperWindupSeconds { get; }
         public float SuperSpeedScale { get; }
+        /// <summary>안 깬 캡슐이 착지 뒤 사라지기까지. 0이면 안 사라진다.</summary>
+        public float CapsuleLifeSeconds { get; }
+        public int ItemWeightGlove { get; }
+        public int ItemWeightRapid { get; }
+        /// <summary>왕주먹 한 단계에 장갑(판정과 그림)이 커지는 비율과 미는 힘이 세지는 비율.</summary>
+        public float GloveRadiusPerLevel { get; }
+        public float GloveForcePerLevel { get; }
+        /// <summary>속사가 이어지는 시간과 그동안의 충전 시간.</summary>
+        public float RapidSeconds { get; }
+        public float RapidReloadSeconds { get; }
 
         //  시뮬 틱 간격. 초를 틱으로 바꿀 때 클·서가 같은 값을 쓴다.
         public const float TickInterval = 0.02f;
@@ -155,8 +165,22 @@ namespace LOP
                                float spreadAngleDegrees = 15f,
                                int itemOverflowGauge = 15,
                                float capsuleStartSeconds = 5f,
-                               float capsuleDropWarnSeconds = 1.5f)
+                               float capsuleDropWarnSeconds = 1.5f,
+                               float capsuleLifeSeconds = 0f,
+                               int itemWeightGlove = 0,
+                               int itemWeightRapid = 0,
+                               float gloveRadiusPerLevel = 0.3f,
+                               float gloveForcePerLevel = 0.05f,
+                               float rapidSeconds = 5f,
+                               float rapidReloadSeconds = 0.7f)
         {
+            CapsuleLifeSeconds = Mathf.Max(0f, capsuleLifeSeconds);
+            ItemWeightGlove = itemWeightGlove;
+            ItemWeightRapid = itemWeightRapid;
+            GloveRadiusPerLevel = Mathf.Max(0f, gloveRadiusPerLevel);
+            GloveForcePerLevel = Mathf.Max(0f, gloveForcePerLevel);
+            RapidSeconds = PositiveOrDefault(rapidSeconds, 5f, "rapid_seconds");
+            RapidReloadSeconds = PositiveOrDefault(rapidReloadSeconds, 0.7f, "rapid_reload_seconds");
             if (itemsEnabled != 0 && itemsEnabled != 1)
             {
                 Debug.LogError($"TbKnockbackConfig items_enabled는 0 또는 1이어야 한다: {itemsEnabled} - 0(끔)으로 처리한다");
@@ -281,6 +305,18 @@ namespace LOP
         public int CapsuleWaveIntervalTicks => Ticks(CapsuleWaveIntervalSeconds);
         public int CapsuleWaveLastTicks => Ticks(CapsuleWaveLastSeconds);
         public int ItemLifeTicks => Ticks(ItemLifeSeconds);
+
+        /// <summary>그 틱에 착지하는 캡슐이 사라지는 틱.</summary>
+        public long CapsuleExpireTick(long landTick) => CapsuleLifeSeconds > 0f ? landTick + Ticks(CapsuleLifeSeconds) : KnockbackCapsules.Unbroken;
+
+        /// <summary>그 틱에 시작한 충전 한 칸에 걸리는 틱. 속사 중이면 짧다.</summary>
+        public int ReloadTicksAt(KnockbackGun gun, long tick) => Ticks(tick < gun.RapidEndTick ? RapidReloadSeconds : ReloadSeconds);
+
+        public float GloveSizeScale(int glove) => 1f + glove * GloveRadiusPerLevel;
+        public float GloveForceScale(int glove) => 1f + glove * GloveForcePerLevel;
+
+        /// <summary>이 탄의 반지름. 몸·기둥·캡슐에 닿는 판정과 그림이 모두 이 값을 쓴다.</summary>
+        public float ShotRadiusOf(in KnockbackShot shot) => ShotRadius * GloveSizeScale(shot.Glove);
         public int SuperWindupTicks => Ticks(SuperWindupSeconds);
 
         /// <summary>탄 칸 최대. 스탯이 없으면(옛 맵) 설정값 그대로.</summary>

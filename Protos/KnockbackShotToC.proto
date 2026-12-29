@@ -14,4 +14,5 @@ message KnockbackShotToC
 	float  range      = 8;   // 이 탄의 사거리(m). 0이면 설정 사거리
 	int64  pressed_tick = 10; // 늦게 와서 fire_tick에 쏜 탄이면 원래 누른 틱. 0 = 제때 쐈다
 	int32  lane       = 9;   // 갈래: 0 가운데(보통 탄은 늘 0), 1·2 산탄 양옆. (shooter_id, fire_tick, lane)이 탄 하나
+	int32  glove      = 11;  // 왕주먹 단계(보통 탄만). 크기와 미는 힘이 이 값으로 정해진다
 }

@@ -51,6 +51,18 @@ namespace LOP.Tests
         static readonly float BlockedZ = 2f - Config.CapsuleRadius - BodySizes.CharacterRadius;
 
         [Test]
+        public void 안_깬_캡슐은_정한_틱에_사라진다()
+        {
+            var capsules = new KnockbackCapsules(0.55f);
+            capsules.Add(1, new Vector2(0f, 2f), 100, 850);
+            Assert.IsTrue(capsules.IsAlive(1, 849));
+            Assert.IsFalse(capsules.IsAlive(1, 850));
+            capsules.SetBroken(1, 200);
+            Assert.IsFalse(capsules.IsAlive(1, 200), "먼저 깨지면 그때 사라진다");
+            Assert.AreEqual(850, capsules.All[0].ExpireTick);
+        }
+
+        [Test]
         public void Capsules_AliveBetweenSpawnAndBroken()
         {
             var capsules = new KnockbackCapsules(0.55f);

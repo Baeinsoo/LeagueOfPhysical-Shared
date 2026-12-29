@@ -17,7 +17,7 @@ namespace LOP
         /// <summary>첫 선수 앞까지 카메라가 들어오는 시간.</summary>
         public const long EnterTicks = 15;
 
-        public const long TicksPerPlayer = 30;
+        public const long TicksPerPlayer = 45;
 
         /// <summary>선수 소개 자리가 마련된 종목인가 — 넉백 생존전(11)·팀전(12).</summary>
         public static bool HasLineup(int gameModeId) => gameModeId == 11 || gameModeId == 12;

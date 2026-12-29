@@ -76,7 +76,6 @@ namespace LOP
                 if (shots[i].FireTick < first) first = shots[i].FireTick;
             }
 
-            float reach = pillarRadius + cfg.ShotRadius;
             var blocked = new HashSet<int>();
             for (long k = first; k <= tick; k++)
             {
@@ -92,6 +91,7 @@ namespace LOP
                         continue;
                     }
                     KnockbackHits.Segment(shots[i], k, cfg, dt, out var from, out var to);
+                    float reach = pillarRadius + cfg.ShotRadiusOf(shots[i]);
                     for (int p = 0; p < standingScratch.Count; p++)
                     {
                         if (KnockbackHitTest.SegmentHitsCircle(from, to, standingScratch[p], reach, out _))

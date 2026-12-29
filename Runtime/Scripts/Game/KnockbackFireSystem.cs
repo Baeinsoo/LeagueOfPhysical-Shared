@@ -57,7 +57,9 @@ namespace LOP
             var loadout = body.Get<KnockbackLoadout>();
             //  사거리 스탯이 없으면 0을 실어 옛 탄과 같게 둔다.
             float range = loadout != null && loadout.RangeLevel > 0 ? config.ShotRangeFor(loadout) : 0f;
-            into.Add(new KnockbackShot(body.Id, tick, origin, direction, gun.Skill == KnockbackSkill.Bomb, range));
+            bool plain = gun.Skill != KnockbackSkill.Bomb && gun.Skill != KnockbackSkill.Spread;
+            into.Add(new KnockbackShot(body.Id, tick, origin, direction, gun.Skill == KnockbackSkill.Bomb, range,
+                                       glove: plain && loadout != null ? loadout.GloveLevel : 0));
             if (gun.Skill == KnockbackSkill.Spread)
             {
                 //  갈래 1은 겨눈 방향에서 왼쪽(−각), 2는 오른쪽(+각). 총구는 각 방향으로 같은 거리.
@@ -69,7 +71,7 @@ namespace LOP
                     into.Add(new KnockbackShot(body.Id, tick, sideOrigin, sideDirection, false, range, lane));
                 }
             }
-            var usedSkill = gun.Skill == KnockbackSkill.Bomb || gun.Skill == KnockbackSkill.Spread ? gun.Skill : KnockbackSkill.None;
+            var usedSkill = gun.Skill == KnockbackSkill.Shield ? KnockbackSkill.None : gun.Skill;
             Charge(gun, loadout, pressedTick, usedSkill);
             Remember(gun, pressedTick, usedSkill, tick);
 
@@ -95,11 +97,22 @@ namespace LOP
             {
                 gun.Skill = KnockbackSkill.None;
             }
+            if (usedSkill == KnockbackSkill.Rapid)
+            {
+                gun.RapidEndTick = pressedTick + config.Ticks(config.RapidSeconds);
+                //  이미 차고 있던 칸도 빠른 충전으로 당긴다. 늦게 온 발사면 누른 뒤에 새로 차기 시작한 칸일 수 있어,
+                //  그때는 그 칸이 시작한 틱부터 센다 — 쏜 사람 화면과 같은 틱에 차게.
+                if (gun.NextReloadTick != long.MaxValue)
+                {
+                    long from = System.Math.Max(pressedTick, gun.NextReloadTick - config.Ticks(config.ReloadSeconds));
+                    gun.NextReloadTick = System.Math.Min(gun.NextReloadTick, from + config.ReloadTicksAt(gun, pressedTick));
+                }
+            }
 
             // 가득 차 있다가 처음 줄어든 순간에만 충전 시계를 시작한다(이미 돌고 있으면 그대로).
             if (gun.Ammo == config.AmmoMaxFor(loadout))
             {
-                gun.NextReloadTick = pressedTick + config.Ticks(config.ReloadSeconds);
+                gun.NextReloadTick = pressedTick + config.ReloadTicksAt(gun, pressedTick);
             }
             gun.Ammo--;
             gun.CooldownEndTick = pressedTick + config.Ticks(config.FireCooldownSeconds);
@@ -128,7 +141,7 @@ namespace LOP
             gun.Ammo++;
             gun.NextReloadTick = gun.Ammo >= config.AmmoMaxFor(body.Get<KnockbackLoadout>())
                 ? long.MaxValue
-                : gun.NextReloadTick + config.Ticks(config.ReloadSeconds);
+                : gun.NextReloadTick + config.ReloadTicksAt(gun, gun.NextReloadTick);
         }
     }
 }

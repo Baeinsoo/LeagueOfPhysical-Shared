@@ -200,6 +200,140 @@ namespace LOP.Tests
             Assert.AreEqual(15f, cfg.SpreadAngleDegrees, 1e-6f, "0도면 세 갈래가 한 줄로 겹친다");
         }
 
+        static KnockbackShot FireOnce(KnockbackConfig cfg, Entity body, long tick, long? pressed = null)
+        {
+            body.Get<InputBuffer>().Current = new InputCommand { Fire = true, AimYaw = 90f, FirePressedTick = pressed };
+            Assert.IsTrue(new KnockbackFireSystem(cfg).TryFire(body, tick, out var shot));
+            return shot;
+        }
+
+        [Test]
+        public void 왕주먹은_보통_탄만_키운다()
+        {
+            var cfg = Cfg();
+            var body = NewBody(cfg, "a", 0f, 0f, new KnockbackLoadout { GloveLevel = 2 });
+            var shot = FireOnce(cfg, body, 10);
+            Assert.AreEqual(2, shot.Glove);
+            Assert.AreEqual(0.3f * 1.6f, cfg.ShotRadiusOf(shot), 1e-5f);
+            Assert.AreEqual(0.3f, cfg.ShotRadiusOf(new KnockbackShot("a", 1, Vector2.zero, Vector2.up)), 1e-6f, "안 주웠으면 그대로");
+            foreach (var skill in new[] { KnockbackSkill.Bomb, KnockbackSkill.Spread })
+            {
+                var other = NewBody(cfg, "b", 0f, 0f, new KnockbackLoadout { GloveLevel = 2 });
+                other.Get<KnockbackGun>().Skill = skill;
+                Assert.AreEqual(0, FireOnce(cfg, other, 10).Glove, $"{skill}에는 안 붙는다");
+            }
+        }
+
+        [Test]
+        public void 왕주먹은_스칠_거리의_몸과_기둥에_닿고_조금_더_민다()
+        {
+            var cfg = Cfg();
+            //  중심에서 0.95 m 옆 — 보통 탄(0.55 + 0.3)은 스쳐 지나가고 2단계(0.55 + 0.48)는 닿는다.
+            var targets = new List<(string, Vector2)> { ("v", new Vector2(3f, 0.95f)) };
+            var none = new List<Vector2>();
+            var noCapsules = new List<(int, Vector2)>();
+            var plain = new[] { new KnockbackShot("a", 10, Vector2.zero, Vector2.right) };
+            var big = new[] { new KnockbackShot("a", 10, Vector2.zero, Vector2.right, glove: 2) };
+            int Hits(KnockbackShot[] shots, List<Vector2> pillars)
+            {
+                int n = 0;
+                for (long t = 11; t <= 15; t++) n += KnockbackHits.Find(shots, targets, pillars, 0.55f, noCapsules, 0.55f, t, cfg, Dt).Count;
+                return n;
+            }
+            Assert.AreEqual(0, Hits(plain, none));
+            Assert.Greater(Hits(big, none), 0);
+            Assert.AreEqual(0, Hits(big, new List<Vector2> { new Vector2(2.9f, -0.95f) }), "커진 만큼 기둥에도 걸린다");
+
+            var bookPillar = new List<Vector2> { new Vector2(1.5f, 0.95f) };
+            foreach (var (shots, left) in new[] { (plain, 1), (big, 0) })
+            {
+                var book = new KnockbackShotBook();
+                book.Add(shots[0]);
+                for (long t = 11; t <= 16; t++) book.RemoveBlocked(t, (k, into) => { into.Clear(); into.AddRange(bookPillar); }, 0.55f, cfg, Dt);
+                Assert.AreEqual(left, book.Shots.Count);
+            }
+
+            float Push(int glove)
+            {
+                var body = new KnockbackBody { DamagePercent = 40 };
+                var velocity = new GameFramework.World.Velocity();
+                KnockbackRules.ApplyHit(body, velocity, Vector2.right, 1, cfg, Dt, glove);
+                return velocity.Linear.X;
+            }
+            Assert.AreEqual(Push(0) * 1.1f, Push(2), 1e-3f);
+        }
+
+        [Test]
+        public void 속사는_쏜_때부터_5초_동안_빨리_찬다()
+        {
+            var cfg = Cfg();
+            var body = NewBody(cfg, "a", 0f, 0f);
+            var gun = body.Get<KnockbackGun>();
+            gun.Skill = KnockbackSkill.Rapid;
+            FireOnce(cfg, body, 100);
+            Assert.AreEqual(KnockbackSkill.None, gun.Skill, "한 번 쓰면 사라진다");
+            Assert.AreEqual(350, gun.RapidEndTick);
+            Assert.AreEqual(135, gun.NextReloadTick, "0.7초");
+
+            var fire = new KnockbackFireSystem(cfg);
+            gun.Ammo = 0;
+            fire.Reload(body, 135);
+            Assert.AreEqual(170, gun.NextReloadTick);
+            gun.Ammo = 0;
+            gun.NextReloadTick = 349;
+            fire.Reload(body, 349);
+            Assert.AreEqual(384, gun.NextReloadTick, "끝나기 전에 시작한 칸까지 빠르다");
+            gun.Ammo = 0;
+            fire.Reload(body, 384);
+            Assert.AreEqual(384 + 48, gun.NextReloadTick, "끝나면 원래 속도");
+        }
+
+        [Test]
+        public void 속사는_이미_차던_칸도_당기고_늦게_와도_같은_틱에_찬다()
+        {
+            var cfg = Cfg();
+            KnockbackGun Gun() => new KnockbackGun(3) { Ammo = 1, NextReloadTick = 103, Skill = KnockbackSkill.Rapid };
+            var fire = new KnockbackFireSystem(cfg);
+
+            //  쏜 사람 화면: 100에 쏘고 103에 한 칸 찬다.
+            var mine = NewBody(cfg, "a", 0f, 0f);
+            mine.Remove<KnockbackGun>();
+            var mineGun = Gun();
+            mine.Add(mineGun);
+            fire.Charge(mineGun, null, 100, KnockbackSkill.Rapid);
+            fire.Reload(mine, 103);
+
+            //  서버: 103에 먼저 차고(보통 속도로 다음 칸 시작), 106에 100에 누른 발사가 온다.
+            var server = NewBody(cfg, "a", 0f, 0f);
+            server.Remove<KnockbackGun>();
+            var serverGun = Gun();
+            server.Add(serverGun);
+            fire.Reload(server, 103);
+            fire.Charge(serverGun, null, 100, KnockbackSkill.Rapid);
+
+            Assert.AreEqual(138, mineGun.NextReloadTick);
+            Assert.AreEqual((mineGun.Ammo, mineGun.NextReloadTick, mineGun.RapidEndTick), (serverGun.Ammo, serverGun.NextReloadTick, serverGun.RapidEndTick));
+
+            var slow = new KnockbackGun(3) { Ammo = 1, NextReloadTick = 145, Skill = KnockbackSkill.Rapid };
+            fire.Charge(slow, null, 100, KnockbackSkill.Rapid);
+            Assert.AreEqual(135, slow.NextReloadTick, "한참 남은 칸은 0.7초로 당긴다");
+        }
+
+        [Test]
+        public void 되감으면_왕주먹과_속사도_그때_값()
+        {
+            var cfg = Cfg();
+            var body = NewBody(cfg, "a", 0f, 0f, new KnockbackLoadout { GloveLevel = 1 });
+            var world = MakeWorld(cfg, body);
+            body.Get<KnockbackGun>().RapidEndTick = 90;
+            world.SaveState(10);
+            body.Get<KnockbackLoadout>().GloveLevel = 2;
+            body.Get<KnockbackGun>().RapidEndTick = 0;
+            Assert.IsTrue(world.LoadState(10));
+            Assert.AreEqual(1, body.Get<KnockbackLoadout>().GloveLevel);
+            Assert.AreEqual(90, body.Get<KnockbackGun>().RapidEndTick);
+        }
+
         [Test]
         public void ConfigDefaults_AreOldBehavior()
         {
@@ -215,6 +349,9 @@ namespace LOP.Tests
             Assert.AreEqual(15f, cfg.SpreadAngleDegrees, 1e-6f);
             Assert.AreEqual(15, cfg.ItemOverflowGauge);
             Assert.AreEqual(34, cfg.SuperGainHit);
+            Assert.AreEqual(0, cfg.ItemWeightGlove);
+            Assert.AreEqual(0, cfg.ItemWeightRapid);
+            Assert.AreEqual(KnockbackCapsules.Unbroken, cfg.CapsuleExpireTick(100), "수명 열이 없으면 안 사라진다");
         }
     }
 }

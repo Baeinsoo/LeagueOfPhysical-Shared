@@ -233,7 +233,7 @@ namespace LOP
                 {
                     if (removedShots.Contains(shot.Key) == false && IsReplacedPrediction(shot.Key) == false && Shots.Add(shot))
                     {
-                        EventBuffer.Append(new KnockbackShotFiredEvent(shot.ShooterId, shot.FireTick, shot.Origin, shot.Direction, shot.IsBomb, shot.Range, shot.Lane, pressedTick));
+                        EventBuffer.Append(new KnockbackShotFiredEvent(shot.ShooterId, shot.FireTick, shot.Origin, shot.Direction, shot.IsBomb, shot.Range, shot.Lane, pressedTick, shot.Glove));
                     }
                 }
             }
@@ -453,7 +453,7 @@ namespace LOP
                         }
                         else
                         {
-                            KnockbackRules.ApplyHit(body, velocity, direction, tick, config, deltaTime);
+                            KnockbackRules.ApplyHit(body, velocity, direction, tick, config, deltaTime, shot.Glove);
                         }
                     }
                     Shots.Remove(shot.ShooterId, shot.FireTick, shot.Lane);
@@ -631,7 +631,7 @@ namespace LOP
         private bool BlockedByPillar(in KnockbackShot shot, long tick, float dt)
         {
             KnockbackHits.Segment(shot, tick, config, dt, out var from, out var to);
-            float reach = (pillars?.Radius ?? 0f) + config.ShotRadius;
+            float reach = (pillars?.Radius ?? 0f) + config.ShotRadiusOf(shot);
             foreach (var pillar in ownHitPillars)
             {
                 if (KnockbackHitTest.SegmentHitsCircle(from, to, pillar, reach, out _))
@@ -639,7 +639,7 @@ namespace LOP
                     return true;
                 }
             }
-            float capsuleReach = Capsules.Radius + config.ShotRadius;
+            float capsuleReach = Capsules.Radius + config.ShotRadiusOf(shot);
             foreach (var capsule in ownHitCapsules)
             {
                 if (KnockbackHitTest.SegmentHitsCircle(from, to, capsule.position, capsuleReach, out _))
@@ -807,6 +807,8 @@ namespace LOP
                     NextReloadTick = gun != null ? gun.NextReloadTick : long.MaxValue,
                     CooldownEndTick = gun != null ? gun.CooldownEndTick : 0,
                     Skill = gun != null ? gun.Skill : KnockbackSkill.None,
+                    RapidEndTick = gun != null ? gun.RapidEndTick : 0,
+                    GloveLevel = loadout != null ? loadout.GloveLevel : 0,
                     SpeedLevel = loadout != null ? loadout.SpeedLevel : 0,
                     RangeLevel = loadout != null ? loadout.RangeLevel : 0,
                     AmmoBonus = loadout != null ? loadout.AmmoBonus : 0,
@@ -844,6 +846,7 @@ namespace LOP
                     gun.NextReloadTick = s.NextReloadTick;
                     gun.CooldownEndTick = s.CooldownEndTick;
                     gun.Skill = s.Skill;
+                    gun.RapidEndTick = s.RapidEndTick;
                     //  되감은 틱 뒤의 발사는 재생이 다시 쏘며 다시 적는다.
                     foreach (long t in new List<long>(gun.RecentFires.Keys))
                     {
@@ -862,6 +865,7 @@ namespace LOP
                     loadout.SpeedLevel = s.SpeedLevel;
                     loadout.RangeLevel = s.RangeLevel;
                     loadout.AmmoBonus = s.AmmoBonus;
+                    loadout.GloveLevel = s.GloveLevel;
                     loadout.SuperGauge = s.SuperGauge;
                 }
             }
@@ -985,6 +989,8 @@ namespace LOP
         public long NextReloadTick;
         public long CooldownEndTick;
         public KnockbackSkill Skill;
+        public long RapidEndTick;
+        public int GloveLevel;
         public int SpeedLevel;
         public int RangeLevel;
         public int AmmoBonus;
