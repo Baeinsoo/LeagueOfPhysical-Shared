@@ -333,6 +333,27 @@ namespace LOP.Tests
             Assert.AreEqual(0.36f, ArcheryShake.AmplitudeDegrees(3.8f, 1f, c), 1e-4f);
         }
 
+        [Test]
+        public void 맵이_적은_빠르기와_위아래_폭으로_흔들린다()
+        {
+            var c = new ArcheryConfig(120, 3, 5, 3.5f, 0.3f, 0.6f, 1.2f, 0f, 1f,
+                                      shakeFreeSeconds: 100f, shakeRampSeconds: 1f, shakeMaxDegrees: 1f,
+                                      riseHeightMin: 1.2f, riseHeightMax: 2.4f, staggerTicks: 12, restTicks: 20,
+                                      kinds: null, shakeBaseRatio: 1f,
+                                      shakeYawHz: 0.72f, shakePitchHz: 1f, shakePitchRatio: 0.6f);
+            Assert.AreEqual(1f, ArcheryShake.Offset(0.25f / 0.72f, 1f, 0, c).x, 1e-3f);
+            Assert.AreEqual(0.6f, ArcheryShake.Offset(0.25f, 1f, 0, c).y, 1e-3f);
+        }
+
+        [Test]
+        public void 빠르기를_안_적은_맵은_호흡_빠르기의_8자_그대로다()
+        {
+            var c = SettleConfig();
+            Assert.AreEqual(0.5f, c.ShakeYawHz);
+            Assert.AreEqual(0.25f, c.ShakePitchHz);
+            Assert.AreEqual(1f, c.ShakePitchRatio);
+        }
+
         [TestCase(1.0f, false)]
         [TestCase(1.2f, true)]
         [TestCase(2.2f, true)]
