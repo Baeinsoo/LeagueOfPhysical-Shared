@@ -14,16 +14,19 @@ namespace LOP
         //  이 여유가 없으면 화면을 보자마자 "3"을 맞는다.
         public const long MinIntroTicks = 100;
 
-        /// <summary>첫 선수 앞까지 카메라가 들어오는 시간.</summary>
+        /// <summary>첫 쌍 앞까지 카메라가 들어오는 시간.</summary>
         public const long EnterTicks = 15;
 
-        public const long TicksPerPlayer = 45;
+        /// <summary>두 명씩 나란히 소개한다. 홀수면 마지막 한 명은 혼자 선다.</summary>
+        public const long TicksPerPair = 75;
+
+        public static int PairCount(int playerCount) => (playerCount + 1) / 2;
 
         /// <summary>선수 소개 자리가 마련된 종목인가 — 활쏘기(5)부터 브레인 러시(14)까지. 새 종목은 자리를 마련한 뒤 넣는다.</summary>
         public static bool HasLineup(int gameModeId) => gameModeId >= 5 && gameModeId <= 14;
 
         public static long IntroTicks(int gameModeId, int playerCount) => HasLineup(gameModeId)
-            ? Math.Max(MinIntroTicks, EnterTicks + TicksPerPlayer * playerCount)
+            ? Math.Max(MinIntroTicks, EnterTicks + TicksPerPair * PairCount(playerCount))
             : MinIntroTicks;
 
         public static long LeadTicks(int gameModeId, int playerCount) => IntroTicks(gameModeId, playerCount) + CountdownTicks;

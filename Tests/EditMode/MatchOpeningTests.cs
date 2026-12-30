@@ -4,14 +4,15 @@ using NUnit.Framework;
 /// <summary>전원이 준비된 뒤 출발까지의 시간 — 서버(출발 틱)와 클라(소개 시작)가 같은 값을 쓴다.</summary>
 public class MatchOpeningTests
 {
-    [TestCase(11, 8, 375)]
-    [TestCase(12, 8, 375)]
-    [TestCase(11, 3, 150)]
-    [TestCase(11, 2, 105)]
+    [TestCase(11, 8, 315)]
+    [TestCase(12, 8, 315)]
+    [TestCase(11, 7, 315)]
+    [TestCase(11, 3, 165)]
+    [TestCase(11, 2, 100)]
     [TestCase(11, 1, 100)]
     [TestCase(11, 0, 100)]
-    [TestCase(5, 8, 375)]
-    [TestCase(7, 4, 195)]
+    [TestCase(5, 8, 315)]
+    [TestCase(7, 4, 165)]
     [TestCase(14, 1, 100)]
     [TestCase(1, 8, 100)]
     [TestCase(0, 8, 100)]
