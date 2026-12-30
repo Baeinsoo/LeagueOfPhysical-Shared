@@ -219,6 +219,65 @@ namespace LOP
                 return null;
             }
 
+            var shot = Shoot(entity, aim, tick, drawAtRelease, tickInterval);
+
+            //  화살은 지금 나가지만 시위는 제자리로 돌아오는 데 시간이 걸린다 — 0으로 떨어뜨리지
+            //  않는다. 그래야 줌이 한 프레임에 튀지 않는다.
+            aim.Drawing = false;
+            return shot;
+        }
+
+        /// <summary>늦게 닿은 입력을 몇 틱까지 받아 주나. 가장 가까운 과녁까지 약 10틱이라, 더 늦으면 화살이 이미 과녁을 지난 뒤다.</summary>
+        public const int LateInputTicks = 8;
+
+        /// <summary>
+        /// 서버에 늦게 닿은 입력 하나를 조준 상태에 뒤늦게 반영한다. 뗌이면 뗀 틱에 쏜 화살을 돌려준다 —
+        /// 쏜 사람 화면에서는 그 화살이 이미 날아가고 있어서, 버리면 과녁에 꽂힌 화살이 "빗나감"이 된다.
+        /// </summary>
+        public ArcheryShot? CatchUp(GameFramework.World.Entity entity, long inputTick, InputCommand command,
+                                    long tick, float tickInterval)
+        {
+            var aim = entity.Get<ArcheryAim>();
+            if (aim == null || inputTick >= tick || tick - inputTick > LateInputTicks
+                || entity.Get<ArcheryQuiver>()?.Remaining <= 0)
+            {
+                return null;
+            }
+
+            if (command.Drawing && command.Release == false)
+            {
+                if (aim.Drawing == false)
+                {
+                    aim.Drawing = true;
+                    aim.DrawStartTick = inputTick;
+                    aim.DrawRatio = DrawnFor(tick - inputTick, tickInterval);
+                }
+                return null;
+            }
+
+            bool wasDrawing = aim.Drawing;
+            aim.Drawing = false;
+            if (command.Release == false || wasDrawing == false)
+            {
+                return null;
+            }
+
+            //  뗀 뒤에 더 당겨진 만큼은 뺀다.
+            float drawAtRelease = Mathf.Min(aim.DrawRatio, DrawnFor(inputTick - aim.DrawStartTick, tickInterval));
+            if (drawAtRelease < DrawThreshold)
+            {
+                return null;
+            }
+
+            aim.Yaw = command.AimYaw;
+            aim.Pitch = command.AimPitch;
+            return Shoot(entity, aim, inputTick, drawAtRelease, tickInterval);
+        }
+
+        private float DrawnFor(long ticks, float tickInterval) => Mathf.Clamp01(ticks * drawRisePerSecond * tickInterval);
+
+        private ArcheryShot Shoot(GameFramework.World.Entity entity, ArcheryAim aim, long tick, float drawAtRelease, float tickInterval)
+        {
             float speed = SpeedFor(drawAtRelease, config.ArrowMinSpeed, config.ArrowMaxSpeed);
             Vector3 origin = entity.Get<GameFramework.World.Transform>().Position.ToUnity()
                            + new Vector3(0f, eyeHeight, 0f);
@@ -234,14 +293,12 @@ namespace LOP
             int phaseSeed = ArcheryShake.PhaseSeedOf(entity.Id);
             Vector3 velocity = DirectionFor(aim.Yaw, aim.Pitch, heldSeconds, drawAtRelease, phaseSeed, config) * speed;
 
+            var quiver = entity.Get<ArcheryQuiver>();
             if (quiver != null)
             {
                 quiver.Remaining--;
             }
 
-            //  화살은 지금 나가지만 시위는 제자리로 돌아오는 데 시간이 걸린다 — 0으로 떨어뜨리지
-            //  않는다. 그래야 줌이 한 프레임에 튀지 않는다.
-            aim.Drawing = false;
             return new ArcheryShot(entity.Id, tick, origin, velocity);
         }
     }

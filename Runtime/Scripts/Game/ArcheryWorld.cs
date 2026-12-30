@@ -98,6 +98,7 @@ namespace LOP
                 bool mayDraw = true, letGo = false;
                 if (course.IsShootOff)
                 {
+                    CatchUpLateInputs(entity, tick, wave);
                     long last = wave >= 0 && wave < course.StepCount
                         ? course.LastShotTick(wave, GameplayStartTick) : long.MinValue;
                     mayDraw = tick <= last && entity.Get<ArcheryQuiver>()?.Remaining != 0;
@@ -107,17 +108,69 @@ namespace LOP
                 var shot = aimSystem.Tick(entity, tick, tickInterval, mayDraw, letGo);
                 if (shot.HasValue)
                 {
-                    var fired = course.ZeroedToTarget(shot.Value, wave).WithWind(course.WindAt(tick, GameplayStartTick));
-                    shotBook.Add(fired);
-
-                    // 남은 이 사건으로만 내 발사를 안다 — 입력 메아리는 늦게 와서 안 읽힌다.
-                    // 바람은 싣지 않는다 — 받는 쪽이 발사 틱으로 다시 계산한다.
-                    EventBuffer.Append(new ArcheryShotFiredEvent(
-                        fired.ShooterId, fired.FireTick, fired.Origin, fired.Velocity));
+                    Launch(shot.Value, wave);
                 }
             }
 
             shotBook.RemoveExpired(tick, tickInterval);
+        }
+
+        //  늦은 입력은 서버만 안다(클라 버퍼에선 늘 비어 있다). 누른 순서대로 반영한다 — 당김 시작이나 취소가
+        //  늦은 것도 알아야 뒤이어 온 뗌이 쏜 사람 화면과 같은 화살이 된다.
+        private void CatchUpLateInputs(GameFramework.World.Entity entity, long tick, int wave)
+        {
+            var buffer = entity.Get<InputBuffer>();
+            var aim = entity.Get<ArcheryAim>();
+            if (buffer == null || aim == null || buffer.LateCommands.Count == 0 || wave < 0 || wave >= course.StepCount)
+            {
+                return;
+            }
+            foreach (var late in buffer.LateCommands)
+            {
+                if (late.Key <= aim.CaughtUpTick || late.Key < course.RoundStartTick(wave, GameplayStartTick) || late.Key > course.LastShotTick(wave, GameplayStartTick))
+                {
+                    continue;
+                }
+                var shot = aimSystem.CatchUp(entity, late.Key, late.Value, tick, tickInterval);
+                if (shot.HasValue)
+                {
+                    Launch(shot.Value, wave);
+                }
+            }
+
+            //  이번 틱 입력이 아직 없어서 짐작으로 메운 것이면, 방금 닿은 더 새 입력으로 다시 메운다.
+            //  안 그러면 입력이 계속 늦는 동안 "안 당김"으로 메워져 당김이 풀린다.
+            var newest = buffer.LateCommands[buffer.LateCommands.Count - 1];
+            if (newest.Key <= aim.CaughtUpTick)
+            {
+                return;
+            }
+            aim.CaughtUpTick = newest.Key;
+            bool guessed = buffer.PredictedTicks > 0 || buffer.LastReceived == null;
+            if (guessed && tick - newest.Key <= ArcheryAimSystem.LateInputTicks)
+            {
+                buffer.LastReceived = newest.Value;
+                buffer.PredictedTicks = 0;
+                buffer.Current = new InputCommand
+                {
+                    Drawing = newest.Value.Drawing,
+                    DrawRatio = newest.Value.DrawRatio,
+                    AimYaw = newest.Value.AimYaw,
+                    AimPitch = newest.Value.AimPitch,
+                    ViewTick = newest.Value.ViewTick,
+                };
+            }
+        }
+
+        private void Launch(in ArcheryShot shot, int wave)
+        {
+            var fired = course.ZeroedToTarget(shot, wave).WithWind(course.WindAt(shot.FireTick, GameplayStartTick));
+            shotBook.Add(fired);
+
+            // 남은 이 사건으로만 내 발사를 안다 — 입력 메아리는 늦게 와서 안 읽힌다.
+            // 바람은 싣지 않는다 — 받는 쪽이 발사 틱으로 다시 계산한다.
+            EventBuffer.Append(new ArcheryShotFiredEvent(
+                fired.ShooterId, fired.FireTick, fired.Origin, fired.Velocity));
         }
 
         private readonly List<GameFramework.World.Entity> seated = new List<GameFramework.World.Entity>();
