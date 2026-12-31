@@ -15,7 +15,7 @@ namespace LOP.TriGrab.Brick
 
     /// <summary>
     /// 한 판의 문제. (씨앗, 그 사람이 몇 번째로 받는 문제인가)만으로 정해져 서버와 내 화면이 따로 만들어도 같다.
-    /// 층에 붙이면 안 된다 — 네 층이 한꺼번에 깨지면 못 본 층이 생겨, "방금 무시한 글자"가 못 본 문제의 글자가 된다.
+    /// 층에 붙이면 안 된다 — 여러 층이 한꺼번에 깨지면 못 본 층이 생겨, "방금 무시한 글자"가 못 본 문제의 글자가 된다.
     /// 층은 겉모습만 정한다: 아래층은 같은 문제를 더 쉽게 칠한다.
     /// </summary>
     public sealed class BrickSequence
@@ -23,11 +23,13 @@ namespace LOP.TriGrab.Brick
         /// <summary>
         /// 방금 무시한 가운데 글자가 이번 정답이면 느려진다. 자주 내되, 오답으로도 똑같이 내서 "방금 그 글자"를 외워도 반반이게 한다.
         /// </summary>
-        const double IgnoredIsAnswer = 0.40, IgnoredIsWrong = 0.40;
+        const double IgnoredIsOption = 0.80;
         /// <summary>가운데 글자와 색이 같은 쉬운 문제.</summary>
         const double WordIsInk = 0.15;
         /// <summary>보기를 정답의 색으로, 오답의 색으로 칠하는 비율. 나머지는 상관없는 색이라 색만 맞춰서는 못 찾는다.</summary>
         const double PaintAnswer = 0.08, PaintWrong = 0.08;
+        /// <summary>새 색(주황·보라·분홍)이 보기·가운데 글자·보기 칠에 끼는 비율.</summary>
+        const double RareOption = 0.13, RareWord = 0.10, RarePaint = 0.05;
 
         static readonly BrickCell Big = new BrickCell { Big = true, Level = 2 };
 
@@ -90,23 +92,37 @@ namespace LOP.TriGrab.Brick
         static BrickCell Draw(ref BrickRng rng, BrickCell prev)
         {
             int ignored = prev != null && prev.Word != prev.Ink ? prev.Word : -1;
-            double r = ignored < 0 ? 1 : rng.NextDouble();
             var c = new BrickCell { Level = 2, Answer = rng.Next(2) };
-            c.Ink = r < IgnoredIsAnswer ? ignored : Other(ref rng, ignored);
-            int wrong = r >= IgnoredIsAnswer && r < IgnoredIsAnswer + IgnoredIsWrong ? ignored : Other(ref rng, c.Ink, ignored);
-            c.Word = rng.NextDouble() < WordIsInk ? c.Ink : Other(ref rng, c.Ink, ignored);
+            // 보기 둘을 먼저 정하고 정답은 나중에 반반으로 뽑는다. 그래야 새 색이나 방금 무시한 글자가 보여도 그게 정답인지는 알 수 없다.
+            int a = ignored >= 0 && rng.NextDouble() < IgnoredIsOption ? ignored : Pick(ref rng, 0, ignored, -1);
+            int b = Pick(ref rng, a < BrickConfig.ColorCount ? RareOption : 0, a, ignored);
+            bool first = rng.Next(2) == 0;
+            c.Ink = first ? a : b;
+            int wrong = first ? b : a;
+            c.Word = rng.NextDouble() < WordIsInk ? c.Ink : Pick(ref rng, RareWord, c.Ink, ignored);
             c.Options[c.Answer] = c.Ink;
             c.Options[1 - c.Answer] = wrong;
             // 양쪽을 똑같은 방법으로 칠한다. 정답 쪽만 다르게 칠하면 칠이 답을 알려 준다.
             for (int i = 0; i < 2; i++)
             {
                 double v = rng.NextDouble();
-                c.Paints[i] = v < PaintAnswer ? c.Ink : v < PaintAnswer + PaintWrong ? wrong : Other(ref rng, c.Ink, wrong);
+                c.Paints[i] = v < PaintAnswer ? c.Ink : v < PaintAnswer + PaintWrong ? wrong : Pick(ref rng, RarePaint, c.Ink, wrong);
             }
             return c;
         }
 
-        static int Other(ref BrickRng rng, int a, int b = -1)
+        // a·b가 아닌 색 하나. rare만큼은 새 색에서 고른다.
+        static int Pick(ref BrickRng rng, double rare, int a, int b)
+        {
+            if (rare > 0 && rng.NextDouble() < rare)
+            {
+                int v = BrickConfig.ColorCount + rng.Next(BrickConfig.RareColorCount);
+                if (v != a && v != b) return v;
+            }
+            return Other(ref rng, a, b);
+        }
+
+        static int Other(ref BrickRng rng, int a, int b)
         {
             int v;
             do v = rng.Next(BrickConfig.ColorCount); while (v == a || v == b);

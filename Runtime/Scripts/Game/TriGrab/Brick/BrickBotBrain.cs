@@ -5,7 +5,7 @@ namespace LOP.TriGrab.Brick
     /// <summary>봇 한 마리의 두뇌. 언제 칠지·어느 쪽을 칠지만 정한다. 상태는 난수 하나뿐이라 봇마다 하나씩 만든다.</summary>
     public sealed class BrickBotBrain
     {
-        const double ReadSeconds = 0.95;
+        const double ReadSeconds = 0.78;
         static readonly double[] LevelPace = { 0.62, 0.85, 1.0 };
         const double BigHitSeconds = 0.17;
         const double FirstDelay = 0.4;

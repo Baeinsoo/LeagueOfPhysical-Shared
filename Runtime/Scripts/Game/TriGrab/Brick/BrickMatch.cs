@@ -191,13 +191,13 @@ namespace LOP.TriGrab.Brick
                 return BrickStrikeResult.Miss;
             }
 
-            bool mega = p.Charge >= BrickConfig.FullCharge;
+            bool mega = p.Charge >= BrickConfig.StarsAt(p.Combo);
+            int power = mega ? BrickConfig.SmashFloorsAt(p.Combo) : 1;
             p.Hits++; p.HitsSinceMiss++; p.Combo++;
             if (p.Combo > p.BestCombo) p.BestCombo = p.Combo;
             p.Charge = mega ? 0 : p.Charge + 1;
             if (mega) p.Megas++;
 
-            int power = mega ? BrickConfig.SmashFloors : 1;
             while (power > 0 && p.Idx < sequence.Height && !BrickConfig.IsBigFloor(p.Idx)) { p.Idx++; power--; }
             if (power > 0 && p.Idx < sequence.Height)
                 p.BigHp = System.Math.Max(1, p.BigHp - power * BrickConfig.BigHitsPerSpareFloor);
