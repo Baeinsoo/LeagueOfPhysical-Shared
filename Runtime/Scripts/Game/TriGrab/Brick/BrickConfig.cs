@@ -7,20 +7,36 @@ namespace LOP.TriGrab.Brick
         public const int Height = 60;
         /// <summary>빨강·노랑·파랑·초록·하양.</summary>
         public const int ColorCount = 5;
+        /// <summary>가끔 튀어나오는 색: 주황·보라·분홍. 번호는 <see cref="ColorCount"/>부터.</summary>
+        public const int RareColorCount = 3;
 
-        /// <summary>틀리면 0.9초, 세 번 맞히기 전에 또 틀리면 1.8초 — 막 치기가 읽는 것보다 느려지게.</summary>
-        public const int StunTicks = 45, LongStunTicks = 90;
+        /// <summary>틀리면 0.9초, 세 번 맞히기 전에 또 틀리면 2.2초 — 막 치기가 읽는 것보다 느려지게.</summary>
+        public const int StunTicks = 45, LongStunTicks = 110;
         public const int ForgiveHits = 3;
 
-        /// <summary>빠르게 이만큼 맞히면 다음 한 방에 <see cref="SmashFloors"/>층이 깨진다.</summary>
+        /// <summary>처음 터뜨리려면 모아야 하는 별. 콤보를 이은 채 터뜨릴 때마다 하나씩 늘어 <see cref="MaxCharge"/>까지.</summary>
         public const int FullCharge = 4;
-        public const int SmashFloors = 4;
+        public const int MaxCharge = 6;
+        /// <summary>
+        /// 콤보를 이은 채 터뜨린 횟수마다 한 번에 깨지는 층. 오래 이은 보상이 작거나 그때의 시간이 너무 짧으면
+        /// 콤보를 일부러 끊고 쉬운 첫 단계로 돌아가는 것이 이득이 된다 — <see cref="FuseTable"/>과 함께만 고친다.
+        /// </summary>
+        static readonly int[] FloorsByStage = { 2, 4, 6 };
+        public const int MaxSmashFloors = 6;
 
-        /// <summary>네 층을 한 번 터뜨리기까지의 콤보(별 넷 + 터뜨리는 한 방).</summary>
-        public const int CombosPerMega = FullCharge + 1;
-        /// <summary>맞힌 뒤 이 안에 또 맞혀야 콤보가 안 식는다. 콤보를 이은 채 네 층을 터뜨릴 때마다 한 칸씩 짧아진다.</summary>
-        static readonly int[] FuseByStage = { 90, 58, 44, 36, 30, 26, 23 };
-        /// <summary>네 층을 깬 뒤, 큰 장독을 깬 뒤에 더 주는 시간. 깨지는 장면이 지나가고 연타하던 손이 멈춰야 읽을 수 있다.</summary>
+        /// <summary>
+        /// 맞힌 뒤 이 안에 또 맞혀야 콤보가 안 식는다. [콤보를 이은 채 터뜨린 횟수][모은 별 - 1]
+        /// 별이 찰수록 짧아지고, 터뜨리면 조금 풀린다.
+        /// </summary>
+        static readonly int[][] FuseTable =
+        {
+            new[] { 80, 72, 64, 57 },
+            new[] { 75, 68, 61, 55, 49 },
+            new[] { 72, 66, 60, 55, 50, 45 },
+            new[] { 69, 63, 57, 52, 47, 42 },
+            new[] { 65, 59, 54, 49, 44, 39 },
+        };
+        /// <summary>여러 층을 터뜨린 뒤, 큰 장독을 깬 뒤에 더 주는 시간. 깨지는 장면이 지나가고 연타하던 손이 멈춰야 읽을 수 있다.</summary>
         public const int MegaRestTicks = 26, BigRestTicks = 40;
         /// <summary>문제가 한 단계 어려워지는 첫 층에서 더 주는 읽을 시간.</summary>
         public const int LevelUpTicks = 75;
@@ -30,7 +46,7 @@ namespace LOP.TriGrab.Brick
         /// <summary>큰 장독을 치는 가장 짧은 간격. 자동 연타를 막는다.</summary>
         public const int BigHitGapTicks = 3;
         public const int BigBreakLockTicks = 18;
-        /// <summary>한 번에 네 층을 깰 힘이 큰 장독에 걸려 남으면, 남은 한 층마다 큰 장독을 이만큼 친 것으로 친다.</summary>
+        /// <summary>한 번에 여러 층을 깰 힘이 큰 장독에 걸려 남으면, 남은 한 층마다 큰 장독을 이만큼 친 것으로 친다.</summary>
         public const int BigHitsPerSpareFloor = 2;
 
         public const int EndAfterFirstFinishTicks = 500;
@@ -51,10 +67,31 @@ namespace LOP.TriGrab.Brick
         /// <summary>0 글자와 색이 같다, 1 글자와 색이 다르다, 2 보기 글씨에도 속임 색.</summary>
         public static int LevelAt(int idx) => idx < 2 ? 0 : idx < 5 ? 1 : 2;
 
-        /// <summary>이 콤보에서 네 층을 몇 번 터뜨렸나. 충전은 콤보와 함께 오르고 함께 0이 되므로 콤보만으로 안다.</summary>
-        public static int FuseStage(int combo) => System.Math.Max(0, combo) / CombosPerMega;
+        /// <summary>이 콤보에서 몇 번 터뜨렸나. 별은 콤보와 함께 오르고 함께 0이 되므로 콤보만으로 안다.</summary>
+        public static int FuseStage(int combo) => Split(combo, out _);
 
-        /// <summary>맞힌 뒤 콤보가 식기까지. 처음 터뜨릴 때까지는 넉넉해 천천히 읽어도 한 번은 터뜨린다.</summary>
-        public static int FuseTicks(int combo) => FuseByStage[System.Math.Min(FuseStage(combo), FuseByStage.Length - 1)];
+        /// <summary>이 콤보에서 별을 몇 개 모아야 터지나.</summary>
+        public static int StarsAt(int combo) => StarsOfStage(FuseStage(combo));
+
+        /// <summary>이 콤보에서 별이 다 찼을 때 한 번에 몇 층이 깨지나.</summary>
+        public static int SmashFloorsAt(int combo) => FloorsByStage[System.Math.Min(FuseStage(combo), FloorsByStage.Length - 1)];
+
+        /// <summary>맞힌 뒤 콤보가 식기까지.</summary>
+        public static int FuseTicks(int combo)
+        {
+            int stage = Split(combo, out int stars);
+            return FuseTable[System.Math.Min(stage, FuseTable.Length - 1)][System.Math.Max(0, stars - 1)];
+        }
+
+        static int StarsOfStage(int stage) => System.Math.Min(MaxCharge, FullCharge + stage);
+
+        // 한 단계 = 별을 다 모으는 콤보 + 터뜨리는 한 방.
+        static int Split(int combo, out int stars)
+        {
+            int stage = 0;
+            stars = System.Math.Max(0, combo);
+            for (int need; stars >= (need = StarsOfStage(stage) + 1); stage++) stars -= need;
+            return stage;
+        }
     }
 }

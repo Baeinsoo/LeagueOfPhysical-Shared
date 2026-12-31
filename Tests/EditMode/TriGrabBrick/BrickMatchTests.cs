@@ -37,13 +37,13 @@ namespace LOP.Tests.TriGrabBrick
         }
 
         [Test]
-        public void FourQuickHits_ThenOneBreaksFour()
+        public void FourQuickHits_ThenOneBreaksTwo()
         {
             var m = NewMatch(); var p = m.Players[0];
             long t = Combo(m, p, 4, Start);
             Assert.AreEqual((4, 4, 0), (p.Idx, p.Charge, p.Megas));
             Assert.AreEqual(BrickStrikeResult.Mega, Hit(m, p, t + 10));
-            Assert.AreEqual((8, 0, 5, 1), (p.Idx, p.Charge, p.Combo, p.Megas));
+            Assert.AreEqual((6, 0, 5, 1), (p.Idx, p.Charge, p.Combo, p.Megas));
             Assert.AreEqual(t + 10 + BrickConfig.MegaRestTicks + BrickConfig.FuseTicks(5) + BrickConfig.LevelUpTicks, p.FuseUntilTick, "깨지는 장면만큼 더 준다");
         }
 
@@ -73,47 +73,58 @@ namespace LOP.Tests.TriGrabBrick
             Assert.AreEqual(Start + 10 + BrickConfig.FuseTicks(2) + BrickConfig.LevelUpTicks, p.FuseUntilTick);
         }
 
-        [Test]
-        public void FuseLength_StepsDownWithEveryMega_AndResetsWithTheCombo()
+        // 별이 찰수록 짧아지고, 터뜨리면 조금 풀리고, 다시 짧아진다. 이어서 터뜨릴 때마다 전체가 조금 짧다.
+        static readonly int[][] FuseTable =
         {
-            int[] steps = { 90, 58, 44, 36, 30, 26, 23, 23 };
-            for (int stage = 0; stage < steps.Length; stage++)
-                for (int k = 0; k < BrickConfig.CombosPerMega; k++)
-                    Assert.AreEqual(steps[stage], BrickConfig.FuseTicks(stage * BrickConfig.CombosPerMega + k), $"{stage}단계 {k}");
+            new[] { 80, 72, 64, 57 },
+            new[] { 75, 68, 61, 55, 49 },
+            new[] { 72, 66, 60, 55, 50, 45 },
+            new[] { 69, 63, 57, 52, 47, 42 },
+            new[] { 65, 59, 54, 49, 44, 39 },
+            new[] { 65, 59, 54, 49, 44, 39 },
+        };
 
-            foreach (bool miss in new[] { true, false })
+        // 식기 직전마다 맞히며 끝까지 이어 간다. 층은 넉넉하게.
+        [Test]
+        public void KeepingTheCombo_FollowsTheTable_StarsAndFloorsGrow()
+        {
+            var m = NewMatch(height: 400); var p = m.Players[0];
+            int[] floors = { 2, 4, 6, 6, 6, 6 };
+            long t = Start;
+            for (int stage = 0; stage < FuseTable.Length; stage++)
             {
-                var m = NewMatch(); var p = m.Players[0];
-                long t = Start;
-                for (int i = 0; i < 10; i++) Hit(m, p, t += 32);
-                Assert.AreEqual(10, p.Combo);
-                if (miss)
+                int stars = FuseTable[stage].Length;
+                for (int k = 0; k <= stars; k++)
                 {
-                    Fail(m, p, t += 32);
-                    t = p.StunUntilTick;
+                    while (m.Current(p).Big) m.TryStrike("p0", 0, t += 20, t);
+                    Assert.AreEqual((stage, stars), (BrickConfig.FuseStage(p.Combo), BrickConfig.StarsAt(p.Combo)), $"콤보 {p.Combo}");
+                    Assert.AreEqual(k, p.Charge);
+                    Assert.AreEqual(FuseTable[stage][System.Math.Max(0, k - 1)], BrickConfig.FuseTicks(p.Combo), $"{stage}단계 별 {k}");
+                    int from = p.Idx;
+                    bool last = k == stars;
+                    Assert.AreEqual(last ? BrickStrikeResult.Mega : BrickStrikeResult.Hit, Hit(m, p, t += 20));
+                    if (from > 43) Assert.AreEqual(last ? floors[stage] : 1, p.Idx - from, $"{stage}단계 별 {k}");
                 }
-                else t = p.FuseUntilTick + 1;
-                while (m.Current(p).Big) Hit(m, p, t += 20);
-                Hit(m, p, t += 200);
-                Assert.AreEqual((1, t + 90), (p.Combo, p.FuseUntilTick), miss ? "틀린 뒤" : "식은 뒤");
             }
         }
 
-        [Test]
-        public void FuseStage_CountsMegasInThisCombo()
+        [TestCase(true)]
+        [TestCase(false)]
+        public void BreakingTheCombo_GoesBackToTheFirstRow(bool miss)
         {
             var m = NewMatch(); var p = m.Players[0];
             long t = Start;
-            int megas = 0;
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < 11; i++) Hit(m, p, t += 30);
+            Assert.AreEqual((11, 2), (p.Combo, p.Megas), "준비: 두 번 이어 터뜨렸다");
+            if (miss)
             {
-                Assert.AreEqual(megas, BrickConfig.FuseStage(p.Combo), $"콤보 {p.Combo}");
-                if (Hit(m, p, t) == BrickStrikeResult.Mega) megas++;
-                t += 32;
+                Fail(m, p, t += 30);
+                t = p.StunUntilTick;
             }
-            Assert.AreEqual(2, megas);
-            Assert.AreEqual(2, BrickConfig.FuseStage(p.Combo));
-            Assert.AreEqual(0, BrickConfig.FuseStage(0));
+            else t = p.FuseUntilTick + 1;
+            while (m.Current(p).Big) Hit(m, p, t += 20);
+            Hit(m, p, t += 200);
+            Assert.AreEqual((1, 1, t + 80), (p.Combo, p.Charge, p.FuseUntilTick));
         }
 
         [Test]
@@ -130,10 +141,10 @@ namespace LOP.Tests.TriGrabBrick
             Assert.AreEqual(BrickStrikeResult.Hit, Hit(m, p, t + 45));
         }
 
-        [TestCase(0, 90)]
-        [TestCase(2, 90)]
+        [TestCase(0, 110)]
+        [TestCase(2, 110)]
         [TestCase(3, 45)]
-        public void MissAgainTooSoon_StunsTwiceAsLong(int hitsBetween, int expected)
+        public void MissAgainTooSoon_StunsMuchLonger(int hitsBetween, int expected)
         {
             var m = NewMatch(); var p = m.Players[0];
             Fail(m, p, Start);
@@ -182,9 +193,9 @@ namespace LOP.Tests.TriGrabBrick
         public void Mega_StopsAtBigJar_AndDentsIt()
         {
             var m = NewMatch(); var p = m.Players[0];
-            p.Idx = 18; p.Charge = BrickConfig.FullCharge; p.FuseUntilTick = Start + 50;
+            p.Idx = 19; p.Combo = p.Charge = BrickConfig.FullCharge; p.FuseUntilTick = Start + 50;
             Assert.AreEqual(BrickStrikeResult.Mega, Hit(m, p, Start));
-            Assert.AreEqual((20, 16 - 4), (p.Idx, p.BigHp));
+            Assert.AreEqual((20, 16 - 2), (p.Idx, p.BigHp), "한 층 깨고 남은 한 층은 큰 장독 두 대");
             Assert.AreEqual(-1, p.FuseUntilTick, "큰 장독 앞에서는 안 식는다");
         }
 
@@ -192,7 +203,7 @@ namespace LOP.Tests.TriGrabBrick
         public void Mega_NearTheTop_Finishes()
         {
             var m = NewMatch(); var p = m.Players[0];
-            p.Idx = 58; p.Charge = BrickConfig.FullCharge; p.FuseUntilTick = Start + 50;
+            p.Idx = 58; p.Combo = p.Charge = BrickConfig.FullCharge; p.FuseUntilTick = Start + 50;
             Hit(m, p, Start);
             Assert.IsTrue(p.Done);
             Assert.AreEqual(0, m.Remaining(p));
@@ -203,7 +214,7 @@ namespace LOP.Tests.TriGrabBrick
         public void LateStrike_JudgedByPressedTick_FinishedByArrivedTick()
         {
             var m = NewMatch(); var p = m.Players[0];
-            p.Idx = 58; p.Charge = BrickConfig.FullCharge; p.FuseUntilTick = Start + 50;
+            p.Idx = 58; p.Combo = p.Charge = BrickConfig.FullCharge; p.FuseUntilTick = Start + 50;
             Assert.AreEqual(BrickStrikeResult.Mega, m.TryStrike("p0", Right(m, p), Start + 50, Start + 58));
             Assert.AreEqual(Start + 58, p.DoneTick);
             Assert.AreEqual(Start + 58 + BrickConfig.EndAfterFirstFinishTicks, m.EndTick);
@@ -279,32 +290,118 @@ namespace LOP.Tests.TriGrabBrick
             Assert.Greater(mash, slow * 1.1);
         }
 
-        // 네 층 깨기는 가끔 나오는 한 방이어야 한다. 한 판에 많아야 일곱 번이고, 천천히 읽어도 서너 번은 본다. 어려운 것은 이어서 터뜨리기다.
-        [TestCase(0.60, 0.03, 5.5, 7.0)]
-        [TestCase(0.95, 0.08, 4.5, 6.3)]
-        [TestCase(1.40, 0.10, 3.5, 5.5)]
-        public void MegasPerRun_AreSpecialButReachable(double read, double wrong, double least, double most)
+        // 한 사람이 혼자 끝까지 하는 판.
+        static (double seconds, int megas) Solo(uint seed, double read, double wrong)
         {
-            double sum = 0;
-            const int runs = 300;
+            var m = NewMatch(1, seed); var p = m.Players[0];
+            var rng = new BrickRng(seed * 977);
+            long t = Start;
+            while (!p.Done)
+            {
+                bool big = m.Current(p).Big;
+                double sec = big ? 0.13 : read * (0.7 + 0.6 * rng.NextDouble());
+                t = System.Math.Max(System.Math.Max(t, p.StunUntilTick), p.LockUntilTick) + (long)System.Math.Round(sec / BrickConfig.TickSeconds);
+                bool miss = !big && rng.NextDouble() < wrong;
+                m.TryStrike("p0", big ? 0 : miss ? 1 - Right(m, p) : Right(m, p), t, t);
+            }
+            return ((p.DoneTick - Start) * BrickConfig.TickSeconds, p.Megas);
+        }
+
+        static (double seconds, double megas) Average(double read, double wrong)
+        {
+            const int runs = 1500;
+            double seconds = 0, megas = 0;
             for (uint r = 1; r <= runs; r++)
             {
-                var m = NewMatch(1, r); var p = m.Players[0];
-                var rng = new BrickRng(r * 977);
-                long t = Start;
-                bool mega = false;
-                while (!p.Done)
-                {
-                    bool big = m.Current(p).Big;
-                    double sec = big ? 0.13 : read * (0.7 + 0.6 * rng.NextDouble()) + (mega ? 0.35 : 0);
-                    t = System.Math.Max(System.Math.Max(t, p.StunUntilTick), p.LockUntilTick) + (long)System.Math.Round(sec / BrickConfig.TickSeconds);
-                    bool miss = !big && rng.NextDouble() < wrong;
-                    mega = m.TryStrike("p0", big ? 0 : miss ? 1 - Right(m, p) : Right(m, p), t, t) == BrickStrikeResult.Mega;
-                }
-                sum += p.Megas;
+                var one = Solo(r, read, wrong);
+                seconds += one.seconds;
+                megas += one.megas;
             }
-            TestContext.WriteLine($"읽기 {read}초, 틀림 {wrong:P0}: {sum / runs:0.0}번");
-            Assert.That(sum / runs, Is.InRange(least, most));
+            return (seconds / runs, megas / runs);
+        }
+
+        // 빨리 읽을수록 더 자주 터뜨리고 더 먼저 끝낸다. 느린 사람도 두 판에 한 번은 터뜨려 본다.
+        [Test]
+        public void FasterReader_BurstsMore_AndFinishesSooner()
+        {
+            double[] reads = { 0.65, 0.85, 1.0, 1.15, 1.3 }, least = { 5.0, 4.4, 3.2, 1.7, 0.5 }, most = { 6.6, 5.9, 4.8, 3.2, 1.8 };
+            double before = 0, more = 99;
+            for (int i = 0; i < reads.Length; i++)
+            {
+                var (seconds, megas) = Average(reads[i], 0.04);
+                TestContext.WriteLine($"읽기 {reads[i]}초: {seconds:0.0}초, {megas:0.0}번");
+                Assert.Greater(seconds, before + 4);
+                Assert.Less(megas, more);
+                Assert.That(megas, Is.InRange(least[i], most[i]), $"읽기 {reads[i]}초");
+                (before, more) = (seconds, megas);
+            }
+        }
+
+        /// <summary>
+        /// 남은 시간의 기댓값(틱). sly면 답을 떠올릴 때마다 "지금 칠까, 식을 때까지 기다려 첫 단계로 돌아갈까" 중 나은 쪽을 고른다 —
+        /// 끊기로 얻을 수 있는 가장 큰 이득이다.
+        /// </summary>
+        sealed class Planner
+        {
+            const int Samples = 60;
+            const double Wrong = 0.04;
+            const double NoFuse = 1e9;
+            readonly double[] _reads = new double[Samples];
+            readonly double _read;
+            readonly bool _sly;
+            readonly System.Collections.Generic.Dictionary<(int, int, double), double> _seen = new System.Collections.Generic.Dictionary<(int, int, double), double>();
+
+            public Planner(double readSeconds, bool sly)
+            {
+                _sly = sly;
+                for (int i = 0; i < Samples; i++) _reads[i] = readSeconds / BrickConfig.TickSeconds * (0.7 + 0.6 * (i + 0.5) / Samples);
+                _read = _reads.Average();
+            }
+
+            public double Run() => Ask(0, 0, NoFuse);
+
+            double Ask(int idx, int combo, double fuse)
+            {
+                if (_seen.TryGetValue((idx, combo, fuse), out double known)) return known;
+                double miss = BrickConfig.StunTicks + Fresh(idx), sum = 0;
+                double keep = (1 - Wrong) * Hit(idx, combo) + Wrong * miss, reset = (1 - Wrong) * Hit(idx, 0) + Wrong * miss;
+                foreach (double r in _reads)
+                    sum += r > fuse ? r + reset : _sly ? System.Math.Min(r + keep, fuse + 1 + reset) : r + keep;
+                return _seen[(idx, combo, fuse)] = sum / Samples;
+            }
+
+            // 콤보 없이 이 층을 풀기 시작했을 때. 틀리면 기절했다 같은 자리로 돌아온다.
+            double Fresh(int idx) => (_read + (1 - Wrong) * Hit(idx, 0) + Wrong * BrickConfig.StunTicks) / (1 - Wrong);
+
+            double Hit(int idx, int combo)
+            {
+                int level = BrickConfig.LevelAt(idx);
+                bool mega = BrickConfig.FuseStage(combo + 1) > BrickConfig.FuseStage(combo);
+                int power = mega ? BrickConfig.SmashFloorsAt(combo) : 1;
+                while (power > 0 && idx < BrickConfig.Height && !BrickConfig.IsBigFloor(idx)) { idx++; power--; }
+                double time = BrickConfig.HitLockTicks, left = BrickConfig.FuseTicks(combo + 1) + (mega ? BrickConfig.MegaRestTicks : 0) - BrickConfig.HitLockTicks;
+                if (idx < BrickConfig.Height && BrickConfig.IsBigFloor(idx))
+                {
+                    time += (BrickConfig.BigHits - power * BrickConfig.BigHitsPerSpareFloor) * 6.5 + BrickConfig.BigBreakLockTicks;
+                    left = BrickConfig.FuseTicks(combo + 1) + BrickConfig.BigRestTicks;
+                    idx++;
+                }
+                if (idx >= BrickConfig.Height) return time;
+                if (BrickConfig.LevelAt(idx) > level) left += BrickConfig.LevelUpTicks;
+                return time + Ask(idx, combo + 1, left);
+            }
+        }
+
+        // 콤보를 일부러 끊고 쉬운 첫 단계로 돌아가는 것이 이득이면 층과 시간의 짝이 잘못된 것이다.
+        [Test]
+        public void GivingUpTheComboOnPurpose_NeverPays()
+        {
+            for (double read = 0.55; read < 1.35; read += 0.05)
+            {
+                double gain = (new Planner(read, false).Run() - new Planner(read, true).Run()) * BrickConfig.TickSeconds;
+                TestContext.WriteLine($"읽기 {read:0.00}초: 가장 영리하게 끊어도 {gain:0.00}초");
+                Assert.Less(gain, 0.15, $"읽기 {read:0.00}초");
+            }
         }
     }
 }

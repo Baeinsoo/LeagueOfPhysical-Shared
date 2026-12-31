@@ -47,7 +47,7 @@ namespace LOP.Tests.TriGrabBrick
                         Assert.AreEqual(c.Ink, c.Options[c.Answer]);
                         Assert.AreNotEqual(c.Ink, c.Options[1 - c.Answer]);
                         foreach (int v in new[] { c.Ink, c.Word, c.Options[0], c.Options[1], c.Paints[0], c.Paints[1] })
-                            Assert.That(v, Is.InRange(0, BrickConfig.ColorCount - 1));
+                            Assert.That(v, Is.InRange(0, BrickConfig.ColorCount + BrickConfig.RareColorCount - 1));
                     }
             }
         }
@@ -202,6 +202,30 @@ namespace LOP.Tests.TriGrabBrick
             Assert.That(asWrong / (double)n, Is.InRange(0.37, 0.43));
             Assert.Less(ownInk / (double)all, 0.12, "색만 맞춰 찾는 쉬운 문제는 드물다");
             Assert.That(sameWord / (double)all, Is.InRange(0.10, 0.20));
+        }
+
+        // 새 색은 가끔만 나오고, 보여도 그게 답인지는 알 수 없어야 한다.
+        [Test]
+        public void RareColors_ShowUpNowAndThen_AndGiveNothingAway()
+        {
+            int all = 0, shown = 0, option = 0, right = 0;
+            var each = new int[BrickConfig.RareColorCount];
+            for (uint seed = 1; seed <= 400; seed++)
+                foreach (var c in Play(seed, 0.08))
+                {
+                    if (c.Level != 2) continue;
+                    all++;
+                    bool Rare(int v) => v >= BrickConfig.ColorCount;
+                    if (Rare(c.Ink) || Rare(c.Word) || Rare(c.Options[1 - c.Answer]) || Rare(c.Paints[0]) || Rare(c.Paints[1])) shown++;
+                    Assert.IsFalse(Rare(c.Options[0]) && Rare(c.Options[1]), "두 보기가 다 새 색이면 답이 새 색인 것이 뻔하다");
+                    if (!Rare(c.Options[0]) && !Rare(c.Options[1])) continue;
+                    option++;
+                    if (Rare(c.Ink)) { right++; each[c.Ink - BrickConfig.ColorCount]++; }
+                }
+            TestContext.WriteLine($"어디든 {shown / (double)all:P1}, 보기 {option / (double)all:P1}, 그중 정답 {right / (double)option:P1}");
+            Assert.That(shown / (double)all, Is.InRange(0.15, 0.40));
+            Assert.That(right / (double)option, Is.InRange(0.46, 0.54));
+            foreach (int n in each) Assert.That(n / (double)right, Is.InRange(0.27, 0.40), "세 색이 고루");
         }
 
         [Test]
