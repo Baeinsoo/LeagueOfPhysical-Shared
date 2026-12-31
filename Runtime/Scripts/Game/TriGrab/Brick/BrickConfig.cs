@@ -47,7 +47,7 @@ namespace LOP.TriGrab.Brick
         public const int BigHitGapTicks = 3;
         public const int BigBreakLockTicks = 18;
         /// <summary>한 번에 여러 층을 깰 힘이 큰 장독에 걸려 남으면, 남은 한 층마다 큰 장독을 이만큼 친 것으로 친다.</summary>
-        public const int BigHitsPerSpareFloor = 2;
+        public const int BigHitsPerSpareFloor = 4;
 
         public const int EndAfterFirstFinishTicks = 500;
         public const int MatchCapTicks = 9000;

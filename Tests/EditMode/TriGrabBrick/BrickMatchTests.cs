@@ -195,7 +195,7 @@ namespace LOP.Tests.TriGrabBrick
             var m = NewMatch(); var p = m.Players[0];
             p.Idx = 19; p.Combo = p.Charge = BrickConfig.FullCharge; p.FuseUntilTick = Start + 50;
             Assert.AreEqual(BrickStrikeResult.Mega, Hit(m, p, Start));
-            Assert.AreEqual((20, 16 - 2), (p.Idx, p.BigHp), "한 층 깨고 남은 한 층은 큰 장독 두 대");
+            Assert.AreEqual((20, 16 - 4), (p.Idx, p.BigHp), "한 층 깨고 남은 한 층은 큰 장독 네 대");
             Assert.AreEqual(-1, p.FuseUntilTick, "큰 장독 앞에서는 안 식는다");
         }
 
@@ -205,7 +205,7 @@ namespace LOP.Tests.TriGrabBrick
             var m = NewMatch(); var p = m.Players[0];
             p.Idx = 19; p.Combo = 17; p.Charge = BrickConfig.StarsAt(17); p.FuseUntilTick = Start + 50;
             Assert.AreEqual(BrickStrikeResult.Mega, Hit(m, p, Start));
-            Assert.AreEqual((20, 16 - 10), (p.Idx, p.BigHp), "한 층 깨고 남은 다섯 층은 열 대");
+            Assert.AreEqual((20, 1), (p.Idx, p.BigHp), "한 층 깨고 남은 다섯 층이면 한 대만 남는다");
         }
 
         [Test]
@@ -409,7 +409,7 @@ namespace LOP.Tests.TriGrabBrick
             {
                 double gain = (new Planner(read, false).Run() - new Planner(read, true).Run()) * BrickConfig.TickSeconds;
                 TestContext.WriteLine($"읽기 {read:0.00}초: 가장 영리하게 끊어도 {gain:0.00}초");
-                Assert.Less(gain, 0.15, $"읽기 {read:0.00}초");
+                Assert.Less(gain, 0.09, $"읽기 {read:0.00}초");
             }
         }
     }
