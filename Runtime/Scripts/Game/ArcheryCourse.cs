@@ -33,6 +33,7 @@ namespace LOP
         //  씨앗이 늦게 도착하므로(서버가 보내 준다) 처음 쓸 때 만든다.
         private int[] order;
         private long[] stepStartTicks;
+        private ulong orderSeed;
 
         //  한 발 승부: 이미 끝난 라운드가 실제로 끝난 틱. 모두 쏘면 시간이 남아도 바로 끝내므로 서버가 정해 알려 준다.
         private readonly List<long> closedTicks = new List<long>();
@@ -170,6 +171,7 @@ namespace LOP
                 return -1;   // 맵 씬이 아직 안 떴다 — 아직 아무 단계도 서 있지 않다
             }
 
+            EnsureOrder();
             for (int i = stepStartTicks.Length - 1; i >= 0; i--)
             {
                 if (elapsed >= stepStartTicks[i])
@@ -213,7 +215,8 @@ namespace LOP
                 return;   // 맵 씬이 아직 안 떴다 — 이번 틱은 과녁이 없다(다음 틱에 다시 본다)
             }
 
-            var stand = config.Range.Stands[order[index]];
+            EnsureOrder();
+            var stand = StandOf(index);
             var kind = config.Range.Kind;
             long spawnTick = IsShootOff ? RoundStartTick(index, gameplayStartTick)
                                         : gameplayStartTick + stepStartTicks[index];
@@ -232,7 +235,9 @@ namespace LOP
                 into.Add(new ArcheryTarget(index, 0, ShootOffCenter(index), 0f, spawnTick,
                                            faceRadius, kind.Points, kind.IsTrap, kind.Shape, kind.Bands,
                                            -shared.Forward, lifetime, string.Empty,
-                                           stand.LateralSpan, stand.LateralPeriod, isShared: true));
+                                           stand.LateralSpan, stand.LateralPeriod, isShared: true,
+                                           bobAmplitude: stand.VerticalSpan * 0.5f,
+                                           bobHz: stand.VerticalPeriod > 0f ? 1f / stand.VerticalPeriod : 0f));
                 return;
             }
 
@@ -263,8 +268,9 @@ namespace LOP
         private Vector3 ShootOffCenter(int index)
         {
             var lane = layout.Lanes[0];
-            Vector3 center = lane.Stands[config.Range.Stands[order[index]].StandIndex];
-            center.y = Mathf.Max(center.y, lane.ShooterPosition.y + FaceRadiusAt(index) + FaceClearanceMeters);
+            var stand = StandOf(index);
+            Vector3 center = lane.Stands[stand.StandIndex];
+            center.y = Mathf.Max(center.y, lane.ShooterPosition.y + FaceRadiusAt(index) + FaceClearanceMeters + stand.VerticalSpan * 0.5f);
             return center;
         }
 
@@ -319,18 +325,18 @@ namespace LOP
             {
                 return 1;
             }
-            return Mathf.Max(1, config.Range.Stands[index].PointsMultiplier);
+            return Mathf.Max(1, StandOf(index).PointsMultiplier);
         }
 
         /// <summary>한 발 승부: 그 라운드 과녁이 서는 틱. 앞 라운드가 일찍 끝났으면 그만큼 당겨진다.</summary>
         public long RoundStartTick(int index, long gameplayStartTick)
         {
-            //  순서를 안 섞으므로 씬 없이도 계산된다 — 순서 = 데이터 순서.
+            //  순서는 씨앗만으로 나오므로 맵 씬이 없어도 계산된다.
             int from = System.Math.Min(index, closedTicks.Count);
             long cursor = from == 0 ? gameplayStartTick : closedTicks[from - 1] + GapAfter(from - 1);
             for (int i = from; i < index; i++)
             {
-                cursor += config.Range.Stands[i].ExposureTicks + config.Range.StepGapTicks;
+                cursor += StandOf(i).ExposureTicks + config.Range.StepGapTicks;
             }
             return cursor;
         }
@@ -338,14 +344,14 @@ namespace LOP
         public long RoundCloseTick(int index, long gameplayStartTick)
             => index < closedTicks.Count
                 ? closedTicks[index]
-                : RoundStartTick(index, gameplayStartTick) + config.Range.Stands[index].ExposureTicks;
+                : RoundStartTick(index, gameplayStartTick) + StandOf(index).ExposureTicks;
 
         /// <summary>
         /// 한 발 승부: 이 라운드에 마지막으로 쏠 수 있는 틱. 가장 약하게 쏜 화살도 시간이 끝나기 전에 닿는다.
         /// 라운드가 일찍 끝나도 이 값은 안 바뀐다 — 바뀌면 되감아 다시 돌릴 때 이미 쏜 화살이 "늦게 쏜 것"이 된다.
         /// </summary>
         public long LastShotTick(int index, long gameplayStartTick)
-            => RoundStartTick(index, gameplayStartTick) + config.Range.Stands[index].ExposureTicks
+            => RoundStartTick(index, gameplayStartTick) + StandOf(index).ExposureTicks
              - SlowestFlightTicks(index) - LastShotMarginTicks;
 
         private const int LastShotMarginTicks = 5;
@@ -353,7 +359,7 @@ namespace LOP
         /// <summary>한 발 승부: 가장 약하게 쏜 화살이 이 라운드 과녁에 닿기까지 걸리는 틱.</summary>
         public int SlowestFlightTicks(int index)
         {
-            float ticks = config.Range.Stands[index].DistanceM / config.ArrowMinSpeed / tickInterval;
+            float ticks = StandOf(index).DistanceM / config.ArrowMinSpeed / tickInterval;
             return Mathf.CeilToInt(ticks - 0.01f);   // 딱 떨어지는 값이 소수 오차로 한 틱 늘지 않게
         }
 
@@ -401,7 +407,7 @@ namespace LOP
             {
                 return 0f;
             }
-            return config.Range.Stands[order[index]].DistanceM;
+            return StandOf(index).DistanceM;
         }
 
         /// <summary>그 라운드의 손떨림 폭에 곱하는 값. 과녁이 작아 보이는 만큼 줄어든다(<see cref="ArcheryConfig.ShakeFaceDegrees"/>).</summary>
@@ -420,7 +426,7 @@ namespace LOP
             {
                 return 0f;
             }
-            var stand = config.Range.Stands[order[index]];
+            var stand = StandOf(index);
             return stand.FaceRadiusM > 0f ? stand.FaceRadiusM : config.Range.Kind.Radius;
         }
 
@@ -430,8 +436,11 @@ namespace LOP
                 ? config.Range.Kind.Bands
                 : System.Array.Empty<ArcheryRingBand>();
 
+        /// <summary>한 발 승부: 그 라운드 과녁의 데이터 자리 번호·움직임. 라운드 순서가 섞여 있어 데이터 줄을 바로 읽으면 틀린다.</summary>
+        public ArcheryRangeStand RoundStandAt(int index) => StandOf(index);
+
         public int ExposureTicksAt(int index)
-            => IsShootOff && index >= 0 && index < StepCount ? config.Range.Stands[index].ExposureTicks : 0;
+            => IsShootOff && index >= 0 && index < StepCount ? StandOf(index).ExposureTicks : 0;
 
         /// <summary>
         /// 판에 선 사람 수(판 시작 때 정해진다). 시험용 봇이 끼면 매치 명단보다 많다 — 그때는 서버가 <see cref="SetRosterCount"/>로 정하고 클라에 알린다.
@@ -440,8 +449,8 @@ namespace LOP
 
         public void SetRosterCount(int count) => rosterCount = count;
 
-        /// <summary>결과 화면이 닫히는 틱 = 다음 라운드 과녁이 서기 이만큼 전(1.2초).</summary>
-        public const int ResultLeadTicks = 60;
+        /// <summary>결과 화면이 닫히는 틱 = 다음 라운드 과녁이 서기 이만큼 전(0.9초).</summary>
+        public const int ResultLeadTicks = 45;
 
         /// <summary>라운드 <paramref name="index"/>의 결과 화면이 닫히는 틱. 모든 클라가 같은 틱에 닫는다.</summary>
         public long ResultEndTick(int index, long gameplayStartTick)
@@ -499,7 +508,7 @@ namespace LOP
             {
                 return Vector3.zero;
             }
-            float wind = config.Range.Stands[index].WindMps2;
+            float wind = StandOf(index).WindMps2;
             if (wind == 0f)
             {
                 return Vector3.zero;
@@ -527,12 +536,25 @@ namespace LOP
                 }
             }
 
-            if (order != null)
-            {
-                return true;
-            }
+            return true;
+        }
 
-            //  순서는 씨앗만으로 정해진다(씬과 무관) — 그래서 레이아웃과 따로 딱 한 번 만든다.
+        /// <summary>그 단계에 서는 과녁의 데이터 줄.</summary>
+        private ArcheryRangeStand StandOf(int index)
+        {
+            EnsureOrder();
+            return config.Range.Stands[order[index]];
+        }
+
+        //  순서는 씨앗만으로 정해진다(씬과 무관). 클라는 씨앗이 늦게 오므로, 씨앗이 바뀌면 다시 뽑는다.
+        private void EnsureOrder()
+        {
+            if (order != null && orderSeed == matchSeed.Value)
+            {
+                return;
+            }
+            orderSeed = matchSeed.Value;
+
             int count = config.Range.Stands.Count;
             var draw = new int[count];
             for (int i = 0; i < count; i++)
@@ -540,17 +562,28 @@ namespace LOP
                 draw[i] = i;
             }
 
-            //  한 발 승부는 데이터 순서 그대로다(난수를 안 쓴다).
-            if (IsShootOff == false)
+            //  피셔–예이츠. 뒤에서부터 한 칸씩 자리를 바꾼다.
+            var rng = new GameFramework.Rng.DeterministicRandom(
+                GameFramework.Rng.Hashing.Combine(orderSeed, CourseSalt));
+            var places = new List<int>();
+            for (int i = count - 1; i > 0; i--)
             {
-                //  피셔–예이츠. 뒤에서부터 한 칸씩 자리를 바꾼다 — 난수를 정확히 count−1번 쓴다.
-                var rng = new GameFramework.Rng.DeterministicRandom(
-                    GameFramework.Rng.Hashing.Combine(matchSeed.Value, CourseSalt));
-                for (int i = count - 1; i > 0; i--)
+                places.Clear();
+                if (IsShootOff == false)
                 {
                     int j = rng.Range(0, i + 1);
                     (draw[i], draw[j]) = (draw[j], draw[i]);
+                    continue;
                 }
+                //  한 발 승부는 같은 묶음끼리만 바꾼다 — 갈수록 어려워지는 흐름은 남기고 외우지는 못하게.
+                int group = config.Range.Stands[i].ShuffleGroup;
+                if (group == 0) { continue; }
+                for (int k = 0; k <= i; k++)
+                {
+                    if (config.Range.Stands[k].ShuffleGroup == group) { places.Add(k); }
+                }
+                int other = places[rng.Range(0, places.Count)];
+                (draw[i], draw[other]) = (draw[other], draw[i]);
             }
 
             var starts = new long[count];
@@ -562,8 +595,7 @@ namespace LOP
             }
 
             stepStartTicks = starts;
-            order = draw;   // 마지막에 넣는다 — 중간에 끊겨도 반쯤 만들어진 상태가 안 보이게
-            return true;
+            order = draw;
         }
     }
 }
