@@ -36,6 +36,26 @@ namespace LOP.Tests
         public void 혼자면_10점과_견준다()
             => Assert.AreEqual(2, ArcherySteps.LossOf(8, ArcherySteps.BestOf(new[] { P("a", 8) }, 1)));
 
+        [TestCase(10, 0)]
+        [TestCase(9, 2)]
+        [TestCase(8, 3)]
+        [TestCase(0, 4, Description = "빗나감 3칸에 한 칸 더")]
+        public void 누가_10점을_쏘면_못_쏜_사람은_한_칸_더_잃는다(int mine, int loss)
+        {
+            var round = new[] { P("a", 10), P("b", 10), P("c", mine) };
+            int push = ArcherySteps.TenPushOf(round, 3, 1);
+            Assert.AreEqual(1, push, "10점이 여럿이어도 한 번만");
+            Assert.AreEqual(loss, ArcherySteps.LossOf(mine, ArcherySteps.BestOf(round, 3), push));
+        }
+
+        [Test]
+        public void 아무도_10점이_아니거나_혼자거나_데이터에서_끄면_더_잃지_않는다()
+        {
+            Assert.AreEqual(0, ArcherySteps.TenPushOf(new[] { P("a", 9), P("b", 8) }, 2, 1));
+            Assert.AreEqual(0, ArcherySteps.TenPushOf(new[] { P("a", 10) }, 1, 1));
+            Assert.AreEqual(0, ArcherySteps.TenPushOf(new[] { P("a", 10), P("b", 8) }, 2, 0));
+        }
+
         [Test]
         public void 칸을_다_쓰면_탈락이고_남은_칸은_0_아래로_안_내려간다()
         {

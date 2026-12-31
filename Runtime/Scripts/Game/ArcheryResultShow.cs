@@ -19,6 +19,8 @@ namespace LOP
 
         private const float StepsFrom = 0.6f;
         private const float StepEvery = 0.34f;
+        /// <summary>누가 10점을 쏜 라운드는 첫 칸이 모두 함께 벌어진다 — 그 뒤 각자 모자란 만큼 벌어지기 전에 두는 뜸.</summary>
+        public const float AfterPushSeconds = 0.35f;
         private const float AfterSteps = 1.25f;
         /// <summary>떨어진 사람이 바다에서 떠올라 손을 흔들 때까지.</summary>
         private const float AfterFall = 3.9f;
@@ -36,21 +38,23 @@ namespace LOP
             => (shooters > 1 ? RevealAt(shooters - 2, shooters - 1) : 0.2f) + AfterReveal;
 
         /// <summary>발판이 <paramref name="index"/>번째(0부터) 벌어지는 때.</summary>
-        public static float StepAt(int shooters, int index) => PushAt(shooters) + StepsFrom + index * StepEvery;
+        public static float StepAt(int shooters, int index, bool tenPush = false)
+            => PushAt(shooters) + StepsFrom + index * StepEvery + (tenPush && index > 0 ? AfterPushSeconds : 0f);
 
         /// <summary>발판이 다 벌어진 뒤 다음으로 넘어갈 때까지 본 전체 길이.</summary>
-        public static float Length(int shooters, int mostLost, bool someoneFalls)
-            => PushAt(shooters) + StepsFrom + mostLost * StepEvery + (someoneFalls ? AfterFall : AfterSteps);
+        public static float Length(int shooters, int mostLost, bool someoneFalls, bool tenPush = false)
+            => PushAt(shooters) + StepsFrom + mostLost * StepEvery + (tenPush && mostLost > 1 ? AfterPushSeconds : 0f) + (someoneFalls ? AfterFall : AfterSteps);
 
         /// <summary>라운드가 닫힌 뒤 다음 과녁이 설 때까지의 틱.</summary>
-        public static int GapTicks(int shooters, int mostLost, bool someoneFalls, bool decided, float tickInterval)
+        public static int GapTicks(int shooters, int mostLost, bool someoneFalls, bool decided, float tickInterval,
+                                   bool tenPush = false)
         {
-            float seconds = Length(shooters, mostLost, someoneFalls) + LateSeconds + (decided ? WinSeconds : 0f);
+            float seconds = Length(shooters, mostLost, someoneFalls, tenPush) + LateSeconds + (decided ? WinSeconds : 0f);
             return (int)Math.Ceiling(seconds / tickInterval - 0.01f) + ArcheryCourse.ResultLeadTicks;
         }
 
         /// <summary>가장 긴 결과 — 여덟 명이 쏘고, 떨어지고, 승부까지 난 라운드.</summary>
-        public static int LongestGapTicks(float tickInterval)
-            => GapTicks(8, ArcherySteps.MaxLossPerArrow, someoneFalls: true, decided: true, tickInterval);
+        public static int LongestGapTicks(float tickInterval, int tenPushSteps = 0)
+            => GapTicks(8, ArcherySteps.MaxLossPerArrow + tenPushSteps, someoneFalls: true, decided: true, tickInterval, tenPushSteps > 0);
     }
 }

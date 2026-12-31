@@ -39,5 +39,20 @@ namespace LOP.Tests
             float seconds = (ArcheryResultShow.GapTicks(8, 3, true, false, 0.02f) - ArcheryCourse.ResultLeadTicks) * 0.02f;
             Assert.GreaterOrEqual(seconds, ArcheryResultShow.Length(8, 3, true));
         }
+
+        [Test]
+        public void 누가_10점을_쏘면_첫_칸_뒤에_뜸을_들이고_전체도_그만큼_길다()
+        {
+            float pause = ArcheryResultShow.AfterPushSeconds;
+            Assert.AreEqual(ArcheryResultShow.StepAt(4, 0), ArcheryResultShow.StepAt(4, 0, tenPush: true), 1e-4f);
+            Assert.AreEqual(ArcheryResultShow.StepAt(4, 1) + pause, ArcheryResultShow.StepAt(4, 1, tenPush: true), 1e-4f);
+            Assert.AreEqual(ArcheryResultShow.Length(4, 3, true) + pause, ArcheryResultShow.Length(4, 3, true, tenPush: true), 1e-4f);
+            Assert.AreEqual(ArcheryResultShow.Length(4, 1, true), ArcheryResultShow.Length(4, 1, true, tenPush: true), 1e-4f, "더 벌어질 칸이 없으면 뜸도 없다");
+        }
+
+        [Test]
+        public void 가장_긴_결과는_10점에_밀린_칸까지_담는다()
+            => Assert.LessOrEqual(ArcheryResultShow.GapTicks(8, 4, true, true, 0.02f, tenPush: true),
+                                  ArcheryResultShow.LongestGapTicks(0.02f, tenPushSteps: 1));
     }
 }
