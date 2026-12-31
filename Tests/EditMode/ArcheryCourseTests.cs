@@ -572,7 +572,7 @@ namespace LOP.Tests
         public void 일찍_끝난_라운드_뒤는_그만큼_당겨진다()
         {
             var course = ShootOffCourse();
-            course.CloseNextRound(1000 + 120);
+            course.CloseNextRound(1000 + 120, 200);
             Assert.AreEqual(1120, course.RoundCloseTick(0, 1000));
             Assert.AreEqual(1120 + 200, course.RoundStartTick(1, 1000));
             Assert.AreEqual(1120 + 200 + 250, course.RoundCloseTick(1, 1000));
@@ -584,6 +584,33 @@ namespace LOP.Tests
             course.Fill(targets, 1, 1000);
             Assert.IsFalse(ArcheryTargetMotion.IsAlive(targets[0], 1319, 0.02f));
             Assert.IsTrue(ArcheryTargetMotion.IsAlive(targets[0], 1321, 0.02f));
+        }
+
+        [Test]
+        public void 결과를_오래_보여_준_라운드_뒤는_그만큼_늦게_시작한다()
+        {
+            var course = ShootOffCourse();
+            course.ApplyClosedTicks(new long[] { 1120 }, new[] { 430 });
+            Assert.AreEqual(1120 + 430, course.RoundStartTick(1, 1000));
+            Assert.AreEqual(1120 + 430 - 60, course.ResultEndTick(0, 1000));
+            Assert.AreEqual(0, course.IndexAt(1549, 1000));
+            Assert.AreEqual(1, course.IndexAt(1550, 1000));
+            var targets = new List<ArcheryTarget>();
+            course.Fill(targets, 0, 1000);
+            Assert.IsTrue(ArcheryTargetMotion.IsAlive(targets[0], 1549, 0.02f), "결과를 보는 동안 과녁이 사라지면 안 된다");
+        }
+
+        [Test]
+        public void 판_길이_상한은_모든_라운드의_연출이_가장_길어도_넉넉하다()
+        {
+            var course = ShootOffCourse();
+            long at = 0;
+            for (int i = 0; i < course.StepCount; i++)
+            {
+                at = course.RoundCloseTick(i, 0);
+                course.CloseNextRound(at, ArcheryResultShow.LongestGapTicks(0.02f));
+            }
+            Assert.LessOrEqual(at + ArcheryResultShow.LongestGapTicks(0.02f), course.MatchDurationTicks);
         }
 
         [Test]
@@ -601,8 +628,8 @@ namespace LOP.Tests
             long last = course.LastShotTick(1, 1000);   // 30 m, 가장 느린 화살 60 m/s = 25틱
             Assert.AreEqual(1450 + 250 - 25 - 5, last);
 
-            course.CloseNextRound(1250);
-            course.CloseNextRound(1500);
+            course.CloseNextRound(1250, 200);
+            course.CloseNextRound(1500, 200);
             Assert.AreEqual(last, course.LastShotTick(1, 1000));
         }
 
@@ -610,8 +637,8 @@ namespace LOP.Tests
         public void 늦게_온_짧은_소식은_버린다()
         {
             var course = ShootOffCourse();
-            course.ApplyClosedTicks(new long[] { 1100, 1500 });
-            course.ApplyClosedTicks(new long[] { 1100 });
+            course.ApplyClosedTicks(new long[] { 1100, 1500 }, new[] { 200, 200 });
+            course.ApplyClosedTicks(new long[] { 1100 }, new[] { 200 });
             Assert.AreEqual(2, course.ClosedTicks.Count);
             Assert.AreEqual(1700, course.RoundStartTick(2, 1000));
         }

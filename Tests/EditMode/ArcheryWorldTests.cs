@@ -466,7 +466,7 @@ namespace LOP.Tests
         [Test]
         public void 탈락한_사람은_화살을_못_받는다()
         {
-            var (world, archer, _) = OneArcher(lost: ArcheryNeedle.StartSteps(1));
+            var (world, archer, _) = OneArcher(lost: ArcherySteps.StartSteps(1));
             Hold(archer);
             world.Tick(0, TickInterval);
             Assert.AreEqual(0, archer.Get<ArcheryQuiver>().Remaining);

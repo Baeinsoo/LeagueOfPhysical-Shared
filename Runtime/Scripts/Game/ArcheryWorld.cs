@@ -326,7 +326,7 @@ namespace LOP
             }
 
             bool isOut = course.IsShootOff
-                && ArcheryNeedle.IsOut(course.RosterCount, entity.Get<ArcheryScore>()?.Lost ?? 0);
+                && ArcherySteps.IsOut(course.RosterCount, entity.Get<ArcheryScore>()?.Lost ?? 0);
             quiver.Remaining = isOut ? 0 : course.ArrowsPerStand;
             quiver.RefilledWave = wave;
         }
