@@ -131,6 +131,9 @@ namespace LOP
         /// </summary>
         public float ShakeFaceDegrees { get; }
 
+        /// <summary>한 발 승부: 누가 10점을 쏘면 10점을 못 쏜 사람이 더 잃는 칸. 0이면 이 규칙이 없다.</summary>
+        public int TenPushSteps { get; }
+
         /// <summary>함정이 아닌 종류만. 비어 있으면 성한 과녁이 안 뜬다.</summary>
         public IReadOnlyList<ArcheryTargetKind> CleanKinds { get; }
 
@@ -196,7 +199,8 @@ namespace LOP
                              float shakeYawHz = 0f,
                              float shakePitchHz = 0f,
                              float shakePitchRatio = 0f,
-                             float shakeFaceDegrees = 0f)
+                             float shakeFaceDegrees = 0f,
+                             int tenPushSteps = 0)
         {
             WavePeriodTicks = wavePeriodTicks;
             MinTargets = minTargets;
@@ -218,6 +222,7 @@ namespace LOP
             ShakePitchHz = shakePitchHz > 0f ? shakePitchHz : ArcheryShake.DefaultPitchHz;
             ShakePitchRatio = shakePitchRatio > 0f ? shakePitchRatio : 1f;
             ShakeFaceDegrees = shakeFaceDegrees;
+            TenPushSteps = tenPushSteps;
             RiseHeightMin = riseHeightMin;
             RiseHeightMax = riseHeightMax;
             StaggerTicks = staggerTicks;

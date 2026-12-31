@@ -357,6 +357,9 @@ namespace LOP
             return Mathf.CeilToInt(ticks - 0.01f);   // 딱 떨어지는 값이 소수 오차로 한 틱 늘지 않게
         }
 
+        /// <summary>누가 10점을 쏘면 못 쏜 사람이 더 잃는 칸(데이터).</summary>
+        public int TenPushSteps => config.TenPushSteps;
+
         /// <summary>끝까지 당긴 화살의 속도(m/s).</summary>
         public float ArrowMaxSpeed => config.ArrowMaxSpeed;
 
@@ -370,7 +373,7 @@ namespace LOP
             => index >= 0 && index < closedGaps.Count ? closedGaps[index] : config.Range.StepGapTicks;
 
         private int LongestGapTicks
-            => System.Math.Max(config.Range.StepGapTicks, ArcheryResultShow.LongestGapTicks(tickInterval));
+            => System.Math.Max(config.Range.StepGapTicks, ArcheryResultShow.LongestGapTicks(tickInterval, config.TenPushSteps));
 
         /// <summary>서버: 다음 라운드를 이 틱에 끝내고, 그 뒤 <paramref name="gapTicks"/>만큼 결과를 보여 준다.</summary>
         public void CloseNextRound(long tick, int gapTicks)
