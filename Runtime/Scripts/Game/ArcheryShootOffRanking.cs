@@ -48,7 +48,7 @@ namespace LOP
 
     /// <summary>
     /// 한 라운드의 순위. 가운데에 가까운 순서이고, 못 맞힌 사람은 맞힌 사람 모두의 뒤에서 공동 꼴찌다.
-    /// 점수는 과녁에 적힌 그대로다 — 바늘이 얼마나 내려오나는 <see cref="ArcheryNeedle"/>이 이 점수로 정한다.
+    /// 점수는 과녁에 적힌 그대로다 — 발판이 얼마나 벌어지나는 <see cref="ArcherySteps"/>이 이 점수로 정한다.
     /// </summary>
     public static class ArcheryShootOffRanking
     {

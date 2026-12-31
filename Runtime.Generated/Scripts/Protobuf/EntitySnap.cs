@@ -517,7 +517,7 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
   public const int ArcheryLostFieldNumber = 91;
   private int archeryLost_;
   /// <summary>
-  /// Archery: 깎인 합. 물풍선 양궁에서 바늘이 지금까지 내려온 칸 수다(score는 이만큼 이미 뺀 값).
+  /// Archery: 깎인 합. 절벽 양궁에서 발판이 지금까지 벌어진 칸 수다(score는 이만큼 이미 뺀 값).
   /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
