@@ -482,7 +482,7 @@ namespace LOP.Tests
         }
 
         //  라운드 넷: 자리 0,2,0,1을 다시 쓴다. 마지막은 두 배, 셋째는 바람.
-        private static ArcheryConfig ShootOffConfig()
+        private static ArcheryConfig ShootOffConfig(float shakeFaceDegrees = 0f)
         {
             var stands = new List<ArcheryRangeStand>
             {
@@ -497,7 +497,22 @@ namespace LOP.Tests
             return new ArcheryConfig(120, 3, 5, 3.5f, 0.3f, 0.6f, 1.2f, 0f, 1f,
                                      1.2f, 2.5f, 0f, 1.2f, 2.4f, 12, 20,
                                      new List<ArcheryTargetKind> { FaceKind() },
-                                     ArcheryCourseKind.ShootOff, 0, range);
+                                     ArcheryCourseKind.ShootOff, 0, range, shakeFaceDegrees: shakeFaceDegrees);
+        }
+
+        [Test]
+        public void 손떨림은_과녁이_작아_보이는_만큼_줄어든다()
+        {
+            var layout = Layout(laneCount: 2, standCount: 3);
+            var course = new ArcheryCourse(ShootOffConfig(shakeFaceDegrees: 2f), new FixedSeed(1UL), new[] { "a" }, 0.02f, () => layout);
+            for (int i = 0; i < course.StepCount; i++)
+            {
+                float seen = Mathf.Atan2(course.FaceRadiusAt(i), course.StandDistanceAt(i)) * Mathf.Rad2Deg;
+                Assert.AreEqual(seen / 2f, course.ShakeScaleAt(i), 1e-5f, $"라운드 {i}");
+            }
+            Assert.Less(course.ShakeScaleAt(1), course.ShakeScaleAt(0), "30m 과녁이 10m 과녁보다 덜 흔들려야 한다");
+            Assert.AreEqual(1f, course.ShakeScaleAt(-1), "라운드 밖에서는 그대로");
+            Assert.AreEqual(1f, ShootOffCourse().ShakeScaleAt(1), "기준을 안 적은 맵은 늘 같은 폭");
         }
 
         private ArcheryCourse ShootOffCourse(ArcheryRangeLayout layout = null)

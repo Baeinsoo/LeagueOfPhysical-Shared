@@ -401,6 +401,15 @@ namespace LOP
             return config.Range.Stands[order[index]].DistanceM;
         }
 
+        /// <summary>그 라운드의 손떨림 폭에 곱하는 값. 과녁이 작아 보이는 만큼 줄어든다(<see cref="ArcheryConfig.ShakeFaceDegrees"/>).</summary>
+        public float ShakeScaleAt(int index)
+        {
+            float distance = config.ShakeFaceDegrees > 0f ? StandDistanceAt(index) : 0f;
+            float radius = FaceRadiusAt(index);
+            return distance <= 0f || radius <= 0f ? 1f
+                : Mathf.Atan2(radius, distance) * Mathf.Rad2Deg / config.ShakeFaceDegrees;
+        }
+
         /// <summary>그 라운드(자리) 과녁의 반지름(m). 자리에 정한 크기가 없으면 과녁 종류의 값. 레인형이 아니거나 범위 밖이면 0.</summary>
         public float FaceRadiusAt(int index)
         {

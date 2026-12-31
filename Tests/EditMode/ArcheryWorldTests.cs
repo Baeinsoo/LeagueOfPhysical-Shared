@@ -223,7 +223,7 @@ namespace LOP.Tests
         }
 
         //  라운드 둘(노출 250, 틈 200) — 라운드 0 결과는 390에 닫힌다.
-        private static ArcheryConfig TwoRoundShootOffConfig()
+        private static ArcheryConfig TwoRoundShootOffConfig(float shake = 0f, float shakeFace = 0f)
         {
             var kind = new ArcheryTargetKind(0.4f, 5, 0, false, ArcheryTargetShape.Face,
                 new[] { new ArcheryRingBand(1f, 5) });
@@ -233,9 +233,10 @@ namespace LOP.Tests
                 wavePeriodTicks: 100, minTargets: 1, maxTargets: 1,
                 spawnRadius: 1f, spawnMinY: 0f, spawnMaxY: 1f, minSeparation: 1f,
                 trapRatioMin: 0f, trapRatioMax: 0f,
-                shakeFreeSeconds: 1f, shakeRampSeconds: 1f, shakeMaxDegrees: 0f,
+                shakeFreeSeconds: 1f, shakeRampSeconds: 1f, shakeMaxDegrees: shake,
                 riseHeightMin: 0.1f, riseHeightMax: 0.1f, staggerTicks: 1, restTicks: 1,
-                kinds: null, courseKind: ArcheryCourseKind.ShootOff, matchDurationTicks: 0, range: range);
+                kinds: null, courseKind: ArcheryCourseKind.ShootOff, matchDurationTicks: 0, range: range,
+                shakeBaseRatio: 1f, shakeFaceDegrees: shakeFace);
         }
 
         private static Entity Seated(EntityRegistry registry, string id, bool simulated = true)
@@ -277,10 +278,10 @@ namespace LOP.Tests
             }
         }
 
-        private (ArcheryWorld world, Entity archer, ArcheryCourse course) OneArcher(int lost = 0)
+        private (ArcheryWorld world, Entity archer, ArcheryCourse course) OneArcher(int lost = 0, float shake = 0f, float shakeFace = 0f)
         {
             var layout = OneLane();
-            var config = TwoRoundShootOffConfig();
+            var config = TwoRoundShootOffConfig(shake, shakeFace);
             var course = new ArcheryCourse(config, new ZeroSeed(), new[] { "a" }, TickInterval, () => layout);
             var registry = new EntityRegistry();
             var archer = Seated(registry, "a");
@@ -338,6 +339,32 @@ namespace LOP.Tests
             Assert.AreEqual(15, world.Shots[0].FireTick);
             Assert.AreEqual(0f, (onTime.Shots[0].Velocity - world.Shots[0].Velocity).magnitude, 1e-3f, "덜 당긴 채 뗀 힘까지 같아야 한다");
             Assert.AreEqual(0, archer.Get<ArcheryQuiver>().Remaining);
+        }
+
+        [Test]
+        public void 손떨림은_과녁_크기에_맞춰_줄고_늦게_닿은_뗌도_똑같다()
+        {
+            //  조준(2도)에서 옆으로 벗어난 각.
+            static float SwayOf(ArcheryWorld world)
+                => Mathf.Atan2(world.Shots[0].Velocity.x, world.Shots[0].Velocity.z) * Mathf.Rad2Deg - 2f;
+
+            ArcheryWorld OnTime(float shakeFace)
+            {
+                var (world, archer, _) = OneArcher(shake: 3f, shakeFace: shakeFace);
+                Hold(archer);
+                for (long t = 0; t < 25; t++) { world.Tick(t, TickInterval); }
+                archer.Get<InputBuffer>().Current = new InputCommand { Release = true, AimYaw = 2f, AimPitch = 1f };
+                world.Tick(25, TickInterval);
+                return world;
+            }
+            float seen = Mathf.Atan2(0.4f, 10f) * Mathf.Rad2Deg;
+            float full = SwayOf(OnTime(0f)), half = SwayOf(OnTime(seen * 2f));
+            Assert.Greater(Mathf.Abs(full), 0.2f, "시험이 재려는 흔들림이 없다");
+            Assert.AreEqual(full * 0.5f, half, 0.01f);
+
+            var (late, lateArcher, _) = OneArcher(shake: 3f, shakeFace: seen * 2f);
+            ReleaseLate(late, lateArcher, released: 25, late: 4);
+            Assert.AreEqual(half, SwayOf(late), 1e-3f);
         }
 
         [Test]

@@ -86,6 +86,7 @@ namespace LOP
             Seat(tick);
             Walk(deltaTime, tick);
 
+            float shakeScale = course.ShakeScaleAt(wave);
             foreach (var entity in EntityRegistry.All)
             {
                 if (entity.Has<GameFramework.World.Simulated>() == false)
@@ -98,14 +99,14 @@ namespace LOP
                 bool mayDraw = true, letGo = false;
                 if (course.IsShootOff)
                 {
-                    CatchUpLateInputs(entity, tick, wave);
+                    CatchUpLateInputs(entity, tick, wave, shakeScale);
                     long last = wave >= 0 && wave < course.StepCount
                         ? course.LastShotTick(wave, GameplayStartTick) : long.MinValue;
                     mayDraw = tick <= last && entity.Get<ArcheryQuiver>()?.Remaining != 0;
                     letGo = tick == last;
                 }
 
-                var shot = aimSystem.Tick(entity, tick, tickInterval, mayDraw, letGo);
+                var shot = aimSystem.Tick(entity, tick, tickInterval, mayDraw, letGo, shakeScale);
                 if (shot.HasValue)
                 {
                     Launch(shot.Value, wave);
@@ -117,7 +118,7 @@ namespace LOP
 
         //  늦은 입력은 서버만 안다(클라 버퍼에선 늘 비어 있다). 누른 순서대로 반영한다 — 당김 시작이나 취소가
         //  늦은 것도 알아야 뒤이어 온 뗌이 쏜 사람 화면과 같은 화살이 된다.
-        private void CatchUpLateInputs(GameFramework.World.Entity entity, long tick, int wave)
+        private void CatchUpLateInputs(GameFramework.World.Entity entity, long tick, int wave, float shakeScale)
         {
             var buffer = entity.Get<InputBuffer>();
             var aim = entity.Get<ArcheryAim>();
@@ -131,7 +132,7 @@ namespace LOP
                 {
                     continue;
                 }
-                var shot = aimSystem.CatchUp(entity, late.Key, late.Value, tick, tickInterval);
+                var shot = aimSystem.CatchUp(entity, late.Key, late.Value, tick, tickInterval, shakeScale);
                 if (shot.HasValue)
                 {
                     Launch(shot.Value, wave);

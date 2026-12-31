@@ -632,8 +632,9 @@ namespace LOP.Tests
         //  만든 발사와 비교하면 그 계약을 잰다. DirectionFor를 공유하기 전엔 이 시험이
         //  존재하지 않았다 — 그때는 "같은 입력"을 양쪽에 똑같이 넣는 것 자체가 두 벌의 산수를
         //  베껴 적는 일이라, 시험이 있어도 실수를 못 잡았을 것이다.
-        [Test]
-        public void 가이드선이_DirectionFor를_같은_입력으로_불렀다면_실제_발사와_같은_방향이다()
+        [TestCase(1f)]
+        [TestCase(0.4f)]
+        public void 가이드선이_DirectionFor를_같은_입력으로_불렀다면_실제_발사와_같은_방향이다(float shakeScale)
         {
             var config = new ArcheryConfig(
                 wavePeriodTicks: 100, minTargets: 1, maxTargets: 1,
@@ -655,14 +656,14 @@ namespace LOP.Tests
             //  가이드선이 읽는 것과 같은 값: 시위가 풀리기 시작하기 전, 놓는 순간의 당김.
             float drawAtRelease = archer.Get<ArcheryAim>().DrawRatio;
             Feed(archer, 30f, -10f, drawing: false, release: true);
-            var shot = system.Tick(archer, 100, TickInterval);   // 2.0초 당김
+            var shot = system.Tick(archer, 100, TickInterval, shakeScale: shakeScale);   // 2.0초 당김
             Assert.IsTrue(shot.HasValue);
 
             //  가이드선이 매 프레임 하는 일 그대로: 같은 조준·같은 당긴 시간·같은 당김·같은
             //  사람·같은 설정을 DirectionFor에 직접 넣는다.
             float heldSeconds = ArcheryAimSystem.HeldSeconds(0, 100, TickInterval);
             int phaseSeed = ArcheryShake.PhaseSeedOf("archer-1");
-            var guideDirection = ArcheryAimSystem.DirectionFor(30f, -10f, heldSeconds, drawAtRelease, phaseSeed, config);
+            var guideDirection = ArcheryAimSystem.DirectionFor(30f, -10f, heldSeconds, drawAtRelease, phaseSeed, config, shakeScale);
 
             //  완전히 당긴 상태(speed=MaxSpeed)에서는 "단위벡터 × speed" 후 다시 정규화하는
             //  왕복에서 부동소수점 맨 끝자리가 흔들릴 수 있다 — 그건 이 계약(같은 함수를
