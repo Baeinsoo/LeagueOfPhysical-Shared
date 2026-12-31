@@ -126,17 +126,19 @@ namespace LOP
         /// 그려 주면 거리별 낙차를 익힐 일이 없어 조준 실력이 성립하지 않아서다.)</para>
         /// </summary>
         public static Vector3 DirectionFor(float yawDegrees, float pitchDegrees,
-                                           float heldSeconds, float drawRatio, int phaseSeed, ArcheryConfig config)
+                                           float heldSeconds, float drawRatio, int phaseSeed, ArcheryConfig config,
+                                           float shakeScale = 1f)
         {
-            Vector2 sway = ArcheryShake.Offset(heldSeconds, drawRatio, phaseSeed, config);
+            Vector2 sway = ArcheryShake.Offset(heldSeconds, drawRatio, phaseSeed, config) * shakeScale;
             return ArcheryTrajectory.DirectionFrom(yawDegrees + sway.x, pitchDegrees + sway.y);
         }
 
         /// <summary>떼는 틱에만 화살을 돌려준다. 나머지 틱은 null이다.</summary>
         /// <param name="mayDraw">거짓이면 활을 못 든다(쏠 차례가 아니다). 사격 금지와 똑같이 다룬다.</param>
         /// <param name="letGo">참이면 이 틱에 손을 뗀 것으로 본다 — 시간이 다 되면 당긴 화살이 저절로 나간다.</param>
+        /// <param name="shakeScale">손떨림 폭에 곱하는 값(<see cref="ArcheryCourse.ShakeScaleAt"/>).</param>
         public ArcheryShot? Tick(GameFramework.World.Entity entity, long tick, float tickInterval,
-                                 bool mayDraw = true, bool letGo = false)
+                                 bool mayDraw = true, bool letGo = false, float shakeScale = 1f)
         {
             var aim = entity.Get<ArcheryAim>();
             var command = entity.Get<InputBuffer>()?.Current;
@@ -219,7 +221,7 @@ namespace LOP
                 return null;
             }
 
-            var shot = Shoot(entity, aim, tick, drawAtRelease, tickInterval);
+            var shot = Shoot(entity, aim, tick, drawAtRelease, tickInterval, shakeScale);
 
             //  화살은 지금 나가지만 시위는 제자리로 돌아오는 데 시간이 걸린다 — 0으로 떨어뜨리지
             //  않는다. 그래야 줌이 한 프레임에 튀지 않는다.
@@ -227,7 +229,7 @@ namespace LOP
             return shot;
         }
 
-        /// <summary>늦게 닿은 입력을 몇 틱까지 받아 주나. 가장 가까운 과녁까지 약 10틱이라, 더 늦으면 화살이 이미 과녁을 지난 뒤다.</summary>
+        /// <summary>늦게 닿은 입력을 몇 틱까지 받아 주나. 가장 가까운 과녁까지 약 13틱이라, 더 늦으면 화살이 이미 과녁을 지난 뒤다.</summary>
         public const int LateInputTicks = 8;
 
         /// <summary>
@@ -235,7 +237,7 @@ namespace LOP
         /// 쏜 사람 화면에서는 그 화살이 이미 날아가고 있어서, 버리면 과녁에 꽂힌 화살이 "빗나감"이 된다.
         /// </summary>
         public ArcheryShot? CatchUp(GameFramework.World.Entity entity, long inputTick, InputCommand command,
-                                    long tick, float tickInterval)
+                                    long tick, float tickInterval, float shakeScale = 1f)
         {
             var aim = entity.Get<ArcheryAim>();
             if (aim == null || inputTick >= tick || tick - inputTick > LateInputTicks
@@ -271,12 +273,12 @@ namespace LOP
 
             aim.Yaw = command.AimYaw;
             aim.Pitch = command.AimPitch;
-            return Shoot(entity, aim, inputTick, drawAtRelease, tickInterval);
+            return Shoot(entity, aim, inputTick, drawAtRelease, tickInterval, shakeScale);
         }
 
         private float DrawnFor(long ticks, float tickInterval) => Mathf.Clamp01(ticks * drawRisePerSecond * tickInterval);
 
-        private ArcheryShot Shoot(GameFramework.World.Entity entity, ArcheryAim aim, long tick, float drawAtRelease, float tickInterval)
+        private ArcheryShot Shoot(GameFramework.World.Entity entity, ArcheryAim aim, long tick, float drawAtRelease, float tickInterval, float shakeScale)
         {
             float speed = SpeedFor(drawAtRelease, config.ArrowMinSpeed, config.ArrowMaxSpeed);
             Vector3 origin = entity.Get<GameFramework.World.Transform>().Position.ToUnity()
@@ -291,7 +293,7 @@ namespace LOP
             //  ArcheryShake.PhaseSeedOf의 주석 참고).
             float heldSeconds = HeldSeconds(aim.DrawStartTick, tick, tickInterval);
             int phaseSeed = ArcheryShake.PhaseSeedOf(entity.Id);
-            Vector3 velocity = DirectionFor(aim.Yaw, aim.Pitch, heldSeconds, drawAtRelease, phaseSeed, config) * speed;
+            Vector3 velocity = DirectionFor(aim.Yaw, aim.Pitch, heldSeconds, drawAtRelease, phaseSeed, config, shakeScale) * speed;
 
             var quiver = entity.Get<ArcheryQuiver>();
             if (quiver != null)

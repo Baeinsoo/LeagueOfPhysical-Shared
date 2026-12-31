@@ -125,6 +125,12 @@ namespace LOP
         /// <summary>좌우 폭을 1로 본 위아래 폭.</summary>
         public float ShakePitchRatio { get; }
 
+        /// <summary>
+        /// 흔들림 폭(도)을 적을 때 기준으로 삼은 과녁의 겉보기 반지름(도). 과녁이 이보다 작아 보이면 그만큼 덜 흔들린다 —
+        /// 멀고 작은 과녁도 가까운 과녁과 똑같이 "과녁의 몇 분의 일"만 흔들린다. 0이면 과녁 크기와 상관없이 늘 같은 폭이다.
+        /// </summary>
+        public float ShakeFaceDegrees { get; }
+
         /// <summary>함정이 아닌 종류만. 비어 있으면 성한 과녁이 안 뜬다.</summary>
         public IReadOnlyList<ArcheryTargetKind> CleanKinds { get; }
 
@@ -189,7 +195,8 @@ namespace LOP
                              //  아래 셋은 0이면 기본값(호흡 빠르기의 8자)이다.
                              float shakeYawHz = 0f,
                              float shakePitchHz = 0f,
-                             float shakePitchRatio = 0f)
+                             float shakePitchRatio = 0f,
+                             float shakeFaceDegrees = 0f)
         {
             WavePeriodTicks = wavePeriodTicks;
             MinTargets = minTargets;
@@ -210,6 +217,7 @@ namespace LOP
             ShakeYawHz = shakeYawHz > 0f ? shakeYawHz : ArcheryShake.DefaultYawHz;
             ShakePitchHz = shakePitchHz > 0f ? shakePitchHz : ArcheryShake.DefaultPitchHz;
             ShakePitchRatio = shakePitchRatio > 0f ? shakePitchRatio : 1f;
+            ShakeFaceDegrees = shakeFaceDegrees;
             RiseHeightMin = riseHeightMin;
             RiseHeightMax = riseHeightMax;
             StaggerTicks = staggerTicks;
