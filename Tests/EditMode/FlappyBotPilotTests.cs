@@ -101,6 +101,67 @@ namespace LOP.Tests
         }
 
         [Test]
+        public void 대시를_포기해도_날던_계획은_그대로다()
+        {
+            //  12 m 앞이 꽉 막혀 대시는 늘 "위험"이다. 게이지가 있든 없든 같은 때 날갯짓해야 한다.
+            FlappyConfig config = Config();
+            Box(12f, -6f, 9f, 1.2f);
+            Physics.SyncTransforms();
+            string Presses(float charge)
+            {
+                var sight = new FlappyBotSight((t, dt) => { }, LayerMask.GetMask("Default"));
+                var pilot = new FlappyBotPilot(config, Rules(), sight, null, Perfect, 1, Dt);
+                float x = X0, y = -3.6f, vy = 0f;
+                string presses = "";
+                for (long t = 1; t <= 10; t++)
+                {
+                    sight.Advance(t, Dt);
+                    pilot.Think(t, new FlappyBotBody { X = x, Y = y, Vy = vy, Charge = charge }, out bool flap, out bool dash);
+                    Assert.IsFalse(dash);
+                    presses += flap ? "1" : "0";
+                    vy = FlappyVerticalKernel.Next(vy, flap, FlappyAirflowKind.None, config.FlapImpulse, config.Gravity, config.MaxFallSpeed, Dt, 0f, 0f, 1f);
+                    x += config.ForwardSpeed * Dt;
+                    y += vy * Dt;
+                }
+                return presses;
+            }
+            Assert.AreEqual(Presses(0f), Presses(1f));
+        }
+
+        [TestCase(1f)]
+        [TestCase(-3.6f)]
+        public void 대시하는_동안은_날갯짓으로_끊지_않고_그_뒤도_안_닿는다(float startY)
+        {
+            FlappyConfig config = Config();
+            var sight = new FlappyBotSight((t, dt) => { }, LayerMask.GetMask("Default"));
+            var pilot = new FlappyBotPilot(config, Rules(), sight, null, Perfect, 1, Dt);
+            float x = X0, y = startY, vy = 0f, charge = 2f, left = 0f;
+            int dashes = 0;
+            for (long t = 1; x < X0 + 36f; t++)
+            {
+                sight.Advance(t, Dt);
+                pilot.Think(t, new FlappyBotBody { X = x, Y = y, Vy = vy, Charge = charge, DashRemaining = left }, out bool flap, out bool dash);
+                Assert.IsFalse(flap && left > 0f, $"대시 중 날갯짓 (x={x - X0:F1})");
+                if (dash) { dashes++; charge -= 1f; left = config.DashDuration; }
+                if (left > FlappyTickDuration.Epsilon)
+                {
+                    x += config.ForwardSpeed * FlappyDashCurve.Multiplier(left, config.DashDuration, config.DashMult) * Dt;
+                    vy = 0f;
+                    left -= Dt;
+                    if (left <= FlappyTickDuration.Epsilon) { left = 0f; }
+                }
+                else
+                {
+                    vy = FlappyVerticalKernel.Next(vy, flap, FlappyAirflowKind.None, config.FlapImpulse, config.Gravity, config.MaxFallSpeed, Dt, 0f, 0f, 1f);
+                    x += config.ForwardSpeed * Dt;
+                    y += vy * Dt;
+                }
+                Assert.IsFalse(Physics.CheckSphere(new Vector3(x, y, 0f), config.BodyRadius), $"닿았다 (x={x - X0:F1})");
+            }
+            Assert.AreEqual(2, dashes);
+        }
+
+        [Test]
         public void 기절한_동안은_아무것도_안_누른다()
         {
             FlappyConfig config = Config();

@@ -70,7 +70,8 @@ namespace LOP
         private readonly List<Node> thin = new List<Node>();
         private readonly bool[] plan = new bool[FlappyBotSight.Horizon + 1];
         private int planLength, planAt;
-        private long lastFlapTick = long.MinValue / 2, slipUntil = long.MinValue, dashReadySince = long.MaxValue;
+        private long lastFlapTick = long.MinValue / 2, slipUntil = long.MinValue, dashReadySince = long.MaxValue, dashEndsAt = long.MinValue;
+        private bool slipping;
 
         public FlappyBotPilot(FlappyConfig config, FlappyMapRulesField rules, FlappyBotSight sight, FlappyPathMoverField wind, FlappyBotSkill skill, int seed, float deltaTime)
         {
@@ -84,21 +85,39 @@ namespace LOP
             random = new Random(seed);
         }
 
+        /// <summary>출발 전에 출발 틱의 계획을 미리 세운다 — 출발하는 틱에 봇들이 한꺼번에 생각하지 않게.</summary>
+        public void Prepare(long startTick, in FlappyBotBody body)
+        {
+            planLength = Search(startTick, body, skill.LookTicks);
+            planAt = 0;
+        }
+
         public void Think(long tick, in FlappyBotBody body, out bool flap, out bool dash)
         {
             flap = dash = false;
             if (body.Stunned) { planLength = 0; return; }
-            if (random.NextDouble() < dt / skill.SlipEverySeconds) { slipUntil = tick + skill.SlipTicks; }
-
-            bool canDash = body.Charge >= 1f && body.DashRemaining <= 0f && rules.ManualDash;
-            dashReadySince = canDash ? Math.Min(dashReadySince, tick) : long.MaxValue;
-            //  대시해도 되나는 가끔만 본다 — 앞을 한 번 더 내다보는 일이라 비싸다.
-            if (canDash && (tick - dashReadySince) * dt >= skill.DashDelaySeconds && (tick + dashReadySince) % 5 == 0 && DashIsSafe(tick, body))
+            //  대시 중 날갯짓은 대시를 끊는다. 손을 떼고, 끝나면 대시 전에 봐 둔 길을 이어서 난다.
+            if (body.DashRemaining > 0f)
             {
-                dash = true;
-                planLength = 0;
+                if (tick >= dashEndsAt) { planLength = 0; }   // 내가 누른 대시가 아니다(부스트 패드)
                 return;
             }
+            if (tick < dashEndsAt) { planLength = 0; dashEndsAt = long.MinValue; }   // 대시가 일찍 끝났다
+            if (random.NextDouble() < dt / skill.SlipEverySeconds) { slipUntil = tick + skill.SlipTicks; }
+
+            bool canDash = body.Charge >= 1f && rules.ManualDash;
+            dashReadySince = canDash ? Math.Min(dashReadySince, tick) : long.MaxValue;
+            //  대시해도 되나는 가끔만 본다 — 앞을 한 번 더 내다보는 일이라 비싸다.
+            if (canDash && (tick - dashReadySince) * dt >= skill.DashDelaySeconds && (tick - dashReadySince) % 5 == 0 && sight.TakeTurn(tick) && DashIsSafe(tick, body))
+            {
+                dash = true;
+                dashReadySince = long.MaxValue;
+                return;
+            }
+
+            //  손이 늦은 동안은 날갯짓을 놓친다. 어차피 못 누르니 그동안은 생각도 안 한다.
+            if (slipping && tick < slipUntil) { return; }
+            slipping = false;
 
             //  계획이 남아 있으면 이번 틱에 이미 다른 봇이 생각했을 때 다음 틱으로 미룬다 — 한 틱에 몰리면 서버가 버벅인다.
             if (planLength == 0 || planAt >= planLength || (planAt >= ReplanEvery && sight.TakeTurn(tick)))
@@ -109,13 +128,12 @@ namespace LOP
             }
             bool wants = planAt < planLength && plan[planAt];
             planAt++;
-            //  손이 늦은 동안은 날갯짓을 놓친다. 놓쳤으면 계획이 틀어졌으니 다음 틱에 다시 생각한다.
-            if (wants && tick < slipUntil) { planLength = 0; return; }
+            if (wants && tick < slipUntil) { slipping = true; planLength = 0; return; }   // 놓쳤으니 계획이 틀어졌다
             if (wants) { lastFlapTick = tick; }
             flap = wants;
         }
 
-        //  대시로 곧게 나간 뒤에도 이어 날 길이 있나.
+        //  대시로 곧게 나간 뒤에도 이어 날 길이 있나. 있으면 그 길이 곧 계획이 되고, 없으면 지금 계획을 건드리지 않는다.
         private bool DashIsSafe(long tick, FlappyBotBody body)
         {
             float remaining = config.DashDuration;
@@ -132,11 +150,16 @@ namespace LOP
             }
             body.InvulnRemaining -= used * dt;
             int left = Math.Min(skill.LookTicks, FlappyBotSight.Horizon - used - 1);
-            return Search(tick + used, body, left) >= left;
+            int length = Search(tick + used, body, left, need: left);
+            if (length < left) { return false; }
+            planLength = length;
+            planAt = 0;
+            dashEndsAt = tick + used;
+            return true;
         }
 
-        /// <summary>앞을 내다보고 가장 나은 날갯짓 순서를 <see cref="plan"/>에 적는다. 안 부딪히고 갈 수 있는 틱 수를 돌려준다.</summary>
-        private int Search(long tick, in FlappyBotBody body, int ticks)
+        /// <summary>앞을 내다보고 가장 나은 날갯짓 순서를 <see cref="plan"/>에 적는다. 안 부딪히고 갈 수 있는 틱 수를 돌려준다. <paramref name="need"/>틱도 못 가면 적지 않는다.</summary>
+        private int Search(long tick, in FlappyBotBody body, int ticks, int need = 1)
         {
             Layer(0).Clear();
             int since = (int)Math.Min(MinFlapTicks, tick - lastFlapTick);
@@ -184,7 +207,7 @@ namespace LOP
                 }
                 reached = s + 1;
             }
-            if (reached == 0) { return 0; }
+            if (reached < need) { return reached; }
 
             //  끝까지 간 갈래 가운데: 게이지를 더 채운 길을 좋아하되, 무리 한가운데서 멀수록(가장자리를 스칠수록) 덜 좋아한다.
             List<Node> last = layers[reached];
