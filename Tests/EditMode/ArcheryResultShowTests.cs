@@ -65,14 +65,13 @@ namespace LOP.Tests
         }
 
         [Test]
-        public void 누가_10점을_쏘면_조용해졌다가_첫_칸_뒤에_뜸을_들인다()
+        public void 누가_10점을_쏘면_첫_칸_뒤에_뜸을_들인다()
         {
             var plain = new ArcheryResultShow(4, 3, false, false, true);
             var ten = new ArcheryResultShow(4, 3, false, true, true);
-            float hush = ten.StepAt(0) - plain.StepAt(0);
-            Assert.Greater(hush, 0.3f);
-            Assert.AreEqual(plain.StepAt(1) + hush + ArcheryResultShow.AfterPushSeconds, ten.StepAt(1), 1e-4f);
-            Assert.AreEqual(plain.Length + hush + ArcheryResultShow.AfterPushSeconds, ten.Length, 1e-4f);
+            Assert.AreEqual(plain.StepAt(0), ten.StepAt(0), 1e-4f);
+            Assert.AreEqual(plain.StepAt(1) + ArcheryResultShow.AfterPushSeconds, ten.StepAt(1), 1e-4f);
+            Assert.AreEqual(plain.Length + ArcheryResultShow.AfterPushSeconds, ten.Length, 1e-4f);
         }
 
         [Test]

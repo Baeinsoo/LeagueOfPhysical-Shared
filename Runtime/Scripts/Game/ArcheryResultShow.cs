@@ -19,9 +19,12 @@ namespace LOP
         private const float LastPause = 0.24f;
 
         private const float StepEvery = 0.3f;
-        /// <summary>누가 10점을 쏜 라운드는 발판이 벌어지기 전에 잠깐 조용해진다 — 쏜 사람은 씩 웃고 나머지는 아래를 본다.</summary>
-        private const float HushSeconds = 0.45f;
-        /// <summary>그다음 첫 칸이 모두 함께 벌어진다. 그 뒤 각자 모자란 만큼 벌어지기 전에 두는 뜸.</summary>
+        /// <summary>
+        /// 카메라가 물러난 뒤 점수와 잃을 칸을 읽을 시간. 누가 10점을 쏜 라운드는 이 사이가 정적이다 — 쏜 사람은 씩 웃고
+        /// 나머지는 아래를 본다. 카메라가 물러나는 데만 0.5초쯤 걸린다.
+        /// </summary>
+        private const float ReadSeconds = 1.2f;
+        /// <summary>누가 10점을 쏘면 첫 칸이 모두 함께 벌어진다. 그 뒤 각자 모자란 만큼 벌어지기 전에 두는 뜸.</summary>
         public const float AfterPushSeconds = 0.35f;
         /// <summary>떨어진 사람이 바다에서 떠올라 손을 흔들 때까지.</summary>
         private const float AfterFall = 3.5f;
@@ -60,7 +63,7 @@ namespace LOP
         /// <summary>화살을 다 보고 발판 차례로 넘어가는 때. 큰 라운드면 카메라가 물러나기 시작한다.</summary>
         public float PushAt => RevealedAt(Shooters) + (Full ? 0.6f : 0.35f);
 
-        private float StepsFrom => PushAt + (Full ? 0.55f : 0.1f) + (TenPush ? HushSeconds : 0f);
+        private float StepsFrom => PushAt + (Full ? ReadSeconds : 0.1f);
 
         /// <summary>발판이 <paramref name="index"/>번째(0부터) 벌어지는 때.</summary>
         public float StepAt(int index) => StepsFrom + index * StepEvery + (TenPush && index > 0 ? AfterPushSeconds : 0f);
