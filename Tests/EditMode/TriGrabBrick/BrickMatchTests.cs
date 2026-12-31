@@ -200,6 +200,15 @@ namespace LOP.Tests.TriGrabBrick
         }
 
         [Test]
+        public void SixFloorMega_SpendsWhatIsLeftOnBigJar()
+        {
+            var m = NewMatch(); var p = m.Players[0];
+            p.Idx = 19; p.Combo = 17; p.Charge = BrickConfig.StarsAt(17); p.FuseUntilTick = Start + 50;
+            Assert.AreEqual(BrickStrikeResult.Mega, Hit(m, p, Start));
+            Assert.AreEqual((20, 16 - 10), (p.Idx, p.BigHp), "한 층 깨고 남은 다섯 층은 열 대");
+        }
+
+        [Test]
         public void Mega_NearTheTop_Finishes()
         {
             var m = NewMatch(); var p = m.Players[0];
@@ -291,7 +300,7 @@ namespace LOP.Tests.TriGrabBrick
         }
 
         // 한 사람이 혼자 끝까지 하는 판.
-        static (double seconds, int megas) Solo(uint seed, double read, double wrong)
+        internal static (double seconds, int megas) Solo(uint seed, double read, double wrong)
         {
             var m = NewMatch(1, seed); var p = m.Players[0];
             var rng = new BrickRng(seed * 977);
