@@ -129,10 +129,12 @@ namespace LOP
             _hologramMask = hologramLayer >= 0 ? 1 << hologramLayer : 0;
         }
 
-        protected override void Mutation(long tick, float deltaTime)
+        /// <summary>
+        /// 움직이는 장애물을 모두 이 틱의 자세로 세운다. 봇이 앞으로 어디가 막힐지 볼 때도 부른다 —
+        /// 월드는 매 틱 맨 앞에서 다시 세우므로 앞 틱 자세가 남아 있어도 판정에 새지 않는다.
+        /// </summary>
+        public void PoseMovers(long tick, float deltaTime)
         {
-            // 새가 움직이기 전에 날개를 이 틱 자세로 세운다. 움직인 뒤에 세우면 이번 틱의 sweep이
-            // 한 틱 낡은 자세를 보고, 화면에 열려 있는 통로에서 죽는다.
             _windmillField.PoseForTick(tick, deltaTime);
             _pendulumField?.PoseForTick(tick, deltaTime);
             _shutterField?.PoseForTick(tick, deltaTime);
@@ -140,6 +142,13 @@ namespace LOP
             _rockfallField?.PoseForTick(tick, deltaTime);
             _cycleField?.PoseForTick(tick, deltaTime);
             _pathField?.PoseForTick(tick, deltaTime);
+        }
+
+        protected override void Mutation(long tick, float deltaTime)
+        {
+            // 새가 움직이기 전에 날개를 이 틱 자세로 세운다. 움직인 뒤에 세우면 이번 틱의 sweep이
+            // 한 틱 낡은 자세를 보고, 화면에 열려 있는 통로에서 죽는다.
+            PoseMovers(tick, deltaTime);
 
             CollectBirds();
 
@@ -151,7 +160,7 @@ namespace LOP
                 {
                     _birds[i].Get<OneShotReadiness>()?.Record(tick, false, false);
                     _birds[i].Get<GameFramework.World.Velocity>().Linear = System.Numerics.Vector3.Zero;
-                    _dashSystem.ResetForStart(_birds[i]);
+                    _dashSystem.ResetForStart(_birds[i], deltaTime);
                     var head = _birds[i].Get<FlappyHeadShape>();
                     if (head != null)
                     {

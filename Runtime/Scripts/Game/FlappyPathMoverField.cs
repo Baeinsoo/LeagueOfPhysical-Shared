@@ -23,6 +23,29 @@ namespace LOP
 
         public bool Remove(FlappyPathMover mover) => _movers.Remove(mover);
 
+        /// <summary>
+        /// <b>화면에 보이는</b> 열차 자리로 잰 꼬리 바람 세기(0~1). 연출 전용이다 — 남의 새는 조금 옛날 자리에 그려지므로
+        /// 틱으로 다시 계산하면 바람 밖에 있는 새에 바람이 붙어 보인다.
+        /// </summary>
+        public float StrengthSeenAt(float x, float y)
+        {
+            float best = 0f;
+            for (int i = 0; i < _movers.Count; i++)
+            {
+                var m = _movers[i];
+                if (m == null || m.TailWind == false || m.Path == null)
+                {
+                    continue;
+                }
+                float rear = m.transform.position.x - m.RearOffset;
+                if (rear >= m.WindFromX && rear <= m.WindToX && x >= m.WindFromX)
+                {
+                    best = Mathf.Max(best, FlappyTailWind.Strength(rear - x, y - m.Path.HeightAt(x)));
+                }
+            }
+            return best;
+        }
+
         /// <summary>이 틱의 자세를 대입한다. 매 틱 다시 계산하므로 누적이 없다.</summary>
         public void PoseForTick(long tick, float tickSeconds)
         {

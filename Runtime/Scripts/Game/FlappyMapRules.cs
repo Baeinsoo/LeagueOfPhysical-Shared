@@ -76,6 +76,12 @@ namespace LOP
         /// <summary>표가 끝난 뒤 간격마다 주는 칸(표 끝 칸 이상, 2 이하). <see cref="ComboOverride"/>가 켜졌을 때만 쓴다.</summary>
         public float ComboTailGain = FlappyFlapComboRules.DefaultTailGain;
 
+        [Tooltip("출발 자리의 높이가 다를 때, 낮은 자리에 게이지를 조금 채워 주어 공평하게 한다. 다이브로 채우는 맵은 늘 켠다.")]
+        public bool EvenStart;
+
+        [Tooltip("첫 문의 아래 끝 높이(m). 위 계산의 기준이다.")]
+        public float FirstGateLow;
+
         private FlappyMapRulesField field;
 
         [Inject]
@@ -91,6 +97,24 @@ namespace LOP
             Debug.Log($"[FlappyMapRules] 연속 날갯짓 보상 {flapCombo.Describe()}");
             field.Set(Chaser, ManualDash, MoteCharge, MoteValue, MoteReach, DiveCharge, DiveMinFallRatio, DiveRate, StunLoss, flapCombo,
                       DiveStartRate, DiveRampSeconds, DiveFullRate);
+            if (EvenStart && TryTopSpawn(out float top))
+            {
+                field.SetEvenStart(top, FirstGateLow);
+            }
+        }
+
+        //  꺼 둔 자리 마커도 센다 — 서버 룰이 자리를 고를 때와 같다.
+        private bool TryTopSpawn(out float top)
+        {
+            top = float.MinValue;
+            foreach (var spawn in FindObjectsByType<SpawnPoint>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (spawn.gameObject.scene == gameObject.scene)
+                {
+                    top = Mathf.Max(top, spawn.transform.position.y);
+                }
+            }
+            return top > float.MinValue;
         }
 
         private void OnDestroy()

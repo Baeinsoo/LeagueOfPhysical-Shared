@@ -87,10 +87,29 @@ namespace LOP
             FlapCombo = flapCombo ?? FlappyFlapComboRules.Default;
         }
 
+        /// <summary>출발 높이 차이를 게이지로 메우나(<see cref="FlappyStartGauge"/>).</summary>
+        public bool EvenStart { get; private set; }
+
+        /// <summary>출발 자리 가운데 가장 높은 발밑 높이(m).</summary>
+        public float StartTopY { get; private set; }
+
+        /// <summary>첫 문의 아래 끝 높이(m).</summary>
+        public float FirstGateLow { get; private set; }
+
+        /// <summary>출발 높이 차이를 메우게 켠다. <see cref="Clear"/>가 끈다.</summary>
+        public void SetEvenStart(float topY, float firstGateLow)
+        {
+            EvenStart = true;
+            StartTopY = topY;
+            FirstGateLow = firstGateLow;
+        }
+
         /// <summary>맵을 다시 로드하면 옛 마커가 사라진다 — 그때 거둬 기본값(전부 꺼짐)으로 되돌린다.</summary>
         public void Clear()
         {
             Set(false, false);
+            EvenStart = false;
+            StartTopY = FirstGateLow = 0f;
         }
     }
 }

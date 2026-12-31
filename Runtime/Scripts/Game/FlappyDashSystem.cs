@@ -144,15 +144,25 @@ namespace LOP
             dash.Charge = System.Math.Abs(charge - slot) < 1e-4f ? slot : charge;
         }
 
-        //  깊은 낙하 맵: 이어 떨어진 시간만큼 시작 값에서 최고 값까지 곧게 빨라진다. "일찍 날까, 더 참을까"가 여기서 갈린다 —
-        //  조금씩 끊어 떨어지면 늘 시작 값 근처라 거의 안 찬다.
-        private float DiveRateNow(float seconds)
+        /// <summary>
+        /// 낙하 한 틱에 차는 양. <paramref name="diveTicks"/>는 문턱을 넘은 채 이어 떨어진 틱 수(이번 틱 포함).
+        /// 깊은 낙하 맵은 이어 떨어진 시간만큼 시작 값에서 최고 값까지 곧게 빨라진다 — 조금씩 끊어 떨어지면 거의 안 찬다.
+        /// 출발 게이지 계산(<see cref="FlappyStartGauge"/>)도 이 식을 쓴다.
+        /// </summary>
+        internal static float DiveGain(FlappyConfig config, FlappyMapRulesField rules, float fall, int diveTicks, float deltaTime)
         {
-            if (rules.DiveRampSeconds <= 0f)
-            {
-                return rules.DiveRate;
-            }
-            return rules.DiveStartRate + (rules.DiveFullRate - rules.DiveStartRate) * System.Math.Min(1f, seconds / rules.DiveRampSeconds);
+            float min = config.MaxFallSpeed * rules.DiveMinFallRatio;
+            float rate = rules.DiveRampSeconds <= 0f
+                ? rules.DiveRate
+                : rules.DiveStartRate + (rules.DiveFullRate - rules.DiveStartRate) * System.Math.Min(1f, diveTicks * deltaTime / rules.DiveRampSeconds);
+            return rate * (0.4f + 0.6f * System.Math.Min(1f, (fall - min) / (config.MaxFallSpeed - min))) * deltaTime;
+        }
+
+        /// <summary>이 빠르기의 낙하가 게이지를 채우나.</summary>
+        internal static bool DiveCounts(FlappyConfig config, FlappyMapRulesField rules, float fall)
+        {
+            float min = config.MaxFallSpeed * rules.DiveMinFallRatio;
+            return fall >= min && config.MaxFallSpeed > min;
         }
 
         /// <summary>
@@ -172,16 +182,19 @@ namespace LOP
         }
 
         /// <summary>
-        /// 출발선에서 기다리는 동안. 알갱이 맵이면 게이지를 0으로 둔다 — 처음부터 차 있으면 첫 무더기의
-        /// 맛이 줄어든다. 새를 만들 때가 아니라 여기서 하는 이유: 새를 만드는 순간엔 맵 규칙이 아직 안
+        /// 출발선에서 기다리는 동안. 알갱이·다이브 맵이면 게이지를 0으로 둔다 — 처음부터 차 있으면 첫 무더기의
+        /// 맛이 줄어든다. 다만 다이브 맵에서 낮은 자리에 선 새는 높은 자리가 출발하며 거저 얻을 만큼을 미리 받는다(<see cref="FlappyStartGauge"/>). 새를 만들 때가 아니라 여기서 하는 이유: 새를 만드는 순간엔 맵 규칙이 아직 안
         /// 올라왔을 수 있고, 시뮬 안에서 하면 클·서가 같은 틱에 같은 값을 갖는다.
         /// </summary>
-        public void ResetForStart(GameFramework.World.Entity entity)
+        public void ResetForStart(GameFramework.World.Entity entity, float deltaTime)
         {
             var dash = entity.Get<FlappyDash>();
             if (dash != null && EarnedGauge)
             {
-                dash.Charge = 0f;
+                var transform = entity.Get<GameFramework.World.Transform>();
+                dash.Charge = DiveCharge && rules.EvenStart && transform != null
+                    ? FlappyStartGauge.For(config, rules, transform.Position.Y, deltaTime)
+                    : 0f;
                 dash.DiveTicks = 0;
             }
         }
@@ -227,15 +240,13 @@ namespace LOP
                 //  월드가 속도를 0으로 지우기 전에 이 틱이 지난 속도를 읽어, "채우던 칸만 잃는다"가 한 틱 만에 깨졌다(재리뷰 10-23).
                 bool stunned = (entity.Get<FlappyStun>()?.StunRemaining ?? 0f) > 0f;
                 float fall = -(entity.Get<GameFramework.World.Velocity>()?.Linear.Y ?? 0f);
-                float min = config.MaxFallSpeed * rules.DiveMinFallRatio;
-                if (rules.ManualDash == false || stunned || dash.DashRemaining > 0f || fall < min || config.MaxFallSpeed <= min)
+                if (rules.ManualDash == false || stunned || dash.DashRemaining > 0f || DiveCounts(config, rules, fall) == false)
                 {
                     dash.DiveTicks = 0;   // 날갯짓·대시·기절로 낙하가 끊겼다 — 처음 빠르기부터 다시
                     return;
                 }
-                float k = System.Math.Min(1f, (fall - min) / (config.MaxFallSpeed - min));
                 dash.DiveTicks++;
-                AddCharge(dash, DiveRateNow(dash.DiveTicks * deltaTime) * (0.4f + 0.6f * k) * deltaTime);
+                AddCharge(dash, DiveGain(config, rules, fall, dash.DiveTicks, deltaTime));
                 return;
             }
 

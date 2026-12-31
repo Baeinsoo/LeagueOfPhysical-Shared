@@ -69,7 +69,7 @@ namespace LOP.Tests
             //  10-24 사람 판: 채우던 칸 전부는 아깝다 → 0.3칸만. 채우던 몫이 그보다 적으면 그만큼만(찬 칸은 지킨다).
             var system = new FlappyDashSystem(Config(), DiveRules());
             var bird = Bird(0f, charge: 0.6f);
-            system.ResetForStart(bird);
+            system.ResetForStart(bird, Dt);
             Assert.AreEqual(0f, bird.Get<FlappyDash>().Charge);
 
             foreach (var (before, after) in new[] { (1.7f, 1.4f), (1.2f, 1f), (0.2f, 0f), (2f, 2f), (0.65f, 0.35f) })
