@@ -515,6 +515,55 @@ namespace LOP.Tests
             Assert.AreEqual(1f, ShootOffCourse().ShakeScaleAt(1), "기준을 안 적은 맵은 늘 같은 폭");
         }
 
+        private ArcheryCourse SetLanesCourse(int players, float span = 0f)
+        {
+            var layout = Layout(laneCount: 1, standCount: 3);
+            var stands = new List<ArcheryRangeStand> { new ArcheryRangeStand(1, 20f, 650, span, 7f, 1.5f), new ArcheryRangeStand(2, 30f, 650, span, 7f, 1.5f) };
+            var config = new ArcheryConfig(120, 3, 5, 3.5f, 0.3f, 0.6f, 1.2f, 0f, 1f, 1.2f, 2.5f, 0f, 1.2f, 2.4f, 12, 20,
+                                           new List<ArcheryTargetKind> { FaceKind() }, ArcheryCourseKind.SetLanes, 0,
+                                           new ArcheryRangeSettings(FaceKind(), stands, stepGapTicks: 250, arrowsPerStand: 3));
+            var ids = new string[players];
+            for (int i = 0; i < players; i++) { ids[i] = "u" + i; }
+            return new ArcheryCourse(config, new FixedSeed(7UL), ids, 0.02f, () => layout);
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(4)]
+        [TestCase(8)]
+        public void 세트는_사람마다_과녁이_하나씩_같은_거리에_서고_서로_안_겹친다(int players)
+        {
+            var course = SetLanesCourse(players, span: 6.4f);
+            Assert.IsTrue(course.IsShootOff);
+            Assert.IsTrue(course.IsSetLanes);
+            Assert.AreEqual(3, course.ArrowsPerStand);
+            var targets = new List<ArcheryTarget>();
+            for (int round = 0; round < 2; round++)
+            {
+                course.Fill(targets, round, 0);
+                Assert.AreEqual(players, targets.Count);
+                for (int seat = 0; seat < players; seat++)
+                {
+                    var t = targets[seat];
+                    Assert.AreEqual(seat, t.SlotIndex);
+                    Assert.IsTrue(t.IsShared);
+                    Assert.AreEqual(t.Origin, course.ShootOffCenterAt(round, seat).Value);
+                    Vector3 d = t.Origin - course.ShootOffSeatAt(seat).Value;
+                    Assert.AreEqual(round == 0 ? 20f : 30f, new Vector2(d.x, d.z).magnitude, 1e-3f, "누구에게나 같은 거리");
+                    Assert.Less(Vector3.Angle(new Vector3(d.x, 0f, d.z), -t.Facing), 0.1f, "제 주인을 바라본다");
+                    for (int other = 0; other < players; other++) { Assert.AreEqual(other == seat, course.MayHit(t, other)); }
+                    //  모두 같은 쪽으로 움직이므로 어느 순간에도 이웃과 안 겹친다.
+                    for (int tick = 0; seat > 0 && tick < 650; tick += 10)
+                    {
+                        float apart = Vector3.Distance(ArcheryTargetMotion.PositionAt(t, t.SpawnTick + tick, 0.02f),
+                                                       ArcheryTargetMotion.PositionAt(targets[seat - 1], t.SpawnTick + tick, 0.02f));
+                        Assert.Greater(apart, 3.4f);
+                    }
+                }
+            }
+            Assert.IsNull(course.ShootOffCenterAt(0, -1), "자리를 아직 모르면 과녁도 모른다");
+        }
+
         private ArcheryCourse ShootOffCourse(ArcheryRangeLayout layout = null)
         {
             var l = layout ?? Layout(laneCount: 2, standCount: 3);
@@ -702,9 +751,9 @@ namespace LOP.Tests
             for (int i = 0; i < course.StepCount; i++)
             {
                 at = course.RoundCloseTick(i, 0);
-                course.CloseNextRound(at, ArcheryResultShow.LongestGapTicks(0.02f));
+                course.CloseNextRound(at, ArcheryResultShow.LongestGapTicks(0.02f, 3, false, false));
             }
-            Assert.LessOrEqual(at + ArcheryResultShow.LongestGapTicks(0.02f), course.MatchDurationTicks);
+            Assert.LessOrEqual(at + ArcheryResultShow.LongestGapTicks(0.02f, 3, false, false), course.MatchDurationTicks);
         }
 
         [Test]
@@ -826,10 +875,10 @@ namespace LOP.Tests
             var targets = new List<ArcheryTarget>();
             course.Fill(targets, 0, 0);
             Assert.AreEqual(1.5f + ArcheryCourse.FaceClearanceMeters, targets[0].Origin.y, 1e-4f);
-            Assert.AreEqual(targets[0].Origin, course.ShootOffCenterAt(0).Value);
+            Assert.AreEqual(targets[0].Origin, course.ShootOffCenterAt(0, 0).Value);
             course.Fill(targets, 1, 0);
             Assert.AreEqual(1.3f, targets[0].Origin.y, 1e-4f, "작은 과녁은 씬의 높이 그대로");
-            Assert.IsNull(course.ShootOffCenterAt(2));
+            Assert.IsNull(course.ShootOffCenterAt(2, 0));
         }
 
         [TestCase(50f, 0f)]
@@ -840,7 +889,7 @@ namespace LOP.Tests
             var course = ShootOffCourse();
             var eye = new Vector3(3f, 1.4f, 0f);
             Vector3 aim = ArcheryTrajectory.DirectionFrom(yaw, 2f);
-            var shot = course.ZeroedToTarget(new ArcheryShot("u", 0, eye, aim * speed), 1);   // 라운드 1은 30m
+            var shot = course.ZeroedToTarget(new ArcheryShot("u", 0, eye, aim * speed), 1, 0);   // 라운드 1은 30m
 
             Vector3 pointed = eye + aim * (30f / aim.z);
             Vector3 landed = ArcheryTrajectory.PositionAt(shot, 30f / (aim.z * speed));
@@ -854,7 +903,7 @@ namespace LOP.Tests
         {
             var course = ShootOffCourse();
             var velocity = ArcheryTrajectory.DirectionFrom(yaw, 0f) * 65f;
-            var shot = course.ZeroedToTarget(new ArcheryShot("u", 0, new Vector3(0f, 1.4f, 0f), velocity), 1);
+            var shot = course.ZeroedToTarget(new ArcheryShot("u", 0, new Vector3(0f, 1.4f, 0f), velocity), 1, 0);
             Assert.AreEqual(velocity, shot.Velocity);
         }
 
@@ -862,7 +911,7 @@ namespace LOP.Tests
         public void 사거리의_화살은_낙차를_그대로_둔다()
         {
             var shot = new ArcheryShot("u", 0, new Vector3(0f, 1.4f, 0f), new Vector3(0f, 0f, 50f));
-            Assert.AreEqual(shot.Velocity, RangeCourse().ZeroedToTarget(shot, 0).Velocity);
+            Assert.AreEqual(shot.Velocity, RangeCourse().ZeroedToTarget(shot, 0, 0).Velocity);
         }
 
         [Test]

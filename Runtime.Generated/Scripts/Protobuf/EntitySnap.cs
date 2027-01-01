@@ -24,7 +24,7 @@ public static partial class EntitySnapReflection {
         string.Concat(
           "ChBFbnRpdHlTbmFwLnByb3RvGhJQcm90b1ZlY3RvcjMucHJvdG8aHVByb3Rv",
           "TW90aW9uQ29udHJpYnV0aW9uLnByb3RvGhdQcm90b0FjdGl2ZUVmZmVjdC5w",
-          "cm90byLpEQoKRW50aXR5U25hcBIRCgllbnRpdHlfaWQYASABKAkSHwoIcG9z",
+          "cm90byKkEgoKRW50aXR5U25hcBIRCgllbnRpdHlfaWQYASABKAkSHwoIcG9z",
           "aXRpb24YAiABKAsyDS5Qcm90b1ZlY3RvcjMSHwoIcm90YXRpb24YAyABKAsy",
           "DS5Qcm90b1ZlY3RvcjMSHwoIdmVsb2NpdHkYBCABKAsyDS5Qcm90b1ZlY3Rv",
           "cjMSDgoGbWF4X0hQGAUgASgFEhIKCmN1cnJlbnRfSFAYBiABKAUSNgoUbW90",
@@ -38,48 +38,49 @@ public static partial class EntitySnapReflection {
           "ASgDEhMKC2Rhc2hfY2hhcmdlGBUgASgCEhYKDnRlbGVwb3J0X2NvdW50GBYg",
           "ASgFEhgKEGZpbmlzaF9wbGFjZW1lbnQYFyABKAUSDQoFc2NvcmUYGCABKAUS",
           "FAoMYXJjaGVyeV9sb3N0GFsgASgFEhsKE2FyY2hlcnlfc3BlbnRfcm91bmQY",
-          "XCABKAUSEgoKZmxhcF9jb21ibxgZIAEoBRIZChFqdW1wX3NldHRsZWRfYml0",
-          "cxhPIAEoDRIZChFkYXNoX3NldHRsZWRfYml0cxhQIAEoDRIRCglsYXRlX2Fj",
-          "a3MYUSABKAgSGgoSa25vY2tiYWNrX2VuZF90aWNrGBogASgDEhYKDmRhbWFn",
-          "ZV9wZXJjZW50GBsgASgFEhYKDmtub2NrYmFja19hbW1vGBwgASgFEiIKGmtu",
-          "b2NrYmFja19uZXh0X3JlbG9hZF90aWNrGB0gASgDEiMKG2tub2NrYmFja19j",
-          "b29sZG93bl9lbmRfdGljaxgeIAEoAxIaChJjYXJkX3N0dW5fZW5kX3RpY2sY",
-          "IyABKAMSHAoUY2FyZF9zcGluX3N0YXJ0X3RpY2sYJSABKAMSEwoLY2FyZF9w",
-          "b3NfbW0YJiABKAUSFgoOY2FyZF91c2VfY291bnQYJyABKAUSHAoUY2FyZF9k",
-          "YXNoX3N0YXJ0X3RpY2sYKCABKAMSGwoTY2FyZF9vYnN0YWNsZV9pbmRleBgq",
-          "IAEoBRIaChJjYXJkX29ic3RhY2xlX3RpY2sYKyABKAMSFwoPY2FyZF96b25l",
-          "X2luZGV4GCwgASgFEhYKDmNhcmRfem9uZV90aWNrGC0gASgDEhsKE2NhcmRf",
-          "b2JzdGFjbGVfZXZlbnQYLiABKAUSIAoYY2FyZF9vYnN0YWNsZV9ldmVudF90",
-          "aWNrGC8gASgDEhcKD2NhcmRfem9uZV9ldmVudBgwIAEoBRIcChRjYXJkX3pv",
-          "bmVfZXZlbnRfdGljaxgxIAEoAxIYChBjYXJkX2ZpbmlzaF90aWNrGDIgASgD",
-          "EhkKEWNhcmRfY2xlYW5fc3RyZWFrGDMgASgFEhcKD2NhcmRfd2hpZmZfdGlj",
-          "axg0IAEoAxIWCg5jYXJkX2xvY2tfdGljaxg1IAEoAxIYChBjYXJkX2V4cGly",
-          "ZV90aWNrGDYgASgDEhwKFGNhcmRfanVtcF9zdGFydF90aWNrGDcgASgDEhYK",
-          "DmNhcmRfc2hvdF90aWNrGDggASgDEhkKEWNhcmRfc2hvdF9mcm9tX21tGDkg",
-          "ASgFEhwKFGNhcmRfcm9sbF9zdGFydF90aWNrGDogASgDEhsKE3N0b3JtX3N0",
-          "dW5fZW5kX3RpY2sYOyABKAMSGwoTc3Rvcm1fbGlmdF9lbmRfdGljaxg8IAEo",
-          "AxIVCg1zdG9ybV9lamVjdF94GD0gASgCEhUKDXN0b3JtX2VqZWN0X3oYPiAB",
-          "KAISIwobc3Rvcm1fZ3VsbF9vbl9oZWFkX2VuZF90aWNrGD8gASgDEiAKGHN0",
-          "b3JtX2N1c2hpb25fcmVhZHlfdGljaxhAIAEoAxIeChZzdG9ybV9jbG91ZF9y",
-          "ZWFkeV90aWNrGEEgASgDEh0KFXN0b3JtX2d1bGxfcmVhZHlfdGljaxhCIAEo",
-          "AxIgChhzdG9ybV91cGRyYWZ0X3JlYWR5X3RpY2sYQyABKAMSGwoTc3Rvcm1f",
-          "bGFzdF9oaXRfa2luZBhEIAEoBRIbChNzdG9ybV9sYXN0X2hpdF90aWNrGEUg",
-          "ASgDEh0KFWtub2NrYmFja19zcGVlZF9sZXZlbBhGIAEoBRIdChVrbm9ja2Jh",
-          "Y2tfcmFuZ2VfbGV2ZWwYRyABKAUSHAoUa25vY2tiYWNrX2FtbW9fYm9udXMY",
-          "SCABKAUSHQoVa25vY2tiYWNrX3N1cGVyX2dhdWdlGEogASgFEhcKD2tub2Nr",
-          "YmFja19za2lsbBhLIAEoBRITCgtzYXZlX3BhZF9pZBhMIAEoBRIUCgxtb3Rp",
-          "b25fc3RhdGUYTiABKAUSGQoRZG93bmVkX3N0YXJ0X3RpY2sYUiABKAMSFwoP",
-          "ZG93bmVkX2VuZF90aWNrGFMgASgDEhQKDGRvd25lZF9jYXVzZRhUIAEoBRIS",
-          "CgpkaXZlX3RpY2tzGFUgASgFEhkKEWZpcmVfc2V0dGxlZF9iaXRzGFYgASgN",
-          "EhYKDmZpcmVfc2hvdF9iaXRzGFcgASgNEh0KFWtub2NrYmFja19nbG92ZV9s",
-          "ZXZlbBhZIAEoBRIgChhrbm9ja2JhY2tfcmFwaWRfZW5kX3RpY2sYWiABKAMS",
-          "FgoObGF0ZV9maXJlX2Fja3MYWCABKAhKBAgMEA1KBAgNEA5KBAggECFKBAgh",
-          "ECJKBAgiECNKBAgkECVKBAgpECpKBAgTEBRKBAgfECBKBAhJEEpiBnByb3Rv",
-          "Mw=="));
+          "XCABKAUSGwoTYXJjaGVyeV9hcnJvd3NfbGVmdBhdIAEoBRIcChRhcmNoZXJ5",
+          "X2Fycm93c19yb3VuZBheIAEoBRISCgpmbGFwX2NvbWJvGBkgASgFEhkKEWp1",
+          "bXBfc2V0dGxlZF9iaXRzGE8gASgNEhkKEWRhc2hfc2V0dGxlZF9iaXRzGFAg",
+          "ASgNEhEKCWxhdGVfYWNrcxhRIAEoCBIaChJrbm9ja2JhY2tfZW5kX3RpY2sY",
+          "GiABKAMSFgoOZGFtYWdlX3BlcmNlbnQYGyABKAUSFgoOa25vY2tiYWNrX2Ft",
+          "bW8YHCABKAUSIgoaa25vY2tiYWNrX25leHRfcmVsb2FkX3RpY2sYHSABKAMS",
+          "Iwoba25vY2tiYWNrX2Nvb2xkb3duX2VuZF90aWNrGB4gASgDEhoKEmNhcmRf",
+          "c3R1bl9lbmRfdGljaxgjIAEoAxIcChRjYXJkX3NwaW5fc3RhcnRfdGljaxgl",
+          "IAEoAxITCgtjYXJkX3Bvc19tbRgmIAEoBRIWCg5jYXJkX3VzZV9jb3VudBgn",
+          "IAEoBRIcChRjYXJkX2Rhc2hfc3RhcnRfdGljaxgoIAEoAxIbChNjYXJkX29i",
+          "c3RhY2xlX2luZGV4GCogASgFEhoKEmNhcmRfb2JzdGFjbGVfdGljaxgrIAEo",
+          "AxIXCg9jYXJkX3pvbmVfaW5kZXgYLCABKAUSFgoOY2FyZF96b25lX3RpY2sY",
+          "LSABKAMSGwoTY2FyZF9vYnN0YWNsZV9ldmVudBguIAEoBRIgChhjYXJkX29i",
+          "c3RhY2xlX2V2ZW50X3RpY2sYLyABKAMSFwoPY2FyZF96b25lX2V2ZW50GDAg",
+          "ASgFEhwKFGNhcmRfem9uZV9ldmVudF90aWNrGDEgASgDEhgKEGNhcmRfZmlu",
+          "aXNoX3RpY2sYMiABKAMSGQoRY2FyZF9jbGVhbl9zdHJlYWsYMyABKAUSFwoP",
+          "Y2FyZF93aGlmZl90aWNrGDQgASgDEhYKDmNhcmRfbG9ja190aWNrGDUgASgD",
+          "EhgKEGNhcmRfZXhwaXJlX3RpY2sYNiABKAMSHAoUY2FyZF9qdW1wX3N0YXJ0",
+          "X3RpY2sYNyABKAMSFgoOY2FyZF9zaG90X3RpY2sYOCABKAMSGQoRY2FyZF9z",
+          "aG90X2Zyb21fbW0YOSABKAUSHAoUY2FyZF9yb2xsX3N0YXJ0X3RpY2sYOiAB",
+          "KAMSGwoTc3Rvcm1fc3R1bl9lbmRfdGljaxg7IAEoAxIbChNzdG9ybV9saWZ0",
+          "X2VuZF90aWNrGDwgASgDEhUKDXN0b3JtX2VqZWN0X3gYPSABKAISFQoNc3Rv",
+          "cm1fZWplY3Rfehg+IAEoAhIjChtzdG9ybV9ndWxsX29uX2hlYWRfZW5kX3Rp",
+          "Y2sYPyABKAMSIAoYc3Rvcm1fY3VzaGlvbl9yZWFkeV90aWNrGEAgASgDEh4K",
+          "FnN0b3JtX2Nsb3VkX3JlYWR5X3RpY2sYQSABKAMSHQoVc3Rvcm1fZ3VsbF9y",
+          "ZWFkeV90aWNrGEIgASgDEiAKGHN0b3JtX3VwZHJhZnRfcmVhZHlfdGljaxhD",
+          "IAEoAxIbChNzdG9ybV9sYXN0X2hpdF9raW5kGEQgASgFEhsKE3N0b3JtX2xh",
+          "c3RfaGl0X3RpY2sYRSABKAMSHQoVa25vY2tiYWNrX3NwZWVkX2xldmVsGEYg",
+          "ASgFEh0KFWtub2NrYmFja19yYW5nZV9sZXZlbBhHIAEoBRIcChRrbm9ja2Jh",
+          "Y2tfYW1tb19ib251cxhIIAEoBRIdChVrbm9ja2JhY2tfc3VwZXJfZ2F1Z2UY",
+          "SiABKAUSFwoPa25vY2tiYWNrX3NraWxsGEsgASgFEhMKC3NhdmVfcGFkX2lk",
+          "GEwgASgFEhQKDG1vdGlvbl9zdGF0ZRhOIAEoBRIZChFkb3duZWRfc3RhcnRf",
+          "dGljaxhSIAEoAxIXCg9kb3duZWRfZW5kX3RpY2sYUyABKAMSFAoMZG93bmVk",
+          "X2NhdXNlGFQgASgFEhIKCmRpdmVfdGlja3MYVSABKAUSGQoRZmlyZV9zZXR0",
+          "bGVkX2JpdHMYViABKA0SFgoOZmlyZV9zaG90X2JpdHMYVyABKA0SHQoVa25v",
+          "Y2tiYWNrX2dsb3ZlX2xldmVsGFkgASgFEiAKGGtub2NrYmFja19yYXBpZF9l",
+          "bmRfdGljaxhaIAEoAxIWCg5sYXRlX2ZpcmVfYWNrcxhYIAEoCEoECAwQDUoE",
+          "CA0QDkoECCAQIUoECCEQIkoECCIQI0oECCQQJUoECCkQKkoECBMQFEoECB8Q",
+          "IEoECEkQSmIGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::ProtoVector3Reflection.Descriptor, global::ProtoMotionContributionReflection.Descriptor, global::ProtoActiveEffectReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::EntitySnap), global::EntitySnap.Parser, new[]{ "EntityId", "Position", "Rotation", "Velocity", "MaxHP", "CurrentHP", "MotionContributions", "Grounded", "ActiveAbilityId", "AbilityEndTick", "StatusEffects", "StunEndTick", "InvulnEndTick", "PostureAxis", "Gliding", "Stamina", "StaminaExhausted", "DashEndTick", "DashCharge", "TeleportCount", "FinishPlacement", "Score", "ArcheryLost", "ArcherySpentRound", "FlapCombo", "JumpSettledBits", "DashSettledBits", "LateAcks", "KnockbackEndTick", "DamagePercent", "KnockbackAmmo", "KnockbackNextReloadTick", "KnockbackCooldownEndTick", "CardStunEndTick", "CardSpinStartTick", "CardPosMm", "CardUseCount", "CardDashStartTick", "CardObstacleIndex", "CardObstacleTick", "CardZoneIndex", "CardZoneTick", "CardObstacleEvent", "CardObstacleEventTick", "CardZoneEvent", "CardZoneEventTick", "CardFinishTick", "CardCleanStreak", "CardWhiffTick", "CardLockTick", "CardExpireTick", "CardJumpStartTick", "CardShotTick", "CardShotFromMm", "CardRollStartTick", "StormStunEndTick", "StormLiftEndTick", "StormEjectX", "StormEjectZ", "StormGullOnHeadEndTick", "StormCushionReadyTick", "StormCloudReadyTick", "StormGullReadyTick", "StormUpdraftReadyTick", "StormLastHitKind", "StormLastHitTick", "KnockbackSpeedLevel", "KnockbackRangeLevel", "KnockbackAmmoBonus", "KnockbackSuperGauge", "KnockbackSkill", "SavePadId", "MotionState", "DownedStartTick", "DownedEndTick", "DownedCause", "DiveTicks", "FireSettledBits", "FireShotBits", "KnockbackGloveLevel", "KnockbackRapidEndTick", "LateFireAcks" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::EntitySnap), global::EntitySnap.Parser, new[]{ "EntityId", "Position", "Rotation", "Velocity", "MaxHP", "CurrentHP", "MotionContributions", "Grounded", "ActiveAbilityId", "AbilityEndTick", "StatusEffects", "StunEndTick", "InvulnEndTick", "PostureAxis", "Gliding", "Stamina", "StaminaExhausted", "DashEndTick", "DashCharge", "TeleportCount", "FinishPlacement", "Score", "ArcheryLost", "ArcherySpentRound", "ArcheryArrowsLeft", "ArcheryArrowsRound", "FlapCombo", "JumpSettledBits", "DashSettledBits", "LateAcks", "KnockbackEndTick", "DamagePercent", "KnockbackAmmo", "KnockbackNextReloadTick", "KnockbackCooldownEndTick", "CardStunEndTick", "CardSpinStartTick", "CardPosMm", "CardUseCount", "CardDashStartTick", "CardObstacleIndex", "CardObstacleTick", "CardZoneIndex", "CardZoneTick", "CardObstacleEvent", "CardObstacleEventTick", "CardZoneEvent", "CardZoneEventTick", "CardFinishTick", "CardCleanStreak", "CardWhiffTick", "CardLockTick", "CardExpireTick", "CardJumpStartTick", "CardShotTick", "CardShotFromMm", "CardRollStartTick", "StormStunEndTick", "StormLiftEndTick", "StormEjectX", "StormEjectZ", "StormGullOnHeadEndTick", "StormCushionReadyTick", "StormCloudReadyTick", "StormGullReadyTick", "StormUpdraftReadyTick", "StormLastHitKind", "StormLastHitTick", "KnockbackSpeedLevel", "KnockbackRangeLevel", "KnockbackAmmoBonus", "KnockbackSuperGauge", "KnockbackSkill", "SavePadId", "MotionState", "DownedStartTick", "DownedEndTick", "DownedCause", "DiveTicks", "FireSettledBits", "FireShotBits", "KnockbackGloveLevel", "KnockbackRapidEndTick", "LateFireAcks" }, null, null, null, null)
         }));
   }
   #endregion
@@ -145,6 +146,8 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     score_ = other.score_;
     archeryLost_ = other.archeryLost_;
     archerySpentRound_ = other.archerySpentRound_;
+    archeryArrowsLeft_ = other.archeryArrowsLeft_;
+    archeryArrowsRound_ = other.archeryArrowsRound_;
     flapCombo_ = other.flapCombo_;
     jumpSettledBits_ = other.jumpSettledBits_;
     dashSettledBits_ = other.dashSettledBits_;
@@ -543,6 +546,34 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     get { return archerySpentRound_; }
     set {
       archerySpentRound_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "archery_arrows_left" field.</summary>
+  public const int ArcheryArrowsLeftFieldNumber = 93;
+  private int archeryArrowsLeft_;
+  /// <summary>
+  /// Archery: 지금 화살통이 어느 라운드 것이고(+ 1. 0 = 한도가 없거나 아직 안 받았다) 거기 몇 발 남았나. 한 라운드에 여러 발을 쏘는
+  /// 맵에서 몇 발 쏘고 나갔다 돌아온 클라가 남은 만큼만 들고 시작한다.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int ArcheryArrowsLeft {
+    get { return archeryArrowsLeft_; }
+    set {
+      archeryArrowsLeft_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "archery_arrows_round" field.</summary>
+  public const int ArcheryArrowsRoundFieldNumber = 94;
+  private int archeryArrowsRound_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int ArcheryArrowsRound {
+    get { return archeryArrowsRound_; }
+    set {
+      archeryArrowsRound_ = value;
     }
   }
 
@@ -1421,6 +1452,8 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (Score != other.Score) return false;
     if (ArcheryLost != other.ArcheryLost) return false;
     if (ArcherySpentRound != other.ArcherySpentRound) return false;
+    if (ArcheryArrowsLeft != other.ArcheryArrowsLeft) return false;
+    if (ArcheryArrowsRound != other.ArcheryArrowsRound) return false;
     if (FlapCombo != other.FlapCombo) return false;
     if (JumpSettledBits != other.JumpSettledBits) return false;
     if (DashSettledBits != other.DashSettledBits) return false;
@@ -1510,6 +1543,8 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     if (Score != 0) hash ^= Score.GetHashCode();
     if (ArcheryLost != 0) hash ^= ArcheryLost.GetHashCode();
     if (ArcherySpentRound != 0) hash ^= ArcherySpentRound.GetHashCode();
+    if (ArcheryArrowsLeft != 0) hash ^= ArcheryArrowsLeft.GetHashCode();
+    if (ArcheryArrowsRound != 0) hash ^= ArcheryArrowsRound.GetHashCode();
     if (FlapCombo != 0) hash ^= FlapCombo.GetHashCode();
     if (JumpSettledBits != 0) hash ^= JumpSettledBits.GetHashCode();
     if (DashSettledBits != 0) hash ^= DashSettledBits.GetHashCode();
@@ -1908,6 +1943,14 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
       output.WriteRawTag(224, 5);
       output.WriteInt32(ArcherySpentRound);
     }
+    if (ArcheryArrowsLeft != 0) {
+      output.WriteRawTag(232, 5);
+      output.WriteInt32(ArcheryArrowsLeft);
+    }
+    if (ArcheryArrowsRound != 0) {
+      output.WriteRawTag(240, 5);
+      output.WriteInt32(ArcheryArrowsRound);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -2240,6 +2283,14 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
       output.WriteRawTag(224, 5);
       output.WriteInt32(ArcherySpentRound);
     }
+    if (ArcheryArrowsLeft != 0) {
+      output.WriteRawTag(232, 5);
+      output.WriteInt32(ArcheryArrowsLeft);
+    }
+    if (ArcheryArrowsRound != 0) {
+      output.WriteRawTag(240, 5);
+      output.WriteInt32(ArcheryArrowsRound);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -2317,6 +2368,12 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
     if (ArcherySpentRound != 0) {
       size += 2 + pb::CodedOutputStream.ComputeInt32Size(ArcherySpentRound);
+    }
+    if (ArcheryArrowsLeft != 0) {
+      size += 2 + pb::CodedOutputStream.ComputeInt32Size(ArcheryArrowsLeft);
+    }
+    if (ArcheryArrowsRound != 0) {
+      size += 2 + pb::CodedOutputStream.ComputeInt32Size(ArcheryArrowsRound);
     }
     if (FlapCombo != 0) {
       size += 2 + pb::CodedOutputStream.ComputeInt32Size(FlapCombo);
@@ -2580,6 +2637,12 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
     }
     if (other.ArcherySpentRound != 0) {
       ArcherySpentRound = other.ArcherySpentRound;
+    }
+    if (other.ArcheryArrowsLeft != 0) {
+      ArcheryArrowsLeft = other.ArcheryArrowsLeft;
+    }
+    if (other.ArcheryArrowsRound != 0) {
+      ArcheryArrowsRound = other.ArcheryArrowsRound;
     }
     if (other.FlapCombo != 0) {
       FlapCombo = other.FlapCombo;
@@ -3111,6 +3174,14 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
           ArcherySpentRound = input.ReadInt32();
           break;
         }
+        case 744: {
+          ArcheryArrowsLeft = input.ReadInt32();
+          break;
+        }
+        case 752: {
+          ArcheryArrowsRound = input.ReadInt32();
+          break;
+        }
       }
     }
   #endif
@@ -3465,6 +3536,14 @@ public sealed partial class EntitySnap : pb::IMessage<EntitySnap>
         }
         case 736: {
           ArcherySpentRound = input.ReadInt32();
+          break;
+        }
+        case 744: {
+          ArcheryArrowsLeft = input.ReadInt32();
+          break;
+        }
+        case 752: {
+          ArcheryArrowsRound = input.ReadInt32();
           break;
         }
       }

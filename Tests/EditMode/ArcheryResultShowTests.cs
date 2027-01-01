@@ -54,7 +54,7 @@ namespace LOP.Tests
             int end = Ten(5, 3, true).GapTicks(true, Tick);
             Assert.Greater(fall, calm + 100);
             Assert.Greater(end, fall + 100);
-            Assert.LessOrEqual(end, ArcheryResultShow.LongestGapTicks(Tick, 1));
+            Assert.LessOrEqual(end, ArcheryResultShow.LongestGapTicks(Tick, 4, true, false));
         }
 
         [Test]
@@ -74,8 +74,38 @@ namespace LOP.Tests
             Assert.AreEqual(plain.Length + ArcheryResultShow.AfterPushSeconds, ten.Length, 1e-4f);
         }
 
+        [TestCase(1, 0)]
+        [TestCase(2, 5)]
+        [TestCase(4, 5)]
+        [TestCase(8, 21)]
+        public void 세트는_합계를_낮은_사람부터_다_보인_다음_한꺼번에_벌어진다(int shooters, int lost)
+        {
+            var show = ArcheryResultShow.ForSet(shooters, lost, false, false, false);
+            float last = show.PushAt;
+            for (int i = 0; i < shooters; i++)
+            {
+                float at = ArcheryResultShow.SumAt(i, shooters);
+                Assert.Greater(at, last);
+                last = at;
+            }
+            Assert.Greater(show.StepAt(0), last + 0.5f);
+            Assert.LessOrEqual(show.StepsDoneAt - show.StepAt(0), 1.01f, "아무리 많이 잃어도 1초 안에");
+            Assert.LessOrEqual(show.GapTicks(false, Tick) * Tick, 7f);
+        }
+
+        [Test]
+        public void 세트도_떨어질_때와_예고가_있을_때만_길어진다()
+        {
+            float calm = ArcheryResultShow.ForSet(4, 5, false, false, false).Length;
+            Assert.Greater(ArcheryResultShow.ForSet(4, 5, false, true, false).Length, calm);
+            Assert.Greater(ArcheryResultShow.ForSet(4, 5, true, false, false).Length, calm + 1f);
+            Assert.Greater(ArcheryResultShow.ForSet(4, 5, false, false, true).Length, calm + 1f);
+            Assert.LessOrEqual(ArcheryResultShow.ForSet(8, 21, true, true, true).GapTicks(true, Tick),
+                               ArcheryResultShow.LongestGapTicks(Tick, 21, false, true));
+        }
+
         [Test]
         public void 가장_긴_결과는_10점에_밀린_칸까지_담는다()
-            => Assert.LessOrEqual(Ten(8, 4, true).GapTicks(true, Tick), ArcheryResultShow.LongestGapTicks(Tick, tenPushSteps: 1));
+            => Assert.LessOrEqual(Ten(8, 4, true).GapTicks(true, Tick), ArcheryResultShow.LongestGapTicks(Tick, 4, true, false));
     }
 }
