@@ -24,6 +24,12 @@ namespace LOP
         /// <summary>과녁 쪽. 사대의 "앞뒤" 축이다.</summary>
         public Vector3 Facing { get; }
 
+        /// <summary>
+        /// 절벽 양궁: 몇 번째 자리인가(왼쪽부터 0) = 몇 번째 과녁이 제 것인가. 명단의 몸이 다 모이면 <see cref="ArcheryWorld"/>가
+        /// 적는다. 그전에는 −1.
+        /// </summary>
+        public int Seat { get; set; } = -1;
+
         public ArcheryStance(Vector3 origin, Vector3 facing)
         {
             Origin = origin;

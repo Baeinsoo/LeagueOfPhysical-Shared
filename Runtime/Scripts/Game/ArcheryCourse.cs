@@ -55,9 +55,13 @@ namespace LOP
 
         /// <summary>레인이 있는 코스인가(사거리, 한 발 승부). 웨이브(원형)만 아니다.</summary>
         public bool IsLaned => config.CourseKind == ArcheryCourseKind.Range
-                            || config.CourseKind == ArcheryCourseKind.ShootOff;
+                            || IsShootOff;
 
-        public bool IsShootOff => config.CourseKind == ArcheryCourseKind.ShootOff;
+        /// <summary>절벽 양궁인가. 이 아래에서 "한 발 승부"라고 적은 것은 세 발 세트 맵에도 그대로 해당한다.</summary>
+        public bool IsShootOff => config.CourseKind.IsShootOff();
+
+        /// <summary>저마다 자기 과녁에 여러 발을 쏘고 합계로 겨루는 절벽 양궁인가.</summary>
+        public bool IsSetLanes => config.CourseKind == ArcheryCourseKind.SetLanes;
 
         /// <summary>투석기 사냥인가.</summary>
         public bool IsCatapult => config.CourseKind == ArcheryCourseKind.Catapult;
@@ -78,7 +82,7 @@ namespace LOP
         /// <b>무제한</b>으로 뒤집히기 때문이다. 한 칸 실수가 판을 통째로 망가뜨리지 않게 막는다.</para>
         /// </summary>
         //  투석기는 화살통이 없다(spec §2.5) — StepCount가 0이 아니어도 무제한이어야 한다.
-        public int ArrowsPerStand => IsCatapult || StepCount == 0 ? 0 : (IsShootOff ? 1 : Mathf.Max(1, config.Range.ArrowsPerStand));
+        public int ArrowsPerStand => IsCatapult || StepCount == 0 ? 0 : (config.CourseKind == ArcheryCourseKind.ShootOff ? 1 : Mathf.Max(1, config.Range.ArrowsPerStand));
 
         /// <summary>
         /// 사수가 좌우로 움직일 수 있는 거리(m). <b>사거리 맵에서만</b> 0이 아니다.
@@ -231,13 +235,18 @@ namespace LOP
 
             if (IsShootOff)
             {
-                var shared = layout.Lanes[0];
-                into.Add(new ArcheryTarget(index, 0, ShootOffCenter(index), 0f, spawnTick,
-                                           faceRadius, kind.Points, kind.IsTrap, kind.Shape, kind.Bands,
-                                           -shared.Forward, lifetime, string.Empty,
-                                           stand.LateralSpan, stand.LateralPeriod, isShared: true,
-                                           bobAmplitude: stand.VerticalSpan * 0.5f,
-                                           bobHz: stand.VerticalPeriod > 0f ? 1f / stand.VerticalPeriod : 0f));
+                //  저마다 과녁이 있으면 슬롯 번호 = 자리 번호다(ArcheryStance.Seat). 모두 같은 때 같은 쪽으로 움직인다.
+                int faces = IsSetLanes ? rosterCount : 1;
+                for (int seat = 0; seat < faces; seat++)
+                {
+                    Vector3 at = ShootOffCenter(index, seat, out Vector3 toTarget);
+                    into.Add(new ArcheryTarget(index, seat, at, 0f, spawnTick,
+                                               faceRadius, kind.Points, kind.IsTrap, kind.Shape, kind.Bands,
+                                               -toTarget, lifetime, string.Empty,
+                                               stand.LateralSpan, stand.LateralPeriod, isShared: true,
+                                               bobAmplitude: stand.VerticalSpan * 0.5f,
+                                               bobHz: stand.VerticalPeriod > 0f ? 1f / stand.VerticalPeriod : 0f));
+                }
                 return;
             }
 
@@ -261,15 +270,60 @@ namespace LOP
         /// <summary>한 발 승부: 과녁 아래 끝이 땅에서 이만큼은 떠 있는다(m). 씬의 자리는 작은 과녁 높이라 큰 과녁은 땅에 묻힌다.</summary>
         public const float FaceClearanceMeters = 0.6f;
 
-        /// <summary>한 발 승부: 그 라운드 과녁이 서는 가운데 자리. 맵 씬이 아직이거나 없는 라운드면 null.</summary>
-        public Vector3? ShootOffCenterAt(int index)
-            => IsShootOff && index >= 0 && index < StepCount && TryEnsureBuilt() ? ShootOffCenter(index) : (Vector3?)null;
+        /// <summary>한 발 승부: <paramref name="seat"/>번 자리 사람의 과녁이 서는 가운데. 맵 씬이 아직이거나 없는 라운드·자리면 null.</summary>
+        public Vector3? ShootOffCenterAt(int index, int seat)
+            => HasShootOffTarget(index, seat) ? ShootOffCenter(index, seat, out _) : (Vector3?)null;
 
-        private Vector3 ShootOffCenter(int index)
+        /// <summary>한 발 승부: 그 자리에서 제 과녁을 보는 쪽(수평). 과녁을 모르면 사대의 앞쪽.</summary>
+        public Vector3 ShootOffForwardAt(int index, int seat)
+        {
+            if (HasShootOffTarget(index, seat))
+            {
+                ShootOffCenter(index, seat, out Vector3 toTarget);
+                return toTarget;
+            }
+            return SharedLane?.Forward ?? Vector3.forward;
+        }
+
+        private bool HasShootOffTarget(int index, int seat)
+            => IsShootOff && index >= 0 && index < StepCount
+            && (IsSetLanes == false || (seat >= 0 && seat < rosterCount)) && TryEnsureBuilt();
+
+        /// <summary>
+        /// 절벽 양궁에서 이 자리 사람이 이 과녁을 맞힐 수 있나. 저마다 과녁이 있으면 제 것만이다.
+        /// 서버 판정과 클라의 꽂힘이 함께 묻는다 — 따로 적으면 화면에는 꽂혔는데 점수가 없는 일이 생긴다.
+        /// </summary>
+        public bool MayHit(in ArcheryTarget target, int seat) => IsSetLanes == false || target.SlotIndex == seat;
+
+        /// <summary>한 발 승부: 그 자리 사람이 서는 곳. 맵 씬이 아직이면 null.</summary>
+        public Vector3? ShootOffSeatAt(int seat)
+            => IsShootOff && TryEnsureBuilt() ? ShootOffSeat(seat) : (Vector3?)null;
+
+        private Vector3 ShootOffSeat(int seat)
+        {
+            var lane = layout.Lanes[0];
+            float side = ArcheryShootOffSeats.LateralOffset(seat, rosterCount);
+            return lane.ShooterPosition + ArcheryTargetMotion.ShooterRightAxis(-lane.Forward) * side
+                 + lane.Forward * ArcheryShootOffSeats.ForwardOffset(side);
+        }
+
+        private Vector3 ShootOffCenter(int index, int seat, out Vector3 toTarget)
         {
             var lane = layout.Lanes[0];
             var stand = StandOf(index);
             Vector3 center = lane.Stands[stand.StandIndex];
+            toTarget = lane.Forward;
+            if (IsSetLanes)
+            {
+                //  과녁 간격이 사람 간격보다 넓어 가장자리 사람은 비스듬히 본다. 거리는 모두 같게 하고 과녁은 그 사람을 보게 세운다.
+                Vector3 from = ShootOffSeat(seat);
+                Vector3 straight = center - lane.ShooterPosition;
+                float away = new Vector2(straight.x, straight.z).magnitude;
+                float side = ArcheryShootOffSeats.LaneOffset(seat, rosterCount) - ArcheryShootOffSeats.LateralOffset(seat, rosterCount);
+                toTarget = (ArcheryTargetMotion.ShooterRightAxis(-lane.Forward) * side
+                          + lane.Forward * Mathf.Sqrt(away * away - side * side)) / away;
+                center = new Vector3(from.x, center.y, from.z) + toTarget * away;
+            }
             center.y = Mathf.Max(center.y, lane.ShooterPosition.y + FaceRadiusAt(index) + FaceClearanceMeters + stand.VerticalSpan * 0.5f);
             return center;
         }
@@ -278,14 +332,14 @@ namespace LOP
         /// 한 발 승부: 화살이 날며 떨어지는 만큼 미리 위로 쏜다 — 과녁 면에서 조준점이 가리킨 곳에 그대로 맞는다.
         /// 거리마다 낙차를 외워야 하면 "가운데에 놓고 쏜다"가 통하지 않는다.
         /// </summary>
-        public ArcheryShot ZeroedToTarget(in ArcheryShot shot, int index)
+        public ArcheryShot ZeroedToTarget(in ArcheryShot shot, int index, int seat)
         {
-            var center = ShootOffCenterAt(index);
+            var center = ShootOffCenterAt(index, seat);
             if (center.HasValue == false)
             {
                 return shot;
             }
-            Vector3 forward = layout.Lanes[0].Forward;
+            Vector3 forward = ShootOffForwardAt(index, seat);
             float speed = Vector3.Dot(shot.Velocity, forward);
             float distance = Vector3.Dot(center.Value - shot.Origin, forward);
             if (distance <= 0f || speed <= shot.Velocity.magnitude * 0.5f)
@@ -363,8 +417,8 @@ namespace LOP
             return Mathf.CeilToInt(ticks - 0.01f);   // 딱 떨어지는 값이 소수 오차로 한 틱 늘지 않게
         }
 
-        /// <summary>누가 10점을 쏘면 못 쏜 사람이 더 잃는 칸(데이터).</summary>
-        public int TenPushSteps => config.TenPushSteps;
+        /// <summary>이 맵의 칸 규칙(데이터).</summary>
+        public ArcherySteps Steps => config.Steps;
 
         /// <summary>끝까지 당긴 화살의 속도(m/s).</summary>
         public float ArrowMaxSpeed => config.ArrowMaxSpeed;
@@ -379,7 +433,8 @@ namespace LOP
             => index >= 0 && index < closedGaps.Count ? closedGaps[index] : config.Range.StepGapTicks;
 
         private int LongestGapTicks
-            => System.Math.Max(config.Range.StepGapTicks, ArcheryResultShow.LongestGapTicks(tickInterval, config.TenPushSteps));
+            => System.Math.Max(config.Range.StepGapTicks, ArcheryResultShow.LongestGapTicks(
+                tickInterval, config.Steps.MostLossAt(StepCount - 1), config.Steps.TenPush > 0, IsSetLanes));
 
         /// <summary>서버: 다음 라운드를 이 틱에 끝내고, 그 뒤 <paramref name="gapTicks"/>만큼 결과를 보여 준다.</summary>
         public void CloseNextRound(long tick, int gapTicks)

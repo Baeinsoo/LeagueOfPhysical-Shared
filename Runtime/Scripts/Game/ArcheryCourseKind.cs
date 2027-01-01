@@ -20,5 +20,15 @@ namespace LOP
         /// 무리마다 씨앗으로 표적을 뽑는다(<see cref="ArcheryCatapultGenerator"/>).
         /// </summary>
         Catapult = 3,
+
+        /// <summary>한 발 승부와 같은 절벽·발판에서 저마다 자기 과녁에 세 발씩 쏘고 합계로 겨룬다.</summary>
+        SetLanes = 4,
+    }
+
+    public static class ArcheryCourseKindRules
+    {
+        /// <summary>절벽 양궁인가 — 한 과녁에 한 발이든, 자기 과녁에 세 발이든.</summary>
+        public static bool IsShootOff(this ArcheryCourseKind kind)
+            => kind == ArcheryCourseKind.ShootOff || kind == ArcheryCourseKind.SetLanes;
     }
 }

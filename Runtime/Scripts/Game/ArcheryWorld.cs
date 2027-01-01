@@ -165,7 +165,7 @@ namespace LOP
 
         private void Launch(in ArcheryShot shot, int wave)
         {
-            var fired = course.ZeroedToTarget(shot, wave).WithWind(course.WindAt(shot.FireTick, GameplayStartTick));
+            var fired = course.ZeroedToTarget(shot, wave, SeatOf(shot.ShooterId)).WithWind(course.WindAt(shot.FireTick, GameplayStartTick));
             shotBook.Add(fired);
 
             // 남은 이 사건으로만 내 발사를 안다 — 입력 메아리는 늦게 와서 안 읽힌다.
@@ -173,6 +173,8 @@ namespace LOP
             EventBuffer.Append(new ArcheryShotFiredEvent(
                 fired.ShooterId, fired.FireTick, fired.Origin, fired.Velocity));
         }
+
+        private int SeatOf(string id) => EntityRegistry.Get(id)?.Get<ArcheryStance>()?.Seat ?? -1;
 
         private readonly List<GameFramework.World.Entity> seated = new List<GameFramework.World.Entity>();
 
@@ -215,18 +217,15 @@ namespace LOP
             for (int i = 0; i < seated.Count; i++)
             {
                 var entity = seated[i];
+                entity.Get<ArcheryStance>().Seat = i;
                 var transform = entity.Get<GameFramework.World.Transform>();
                 if (entity.Has<GameFramework.World.Simulated>() == false || transform == null)
                 {
                     continue;
                 }
                 int slot = course.SeatSlotAt(i, seated.Count, tick, GameplayStartTick);
-                float side = ArcheryShootOffSeats.LateralOffset(slot, seated.Count);
-                Vector3 at = lane.Value.ShooterPosition + right * side;
-                if (course.IsShootOff)
-                {
-                    at += lane.Value.Forward * ArcheryShootOffSeats.ForwardOffset(side);
-                }
+                Vector3 at = course.ShootOffSeatAt(slot)
+                    ?? lane.Value.ShooterPosition + right * ArcheryShootOffSeats.LateralOffset(slot, seated.Count);
                 transform.Position = at.ToNumerics();
             }
         }
@@ -327,7 +326,7 @@ namespace LOP
             }
 
             bool isOut = course.IsShootOff
-                && ArcherySteps.IsOut(course.RosterCount, entity.Get<ArcheryScore>()?.Lost ?? 0);
+                && course.Steps.IsOut(course.RosterCount, entity.Get<ArcheryScore>()?.Lost ?? 0);
             quiver.Remaining = isOut ? 0 : course.ArrowsPerStand;
             quiver.RefilledWave = wave;
         }
