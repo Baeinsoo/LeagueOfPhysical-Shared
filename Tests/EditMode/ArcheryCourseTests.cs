@@ -751,9 +751,9 @@ namespace LOP.Tests
             for (int i = 0; i < course.StepCount; i++)
             {
                 at = course.RoundCloseTick(i, 0);
-                course.CloseNextRound(at, ArcheryResultShow.LongestGapTicks(0.02f, 3, false, false));
+                course.CloseNextRound(at, ArcheryResultShow.LongestGapTicks(0.02f, 3, 0, false));
             }
-            Assert.LessOrEqual(at + ArcheryResultShow.LongestGapTicks(0.02f, 3, false, false), course.MatchDurationTicks);
+            Assert.LessOrEqual(at + ArcheryResultShow.LongestGapTicks(0.02f, 3, 0, false), course.MatchDurationTicks);
         }
 
         [Test]

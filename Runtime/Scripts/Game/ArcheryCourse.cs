@@ -434,7 +434,7 @@ namespace LOP
 
         private int LongestGapTicks
             => System.Math.Max(config.Range.StepGapTicks, ArcheryResultShow.LongestGapTicks(
-                tickInterval, config.Steps.MostLossAt(StepCount - 1), config.Steps.TenPush > 0, IsSetLanes));
+                tickInterval, config.Steps.MostLossAt(StepCount - 1), config.Steps.TenPush, IsSetLanes));
 
         /// <summary>서버: 다음 라운드를 이 틱에 끝내고, 그 뒤 <paramref name="gapTicks"/>만큼 결과를 보여 준다.</summary>
         public void CloseNextRound(long tick, int gapTicks)

@@ -6,8 +6,8 @@ namespace LOP.Tests
     {
         private const float Tick = 0.02f;
 
-        private static ArcheryResultShow Quiet(int shooters, int lost) => new ArcheryResultShow(shooters, lost, false, false, false);
-        private static ArcheryResultShow Ten(int shooters, int lost, bool falls = false) => new ArcheryResultShow(shooters, lost, falls, true, false);
+        private static ArcheryResultShow Quiet(int shooters, int lost) => new ArcheryResultShow(shooters, lost, false, 0, false);
+        private static ArcheryResultShow Ten(int shooters, int lost, bool falls = false) => new ArcheryResultShow(shooters, lost, falls, 1, false);
 
         [TestCase(1)]
         [TestCase(2)]
@@ -36,8 +36,8 @@ namespace LOP.Tests
             Assert.IsFalse(Quiet(4, 3).Full);
             Assert.IsTrue(Ten(4, 1).Full);
             Assert.IsFalse(Ten(4, 0).Full, "모두 10점이라 아무도 안 잃었다");
-            Assert.IsTrue(new ArcheryResultShow(4, 1, true, false, false).Full);
-            Assert.IsTrue(new ArcheryResultShow(4, 0, false, false, true).Full);
+            Assert.IsTrue(new ArcheryResultShow(4, 1, true, 0, false).Full);
+            Assert.IsTrue(new ArcheryResultShow(4, 0, false, 0, true).Full);
         }
 
         [TestCase(2)]
@@ -54,7 +54,7 @@ namespace LOP.Tests
             int end = Ten(5, 3, true).GapTicks(true, Tick);
             Assert.Greater(fall, calm + 100);
             Assert.Greater(end, fall + 100);
-            Assert.LessOrEqual(end, ArcheryResultShow.LongestGapTicks(Tick, 4, true, false));
+            Assert.LessOrEqual(end, ArcheryResultShow.LongestGapTicks(Tick, 4, 1, false));
         }
 
         [Test]
@@ -65,10 +65,20 @@ namespace LOP.Tests
         }
 
         [Test]
+        public void 함께_벌어지는_칸이_둘이면_그_둘_뒤에_뜸을_들인다()
+        {
+            var plain = new ArcheryResultShow(4, 4, false, 0, true);
+            var two = new ArcheryResultShow(4, 4, false, 2, true);
+            Assert.AreEqual(plain.StepAt(1), two.StepAt(1), 1e-4f, "함께 벌어지는 두 칸은 이어진다");
+            Assert.AreEqual(plain.StepAt(2) + ArcheryResultShow.AfterPushSeconds, two.StepAt(2), 1e-4f);
+            Assert.AreEqual(plain.Length, new ArcheryResultShow(4, 2, false, 2, true).Length + (plain.StepAt(2) - plain.StepAt(0)), 1e-4f, "더 벌어질 칸이 없으면 뜸도 없다");
+        }
+
+        [Test]
         public void 누가_10점을_쏘면_첫_칸_뒤에_뜸을_들인다()
         {
-            var plain = new ArcheryResultShow(4, 3, false, false, true);
-            var ten = new ArcheryResultShow(4, 3, false, true, true);
+            var plain = new ArcheryResultShow(4, 3, false, 0, true);
+            var ten = new ArcheryResultShow(4, 3, false, 1, true);
             Assert.AreEqual(plain.StepAt(0), ten.StepAt(0), 1e-4f);
             Assert.AreEqual(plain.StepAt(1) + ArcheryResultShow.AfterPushSeconds, ten.StepAt(1), 1e-4f);
             Assert.AreEqual(plain.Length + ArcheryResultShow.AfterPushSeconds, ten.Length, 1e-4f);
@@ -101,11 +111,11 @@ namespace LOP.Tests
             Assert.Greater(ArcheryResultShow.ForSet(4, 5, true, false, false).Length, calm + 1f);
             Assert.Greater(ArcheryResultShow.ForSet(4, 5, false, false, true).Length, calm + 1f);
             Assert.LessOrEqual(ArcheryResultShow.ForSet(8, 21, true, true, true).GapTicks(true, Tick),
-                               ArcheryResultShow.LongestGapTicks(Tick, 21, false, true));
+                               ArcheryResultShow.LongestGapTicks(Tick, 21, 0, true));
         }
 
         [Test]
         public void 가장_긴_결과는_10점에_밀린_칸까지_담는다()
-            => Assert.LessOrEqual(Ten(8, 4, true).GapTicks(true, Tick), ArcheryResultShow.LongestGapTicks(Tick, 4, true, false));
+            => Assert.LessOrEqual(Ten(8, 4, true).GapTicks(true, Tick), ArcheryResultShow.LongestGapTicks(Tick, 4, 1, false));
     }
 }

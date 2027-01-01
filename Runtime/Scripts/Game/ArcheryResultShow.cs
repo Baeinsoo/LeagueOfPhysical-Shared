@@ -24,7 +24,7 @@ namespace LOP
         /// 나머지는 아래를 본다. 카메라가 물러나는 데만 0.5초쯤 걸린다.
         /// </summary>
         private const float ReadSeconds = 1.2f;
-        /// <summary>누가 10점을 쏘면 첫 칸이 모두 함께 벌어진다. 그 뒤 각자 모자란 만큼 벌어지기 전에 두는 뜸.</summary>
+        /// <summary>누가 10점을 쏘면 처음 몇 칸이 모두 함께 벌어진다. 그 뒤 각자 모자란 만큼 벌어지기 전에 두는 뜸.</summary>
         public const float AfterPushSeconds = 0.35f;
         /// <summary>떨어진 사람이 바다에서 떠올라 손을 흔들 때까지.</summary>
         private const float AfterFall = 3.5f;
@@ -52,7 +52,7 @@ namespace LOP
         /// <summary>가장 많이 잃은 사람의 칸(남은 칸까지만).</summary>
         public readonly int MostLost;
         public readonly bool SomeoneFalls;
-        /// <summary>누군가의 10점 때문에 첫 칸이 모두 함께 벌어지나.</summary>
+        /// <summary>누군가의 10점 때문에 처음 몇 칸이 모두 함께 벌어지나.</summary>
         public readonly bool TenPush;
         /// <summary>카메라가 물러나 모두를 보여 주는 라운드인가.</summary>
         public readonly bool Full;
@@ -60,18 +60,22 @@ namespace LOP
         /// <summary>과녁을 다 보고 발판 차례로 넘어가는 때. 모두를 비추는 라운드면 카메라가 물러나기 시작한다.</summary>
         public readonly float PushAt;
 
+        //  누군가의 10점 때문에 모두 함께 벌어지는 칸 수. 없으면 0.
+        private readonly int pushSteps;
         private readonly float stepsFrom;
         private readonly float stepEvery;
         private readonly float tail;
 
         /// <summary>한 발 승부의 시간표.</summary>
+        /// <param name="tenPush">누가 10점을 쏴서 못 쏜 사람이 더 잃는 칸. 없으면 0.</param>
         /// <param name="firstOrLast">첫 라운드(규칙을 눈으로 배운다)이거나 마지막 라운드인가.</param>
-        public ArcheryResultShow(int shooters, int mostLost, bool someoneFalls, bool tenPush, bool firstOrLast)
+        public ArcheryResultShow(int shooters, int mostLost, bool someoneFalls, int tenPush, bool firstOrLast)
         {
             Shooters = shooters;
             MostLost = mostLost;
             SomeoneFalls = someoneFalls;
-            TenPush = tenPush && mostLost > 0;
+            pushSteps = mostLost > 0 ? tenPush : 0;
+            TenPush = pushSteps > 0;
             Full = firstOrLast || someoneFalls || TenPush;
             PushAt = RevealedAt(shooters) + (Full ? 0.6f : 0.35f);
             stepsFrom = PushAt + (Full ? ReadSeconds : 0.1f);
@@ -84,6 +88,7 @@ namespace LOP
             Shooters = shooters;
             MostLost = mostLost;
             SomeoneFalls = someoneFalls;
+            pushSteps = 0;
             TenPush = false;
             Full = true;
             PushAt = SetPullBackAt;
@@ -115,10 +120,10 @@ namespace LOP
         public static float RevealedAt(int shooters) => shooters > 1 ? RevealAt(shooters - 2, shooters - 1) : 0.2f;
 
         /// <summary>발판이 <paramref name="index"/>번째(0부터) 벌어지는 때.</summary>
-        public float StepAt(int index) => stepsFrom + index * stepEvery + (TenPush && index > 0 ? AfterPushSeconds : 0f);
+        public float StepAt(int index) => stepsFrom + index * stepEvery + (TenPush && index >= pushSteps ? AfterPushSeconds : 0f);
 
         /// <summary>발판이 다 벌어진 때.</summary>
-        public float StepsDoneAt => stepsFrom + MostLost * stepEvery + (TenPush && MostLost > 1 ? AfterPushSeconds : 0f);
+        public float StepsDoneAt => stepsFrom + MostLost * stepEvery + (TenPush && MostLost > pushSteps ? AfterPushSeconds : 0f);
 
         /// <summary>발판이 다 벌어진 뒤 다음으로 넘어갈 때까지 본 전체 길이.</summary>
         public float Length => StepsDoneAt + tail;
@@ -131,7 +136,7 @@ namespace LOP
         }
 
         /// <summary>가장 긴 결과 — 여덟 명이 쏘고, 가장 많이 벌어지고, 떨어지고, 승부까지 난 라운드.</summary>
-        public static int LongestGapTicks(float tickInterval, int mostLoss, bool tenPush, bool set)
+        public static int LongestGapTicks(float tickInterval, int mostLoss, int tenPush, bool set)
             => (set ? ForSet(8, mostLoss, true, true, true)
                     : new ArcheryResultShow(8, mostLoss, true, tenPush, true)).GapTicks(true, tickInterval);
     }
