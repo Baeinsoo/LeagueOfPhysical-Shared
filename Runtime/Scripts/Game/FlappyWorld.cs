@@ -517,6 +517,10 @@ namespace LOP
 
             if (_hitTracker.SawHit)
             {
+                if (_hitTracker.FrontBlocked)
+                {
+                    _stunSystem.HoldInvulnWhileBlocked(entity);
+                }
                 // 무적 중이면 Enter가 알아서 무시한다 — 여기선 "닿았다"만 알리면 된다.
                 if (_stunSystem.Enter(entity))
                 {
@@ -547,10 +551,15 @@ namespace LOP
             private ICollisionQuery _inner;
             public bool SawHit { get; private set; }
 
+            //  앞(+x)이 막혔나 — 면이 새를 거의 마주 볼 때만. 바닥·천장을 미끄러지는 것은 막힌 게 아니다.
+            public bool FrontBlocked { get; private set; }
+            private const float FrontNormalX = -0.6f;
+
             public void Reset(ICollisionQuery inner)
             {
                 _inner = inner;
                 SawHit = false;
+                FrontBlocked = false;
             }
 
             public CollisionHit CapsuleCast(Vector3 point1, Vector3 point2, float radius,
@@ -560,6 +569,7 @@ namespace LOP
                 if (hit.HasHit)
                 {
                     SawHit = true;
+                    FrontBlocked |= hit.Normal.x < FrontNormalX;
                 }
                 return hit;
             }
