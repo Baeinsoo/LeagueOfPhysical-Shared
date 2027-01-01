@@ -102,8 +102,10 @@ namespace LOP
                     CatchUpLateInputs(entity, tick, wave, shakeScale);
                     long last = wave >= 0 && wave < course.StepCount
                         ? course.LastShotTick(wave, GameplayStartTick) : long.MinValue;
-                    mayDraw = tick <= last && entity.Get<ArcheryQuiver>()?.Remaining != 0;
-                    letGo = tick == last;
+                    bool waiting = IsWaitingForLastInput(entity, tick, last);
+                    mayDraw = (tick <= last || waiting) && entity.Get<ArcheryQuiver>()?.Remaining != 0;
+                    letGo = tick == last && waiting == false;
+                    if (tick > last && waiting == false) { LetGoAt(last, entity, tick, wave, shakeScale); }
                 }
 
                 var shot = aimSystem.Tick(entity, tick, tickInterval, mayDraw, letGo, shakeScale);
@@ -116,6 +118,34 @@ namespace LOP
             shotBook.RemoveExpired(tick, tickInterval);
         }
 
+        //  쏠 시간이 끝났는데 그 틱까지의 입력이 아직 안 왔나. 그대로 쏘면 짐작한 조준으로 나가고, 조금 뒤 닿을 진짜 뗌은
+        //  버려져 쏜 사람 화면과 다른 화살이 된다. 그래서 늦은 입력을 받아 주는 만큼만 기다린다. 클라는 기다릴 일이 없다.
+        private static bool IsWaitingForLastInput(GameFramework.World.Entity entity, long tick, long last)
+        {
+            var aim = entity.Get<ArcheryAim>();
+            var buffer = entity.Get<InputBuffer>();
+            return aim != null && aim.Drawing && tick >= last && last != long.MinValue && tick < last + ArcheryAimSystem.LateInputTicks
+                && aim.CaughtUpTick < last
+                && buffer.LastReceived != null && buffer.Current != buffer.LastReceived && buffer.Current?.Drawing == true;
+        }
+
+        //  기다리던 것이 끝났다. 아직 당긴 채면 시간이 끝난 틱에 손을 뗀 것으로 쏜다.
+        private void LetGoAt(long last, GameFramework.World.Entity entity, long tick, int wave, float shakeScale)
+        {
+            var aim = entity.Get<ArcheryAim>();
+            if (aim == null || aim.Drawing == false || last == long.MinValue)
+            {
+                return;
+            }
+            var shot = aimSystem.CatchUp(entity, last, Released(aim.Yaw, aim.Pitch), tick, tickInterval, shakeScale);
+            if (shot.HasValue)
+            {
+                Launch(shot.Value, wave);
+            }
+        }
+
+        private static InputCommand Released(float yaw, float pitch) => new InputCommand { Release = true, AimYaw = yaw, AimPitch = pitch };
+
         //  늦은 입력은 서버만 안다(클라 버퍼에선 늘 비어 있다). 누른 순서대로 반영한다 — 당김 시작이나 취소가
         //  늦은 것도 알아야 뒤이어 온 뗌이 쏜 사람 화면과 같은 화살이 된다.
         private void CatchUpLateInputs(GameFramework.World.Entity entity, long tick, int wave, float shakeScale)
@@ -126,13 +156,16 @@ namespace LOP
             {
                 return;
             }
+            long last = course.LastShotTick(wave, GameplayStartTick);
             foreach (var late in buffer.LateCommands)
             {
-                if (late.Key <= aim.CaughtUpTick || late.Key < course.RoundStartTick(wave, GameplayStartTick) || late.Key > course.LastShotTick(wave, GameplayStartTick))
+                if (late.Key <= aim.CaughtUpTick || late.Key < course.RoundStartTick(wave, GameplayStartTick) || late.Key > last)
                 {
                     continue;
                 }
-                var shot = aimSystem.CatchUp(entity, late.Key, late.Value, tick, tickInterval, shakeScale);
+                //  끝나는 틱까지 당기고 있었으면 쏜 사람 화면에서는 그 틱에 저절로 나갔다.
+                var command = late.Key == last && late.Value.Drawing ? Released(late.Value.AimYaw, late.Value.AimPitch) : late.Value;
+                var shot = aimSystem.CatchUp(entity, late.Key, command, tick, tickInterval, shakeScale);
                 if (shot.HasValue)
                 {
                     Launch(shot.Value, wave);

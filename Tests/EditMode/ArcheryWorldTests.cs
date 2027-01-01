@@ -523,6 +523,54 @@ namespace LOP.Tests
             Assert.AreEqual(10, archer.Get<ArcheryAim>().DrawStartTick);
         }
 
+        //  시간이 끝나는 틱 언저리의 입력이 늦게 온다. 클라는 끝나는 틱까지 누르고 있으면 그 틱에 저절로 쏜다.
+        [TestCase(-1, 1)]
+        [TestCase(-1, 4)]
+        [TestCase(-5, 8)]
+        [TestCase(0, 6)]
+        [TestCase(30, 1)]
+        [TestCase(30, 6)]
+        public void 시간이_끝날_때_뗀_것이_늦게_닿아도_쏜_사람_화면과_같은_화살이_나간다(int releaseFromLast, int late)
+        {
+            var (onTime, archerA, course) = OneArcher();
+            long last = course.LastShotTick(0, 0);
+            InputCommand Pressed(long t)
+            {
+                var command = DrawThenLetGo(t, 10, last + releaseFromLast);
+                command.AimYaw = t * 0.1f;   // 겨누며 움직이는 중
+                return command;
+            }
+            RunServer(onTime, archerA, last + 20, Pressed, t => t);
+            var (world, archer, _) = OneArcher();
+            RunServer(world, archer, last + 20, Pressed, t => t >= 20 ? t + late : t);
+
+            Assert.AreEqual(1, onTime.Shots.Count);
+            Assert.AreEqual(1, world.Shots.Count);
+            Assert.AreEqual(System.Math.Min(last, last + releaseFromLast), world.Shots[0].FireTick);
+            Assert.AreEqual(0f, (onTime.Shots[0].Velocity - world.Shots[0].Velocity).magnitude, 1e-3f);
+            Assert.AreEqual(0, archer.Get<ArcheryQuiver>().Remaining);
+            Assert.IsFalse(archer.Get<ArcheryAim>().Drawing);
+        }
+
+        [Test]
+        public void 시간이_끝날_때_끊겨_입력이_더_안_오면_당긴_화살을_쏜다()
+        {
+            var (world, archer, course) = OneArcher();
+            long last = course.LastShotTick(0, 0);
+            RunServer(world, archer, last + 20, t => DrawThenLetGo(t, 10, last + 50), t => t < last - 3 ? t : long.MaxValue);
+            Assert.AreEqual(1, world.Shots.Count);
+            Assert.AreEqual(last, world.Shots[0].FireTick);
+        }
+
+        [Test]
+        public void 시간이_끝날_때_취소한_것이_늦게_닿아도_쏘지_않는다()
+        {
+            var (world, archer, course) = OneArcher();
+            long last = course.LastShotTick(0, 0);
+            RunServer(world, archer, last + 20, t => t < last - 2 ? DrawThenLetGo(t, 10, 100000) : new InputCommand(), t => t >= 20 ? t + 4 : t);
+            Assert.AreEqual(0, world.Shots.Count);
+        }
+
         [Test]
         public void 늦음이_들쭉날쭉해도_화살이_나간다()
         {
