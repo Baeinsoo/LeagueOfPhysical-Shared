@@ -299,6 +299,7 @@ namespace LOP
             if (quiver != null)
             {
                 quiver.Remaining--;
+                quiver.LastShotTick = tick;
             }
 
             return new ArcheryShot(entity.Id, tick, origin, velocity);
