@@ -22,13 +22,15 @@ public static partial class CharacterAppearanceInfoReflection {
   static CharacterAppearanceInfoReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "Ch1DaGFyYWN0ZXJBcHBlYXJhbmNlSW5mby5wcm90byJeChdDaGFyYWN0ZXJB",
-          "cHBlYXJhbmNlSW5mbxIVCg1za2luX2NvbG9yX2lkGAEgASgFEhUKDWhhaXJf",
-          "Y29sb3JfaWQYAiABKAUSFQoNYm9keV9zdHlsZV9pZBgDIAEoBWIGcHJvdG8z"));
+          "Ch1DaGFyYWN0ZXJBcHBlYXJhbmNlSW5mby5wcm90byKjAQoXQ2hhcmFjdGVy",
+          "QXBwZWFyYW5jZUluZm8SFQoNc2tpbl9jb2xvcl9pZBgBIAEoBRIVCg1oYWly",
+          "X2NvbG9yX2lkGAIgASgFEhUKDWJvZHlfc3R5bGVfaWQYAyABKAUSFQoNaGVh",
+          "ZF9zaGFwZV9pZBgEIAEoBRIVCg1mYWNlX3N0eWxlX2lkGAUgASgFEhUKDWhh",
+          "aXJfc3R5bGVfaWQYBiABKAViBnByb3RvMw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::CharacterAppearanceInfo), global::CharacterAppearanceInfo.Parser, new[]{ "SkinColorId", "HairColorId", "BodyStyleId" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::CharacterAppearanceInfo), global::CharacterAppearanceInfo.Parser, new[]{ "SkinColorId", "HairColorId", "BodyStyleId", "HeadShapeId", "FaceStyleId", "HairStyleId" }, null, null, null, null)
         }));
   }
   #endregion
@@ -76,6 +78,9 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
     skinColorId_ = other.skinColorId_;
     hairColorId_ = other.hairColorId_;
     bodyStyleId_ = other.bodyStyleId_;
+    headShapeId_ = other.headShapeId_;
+    faceStyleId_ = other.faceStyleId_;
+    hairStyleId_ = other.hairStyleId_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -124,6 +129,45 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
     }
   }
 
+  /// <summary>Field number for the "head_shape_id" field.</summary>
+  public const int HeadShapeIdFieldNumber = 4;
+  private int headShapeId_;
+  /// <summary>
+  /// 마스터데이터 TbAppearancePart의 번호. 0이면 몸의 원래 것.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int HeadShapeId {
+    get { return headShapeId_; }
+    set {
+      headShapeId_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "face_style_id" field.</summary>
+  public const int FaceStyleIdFieldNumber = 5;
+  private int faceStyleId_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int FaceStyleId {
+    get { return faceStyleId_; }
+    set {
+      faceStyleId_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "hair_style_id" field.</summary>
+  public const int HairStyleIdFieldNumber = 6;
+  private int hairStyleId_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int HairStyleId {
+    get { return hairStyleId_; }
+    set {
+      hairStyleId_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -142,6 +186,9 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
     if (SkinColorId != other.SkinColorId) return false;
     if (HairColorId != other.HairColorId) return false;
     if (BodyStyleId != other.BodyStyleId) return false;
+    if (HeadShapeId != other.HeadShapeId) return false;
+    if (FaceStyleId != other.FaceStyleId) return false;
+    if (HairStyleId != other.HairStyleId) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -152,6 +199,9 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
     if (SkinColorId != 0) hash ^= SkinColorId.GetHashCode();
     if (HairColorId != 0) hash ^= HairColorId.GetHashCode();
     if (BodyStyleId != 0) hash ^= BodyStyleId.GetHashCode();
+    if (HeadShapeId != 0) hash ^= HeadShapeId.GetHashCode();
+    if (FaceStyleId != 0) hash ^= FaceStyleId.GetHashCode();
+    if (HairStyleId != 0) hash ^= HairStyleId.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -182,6 +232,18 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
       output.WriteRawTag(24);
       output.WriteInt32(BodyStyleId);
     }
+    if (HeadShapeId != 0) {
+      output.WriteRawTag(32);
+      output.WriteInt32(HeadShapeId);
+    }
+    if (FaceStyleId != 0) {
+      output.WriteRawTag(40);
+      output.WriteInt32(FaceStyleId);
+    }
+    if (HairStyleId != 0) {
+      output.WriteRawTag(48);
+      output.WriteInt32(HairStyleId);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -204,6 +266,18 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
       output.WriteRawTag(24);
       output.WriteInt32(BodyStyleId);
     }
+    if (HeadShapeId != 0) {
+      output.WriteRawTag(32);
+      output.WriteInt32(HeadShapeId);
+    }
+    if (FaceStyleId != 0) {
+      output.WriteRawTag(40);
+      output.WriteInt32(FaceStyleId);
+    }
+    if (HairStyleId != 0) {
+      output.WriteRawTag(48);
+      output.WriteInt32(HairStyleId);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -222,6 +296,15 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
     }
     if (BodyStyleId != 0) {
       size += 1 + pb::CodedOutputStream.ComputeInt32Size(BodyStyleId);
+    }
+    if (HeadShapeId != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeInt32Size(HeadShapeId);
+    }
+    if (FaceStyleId != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeInt32Size(FaceStyleId);
+    }
+    if (HairStyleId != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeInt32Size(HairStyleId);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -243,6 +326,15 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
     }
     if (other.BodyStyleId != 0) {
       BodyStyleId = other.BodyStyleId;
+    }
+    if (other.HeadShapeId != 0) {
+      HeadShapeId = other.HeadShapeId;
+    }
+    if (other.FaceStyleId != 0) {
+      FaceStyleId = other.FaceStyleId;
+    }
+    if (other.HairStyleId != 0) {
+      HairStyleId = other.HairStyleId;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -275,6 +367,18 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
           BodyStyleId = input.ReadInt32();
           break;
         }
+        case 32: {
+          HeadShapeId = input.ReadInt32();
+          break;
+        }
+        case 40: {
+          FaceStyleId = input.ReadInt32();
+          break;
+        }
+        case 48: {
+          HairStyleId = input.ReadInt32();
+          break;
+        }
       }
     }
   #endif
@@ -304,6 +408,18 @@ public sealed partial class CharacterAppearanceInfo : pb::IMessage<CharacterAppe
         }
         case 24: {
           BodyStyleId = input.ReadInt32();
+          break;
+        }
+        case 32: {
+          HeadShapeId = input.ReadInt32();
+          break;
+        }
+        case 40: {
+          FaceStyleId = input.ReadInt32();
+          break;
+        }
+        case 48: {
+          HairStyleId = input.ReadInt32();
           break;
         }
       }
