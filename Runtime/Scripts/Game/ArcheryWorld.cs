@@ -102,10 +102,13 @@ namespace LOP
                     CatchUpLateInputs(entity, tick, wave, shakeScale);
                     long last = wave >= 0 && wave < course.StepCount
                         ? course.LastShotTick(wave, GameplayStartTick) : long.MinValue;
-                    bool waiting = IsWaitingForLastInput(entity, tick, last);
-                    mayDraw = (tick <= last || waiting) && entity.Get<ArcheryQuiver>()?.Remaining != 0;
+                    //  나간 사람을 안 기다리고 일찍 닫힌 라운드에는 돌아와도 못 쏜다 — 이미 셈이 끝나 쏴도 점수가 안 된다.
+                    bool closed = wave >= 0 && wave < course.ClosedTicks.Count && tick > course.ClosedTicks[wave];
+                    bool waiting = closed == false && IsWaitingForLastInput(entity, tick, last);
+                    if (waiting) { HoldOn(entity.Get<InputBuffer>()); }
+                    mayDraw = closed == false && (tick <= last || waiting) && entity.Get<ArcheryQuiver>()?.Remaining != 0;
                     letGo = tick == last && waiting == false;
-                    if (tick > last && waiting == false) { LetGoAt(last, entity, tick, wave, shakeScale); }
+                    if (tick > last && waiting == false && closed == false) { LetGoAt(last, entity, tick, wave, shakeScale); }
                 }
 
                 var shot = aimSystem.Tick(entity, tick, tickInterval, mayDraw, letGo, shakeScale);
@@ -126,8 +129,19 @@ namespace LOP
             var buffer = entity.Get<InputBuffer>();
             return aim != null && aim.Drawing && tick >= last && last != long.MinValue && tick < last + ArcheryAimSystem.LateInputTicks
                 && aim.CaughtUpTick < last
-                && buffer.LastReceived != null && buffer.Current != buffer.LastReceived && buffer.Current?.Drawing == true;
+                && buffer.LastReceived != null && buffer.Current != buffer.LastReceived && buffer.LastReceived.Drawing;
         }
+
+        //  서버의 짐작은 8틱이면 바닥나 "손을 뗐다, 정면을 본다"가 된다. 기다리는 동안에는 마지막으로 받은 입력을 계속 쥔다.
+        private static void HoldOn(InputBuffer buffer)
+        {
+            if (buffer.Current?.Drawing != true) { buffer.Current = Held(buffer.LastReceived); }
+        }
+
+        private static InputCommand Held(InputCommand last) => new InputCommand
+        {
+            Drawing = last.Drawing, DrawRatio = last.DrawRatio, AimYaw = last.AimYaw, AimPitch = last.AimPitch, ViewTick = last.ViewTick,
+        };
 
         //  기다리던 것이 끝났다. 아직 당긴 채면 시간이 끝난 틱에 손을 뗀 것으로 쏜다.
         private void LetGoAt(long last, GameFramework.World.Entity entity, long tick, int wave, float shakeScale)
@@ -185,14 +199,7 @@ namespace LOP
             {
                 buffer.LastReceived = newest.Value;
                 buffer.PredictedTicks = 0;
-                buffer.Current = new InputCommand
-                {
-                    Drawing = newest.Value.Drawing,
-                    DrawRatio = newest.Value.DrawRatio,
-                    AimYaw = newest.Value.AimYaw,
-                    AimPitch = newest.Value.AimPitch,
-                    ViewTick = newest.Value.ViewTick,
-                };
+                buffer.Current = Held(newest.Value);
             }
         }
 
