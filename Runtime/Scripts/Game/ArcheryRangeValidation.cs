@@ -15,8 +15,8 @@ namespace LOP
         public static string Check(ArcheryRangeLayout layout, ArcheryRangeSettings range, int archerCount,
                                    ArcheryCourseKind courseKind = ArcheryCourseKind.Range)
         {
-            //  한 발 승부는 모두가 레인 0 하나를 같이 쓰고, 자리를 여러 번 다시 쓴다.
-            bool shootOff = courseKind == ArcheryCourseKind.ShootOff;
+            //  절벽 양궁은 씬에서 레인 0 하나만 쓰고(저마다 과녁은 코스가 옆으로 벌려 세운다), 자리를 여러 번 다시 쓴다.
+            bool shootOff = courseKind.IsShootOff();
 
             if (layout == null || layout.IsEmpty)
             {

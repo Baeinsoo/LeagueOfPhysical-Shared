@@ -131,6 +131,9 @@ namespace LOP
         /// </summary>
         public float ShakeFaceDegrees { get; }
 
+        /// <summary>절벽 양궁의 칸 규칙(처음 칸·한 번에 잃는 칸·10점 밀기·막판).</summary>
+        public ArcherySteps Steps { get; }
+
         /// <summary>함정이 아닌 종류만. 비어 있으면 성한 과녁이 안 뜬다.</summary>
         public IReadOnlyList<ArcheryTargetKind> CleanKinds { get; }
 
@@ -196,7 +199,8 @@ namespace LOP
                              float shakeYawHz = 0f,
                              float shakePitchHz = 0f,
                              float shakePitchRatio = 0f,
-                             float shakeFaceDegrees = 0f)
+                             float shakeFaceDegrees = 0f,
+                             ArcherySteps steps = null)
         {
             WavePeriodTicks = wavePeriodTicks;
             MinTargets = minTargets;
@@ -218,6 +222,7 @@ namespace LOP
             ShakePitchHz = shakePitchHz > 0f ? shakePitchHz : ArcheryShake.DefaultPitchHz;
             ShakePitchRatio = shakePitchRatio > 0f ? shakePitchRatio : 1f;
             ShakeFaceDegrees = shakeFaceDegrees;
+            Steps = steps ?? new ArcherySteps();
             RiseHeightMin = riseHeightMin;
             RiseHeightMax = riseHeightMax;
             StaggerTicks = staggerTicks;

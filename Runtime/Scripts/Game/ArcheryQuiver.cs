@@ -23,5 +23,8 @@ namespace LOP
         /// <para>−1은 "아직 한 번도 안 채움". 자리 번호는 0부터라 기본값으로 쓸 수 없다.</para>
         /// </summary>
         public int RefilledWave = -1;
+
+        /// <summary>마지막으로 쏜 틱. 클라가 "서버가 이 화살을 못 받았다"를 가릴 때 쓴다. 안 쐈으면 가장 작은 수.</summary>
+        public long LastShotTick = long.MinValue;
     }
 }

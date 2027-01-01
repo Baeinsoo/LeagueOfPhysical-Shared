@@ -38,11 +38,21 @@ namespace LOP
         /// <summary>이 라운드의 점수 배수(마지막 라운드 ×2). 한 발 승부만 쓴다.</summary>
         public readonly int PointsMultiplier;
 
+        /// <summary>위아래로 오르내리는 폭(m, 끝에서 끝까지). 0이면 안 오르내린다. 한 발 승부만 쓴다.</summary>
+        public readonly float VerticalSpan;
+
+        /// <summary>오르내리기 한 번이 걸리는 시간(초).</summary>
+        public readonly float VerticalPeriod;
+
+        /// <summary>같은 번호끼리만 판마다 순서를 섞는다. 0이면 늘 제 차례에 선다. 한 발 승부만 쓴다.</summary>
+        public readonly int ShuffleGroup;
+
         //  faceRadiusM은 기본 0 = "과녁 종류에 적힌 값을 쓴다". 이 자리 크기를 신경 안 쓰는
         //  호출부(대부분의 시험)가 그대로 컴파일되고, 뜻도 그대로다.
         public ArcheryRangeStand(int standIndex, float distanceM, int exposureTicks,
                                  float lateralSpan, float lateralPeriod, float faceRadiusM = 0f,
-                                 float windMps2 = 0f, int pointsMultiplier = 1)
+                                 float windMps2 = 0f, int pointsMultiplier = 1,
+                                 float verticalSpan = 0f, float verticalPeriod = 0f, int shuffleGroup = 0)
         {
             StandIndex = standIndex;
             DistanceM = distanceM;
@@ -52,6 +62,9 @@ namespace LOP
             FaceRadiusM = faceRadiusM;
             WindMps2 = windMps2;
             PointsMultiplier = pointsMultiplier;
+            VerticalSpan = verticalSpan;
+            VerticalPeriod = verticalPeriod;
+            ShuffleGroup = shuffleGroup;
         }
     }
 

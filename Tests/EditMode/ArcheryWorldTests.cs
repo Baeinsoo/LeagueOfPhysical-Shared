@@ -1,3 +1,4 @@
+using GameFramework;
 using GameFramework.World;
 using NUnit.Framework;
 using UnityEngine;
@@ -278,6 +279,81 @@ namespace LOP.Tests
             }
         }
 
+        //  세 명이 저마다 자기 과녁에 세 발씩.
+        private (ArcheryWorld world, Entity[] archers, ArcheryCourse course) SetLanes(long start = 0)
+        {
+            var layout = OneLane();
+            var kind = new ArcheryTargetKind(0.4f, 5, 0, false, ArcheryTargetShape.Face, new[] { new ArcheryRingBand(1f, 5) });
+            var stands = new[] { new ArcheryRangeStand(0, 10f, 250, 0f, 0f), new ArcheryRangeStand(0, 10f, 250, 0f, 0f) };
+            var config = new ArcheryConfig(100, 1, 1, 1f, 0f, 1f, 1f, 0f, 0f, 1f, 1f, 0f, 0.1f, 0.1f, 1, 1, null,
+                                           ArcheryCourseKind.SetLanes, 0, new ArcheryRangeSettings(kind, stands, 200, arrowsPerStand: 3));
+            var course = new ArcheryCourse(config, new ZeroSeed(), new[] { "a", "b", "c" }, TickInterval, () => layout);
+            var registry = new EntityRegistry();
+            var archers = new[] { "c", "a", "b" };
+            foreach (var id in archers)
+            {
+                var e = Seated(registry, id);
+                e.Add(new ArcheryQuiver());
+                e.Add(new ArcheryScore());
+            }
+            var world = ArcheryWorldFixture.Still(registry, new ArcheryAimSystem(config), course, TickInterval);
+            world.GameplayStartTick = start;
+            return (world, new[] { registry.Get("a"), registry.Get("b"), registry.Get("c") }, course);
+        }
+
+        [Test]
+        public void 세트에서는_자리_번호가_제_과녁_번호가_되고_제_과녁_가운데를_겨눈_화살이_거기_맞는다()
+        {
+            var (world, archers, course) = SetLanes();
+            world.Tick(0, TickInterval);
+            for (int seat = 0; seat < 3; seat++)
+            {
+                var archer = archers[seat];
+                Assert.AreEqual(seat, archer.Get<ArcheryStance>().Seat);
+                Vector3 to = course.ShootOffCenterAt(0, seat).Value
+                           - (archer.Get<GameFramework.World.Transform>().Position.ToUnity() + Vector3.up * ArcheryAimSystem.EyeHeight);
+                archer.Get<InputBuffer>().Current = new InputCommand
+                {
+                    Drawing = true, DrawRatio = 1f,
+                    AimYaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, AimPitch = Mathf.Asin(to.normalized.y) * Mathf.Rad2Deg,
+                };
+            }
+            for (long t = 1; t <= 20; t++) { world.Tick(t, TickInterval); }
+            foreach (var archer in archers)
+            {
+                var held = archer.Get<InputBuffer>().Current;
+                archer.Get<InputBuffer>().Current = new InputCommand { Release = true, DrawRatio = 1f, AimYaw = held.AimYaw, AimPitch = held.AimPitch };
+            }
+            world.Tick(21, TickInterval);
+            Assert.AreEqual(3, world.Shots.Count);
+            foreach (var shot in world.Shots)
+            {
+                int seat = shot.ShooterId[0] - 'a';
+                Vector3 center = course.ShootOffCenterAt(0, seat).Value;
+                Vector3 forward = course.ShootOffForwardAt(0, seat);
+                float seconds = Vector3.Dot(center - shot.Origin, forward) / Vector3.Dot(shot.Velocity, forward);
+                Assert.Less(Vector3.Distance(center, ArcheryTrajectory.PositionAt(shot, seconds)), 0.15f, shot.ShooterId);
+            }
+        }
+
+        [Test]
+        public void 세트에서는_한_라운드에_세_발까지_쏜다()
+        {
+            var (world, archers, _) = SetLanes();
+            var archer = archers[0];
+            int fired = 0;
+            for (long t = 0; t < 200; t++)
+            {
+                bool release = t % 30 == 29;
+                archer.Get<InputBuffer>().Current = new InputCommand { Drawing = release == false, Release = release, DrawRatio = 1f };
+                int before = archer.Get<ArcheryQuiver>().Remaining;
+                world.Tick(t, TickInterval);
+                if (t > 0 && archer.Get<ArcheryQuiver>().Remaining < before) { fired++; }
+            }
+            Assert.AreEqual(3, fired);
+            Assert.AreEqual(0, archer.Get<ArcheryQuiver>().Remaining);
+        }
+
         private (ArcheryWorld world, Entity archer, ArcheryCourse course) OneArcher(int lost = 0, float shake = 0f, float shakeFace = 0f)
         {
             var layout = OneLane();
@@ -447,6 +523,100 @@ namespace LOP.Tests
             Assert.AreEqual(10, archer.Get<ArcheryAim>().DrawStartTick);
         }
 
+        //  시간이 끝나는 틱 언저리의 입력이 늦게 온다. 클라는 끝나는 틱까지 누르고 있으면 그 틱에 저절로 쏜다.
+        [TestCase(-1, 1)]
+        [TestCase(-1, 4)]
+        [TestCase(-5, 8)]
+        [TestCase(0, 6)]
+        [TestCase(30, 1)]
+        [TestCase(30, 6)]
+        public void 시간이_끝날_때_뗀_것이_늦게_닿아도_쏜_사람_화면과_같은_화살이_나간다(int releaseFromLast, int late)
+        {
+            var (onTime, archerA, course) = OneArcher();
+            long last = course.LastShotTick(0, 0);
+            InputCommand Pressed(long t)
+            {
+                var command = DrawThenLetGo(t, 10, last + releaseFromLast);
+                command.AimYaw = t * 0.1f;   // 겨누며 움직이는 중
+                return command;
+            }
+            RunServer(onTime, archerA, last + 20, Pressed, t => t);
+            var (world, archer, _) = OneArcher();
+            RunServer(world, archer, last + 20, Pressed, t => t >= 20 ? t + late : t);
+
+            Assert.AreEqual(1, onTime.Shots.Count);
+            Assert.AreEqual(1, world.Shots.Count);
+            Assert.AreEqual(System.Math.Min(last, last + releaseFromLast), world.Shots[0].FireTick);
+            Assert.AreEqual(0f, (onTime.Shots[0].Velocity - world.Shots[0].Velocity).magnitude, 1e-3f);
+            Assert.AreEqual(0, archer.Get<ArcheryQuiver>().Remaining);
+            Assert.IsFalse(archer.Get<ArcheryAim>().Drawing);
+        }
+
+        [Test]
+        public void 시간이_끝날_때_끊겨_입력이_더_안_오면_당긴_화살을_쏜다()
+        {
+            var (world, archer, course) = OneArcher();
+            long last = course.LastShotTick(0, 0);
+            RunServer(world, archer, last + 20, t => DrawThenLetGo(t, 10, last + 50), t => t < last - 3 ? t : long.MaxValue);
+            Assert.AreEqual(1, world.Shots.Count);
+            Assert.AreEqual(last, world.Shots[0].FireTick);
+        }
+
+        //  끝나기 조금 전부터 입력이 끊겼다가 밀린 것이 한꺼번에 닿는다. 서버의 짐작(8틱)은 기다리는 중에 바닥난다.
+        [Test]
+        public void 끝나기_직전에_끊겼다가_몰려_온_뗌도_쏜_사람_화면과_같은_화살이_된다([NUnit.Framework.Range(-8, -2)] int firstMissing)
+        {
+            var (onTime, archerA, course) = OneArcher();
+            long last = course.LastShotTick(0, 0);
+            InputCommand Pressed(long t)
+            {
+                var command = DrawThenLetGo(t, 10, last - 2);
+                command.AimYaw = t * 0.1f;
+                return command;
+            }
+            RunServer(onTime, archerA, last + 20, Pressed, t => t);
+            var (world, archer, _) = OneArcher();
+            RunServer(world, archer, last + 20, Pressed, t => t >= last + firstMissing ? System.Math.Max(t, last + 3) : t);
+            Assert.AreEqual(1, world.Shots.Count);
+            Assert.AreEqual(last - 2, world.Shots[0].FireTick);
+            Assert.AreEqual(0f, (onTime.Shots[0].Velocity - world.Shots[0].Velocity).magnitude, 1e-3f);
+        }
+
+        [Test]
+        public void 끝나기_직전에_아주_끊겨도_엉뚱한_쪽으로_쏘지_않는다([NUnit.Framework.Range(-8, 0)] int firstMissing)
+        {
+            var (world, archer, course) = OneArcher();
+            long last = course.LastShotTick(0, 0);
+            RunServer(world, archer, last + 20, t => { var c = DrawThenLetGo(t, 10, last + 50); c.AimYaw = 40f; return c; },
+                      t => t < last + firstMissing ? t : long.MaxValue);
+            Assert.AreEqual(1, world.Shots.Count);
+            Assert.AreEqual(last, world.Shots[0].FireTick);
+            Assert.AreEqual(40f, Mathf.Atan2(world.Shots[0].Velocity.x, world.Shots[0].Velocity.z) * Mathf.Rad2Deg, 1f);
+        }
+
+        [Test]
+        public void 일찍_닫힌_라운드에는_돌아와도_못_쏜다()
+        {
+            var (world, archer, course) = OneArcher();
+            world.Tick(0, TickInterval);
+            course.CloseNextRound(50, 200);
+            Hold(archer);
+            for (long t = 51; t < course.LastShotTick(0, 0) && t < 240; t++)
+            {
+                world.Tick(t, TickInterval);
+                Assert.IsFalse(archer.Get<ArcheryAim>().Drawing, $"틱 {t}");
+            }
+        }
+
+        [Test]
+        public void 시간이_끝날_때_취소한_것이_늦게_닿아도_쏘지_않는다()
+        {
+            var (world, archer, course) = OneArcher();
+            long last = course.LastShotTick(0, 0);
+            RunServer(world, archer, last + 20, t => t < last - 2 ? DrawThenLetGo(t, 10, 100000) : new InputCommand(), t => t >= 20 ? t + 4 : t);
+            Assert.AreEqual(0, world.Shots.Count);
+        }
+
         [Test]
         public void 늦음이_들쭉날쭉해도_화살이_나간다()
         {
@@ -493,7 +663,7 @@ namespace LOP.Tests
         [Test]
         public void 탈락한_사람은_화살을_못_받는다()
         {
-            var (world, archer, _) = OneArcher(lost: ArcherySteps.StartSteps(1));
+            var (world, archer, _) = OneArcher(lost: new ArcherySteps().StartSteps(1));
             Hold(archer);
             world.Tick(0, TickInterval);
             Assert.AreEqual(0, archer.Get<ArcheryQuiver>().Remaining);
