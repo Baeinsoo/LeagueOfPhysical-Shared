@@ -84,5 +84,75 @@ namespace LOP.Tests
             Assert.That(bird.Get<LOP.FlappyStun>().StunRemaining, Is.EqualTo(0f));
             Assert.That(bird.Get<GameFramework.World.Velocity>().Linear.X, Is.GreaterThan(0f));
         }
+
+        //  늘 정해진 면에 막히는 맵. 면의 방향만 바꿔 벽·바닥을 흉내 낸다.
+        private class AlwaysHitFacing : ICollisionQuery
+        {
+            public Vector3 Normal;
+            public bool Open;
+
+            public CollisionHit CapsuleCast(Vector3 p1, Vector3 p2, float radius,
+                Vector3 direction, float distance, int layerMask)
+                => Open ? CollisionHit.None : new CollisionHit(true, 0f, Normal, p1, null);
+
+            public CollisionHit Raycast(Vector3 origin, Vector3 direction, float distance, int layerMask) => CollisionHit.None;
+            public CollisionHit[] OverlapSphere(Vector3 center, float radius, int layerMask) => System.Array.Empty<CollisionHit>();
+        }
+
+        //  처음 기절이 풀린 뒤 seconds 동안 다시 기절했나.
+        private static bool StunnedAgain(AlwaysHitFacing map, float seconds, out GameFramework.World.Entity bird, out FlappyWorld world, out long tick)
+        {
+            world = FlappyWorldFixture.Create(map, out bird);
+            world.GameplayStartTick = 0;
+            var stun = bird.Get<LOP.FlappyStun>();
+            tick = 0;
+            do { world.Tick(++tick, 0.02f); } while (stun.StunRemaining > 0f);
+            Assert.That(stun.InvulnRemaining, Is.GreaterThan(0f));
+            for (long end = tick + (long)(seconds / 0.02f); tick < end;)
+            {
+                world.Tick(++tick, 0.02f);
+                if (stun.StunRemaining > 0f) { return true; }
+            }
+            return false;
+        }
+
+        [Test]
+        public void 앞이_벽에_막혀_있는_동안은_다시_기절하지_않는다()
+        {
+            Assert.That(StunnedAgain(new AlwaysHitFacing { Normal = Vector3.left }, 5f, out _, out _, out _), Is.False);
+        }
+
+        [Test]
+        public void 바닥을_미끄러지면_무적이_끝나고_다시_기절한다()
+        {
+            Assert.That(StunnedAgain(new AlwaysHitFacing { Normal = Vector3.up }, 5f, out _, out _, out _), Is.True);
+        }
+
+        //  가파른 천장을 타고 내려가는 것은 막힌 게 아니다 — 세면 그 면을 타는 내내 장애물까지 뚫고 지나간다.
+        [TestCase(61f)]
+        [TestCase(45f)]
+        public void 가파른_경사를_타면_무적이_끝나고_다시_기절한다(float degrees)
+        {
+            float a = degrees * Mathf.Deg2Rad;
+            var slope = new Vector3(-Mathf.Sin(a), -Mathf.Cos(a), 0f);
+            Assert.That(StunnedAgain(new AlwaysHitFacing { Normal = slope }, 5f, out _, out _, out _), Is.True);
+        }
+
+        [Test]
+        public void 벽에서_벗어나면_잠깐_뒤_무적이_끝난다()
+        {
+            var map = new AlwaysHitFacing { Normal = Vector3.left };
+            StunnedAgain(map, 5f, out var bird, out var world, out long tick);
+            var stun = bird.Get<LOP.FlappyStun>();
+            Assert.That(stun.InvulnRemaining, Is.GreaterThan(0f));
+
+            map.Open = true;
+            for (int i = 0; i < 16; i++) { world.Tick(++tick, 0.02f); }   // 0.32초
+            Assert.That(stun.InvulnRemaining, Is.EqualTo(0f));
+
+            map.Open = false;
+            world.Tick(++tick, 0.02f);
+            Assert.That(stun.StunRemaining, Is.GreaterThan(0f), "새로 박은 벽은 다시 기절이다");
+        }
     }
 }

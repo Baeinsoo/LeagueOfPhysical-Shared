@@ -5,6 +5,9 @@ namespace LOP
     /// </summary>
     public class FlappyStunSystem
     {
+        /// <summary>앞이 벽에 막힌 동안 남겨 두는 무적(초). 벽에서 벗어난 뒤에도 이만큼은 다시 안 걸린다.</summary>
+        public const float BlockedInvulnHold = 0.3f;
+
         private readonly FlappyConfig config;
 
         public FlappyStunSystem(FlappyConfig config)
@@ -45,6 +48,18 @@ namespace LOP
             if (stun.InvulnRemaining < deltaTime)
             {
                 stun.InvulnRemaining = deltaTime;
+            }
+        }
+
+        /// <summary>
+        /// 무적인 새의 앞이 벽에 막혀 있는 동안 부른다. 무적이어도 벽은 못 뚫으므로, 틈까지 못 올라간 채 무적이 끝나면
+        /// 같은 벽에 바로 다시 기절했다. 무적이 아니면 아무 일도 없다 — 처음 박는 벽은 그대로 기절이다.
+        /// </summary>
+        public void HoldInvulnWhileBlocked(GameFramework.World.Entity entity)
+        {
+            if (entity.Get<FlappyStun>() is { InvulnRemaining: > 0f })
+            {
+                HoldInvuln(entity, BlockedInvulnHold);
             }
         }
 
