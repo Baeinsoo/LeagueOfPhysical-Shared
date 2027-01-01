@@ -128,6 +128,16 @@ namespace LOP.Tests
             Assert.That(StunnedAgain(new AlwaysHitFacing { Normal = Vector3.up }, 5f, out _, out _, out _), Is.True);
         }
 
+        //  가파른 천장을 타고 내려가는 것은 막힌 게 아니다 — 세면 그 면을 타는 내내 장애물까지 뚫고 지나간다.
+        [TestCase(61f)]
+        [TestCase(45f)]
+        public void 가파른_경사를_타면_무적이_끝나고_다시_기절한다(float degrees)
+        {
+            float a = degrees * Mathf.Deg2Rad;
+            var slope = new Vector3(-Mathf.Sin(a), -Mathf.Cos(a), 0f);
+            Assert.That(StunnedAgain(new AlwaysHitFacing { Normal = slope }, 5f, out _, out _, out _), Is.True);
+        }
+
         [Test]
         public void 벽에서_벗어나면_잠깐_뒤_무적이_끝난다()
         {

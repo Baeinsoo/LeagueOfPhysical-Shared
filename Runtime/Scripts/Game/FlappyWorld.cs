@@ -551,9 +551,9 @@ namespace LOP
             private ICollisionQuery _inner;
             public bool SawHit { get; private set; }
 
-            //  앞(+x)이 막혔나 — 면이 새를 거의 마주 볼 때만. 바닥·천장을 미끄러지는 것은 막힌 게 아니다.
+            //  앞(+x)이 막혔나 — 면이 거의 수직일 때만(기운 정도 약 25도까지). 가파른 천장이라도 타고 미끄러지면 막힌 게 아니다.
             public bool FrontBlocked { get; private set; }
-            private const float FrontNormalX = -0.6f;
+            private const float FrontNormalX = -0.9f;
 
             public void Reset(ICollisionQuery inner)
             {
