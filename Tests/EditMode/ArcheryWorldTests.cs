@@ -562,6 +562,52 @@ namespace LOP.Tests
             Assert.AreEqual(last, world.Shots[0].FireTick);
         }
 
+        //  끝나기 조금 전부터 입력이 끊겼다가 밀린 것이 한꺼번에 닿는다. 서버의 짐작(8틱)은 기다리는 중에 바닥난다.
+        [Test]
+        public void 끝나기_직전에_끊겼다가_몰려_온_뗌도_쏜_사람_화면과_같은_화살이_된다([NUnit.Framework.Range(-8, -2)] int firstMissing)
+        {
+            var (onTime, archerA, course) = OneArcher();
+            long last = course.LastShotTick(0, 0);
+            InputCommand Pressed(long t)
+            {
+                var command = DrawThenLetGo(t, 10, last - 2);
+                command.AimYaw = t * 0.1f;
+                return command;
+            }
+            RunServer(onTime, archerA, last + 20, Pressed, t => t);
+            var (world, archer, _) = OneArcher();
+            RunServer(world, archer, last + 20, Pressed, t => t >= last + firstMissing ? System.Math.Max(t, last + 3) : t);
+            Assert.AreEqual(1, world.Shots.Count);
+            Assert.AreEqual(last - 2, world.Shots[0].FireTick);
+            Assert.AreEqual(0f, (onTime.Shots[0].Velocity - world.Shots[0].Velocity).magnitude, 1e-3f);
+        }
+
+        [Test]
+        public void 끝나기_직전에_아주_끊겨도_엉뚱한_쪽으로_쏘지_않는다([NUnit.Framework.Range(-8, 0)] int firstMissing)
+        {
+            var (world, archer, course) = OneArcher();
+            long last = course.LastShotTick(0, 0);
+            RunServer(world, archer, last + 20, t => { var c = DrawThenLetGo(t, 10, last + 50); c.AimYaw = 40f; return c; },
+                      t => t < last + firstMissing ? t : long.MaxValue);
+            Assert.AreEqual(1, world.Shots.Count);
+            Assert.AreEqual(last, world.Shots[0].FireTick);
+            Assert.AreEqual(40f, Mathf.Atan2(world.Shots[0].Velocity.x, world.Shots[0].Velocity.z) * Mathf.Rad2Deg, 1f);
+        }
+
+        [Test]
+        public void 일찍_닫힌_라운드에는_돌아와도_못_쏜다()
+        {
+            var (world, archer, course) = OneArcher();
+            world.Tick(0, TickInterval);
+            course.CloseNextRound(50, 200);
+            Hold(archer);
+            for (long t = 51; t < course.LastShotTick(0, 0) && t < 240; t++)
+            {
+                world.Tick(t, TickInterval);
+                Assert.IsFalse(archer.Get<ArcheryAim>().Drawing, $"틱 {t}");
+            }
+        }
+
         [Test]
         public void 시간이_끝날_때_취소한_것이_늦게_닿아도_쏘지_않는다()
         {
