@@ -227,47 +227,9 @@ namespace LOP.Tests
             Assert.Less(low.LifetimeSeconds, high.LifetimeSeconds);
         }
 
-        //  투석기 표적: 2.6초 수명, 가로 4 m/s, 호 1 m. 0.02초 틱.
-        private static ArcheryTarget Thrown(float arcHeight = 1f)
-        {
-            return new ArcheryTarget(0, 0, new Vector3(-5f, 6f, 40f), 0f, 100,
-                                     0.6f, 3, false, ArcheryTargetShape.Sphere, null, Vector3.back,
-                                     2.6f, string.Empty, 0f, 0f, isShared: false,
-                                     drift: new Vector3(4f, 0f, 0f), arcHeight: arcHeight, stunTicks: 0, kindId: 10);
-        }
-
         [Test]
-        public void 던진_표적은_가로_속도만큼_옆으로_간다()
+        public void 솟았다_떨어지는_과녁은_포물선을_그린다()
         {
-            var target = Thrown(arcHeight: 0f);
-            //  100틱 출발, 50틱 뒤 = 1초 → x가 4 m 갔다. 높이·깊이는 그대로.
-            Vector3 p = ArcheryTargetMotion.PositionAt(target, 150, 0.02f);
-            Assert.AreEqual(-1f, p.x, 1e-4f);
-            Assert.AreEqual(6f, p.y, 1e-4f);
-            Assert.AreEqual(40f, p.z, 1e-4f);
-        }
-
-        [Test]
-        public void 던진_표적은_수명_가운데에서_호의_높이만큼_솟고_끝에서_제_높이로_온다()
-        {
-            var target = Thrown(arcHeight: 1f);
-            double mid = 100 + 1.3 / 0.02;   // 65틱 뒤 = 수명의 절반
-            double end = 100 + 2.6 / 0.02;
-            Assert.AreEqual(7f, ArcheryTargetMotion.PositionAt(target, mid, 0.02f).y, 1e-3f);
-            Assert.AreEqual(6f, ArcheryTargetMotion.PositionAt(target, end, 0.02f).y, 1e-3f);
-        }
-
-        [Test]
-        public void 던지기_전에는_출발점에_가만히_있다()
-        {
-            var target = Thrown();
-            Assert.AreEqual(target.Origin, ArcheryTargetMotion.PositionAt(target, 99, 0.02f));
-        }
-
-        [Test]
-        public void 가로_속도가_없는_옛_과녁은_예전과_같은_자리다()
-        {
-            //  웨이브 과녁(솟기만) — 새 칸이 기본값이면 식이 안 바뀌어야 한다.
             var old = new ArcheryTarget(0, 0, Vector3.zero, 5f, 0, 0.3f, 1, false,
                                         ArcheryTargetShape.Sphere, null, Vector3.zero,
                                         ArcheryTargetMotion.LifetimeFor(5f), string.Empty, 0f, 0f);
@@ -276,33 +238,17 @@ namespace LOP.Tests
             Assert.AreEqual(expectedY, ArcheryTargetMotion.PositionAt(old, t / 0.02f, 0.02f).y, 1e-4f);
         }
 
-        [Test]
-        public void 종류는_거리대와_가로_속도대와_사격_금지를_들고_있다()
-        {
-            var kind = new ArcheryTargetKind(0.85f, -3, 1, true, ArcheryTargetShape.Sphere, null,
-                                             id: 12, distanceMinM: 32f, distanceMaxM: 50f,
-                                             driftMinMps: 3f, driftMaxMps: 5f, stunTicks: 75);
-            Assert.AreEqual(12, kind.Id);
-            Assert.AreEqual(32f, kind.DistanceMinM);
-            Assert.AreEqual(50f, kind.DistanceMaxM);
-            Assert.AreEqual(3f, kind.DriftMinMps);
-            Assert.AreEqual(5f, kind.DriftMaxMps);
-            Assert.AreEqual(75, kind.StunTicks);
-        }
-
-        //  2차 표적: 깊이 40 m, 높이 6 m, 100틱 발사, 2.6초 수명. 0.02초 틱.
-        private static ArcheryTarget Moving(float bobA = 0f, float bobHz = 0f, float spinHz = 0f,
-                                            float climb = 0f, float phase = 0f, float radius = 0.85f)
-            => new ArcheryTarget(0, 0, new Vector3(0f, 6f, 40f), 0f, 100, radius, 2, false,
+        //  오르내리는 과녁: 깊이 40 m, 높이 6 m, 100틱 출발, 2.6초 수명. 0.02초 틱.
+        private static ArcheryTarget Bobbing(float amplitude, float hz)
+            => new ArcheryTarget(0, 0, new Vector3(0f, 6f, 40f), 0f, 100, 0.85f, 2, false,
                                  ArcheryTargetShape.Sphere, null, Vector3.back, 2.6f, string.Empty, 0f, 0f,
-                                 isShared: false, bobAmplitude: bobA, bobHz: bobHz, spinHz: spinHz,
-                                 climbMps: climb, motionPhase: phase);
+                                 isShared: false, bobAmplitude: amplitude, bobHz: hz);
 
         [Test]
         public void 출렁임은_발사_순간_제자리에서_시작해_한_주기에_돌아온다()
         {
-            //  0.5 Hz = 2초 = 100틱 주기. 위상이 0이 아니어도 발사 순간엔 제자리다(표적이 나오는 출발점).
-            var t = Moving(bobA: 0.6f, bobHz: 0.5f, phase: 0.3f);
+            //  0.5 Hz = 2초 = 100틱 주기. 발사 순간엔 제자리다.
+            var t = Bobbing(0.6f, 0.5f);
             Assert.AreEqual(6f, ArcheryTargetMotion.PositionAt(t, 100.0001, 0.02f).y, 1e-3f);
             Assert.AreEqual(6f, ArcheryTargetMotion.PositionAt(t, 200, 0.02f).y, 1e-3f);
             Assert.AreNotEqual(6f, ArcheryTargetMotion.PositionAt(t, 125, 0.02f).y, "출렁임이 죽었다");
@@ -311,7 +257,7 @@ namespace LOP.Tests
         [Test]
         public void 출렁임의_위아래_폭은_진폭의_두_배다()
         {
-            var t = Moving(bobA: 0.6f, bobHz: 0.48f, phase: 0.7f);
+            var t = Bobbing(0.6f, 0.48f);
             float lo = float.MaxValue, hi = float.MinValue;
             for (int k = 0; k <= 130; k++)
             {
@@ -321,94 +267,6 @@ namespace LOP.Tests
             }
             //  2.6초 안에 한 주기(2.08초)가 다 들어간다 — 끝에서 끝이 1.2 m.
             Assert.AreEqual(1.2f, hi - lo, 0.02f);
-        }
-
-        [Test]
-        public void 솟는_표적은_초당_속도만큼_곧게_오른다()
-        {
-            var t = Moving(climb: 4f);
-            Assert.AreEqual(10f, ArcheryTargetMotion.PositionAt(t, 150, 0.02f).y, 1e-3f);   // 1초 뒤 +4 m
-            Assert.AreEqual(6f + 4f * 2.6f, ArcheryTargetMotion.PositionAt(t, 230, 0.02f).y, 1e-3f);
-        }
-
-        [Test]
-        public void 회전하지_않는_표적은_판정_반지름이_그대로다()
-        {
-            var t = Moving(bobA: 0.6f, bobHz: 0.48f);
-            for (int k = 0; k < 130; k += 7)
-            {
-                Assert.AreEqual(0.85f, ArcheryTargetMotion.RadiusAt(t, 100 + k, 0.02f));
-            }
-            Assert.AreEqual(0f, ArcheryTargetMotion.SpinAngleAt(t, 150, 0.02f));
-        }
-
-        [Test]
-        public void 도는_접시는_정면에서_다_크고_옆으로_누우면_오분의_일까지_작아진다()
-        {
-            //  1바퀴/초, 위상 0: 발사 순간 정면(|cos| = 1), 4분의 1바퀴(12.5틱) 뒤 옆(0 → 0.2로 막힘), 8분의 1바퀴엔 cos 45°.
-            var t = Moving(spinHz: 1f);
-            Assert.AreEqual(0.85f, ArcheryTargetMotion.RadiusAt(t, 100, 0.02f), 1e-4f);
-            Assert.AreEqual(0.85f * 0.2f, ArcheryTargetMotion.RadiusAt(t, 112.5, 0.02f), 1e-4f);
-            Assert.AreEqual(0.85f * Mathf.Cos(Mathf.PI / 4f), ArcheryTargetMotion.RadiusAt(t, 106.25, 0.02f), 1e-4f);
-            Assert.AreEqual(0.85f, ArcheryTargetMotion.RadiusAt(t, 125, 0.02f), 1e-4f);   // 반 바퀴 = 뒷면 정면
-        }
-
-        [Test]
-        public void 회전각은_한_바퀴에_2파이고_위상만큼_앞서_시작한다()
-        {
-            var t = Moving(spinHz: 1.1f, phase: 0.25f);
-            Assert.AreEqual(2f * Mathf.PI * 0.25f, ArcheryTargetMotion.SpinAngleAt(t, 90, 0.02f), 1e-5f);    // 발사 전 = 시작 위상
-            Assert.AreEqual(2f * Mathf.PI * (0.25f + 1.1f), ArcheryTargetMotion.SpinAngleAt(t, 150, 0.02f), 1e-4f);
-        }
-
-        [Test]
-        public void 화살_판정은_넘겨준_반지름을_쓴다()
-        {
-            //  가운데에서 0.5 m 위를 지나는 화살 — 다 큰 접시(0.85)는 맞고, 옆으로 누운 접시(0.17)는 빗나간다.
-            var t = Moving();
-            Vector3 center = t.Origin;
-            Vector3 from = center + new Vector3(0f, 0.5f, -1f);
-            Vector3 to = center + new Vector3(0f, 0.5f, 1f);
-            Assert.IsTrue(ArcheryHitTest.SegmentHitsTarget(from, to, center, t, 0.85f, out _, out _));
-            Assert.IsFalse(ArcheryHitTest.SegmentHitsTarget(from, to, center, t, 0.17f, out _, out _));
-        }
-
-        //  3차 그네(피냐타): 깊이 48 m, 높이 6 m, 출발 x −4, 100틱 발사, 2초 수명, 오른쪽(+x)으로 A = 3 m, D = 1.6 m.
-        private static ArcheryTarget Swinging()
-            => new ArcheryTarget(0, 6, new Vector3(-4f, 6f, 48f), 0f, 100, 0.95f, 5, false,
-                                 ArcheryTargetShape.Sphere, null, Vector3.back, 2f, string.Empty, 0f, 0f,
-                                 isShared: false, isJackpot: true, swing: new Vector3(3f, 0f, 0f), swingDip: 1.6f);
-
-        [Test]
-        public void 그네는_제자리에서_시작해_가운데서_낮고_끝에서_두_배_폭만큼_건너가_있다()
-        {
-            var t = Swinging();
-            //  발사 직후(반 틱 뒤)도 출발점 바로 옆이다(튀지 않는다 — 뿅으로 커진 자리에서 그대로 출발한다).
-            //  발사 틱 자체는 식을 안 타고 출발점을 돌려주므로, 식이 도는 첫 순간을 잰다.
-            Assert.Less(Vector3.Distance(t.Origin, ArcheryTargetMotion.PositionAt(t, 100.5, 0.02f)), 0.01f);
-            //  수명 가운데(1초 = 50틱): 가로 A = 3 m, 세로 −D = −1.6 m.
-            Vector3 mid = ArcheryTargetMotion.PositionAt(t, 150, 0.02f);
-            Assert.AreEqual(-1f, mid.x, 1e-3f);
-            Assert.AreEqual(4.4f, mid.y, 1e-3f);
-            Assert.AreEqual(48f, mid.z, 1e-4f);
-            //  수명 끝(2초 = 100틱): 가로 2A = 6 m, 높이는 제자리.
-            Vector3 end = ArcheryTargetMotion.PositionAt(t, 200, 0.02f);
-            Assert.AreEqual(2f, end.x, 1e-3f);
-            Assert.AreEqual(6f, end.y, 1e-3f);
-        }
-
-        [Test]
-        public void 그네는_끝에서_느리고_가운데에서_가장_빠르다()
-        {
-            //  "끝에서 기다렸다 쏠까, 가운데서 리드를 줄까"가 갈리는 이유 — 한 틱 이동을 처음·가운데·끝에서 잰다.
-            var t = Swinging();
-            float Step(double tick) => Vector3.Distance(ArcheryTargetMotion.PositionAt(t, tick, 0.02f),
-                                                        ArcheryTargetMotion.PositionAt(t, tick + 1, 0.02f));
-            float start = Step(100), middle = Step(149.5), end = Step(199);
-            Assert.Greater(middle, 4f * start);
-            Assert.Greater(middle, 4f * end);
-            //  가운데 가로 빠르기 = π·A/L = 4.71 m/s → 한 틱 0.094 m(가운데에서 세로 빠르기는 0).
-            Assert.AreEqual(Mathf.PI * 3f / 2f * 0.02f, middle, 2e-3f);
         }
     }
 }

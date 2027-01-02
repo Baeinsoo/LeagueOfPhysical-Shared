@@ -5,8 +5,8 @@ using UnityEngine;
 
 namespace LOP.Tests
 {
-    /// <summary>쏘면 안 되는 것을 맞힌 벌: 정해진 틱까지 활을 못 든다(당기던 것도 풀린다).</summary>
-    public class ArcheryStunTests
+    /// <summary>쏠 차례가 아닌 동안은 활을 못 든다(당기던 것도 풀린다). 예측으로 쏜 화살을 지우는 것도 여기서 본다.</summary>
+    public class ArcheryMayDrawTests
     {
         const float Dt = 0.02f;
 
@@ -31,15 +31,15 @@ namespace LOP.Tests
             => e.Get<InputBuffer>().Current = new InputCommand { Drawing = drawing, Release = release, DrawRatio = 1f };
 
         //  틱 from부터 to까지 당기고 있다가 release 틱에 뗀다. 쏜 화살(있으면)을 돌려준다.
-        static ArcheryShot? HoldThenRelease(ArcheryAimSystem system, Entity e, long from, long release)
+        static ArcheryShot? HoldThenRelease(ArcheryAimSystem system, Entity e, long from, long release, long blockedUntil = long.MinValue)
         {
             for (long t = from; t < release; t++)
             {
                 Feed(e, drawing: true, release: false);
-                system.Tick(e, t, Dt);
+                system.Tick(e, t, Dt, mayDraw: t > blockedUntil);
             }
             Feed(e, drawing: false, release: true);
-            return system.Tick(e, release, Dt);
+            return system.Tick(e, release, Dt, mayDraw: release > blockedUntil);
         }
 
         [Test]
@@ -47,9 +47,8 @@ namespace LOP.Tests
         {
             var system = new ArcheryAimSystem(NoSway());
             var e = Archer();
-            e.Get<ArcheryAim>().StunnedUntilTick = 200;
 
-            var shot = HoldThenRelease(system, e, 100, 150);
+            var shot = HoldThenRelease(system, e, 100, 150, blockedUntil: 200);
             Assert.IsNull(shot);
             Assert.IsFalse(e.Get<ArcheryAim>().Drawing);
             Assert.AreEqual(0f, e.Get<ArcheryAim>().DrawRatio, 1e-5f);
@@ -61,11 +60,10 @@ namespace LOP.Tests
             //  위 시험은 뗀 틱에야 보므로 그 틱의 풀림이 한 틱분 당김을 가려 버린다 — 누르고 있는 동안을 직접 본다.
             var system = new ArcheryAimSystem(NoSway());
             var e = Archer();
-            e.Get<ArcheryAim>().StunnedUntilTick = 200;
             for (long t = 100; t < 110; t++)
             {
                 Feed(e, drawing: true, release: false);
-                system.Tick(e, t, Dt);
+                system.Tick(e, t, Dt, mayDraw: false);
                 Assert.AreEqual(0f, e.Get<ArcheryAim>().DrawRatio, 1e-5f);
             }
         }
@@ -75,10 +73,9 @@ namespace LOP.Tests
         {
             var system = new ArcheryAimSystem(NoSway());
             var e = Archer();
-            e.Get<ArcheryAim>().StunnedUntilTick = 200;
 
             //  200까지 금지, 계속 누르고 있다 — 201에 새 당김이 시작돼 25틱(0.5초) 뒤 만작.
-            var shot = HoldThenRelease(system, e, 190, 230);
+            var shot = HoldThenRelease(system, e, 190, 230, blockedUntil: 200);
             Assert.IsTrue(shot.HasValue);
             Assert.AreEqual(201, e.Get<ArcheryAim>().DrawStartTick);
         }
@@ -91,9 +88,8 @@ namespace LOP.Tests
             for (long t = 100; t < 120; t++) { Feed(e, true, false); system.Tick(e, t, Dt); }
             Assert.IsTrue(e.Get<ArcheryAim>().Drawing);
 
-            e.Get<ArcheryAim>().StunnedUntilTick = 150;
             Feed(e, true, false);
-            system.Tick(e, 120, Dt);
+            system.Tick(e, 120, Dt, mayDraw: false);
             Assert.IsFalse(e.Get<ArcheryAim>().Drawing);
         }
 
@@ -103,24 +99,6 @@ namespace LOP.Tests
             //  양성 대조.
             var system = new ArcheryAimSystem(NoSway());
             Assert.IsTrue(HoldThenRelease(system, Archer(), 100, 130).HasValue);
-        }
-
-        [Test]
-        public void 함정을_맞힌_결과는_사격_금지를_싣는다()
-        {
-            var trap = new ArcheryTarget(0, 2, Vector3.zero, 0f, 0, 0.85f, -3, true, ArcheryTargetShape.Sphere,
-                                         null, Vector3.back, 2.6f, string.Empty, 0f, 0f, stunTicks: 75);
-            var outcome = ArcheryHitRules.Resolve(trap, 0f);
-            Assert.AreEqual(3, outcome.Lost);
-            Assert.AreEqual(75, outcome.StunTicks);
-        }
-
-        [Test]
-        public void 성한_표적은_사격_금지가_없다()
-        {
-            var clean = new ArcheryTarget(0, 0, Vector3.zero, 0f, 0, 0.6f, 3, false, ArcheryTargetShape.Sphere,
-                                          null, Vector3.back, 2.6f, string.Empty, 0f, 0f, stunTicks: 75);
-            Assert.AreEqual(0, ArcheryHitRules.Resolve(clean, 0f).StunTicks);
         }
 
         //  ---- 되감기 ----
@@ -136,18 +114,6 @@ namespace LOP.Tests
         }
 
         private sealed class ZeroSeed : IMatchSeed { public ulong Value => 1UL; }
-
-        [Test]
-        public void 되감아도_사격_금지가_안_풀린다()
-        {
-            //  금지는 서버가 확정한 사실이다 — 되감기 전 값으로 돌아가면 그 사이 쏜 것처럼 예측한다.
-            var (world, archer) = World();
-            world.Tick(10, Dt);
-            world.SaveState(10);
-            archer.Get<ArcheryAim>().StunnedUntilTick = 500;
-            world.LoadState(10);
-            Assert.AreEqual(500, archer.Get<ArcheryAim>().StunnedUntilTick);
-        }
 
         [Test]
         public void 지운_화살은_되감아도_안_돌아온다()

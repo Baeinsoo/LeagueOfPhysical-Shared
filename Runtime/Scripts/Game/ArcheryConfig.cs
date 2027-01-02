@@ -140,12 +140,6 @@ namespace LOP
         /// <summary>함정 종류만. 비어 있으면 함정이 안 뜬다(비율을 아무리 올려도).</summary>
         public IReadOnlyList<ArcheryTargetKind> TrapKinds { get; }
 
-        /// <summary>투석기 사냥: 성하고 대박이 아닌 종류(무리의 짝). 웨이브 생성기는 이것을 안 쓴다(<see cref="CleanKinds"/>).</summary>
-        public IReadOnlyList<ArcheryTargetKind> NormalKinds { get; }
-
-        /// <summary>투석기 사냥: 대박 종류. 비어 있으면 대박이 안 낀다(확률을 아무리 올려도).</summary>
-        public IReadOnlyList<ArcheryTargetKind> JackpotKinds { get; }
-
         /// <summary>이 맵의 과녁이 뜨는 방식. 안 적으면 웨이브다 — 원형 맵이 기본값 자리다.</summary>
         public ArcheryCourseKind CourseKind { get; }
 
@@ -154,12 +148,6 @@ namespace LOP
 
         /// <summary>사거리 코스에만 쓰이는 값들. 웨이브 맵에서는 <see cref="ArcheryRangeSettings.None"/>이다.</summary>
         public ArcheryRangeSettings Range { get; }
-
-        /// <summary>투석기 사냥에만 쓰이는 값들. 다른 코스에서는 <see cref="ArcheryCatapultSettings.None"/>이다.</summary>
-        public ArcheryCatapultSettings Catapult { get; }
-
-        /// <summary>투석기 사냥의 사과맨. 없으면(null) 그 무리도 여느 무리와 같다.</summary>
-        public ArcheryAppleMan AppleMan { get; }
 
         /// <summary>
         /// 살짝 당겨 쐈을 때의 화살 속도(m/s). 맵이 안 정하면(0) <see cref="ArcheryAimSystem.MinSpeed"/>.
@@ -190,8 +178,6 @@ namespace LOP
                              float shakeBaseRatio = 0f,
                              float arrowMinSpeedMps = 0f,
                              float arrowMaxSpeedMps = 0f,
-                             ArcheryCatapultSettings catapult = null,
-                             ArcheryAppleMan appleMan = null,
                              float shakeSettleDegrees = 0f,
                              float shakeSettleFromSeconds = 0f,
                              float shakeSettleEndSeconds = 0f,
@@ -239,8 +225,6 @@ namespace LOP
             float largest = 0f;
             var clean = new List<ArcheryTargetKind>();
             var traps = new List<ArcheryTargetKind>();
-            var normals = new List<ArcheryTargetKind>();
-            var jackpots = new List<ArcheryTargetKind>();
             if (kinds != null)
             {
                 for (int i = 0; i < kinds.Count; i++)
@@ -256,23 +240,18 @@ namespace LOP
                     else
                     {
                         clean.Add(kinds[i]);
-                        (kinds[i].IsJackpot ? jackpots : normals).Add(kinds[i]);
                     }
                 }
             }
             MaxTargetRadius = largest;
             CleanKinds = clean;
             TrapKinds = traps;
-            NormalKinds = normals;
-            JackpotKinds = jackpots;
 
             CourseKind = courseKind;
             MatchDurationTicks = matchDurationTicks;
             Range = range ?? ArcheryRangeSettings.None;
             ArrowMinSpeed = arrowMinSpeedMps > 0f ? arrowMinSpeedMps : ArcheryAimSystem.MinSpeed;
             ArrowMaxSpeed = arrowMaxSpeedMps > 0f ? arrowMaxSpeedMps : ArcheryAimSystem.MaxSpeed;
-            Catapult = catapult ?? ArcheryCatapultSettings.None;
-            AppleMan = appleMan;
         }
     }
 }

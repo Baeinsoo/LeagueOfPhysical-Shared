@@ -110,7 +110,7 @@ public sealed partial class ArcheryStateToC : pb::IMessage<ArcheryStateToC>
   public const int ConsumedMaskFieldNumber = 2;
   private int consumedMask_;
   /// <summary>
-  /// 먹힌 슬롯의 비트마스크 — 슬롯 0이 1비트. 투석기는 슬롯 0~9(일반 0~5·대박 6·금지물 7, 사과맨 무리는 사과·몸이 6·7과 8·9)라 열 비트를 쓴다.
+  /// 먹힌 슬롯의 비트마스크 — 슬롯 0이 1비트.
   /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

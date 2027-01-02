@@ -74,70 +74,18 @@ namespace LOP
         /// </summary>
         public readonly bool IsShared;
 
-        /// <summary>
-        /// 옆으로 나는 속도(m/s, 세계 좌표). <b>0이면 옆으로 안 간다</b> — 웨이브·사거리·한 발 승부 과녁의 기본값이다.
-        /// 투석기 표적만 쓴다. 좌우로 흔드는 <see cref="LateralSpan"/>과는 다른 움직임이다(한쪽으로 쭉 간다).
-        /// </summary>
-        public readonly Vector3 Drift;
-
-        /// <summary>
-        /// 수명 동안 위로 그리는 호의 높이(m). 수명 가운데에서 이만큼 솟고 끝에서 제 높이로 돌아온다.
-        /// 0이면 호가 없다. 투석기 표적만 쓴다.
-        /// </summary>
-        public readonly float ArcHeight;
-
-        /// <summary>맞히면 이 틱 수만큼 활을 못 든다(쏘면 안 되는 것). 0이면 사격 금지가 없다.</summary>
-        public readonly int StunTicks;
-
-        /// <summary>마스터데이터 종류 id(<c>TbArcheryTarget.id</c>). 화면이 생김새를 고르는 데만 쓴다. 0 = 모름.</summary>
-        public readonly int KindId;
-
-        /// <summary>대박인가. 화면이 큰 팝업과 느린 연출을 고르는 데만 쓴다(점수는 <see cref="Points"/>).</summary>
-        public readonly bool IsJackpot;
-
         /// <summary>위아래 출렁 폭(m, 한쪽). 0이면 안 출렁인다 — <see cref="ArcheryTargetMotion.PositionAt"/>.</summary>
         public readonly float BobAmplitude;
 
         /// <summary>출렁 횟수(초당).</summary>
         public readonly float BobHz;
 
-        /// <summary>빙글 도는 빠르기(초당 바퀴). 0보다 크면 판정 반지름이 회전각을 따른다 — <see cref="ArcheryTargetMotion.RadiusAt"/>.</summary>
-        public readonly float SpinHz;
-
-        /// <summary>위로 계속 솟는 속도(m/s). 중력 없는 곧은 솟음이다(<see cref="RiseSpeed"/>는 중력 포물선이라 다르다).</summary>
-        public readonly float Climb;
-
-        /// <summary>출렁·회전의 시작 위상(0~1, 한 바퀴 기준). 표적마다 뽑아서 같은 무리라도 박자가 다르다.</summary>
-        public readonly float MotionPhase;
-
-        /// <summary>
-        /// 그네(피냐타)의 가로 변위 벡터(세계 좌표, 크기 = A, 방향 = 건너가는 쪽). 0이면 그네가 없다.
-        /// 수명 동안 출발점에서 2·<see cref="Swing"/>만큼 건너간다 — <see cref="ArcheryTargetMotion.PositionAt"/>.
-        /// </summary>
-        public readonly Vector3 Swing;
-
-        /// <summary>그네가 가운데를 지날 때 낮아지는 깊이(m). 0이면 안 낮아진다.</summary>
-        public readonly float SwingDip;
-
-        /// <summary>맞혔을 때 얻는 점수에 곱하는 수(황금 타임 = 2). 1 이하면 그대로다. 벌점에는 안 곱한다.</summary>
-        public readonly int PointsMultiplier;
-
-        /// <summary>맞아도 안 사라지는가(사과맨의 몸). 한 사람의 실수로 남의 기회가 없어지지 않게 한다.</summary>
-        public readonly bool StaysOnHit;
-
-        /// <summary>이 과녁이 먹히면 함께 사라지는 자리 번호(사과 → 그 사과맨의 몸). 없으면 −1.</summary>
-        public readonly int LinkedSlot;
-
         public ArcheryTarget(int waveIndex, int slotIndex, Vector3 origin, float riseSpeed, long spawnTick,
                              float radius, int points, bool isTrap,
                              ArcheryTargetShape shape, IReadOnlyList<ArcheryRingBand> bands, Vector3 facing,
                              float lifetimeSeconds, string ownerUserId,
                              float lateralSpan, float lateralPeriod, bool isShared = false,
-                             Vector3 drift = default, float arcHeight = 0f, int stunTicks = 0, int kindId = 0,
-                             bool isJackpot = false, float bobAmplitude = 0f, float bobHz = 0f, float spinHz = 0f,
-                             float climbMps = 0f, float motionPhase = 0f,
-                             Vector3 swing = default, float swingDip = 0f,
-                             int pointsMultiplier = 1, bool staysOnHit = false, int linkedSlot = -1)
+                             float bobAmplitude = 0f, float bobHz = 0f)
         {
             WaveIndex = waveIndex;
             SlotIndex = slotIndex;
@@ -155,21 +103,8 @@ namespace LOP
             LateralSpan = lateralSpan;
             LateralPeriod = lateralPeriod;
             IsShared = isShared;
-            Drift = drift;
-            ArcHeight = arcHeight;
-            StunTicks = stunTicks;
-            KindId = kindId;
-            IsJackpot = isJackpot;
             BobAmplitude = bobAmplitude;
             BobHz = bobHz;
-            SpinHz = spinHz;
-            Climb = climbMps;
-            MotionPhase = motionPhase;
-            Swing = swing;
-            SwingDip = swingDip;
-            PointsMultiplier = pointsMultiplier;
-            StaysOnHit = staysOnHit;
-            LinkedSlot = linkedSlot;
         }
     }
 }

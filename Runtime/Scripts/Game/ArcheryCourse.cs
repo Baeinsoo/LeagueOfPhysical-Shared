@@ -63,14 +63,8 @@ namespace LOP
         /// <summary>저마다 자기 과녁에 여러 발을 쏘고 합계로 겨루는 절벽 양궁인가.</summary>
         public bool IsSetLanes => config.CourseKind == ArcheryCourseKind.SetLanes;
 
-        /// <summary>투석기 사냥인가.</summary>
-        public bool IsCatapult => config.CourseKind == ArcheryCourseKind.Catapult;
-
-        /// <summary>모두가 레인 0 사대에 나란히 서는 코스인가(한 발 승부·투석기). 자리·카메라·치비가 이 값을 본다.</summary>
-        public bool UsesSharedLane => IsShootOff || IsCatapult;
-
-        /// <summary>단계 수. 레인형은 자리 줄 수, 투석기는 무리 수, 웨이브는 끝이 없으므로 0.</summary>
-        public int StepCount => IsLaned ? config.Range.Stands.Count : (IsCatapult ? config.Catapult.VolleyCount : 0);
+        /// <summary>단계 수. 레인형은 자리 줄 수, 웨이브는 끝이 없으므로 0.</summary>
+        public int StepCount => IsLaned ? config.Range.Stands.Count : 0;
 
         /// <summary>
         /// <b>자리 하나마다</b> 주어지는 화살 수. <b>0이면 무제한</b>(웨이브 맵).
@@ -81,13 +75,11 @@ namespace LOP
         /// <para>데이터가 0이면 <b>최소 1</b>로 본다 — 0은 "한 발도 못 쏜다"가 아니라
         /// <b>무제한</b>으로 뒤집히기 때문이다. 한 칸 실수가 판을 통째로 망가뜨리지 않게 막는다.</para>
         /// </summary>
-        //  투석기는 화살통이 없다(spec §2.5) — StepCount가 0이 아니어도 무제한이어야 한다.
-        public int ArrowsPerStand => IsCatapult || StepCount == 0 ? 0 : (config.CourseKind == ArcheryCourseKind.ShootOff ? 1 : Mathf.Max(1, config.Range.ArrowsPerStand));
+        public int ArrowsPerStand => StepCount == 0 ? 0 : (config.CourseKind == ArcheryCourseKind.ShootOff ? 1 : Mathf.Max(1, config.Range.ArrowsPerStand));
 
         /// <summary>
         /// 사수가 좌우로 움직일 수 있는 거리(m). <b>사거리 맵에서만</b> 0이 아니다.
         /// </summary>
-        //  사대 상자·걷기는 사거리 맵 것이다. "레인형이 아니면 0"으로 적어 투석기가 저절로 빠지게 한다.
         public float ShootingBoxHalfWidth => IsLaned == false || IsShootOff ? 0f : config.Range.BoxHalfWidthM;
 
         /// <summary>사수가 앞뒤로 움직일 수 있는 거리(m). <b>사거리 맵에서만</b> 0이 아니다.</summary>
@@ -106,7 +98,6 @@ namespace LOP
         {
             get
             {
-                if (IsCatapult) { return config.Catapult.MatchTicks; }
                 //  한 발 승부에서는 상한이다 — 모두 일찍 쏘면 이보다 먼저 끝난다.
                 if (IsLaned == false)
                 {
@@ -128,12 +119,9 @@ namespace LOP
         /// 사거리에서 순서가 끝난 뒤면 <see cref="StepCount"/> 이상이다.
         /// <para>맵 씬이 아직 안 떠 레인을 못 찾은 틱도 −1이다 — 실제로 서 있는 단계가 없으니
         /// 같은 답이고, 씬이 뜨면 그 다음 틱부터 정상 번호가 나온다.</para>
-        /// <para>투석기는 무리 번호다 — "준비"가 아니라 발사 틱에서 넘어가야 지난 무리가 수명을 다 채운다
-        /// (<see cref="ArcheryCatapultSchedule.LiveVolleyAt"/>).</para>
         /// </summary>
         public int IndexAt(long tick, long gameplayStartTick)
         {
-            if (IsCatapult) { return ArcheryCatapultSchedule.LiveVolleyAt(config.Catapult, tick, gameplayStartTick); }
             if (IsLaned == false)
             {
                 return ArcheryWaveGenerator.WaveIndexAt(tick, gameplayStartTick, config);
@@ -189,19 +177,6 @@ namespace LOP
         /// <summary>그 단계의 과녁을 채운다(먼저 비운다).</summary>
         public void Fill(List<ArcheryTarget> into, int index, long gameplayStartTick)
         {
-            if (IsCatapult)
-            {
-                into.Clear();
-                if (TryEnsureBuilt() == false)
-                {
-                    return;   // 맵 씬이 아직 안 떴다
-                }
-                var lane = layout.Lanes[0];
-                //  명단 수가 일반 표적 수를 정한다 — 클·서가 같은 매치 시작 명단으로 이 코스를 만든다(ArcheryLifetimeScope).
-                ArcheryCatapultGenerator.Fill(into, matchSeed.Value, index, config, owners.Count,
-                                              lane.ShooterPosition, lane.Forward, gameplayStartTick, tickInterval);
-                return;
-            }
             if (IsLaned == false)
             {
                 ArcheryWaveGenerator.Fill(into, matchSeed.Value, index, config, gameplayStartTick);
@@ -349,29 +324,6 @@ namespace LOP
             Vector3 velocity = shot.Velocity + Vector3.up * (0.5f * ArcheryTrajectory.Gravity * distance / speed);
             return new ArcheryShot(shot.ShooterId, shot.FireTick, shot.Origin, velocity, shot.Wind);
         }
-
-        /// <summary>투석기 사냥: 그 무리가 속한 라운드(0부터). 다른 코스는 0.</summary>
-        public int RoundOfStep(int step)
-            => IsCatapult && config.Catapult.VolleysPerRound > 0 ? Mathf.Max(step, 0) / config.Catapult.VolleysPerRound : 0;
-
-        /// <summary>투석기 사냥: 과녁의 가장 먼 끝(m, 사대에서 앞으로). 화살이 여기를 지나면 더 맞을 것이 없다.</summary>
-        public float FarthestTargetM
-        {
-            get
-            {
-                if (farthestTargetM < 0f)
-                {
-                    farthestTargetM = 0f;
-                    foreach (var kind in config.Kinds)
-                    {
-                        farthestTargetM = Mathf.Max(farthestTargetM, kind.DistanceMaxM + kind.Radius);
-                    }
-                }
-                return farthestTargetM;
-            }
-        }
-
-        private float farthestTargetM = -1f;
 
         public int MultiplierAt(int index)
         {
@@ -536,22 +488,9 @@ namespace LOP
             return round;
         }
 
-        /// <summary>
-        /// 명단 순번 <paramref name="rosterIndex"/>인 사람이 이 틱에 설 자리(왼쪽부터 0).
-        /// 한 발 승부는 판 내내 제자리이고, 투석기는 라운드마다 씨앗으로 섞는다(첫 라운드는 입장 순서).
-        /// </summary>
-        public int SeatSlotAt(int rosterIndex, int count, long tick, long gameplayStartTick)
-        {
-            if (IsCatapult)
-            {
-                ArcheryCatapultSchedule.PhaseAt(config.Catapult, tick, gameplayStartTick, out int round);
-                return ArcheryCatapultSeats.SlotOf(rosterIndex, Mathf.Max(round, 0), count, matchSeed.Value);
-            }
-            return rosterIndex;
-        }
-
+        /// <summary>절벽 양궁에서 모두가 나란히 서는 레인(레인 0). 다른 코스거나 맵 씬이 아직이면 null.</summary>
         public ArcheryRangeLayout.Lane? SharedLane
-            => UsesSharedLane && TryEnsureBuilt() ? layout.Lanes[0] : (ArcheryRangeLayout.Lane?)null;
+            => IsShootOff && TryEnsureBuilt() ? layout.Lanes[0] : (ArcheryRangeLayout.Lane?)null;
 
         /// <summary>
         /// 그 틱에 쏜 화살을 미는 바람. 한 발 승부가 아니거나, 라운드 밖이거나, 맵 씬이 아직

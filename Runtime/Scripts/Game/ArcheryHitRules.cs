@@ -13,22 +13,16 @@ namespace LOP
         /// 줄어드는 것으로만 드러난다.</summary>
         public int Delta => Gained - Lost;
 
-        /// <summary>맞힌 사람이 이 틱 수만큼 활을 못 든다(쏘면 안 되는 것). 0이면 없다.</summary>
-        public readonly int StunTicks;
-
-        public ArcheryHitOutcome(int gained, int lost, int stunTicks = 0)
+        public ArcheryHitOutcome(int gained, int lost)
         {
             Gained = gained;
             Lost = lost;
-            StunTicks = stunTicks;
         }
     }
 
     /// <summary>
-    /// <b>과녁을 맞혔을 때 무슨 일이 일어나는가.</b> 이 게임에서 그것을 정하는 곳은 여기 하나뿐이다 —
-    /// 벌칙은 벌점과 사격 금지(<see cref="ArcheryTarget.StunTicks"/>) 둘이다 — 바꾸고 싶어지면 이 함수만 고치면 된다.
-    ///
-    /// <para>일반화된 효과 시스템을 짓지 않는다. 지금 효과가 둘뿐이라 그건 낭비다.</para>
+    /// <b>과녁을 맞혔을 때 무슨 일이 일어나는가.</b> 이 게임에서 그것을 정하는 곳은 여기 하나뿐이다.
+    /// 벌칙은 벌점 하나다. 바꾸고 싶어지면 여기만 고치면 된다.
     /// </summary>
     public static class ArcheryHitRules
     {
@@ -61,13 +55,11 @@ namespace LOP
         ///
         /// <para>공유 과녁(한 발 승부)은 누구나 맞히고 안 사라진다 — 여럿이 같은 과녁에 꽂아야
         /// 비교가 된다.</para>
-        ///
-        /// <para>사과맨의 몸(<see cref="ArcheryTarget.StaysOnHit"/>)도 맞고 나서 계속 걷는다.</para>
         /// </summary>
         public static bool ConsumedOnHit(in ArcheryTarget target)
         {
             //  공유 과녁은 모두의 화살이 한 과녁에 꽂혀야 비교가 된다.
-            return target.IsShared == false && string.IsNullOrEmpty(target.OwnerUserId) && target.StaysOnHit == false;
+            return target.IsShared == false && string.IsNullOrEmpty(target.OwnerUserId);
         }
 
         /// <summary>
@@ -82,11 +74,11 @@ namespace LOP
             {
                 //  데이터에 -3으로 적든 3으로 적든 같은 벌점이 되게 한다. 적는 사람이 부호를
                 //  어느 쪽으로 쓸지 헷갈려도 값이 두 배로 틀리지 않는다.
-                return new ArcheryHitOutcome(0, Mathf.Abs(points), target.StunTicks);
+                return new ArcheryHitOutcome(0, Mathf.Abs(points));
             }
 
             //  성한 과녁에 음수가 적혀 있으면 점수를 몰래 깎는 대신 아무것도 주지 않는다.
-            return new ArcheryHitOutcome(Mathf.Max(points, 0) * Mathf.Max(target.PointsMultiplier, 1), 0);
+            return new ArcheryHitOutcome(Mathf.Max(points, 0), 0);
         }
 
         /// <summary>
