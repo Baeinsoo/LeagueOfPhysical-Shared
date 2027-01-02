@@ -115,8 +115,12 @@ public class AddressablesMapLoaderTests
         Assert.AreEqual(TaskStatus.RanToCompletion, load.Status);
         Assert.AreEqual(0, loader.SceneUnloads);
 
-        loader.UnloadAsync().GetAwaiter().GetResult();
-        loader.UnloadAsync().GetAwaiter().GetResult();
+        for (int i = 0; i < 2; i++)
+        {
+            var unload = loader.UnloadAsync();
+            Settle(unload);
+            Assert.AreEqual(TaskStatus.RanToCompletion, unload.Status);
+        }
         Assert.AreEqual(1, loader.SceneUnloads);
     }
 
@@ -158,12 +162,14 @@ public class AddressablesMapLoaderTests
     {
         var loader = new Loader();
         var load = loader.LoadAsync("맵");
-        loader.UnloadAsync();
+        var unload = loader.UnloadAsync();
         loader.Scene.Finish(false);
         loader.NextFrame();
         Settle(load);
+        Settle(unload);
         Assert.AreEqual(0, loader.SceneUnloads);
         Assert.AreEqual(1, loader.FailedReleases);
+        Assert.AreEqual(TaskStatus.RanToCompletion, unload.Status);
         Assert.AreEqual(TaskStatus.Canceled, load.Status);
     }
 }
