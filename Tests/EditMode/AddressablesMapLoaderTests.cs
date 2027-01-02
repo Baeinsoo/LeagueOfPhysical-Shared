@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using LOP;
@@ -58,15 +60,37 @@ public class AddressablesMapLoaderTests
         }
     }
 
+    //  게임의 메인 스레드처럼 이어지는 코드를 한 줄로 차례차례 돌린다.
+    //  이것 없이 두면 LoadAsync와 UnloadAsync의 뒷부분이 여러 스레드에서 동시에 돌아 시험이 가끔 떨어진다.
+    private sealed class OneThread : SynchronizationContext
+    {
+        private readonly BlockingCollection<(SendOrPostCallback callback, object state)> queue = new();
+
+        public override void Post(SendOrPostCallback callback, object state) => queue.Add((callback, state));
+
+        public void RunUntilDone(Task task)
+        {
+            var elapsed = Stopwatch.StartNew();
+            while (!task.IsCompleted && elapsed.ElapsedMilliseconds < 2000)
+            {
+                if (queue.TryTake(out var next, 50))
+                {
+                    next.callback(next.state);
+                }
+            }
+        }
+    }
+
     private SynchronizationContext context;
+    private OneThread oneThread;
     private Action<AsyncOperationHandle, Exception> exceptionHandler;
 
-    //  이어지는 코드가 다음 프레임을 기다리지 않게 한다(시험은 프레임이 안 흐른다).
     [SetUp]
     public void SetUp()
     {
         context = SynchronizationContext.Current;
-        SynchronizationContext.SetSynchronizationContext(null);
+        oneThread = new OneThread();
+        SynchronizationContext.SetSynchronizationContext(oneThread);
         //  일부러 낸 실패가 오류 로그로 잡혀 시험이 떨어지지 않게 — 다른 시험이 어드레서블을 먼저 쓰면 이 기록이 켜져 있다.
         exceptionHandler = ResourceManager.ExceptionHandler;
         ResourceManager.ExceptionHandler = null;
@@ -79,7 +103,7 @@ public class AddressablesMapLoaderTests
         ResourceManager.ExceptionHandler = exceptionHandler;
     }
 
-    private static void Settle(Task task) => Task.WaitAny(new[] { task }, 2000);
+    private void Settle(Task task) => oneThread.RunUntilDone(task);
 
     [Test]
     public void 다_뜬_맵은_나갈_때_한_번_내린다()
@@ -91,8 +115,12 @@ public class AddressablesMapLoaderTests
         Assert.AreEqual(TaskStatus.RanToCompletion, load.Status);
         Assert.AreEqual(0, loader.SceneUnloads);
 
-        loader.UnloadAsync().GetAwaiter().GetResult();
-        loader.UnloadAsync().GetAwaiter().GetResult();
+        for (int i = 0; i < 2; i++)
+        {
+            var unload = loader.UnloadAsync();
+            Settle(unload);
+            Assert.AreEqual(TaskStatus.RanToCompletion, unload.Status);
+        }
         Assert.AreEqual(1, loader.SceneUnloads);
     }
 
@@ -134,12 +162,14 @@ public class AddressablesMapLoaderTests
     {
         var loader = new Loader();
         var load = loader.LoadAsync("맵");
-        loader.UnloadAsync();
+        var unload = loader.UnloadAsync();
         loader.Scene.Finish(false);
         loader.NextFrame();
         Settle(load);
+        Settle(unload);
         Assert.AreEqual(0, loader.SceneUnloads);
         Assert.AreEqual(1, loader.FailedReleases);
+        Assert.AreEqual(TaskStatus.RanToCompletion, unload.Status);
         Assert.AreEqual(TaskStatus.Canceled, load.Status);
     }
 }
