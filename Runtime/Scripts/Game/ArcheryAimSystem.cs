@@ -134,7 +134,7 @@ namespace LOP
         }
 
         /// <summary>떼는 틱에만 화살을 돌려준다. 나머지 틱은 null이다.</summary>
-        /// <param name="mayDraw">거짓이면 활을 못 든다(쏠 차례가 아니다). 사격 금지와 똑같이 다룬다.</param>
+        /// <param name="mayDraw">거짓이면 활을 못 든다(쏠 차례가 아니다).</param>
         /// <param name="letGo">참이면 이 틱에 손을 뗀 것으로 본다 — 시간이 다 되면 당긴 화살이 저절로 나간다.</param>
         /// <param name="shakeScale">손떨림 폭에 곱하는 값(<see cref="ArcheryCourse.ShakeScaleAt"/>).</param>
         public ArcheryShot? Tick(GameFramework.World.Entity entity, long tick, float tickInterval,
@@ -164,10 +164,9 @@ namespace LOP
             //  여기서 먼저 붙들어 둔다. 안 그러면 놓을 때마다 힘이 조금씩 모자란다.
             float drawAtRelease = aim.DrawRatio;
 
-            //  사격 금지 동안에는 누르고 있어도 안 당긴 것으로 본다 — 시위는 아래에서 평소처럼 0으로 풀린다.
-            //  금지가 풀린 틱에도 누르고 있으면 그 틱부터 새 당김이 0에서 시작한다(아래 "새로 찍는다"가 그 일을 한다).
-            bool stunned = tick <= aim.StunnedUntilTick || mayDraw == false;
-            bool drawing = command.Drawing && stunned == false;
+            //  활을 못 드는 동안에는 누르고 있어도 안 당긴 것으로 본다 — 시위는 아래에서 평소처럼 0으로 풀린다.
+            //  다시 들 수 있게 된 틱에도 누르고 있으면 그 틱부터 새 당김이 0에서 시작한다(아래 "새로 찍는다"가 그 일을 한다).
+            bool drawing = command.Drawing && mayDraw;
 
             //  당기기 시작한 틱은 "안 당기다가 당기기 시작한" 그 틱에만 새로 찍는다.
             //  새 당김은 반드시 0부터 시작해야 한다 — 그래야 압축된 당김 같은 이어붙은 탭도
@@ -188,7 +187,7 @@ namespace LOP
             aim.DrawRatio = Mathf.MoveTowards(
                 aim.DrawRatio, drawTarget, drawSpeed * tickInterval);
 
-            if (stunned)
+            if (mayDraw == false)
             {
                 aim.Drawing = false;
                 return null;   // 떼도 안 나간다

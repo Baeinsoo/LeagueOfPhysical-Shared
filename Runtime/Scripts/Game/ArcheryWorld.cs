@@ -53,7 +53,7 @@ namespace LOP
 
         /// <summary>
         /// 그 사람이 (<paramref name="afterTick"/>, <paramref name="upToTick"/>] 구간에 쏜 화살을 지운다.
-        /// 클라가 예측으로 쏜 화살 중 서버에는 없는 것(사격 금지 중이었다)을 화면에서 치우는 데 쓴다.
+        /// 클라가 예측으로 쏜 화살 중 서버에는 없는 것을 화면에서 치우는 데 쓴다.
         /// </summary>
         public void CancelShots(string shooterId, long afterTick, long upToTick)
         {
@@ -219,14 +219,14 @@ namespace LOP
         private readonly List<GameFramework.World.Entity> seated = new List<GameFramework.World.Entity>();
 
         /// <summary>
-        /// 한 발 승부·투석기: 사수를 제 자리에 세운다(<see cref="ArcheryShootOffSeats"/>). 틱에서 바로
+        /// 절벽 양궁: 사수를 제 자리에 세운다(<see cref="ArcheryShootOffSeats"/>). 틱에서 바로
         /// 계산하므로 클·서가 따로 돌려도 같은 자리가 나오고, 되감아 다시 돌려도 같다. 조준(화살이 떠나는
         /// 자리)보다 먼저 해야 쏜 자리가 실제로 서 있던 자리가 된다. 명단은 사대를 가진 몸의 id 순서다.
         /// 회전은 건드리지 않는다 — 몸의 방향은 조준이 정한다.
         /// </summary>
         private void Seat(long tick)
         {
-            if (course.UsesSharedLane == false)
+            if (course.IsShootOff == false)
             {
                 return;
             }
@@ -253,7 +253,6 @@ namespace LOP
             }
             seated.Sort((x, y) => string.CompareOrdinal(x.Id, y.Id));
 
-            Vector3 right = ArcheryTargetMotion.ShooterRightAxis(-lane.Value.Forward);
             for (int i = 0; i < seated.Count; i++)
             {
                 var entity = seated[i];
@@ -263,9 +262,7 @@ namespace LOP
                 {
                     continue;
                 }
-                int slot = course.SeatSlotAt(i, seated.Count, tick, GameplayStartTick);
-                Vector3 at = course.ShootOffSeatAt(slot)
-                    ?? lane.Value.ShooterPosition + right * ArcheryShootOffSeats.LateralOffset(slot, seated.Count);
+                Vector3 at = course.ShootOffSeatAt(i) ?? lane.Value.ShooterPosition;
                 transform.Position = at.ToNumerics();
             }
         }

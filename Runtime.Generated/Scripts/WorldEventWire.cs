@@ -58,12 +58,6 @@ namespace LOP
                             ShooterId     = h.shooterId,
                             FireTick      = h.fireTick,
                             Points        = h.points,
-                            WaveIndex     = h.waveIndex,
-                            SlotIndex     = h.slotIndex,
-                            HitTick       = h.hitTick,
-                            StunUntilTick = h.stunUntilTick,
-                            Streak        = h.streak,
-                            BonusPoints   = h.bonusPoints,
                         }
                     };
                 case ArcheryRoundResultEvent r:
@@ -205,13 +199,7 @@ namespace LOP
                     return new ArcheryTargetHitEvent(
                         shooterId:     rec.ArcheryHit.ShooterId,
                         fireTick:      rec.ArcheryHit.FireTick,
-                        points:        rec.ArcheryHit.Points,
-                        waveIndex:     rec.ArcheryHit.WaveIndex,
-                        slotIndex:     rec.ArcheryHit.SlotIndex,
-                        hitTick:       rec.ArcheryHit.HitTick,
-                        stunUntilTick: rec.ArcheryHit.StunUntilTick,
-                        streak:        rec.ArcheryHit.Streak,
-                        bonusPoints:   rec.ArcheryHit.BonusPoints);
+                        points:        rec.ArcheryHit.Points);
                 case WorldEventToC.EventOneofCase.ArcheryRoundResult:
                 {
                     var list = new System.Collections.Generic.List<ArcheryRoundPlacement>();
