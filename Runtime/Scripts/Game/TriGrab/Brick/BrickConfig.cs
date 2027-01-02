@@ -36,8 +36,8 @@ namespace LOP.TriGrab.Brick
             new[] { 69, 63, 57, 52, 47, 42 },
             new[] { 65, 59, 54, 49, 44, 39 },
         };
-        /// <summary>여러 층을 터뜨린 뒤, 큰 장독을 깬 뒤에 더 주는 시간. 깨지는 장면이 지나가고 연타하던 손이 멈춰야 읽을 수 있다.</summary>
-        public const int MegaRestTicks = 26, BigRestTicks = 20;
+        /// <summary>여러 층을 터뜨린 뒤, 큰 장독을 깬 뒤에 더 주는 시간. 깨지는 장면이 지나가고 연타하던 손이 멈춰야 읽을 수 있다. 클라에서 다음 글자가 뜨는 때와 함께만 고친다.</summary>
+        public const int MegaRestTicks = 16, BigRestTicks = 12;
         /// <summary>문제가 한 단계 어려워지는 첫 층에서 더 주는 읽을 시간.</summary>
         public const int LevelUpTicks = 75;
 
