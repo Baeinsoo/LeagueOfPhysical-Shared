@@ -504,8 +504,13 @@ namespace LOP
 
         public void SetRosterCount(int count) => rosterCount = count;
 
-        /// <summary>결과 화면이 닫히는 틱 = 다음 라운드 과녁이 서기 이만큼 전(0.9초).</summary>
-        public const int ResultLeadTicks = 45;
+        /// <summary>한 라운드의 화살이 모두 10점일 때의 합계.</summary>
+        public int PerfectSum => ArrowsPerStand * ArcherySteps.TopPoints;
+
+        /// <summary>결과 화면이 닫히고 다음 라운드를 쏠 수 있을 때까지의 틱(0.9초, 세트는 0.4초). 그사이 카메라가 내 눈으로 돌아온다.</summary>
+        public int ResultLeadTicks => LeadTicksOf(IsSetLanes);
+
+        public static int LeadTicksOf(bool set) => set ? 20 : 45;
 
         /// <summary>라운드 <paramref name="index"/>의 결과 화면이 닫히는 틱. 모든 클라가 같은 틱에 닫는다.</summary>
         public long ResultEndTick(int index, long gameplayStartTick)

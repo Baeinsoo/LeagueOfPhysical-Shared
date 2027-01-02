@@ -6,7 +6,8 @@ namespace LOP
     /// 절벽 양궁에서 한 라운드의 결과 시간표 — 닫힌 뒤 몇 초에 점수가 드러나고, 발판이 벌어지고, 떨어지나.
     /// 서버는 이만큼 기다렸다가 다음 과녁을 세우고, 클라는 같은 때에 그린다.
     /// <para><b>한 발</b>: 평범한 라운드는 과녁 앞에 머문 채 짧게 넘어가고, 큰일이 난 라운드(<see cref="Full"/>)만 카메라가 물러나
-    /// 모두를 보여 준다. <b>세트</b>(<see cref="ForSet"/>): 늘 물러나 합계를 하나씩 공개하고, 발판은 빠르게 연달아 벌어진다.</para>
+    /// 모두를 보여 준다. <b>세트</b>(<see cref="ArcherySetStory"/>): 늘 잠깐 물러나 합계와 벌어지는 발판을 한 번에 보여 주고, 누가 떨어지거나
+    /// 아슬아슬하게 버틴 세트만 길게 본다.</para>
     /// </summary>
     public readonly struct ArcheryResultShow
     {
@@ -32,20 +33,28 @@ namespace LOP
         /// <summary>결과 소식이 늦게 닿은 만큼 연출도 늦게 시작한다 — 그 몫.</summary>
         private const float LateSeconds = 0.3f;
 
-        //  세트: 마지막 화살을 보고 → 물러나 → 합계를 낮은 사람부터 하나씩 → 한 번에 벌어진다.
-        private const float SetPullBackAt = 0.45f;
-        private const float SumFrom = SetPullBackAt + 0.55f;
-        private const float SumEvery = 0.3f;
-        private const float SumWithin = 1.4f;
-        private const float SumLastPause = 0.3f;
-        private const float SetStepsAfterSums = 0.72f;
-        private const float SetStepEvery = 0.17f;
-        private const float SetStepsWithin = 1f;
-        private const float SetFall = 2.15f;
-        private const float SetCloseCall = 1.65f;
-        private const float SetCalm = 0.9f;
-        /// <summary>맨 끝에 다음 세트 예고를 보여 주는 시간.</summary>
-        public const float HeadsUpSeconds = 1.3f;
+        //  세트: 마지막 화살을 보고 → 물러나 → 합계를 한꺼번에 → 한 번에 벌어진다. 큰일이 난 세트만 뜸을 들인다.
+        private const float SetPullBackAt = 0.18f;
+        /// <summary>만점이 나오면 큰 글자를 볼 시간을 준다.</summary>
+        private const float SetPerfectHold = 0.5f;
+        private const float SetSumsAfter = 0.26f;
+        private const float SetSumsShown = 0.46f;
+        //  둘이 겨루는 중요한 세트는 낮은 쪽부터 한 명씩.
+        private const float SetFirstSumAfter = 0.34f;
+        private const float SetTopSumAfter = 0.35f;
+        private const float SetLastSumShown = 0.34f;
+        private const float SetBrace = 0.06f;
+        private const float SetKeyBrace = 0.17f;
+        private const float SetStepEvery = 0.07f;
+        private const float SetStepsWithin = 0.34f;
+        private const float SetFall = 1.5f;
+        private const float SetHero = 1.2f;
+        private const float SetCalm = 0.42f;
+        private const float SetNobodyLost = 0.2f;
+        /// <summary>둘만 남았을 때 마주 보는 시간.</summary>
+        public const float DuelSeconds = 0.85f;
+        /// <summary>세트는 늦게 온 소식에 주는 여유도 짧다. 늦으면 끝의 여운이 그만큼 잘린다.</summary>
+        private const float SetLateSeconds = 0.25f;
 
         /// <summary>이 라운드를 쏜 사람 수(나 포함).</summary>
         public readonly int Shooters;
@@ -65,6 +74,8 @@ namespace LOP
         private readonly float stepsFrom;
         private readonly float stepEvery;
         private readonly float tail;
+        private readonly bool set;
+        private readonly bool oneByOne;
 
         /// <summary>한 발 승부의 시간표.</summary>
         /// <param name="tenPush">누가 10점을 쏴서 못 쏜 사람이 더 잃는 칸. 없으면 0.</param>
@@ -81,35 +92,35 @@ namespace LOP
             stepsFrom = PushAt + (Full ? ReadSeconds : 0.1f);
             stepEvery = StepEvery;
             tail = someoneFalls ? AfterFall : Full ? 0.95f : 0.35f;
-        }
-
-        private ArcheryResultShow(int shooters, int mostLost, bool someoneFalls, float stepsFrom, float stepEvery, float tail)
-        {
-            Shooters = shooters;
-            MostLost = mostLost;
-            SomeoneFalls = someoneFalls;
-            pushSteps = 0;
-            TenPush = false;
-            Full = true;
-            PushAt = SetPullBackAt;
-            this.stepsFrom = stepsFrom;
-            this.stepEvery = stepEvery;
-            this.tail = tail;
+            set = false;
+            oneByOne = false;
         }
 
         /// <summary>세트의 시간표.</summary>
-        /// <param name="closeCall">아슬아슬하게 버틴 한 명을 크게 비추나(<see cref="ArcherySteps.IsCloseCall"/>).</param>
-        /// <param name="headsUp">다음 세트 앞에 예고를 보여 주나(<see cref="ArcherySteps.NeedsHeadsUp"/>).</param>
-        public static ArcheryResultShow ForSet(int shooters, int mostLost, bool someoneFalls, bool closeCall, bool headsUp)
-            => new ArcheryResultShow(shooters, mostLost, someoneFalls,
-                                     SumAt(shooters - 1, shooters) + SetStepsAfterSums,
-                                     Math.Min(SetStepEvery, SetStepsWithin / Math.Max(1, mostLost)),
-                                     (someoneFalls ? SetFall : closeCall ? SetCloseCall : SetCalm) + (headsUp ? HeadsUpSeconds : 0f));
+        public ArcheryResultShow(in ArcherySetStory story)
+        {
+            Shooters = story.Shooters;
+            MostLost = story.MostLost;
+            SomeoneFalls = story.Falls > 0;
+            pushSteps = 0;
+            TenPush = false;
+            Full = true;
+            set = true;
+            oneByOne = story.OneByOne;
+            PushAt = SetPullBackAt + (story.Perfect ? SetPerfectHold : 0f);
+            float summed = oneByOne ? SetFirstSumAfter + SetTopSumAfter + SetLastSumShown : SetSumsAfter + SetSumsShown;
+            stepsFrom = PushAt + summed + (MostLost == 0 ? 0f : story.IsKey ? SetKeyBrace : SetBrace);
+            stepEvery = Math.Min(SetStepEvery, SetStepsWithin / Math.Max(1, MostLost));
+            tail = (SomeoneFalls ? SetFall : story.Hero != ArcherySetHero.None ? SetHero : MostLost > 0 ? SetCalm : SetNobodyLost)
+                 + (story.Duel ? DuelSeconds : 0f);
+        }
 
         /// <summary>세트: 합계가 낮은 순서로 <paramref name="index"/>번째(0부터) 사람의 합계가 드러나는 때.</summary>
-        public static float SumAt(int index, int count)
-            => SumFrom + Math.Max(0, index) * Math.Min(SumEvery, SumWithin / Math.Max(1, count))
-             + (index > 0 && index == count - 1 ? SumLastPause : 0f);
+        public float SumAt(int index)
+            => PushAt + (oneByOne == false ? SetSumsAfter : SetFirstSumAfter + (index > 0 ? SetTopSumAfter : 0f));
+
+        /// <summary>세트: 모두의 합계가 드러난 때.</summary>
+        public float SumsDoneAt => SumAt(Shooters - 1);
 
         /// <summary>못 쏜 순서로 <paramref name="index"/>번째(0부터) 화살이 꽂히는 때. <paramref name="count"/>는 보여 줄 화살 수.</summary>
         public static float RevealAt(int index, int count)
@@ -131,13 +142,20 @@ namespace LOP
         /// <summary>라운드가 닫힌 뒤 다음 과녁이 설 때까지의 틱.</summary>
         public int GapTicks(bool decided, float tickInterval)
         {
-            float seconds = Length + LateSeconds + (decided ? WinSeconds : 0f);
-            return (int)Math.Ceiling(seconds / tickInterval - 0.01f) + ArcheryCourse.ResultLeadTicks;
+            float seconds = Length + (set ? SetLateSeconds : LateSeconds) + (decided ? WinSeconds : 0f);
+            return (int)Math.Ceiling(seconds / tickInterval - 0.01f) + ArcheryCourse.LeadTicksOf(set);
         }
 
         /// <summary>가장 긴 결과 — 여덟 명이 쏘고, 가장 많이 벌어지고, 떨어지고, 승부까지 난 라운드.</summary>
         public static int LongestGapTicks(float tickInterval, int mostLoss, int tenPush, bool set)
-            => (set ? ForSet(8, mostLoss, true, true, true)
-                    : new ArcheryResultShow(8, mostLoss, true, tenPush, true)).GapTicks(true, tickInterval);
+            => (set ? LongestSet : new ArcheryResultShow(8, mostLoss, true, tenPush, true)).GapTicks(true, tickInterval);
+
+        //  세트의 길이는 몇 칸을 잃든 비슷하다. 둘만 남는 예고와 승부는 함께 안 오지만 상한이라 둘 다 담는다.
+        private static readonly ArcheryResultShow LongestSet
+            = new ArcheryResultShow(new ArcherySetStory(new[]
+            {
+                new ArcherySetEnd("1", 1, 0, 1), new ArcherySetEnd("2", 1, 0, 1), new ArcherySetEnd("3", 0, LongestSetLoss, 0),
+            }, 1, decided: false));
+        private const int LongestSetLoss = 5;
     }
 }

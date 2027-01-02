@@ -87,12 +87,5 @@ namespace LOP
             => Math.Min(MaxLoss, Math.Max(0, best - points))
              + (points < best ? ExtraAt(round) : 0)
              + (points >= TopPoints ? 0 : tenPush);
-
-        /// <summary>아슬아슬하게 버텼나 — 잃고도 한두 칸이 남았거나 한 번에 최대로 벌어졌다. 세트 결과가 한 명을 크게 비춘다.</summary>
-        public bool IsCloseCall(int left, int loss) => left > 0 && loss > 0 && (left <= 2 || loss >= MaxLoss);
-
-        /// <summary>다음 라운드 앞에 예고가 필요한가 — 처음으로 둘만 남았거나 다음부터 막판이다.</summary>
-        public bool NeedsHeadsUp(int round, int aliveBefore, int aliveAfter)
-            => aliveAfter > 1 && ((aliveAfter == 2 && aliveBefore > 2) || round + 2 == FinalFrom);
     }
 }
