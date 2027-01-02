@@ -184,9 +184,9 @@ namespace LOP.Tests.TriGrabBrick
             Assert.AreEqual(BrickStrikeResult.BigBreak, m.TryStrike("p0", 1, t, t));
             Assert.AreEqual((21, 3, 3, BrickConfig.BigHits), (p.Idx, p.Combo, p.Charge, p.BigHp));
             Assert.AreEqual(0, p.Hits, "큰 장독은 정확도에 안 들어간다");
-            Assert.AreEqual(t + 18 + 12 + BrickConfig.FuseTicks(3), p.FuseUntilTick, "깬 뒤 더 주는 시간은 0.24초. 길면 콤보가 공짜로 이어진다");
-            Assert.AreEqual(BrickStrikeResult.Ignored, Hit(m, p, t + 17));
-            Assert.AreEqual(BrickStrikeResult.Hit, Hit(m, p, t + 18));
+            Assert.AreEqual(t + 30 + BrickConfig.FuseTicks(3), p.FuseUntilTick, "깬 뒤 더 주는 시간은 모두 0.6초. 길면 콤보가 공짜로 이어진다");
+            Assert.AreEqual(BrickStrikeResult.Ignored, Hit(m, p, t + 11));
+            Assert.AreEqual(BrickStrikeResult.Hit, Hit(m, p, t + 12));
         }
 
         [Test]

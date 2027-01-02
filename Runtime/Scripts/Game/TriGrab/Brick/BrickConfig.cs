@@ -37,7 +37,7 @@ namespace LOP.TriGrab.Brick
             new[] { 65, 59, 54, 49, 44, 39 },
         };
         /// <summary>여러 층을 터뜨린 뒤, 큰 장독을 깬 뒤에 더 주는 시간. 깨지는 장면이 지나가고 연타하던 손이 멈춰야 읽을 수 있다. 클라에서 다음 글자가 뜨는 때와 함께만 고친다.</summary>
-        public const int MegaRestTicks = 16, BigRestTicks = 12;
+        public const int MegaRestTicks = 16, BigRestTicks = 18;
         /// <summary>문제가 한 단계 어려워지는 첫 층에서 더 주는 읽을 시간.</summary>
         public const int LevelUpTicks = 75;
 
@@ -45,7 +45,8 @@ namespace LOP.TriGrab.Brick
         public const int BigHits = 16;
         /// <summary>큰 장독을 치는 가장 짧은 간격. 자동 연타를 막는다.</summary>
         public const int BigHitGapTicks = 3;
-        public const int BigBreakLockTicks = 18;
+        /// <summary>큰 장독을 깬 뒤 이만큼은 못 친다. 다음 글자가 내려앉을 때쯤 풀린다 — 더 길면 보이는데 안 쳐진다.</summary>
+        public const int BigBreakLockTicks = 12;
         /// <summary>한 번에 여러 층을 깰 힘이 큰 장독에 걸려 남으면, 남은 한 층마다 큰 장독을 이만큼 친 것으로 친다.</summary>
         public const int BigHitsPerSpareFloor = 4;
 
