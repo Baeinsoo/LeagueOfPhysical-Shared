@@ -93,17 +93,6 @@ namespace LOP.Tests
         }
 
         [Test]
-        public void 막판_앞과_둘만_남을_때_예고한다()
-        {
-            Assert.IsFalse(Sets.NeedsHeadsUp(1, 4, 4));
-            Assert.IsTrue(Sets.NeedsHeadsUp(2, 4, 4), "다음이 4세트다");
-            Assert.IsTrue(Sets.NeedsHeadsUp(0, 4, 2));
-            Assert.IsFalse(Sets.NeedsHeadsUp(0, 2, 2), "처음부터 둘이다");
-            Assert.IsFalse(Sets.NeedsHeadsUp(2, 4, 1), "판이 끝났다");
-            Assert.IsFalse(OneShot.NeedsHeadsUp(2, 4, 4), "막판이 없는 맵");
-        }
-
-        [Test]
         public void 합계_순위는_같은_점수를_공동으로_둔다()
         {
             var ranked = ArcheryShootOffRanking.RankBySum(new[]

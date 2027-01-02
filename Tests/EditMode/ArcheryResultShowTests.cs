@@ -61,7 +61,7 @@ namespace LOP.Tests
         public void 다음_과녁이_설_때는_연출이_끝나_있다()
         {
             var show = Ten(8, 3, true);
-            Assert.GreaterOrEqual((show.GapTicks(false, Tick) - ArcheryCourse.ResultLeadTicks) * Tick, show.Length);
+            Assert.GreaterOrEqual((show.GapTicks(false, Tick) - ArcheryCourse.LeadTicksOf(false)) * Tick, show.Length);
         }
 
         [Test]
@@ -84,34 +84,67 @@ namespace LOP.Tests
             Assert.AreEqual(plain.Length + ArcheryResultShow.AfterPushSeconds, ten.Length, 1e-4f);
         }
 
-        [TestCase(1, 0)]
-        [TestCase(2, 5)]
-        [TestCase(4, 5)]
-        [TestCase(8, 21)]
-        public void 세트는_합계를_낮은_사람부터_다_보인_다음_한꺼번에_벌어진다(int shooters, int lost)
+        private static ArcheryResultShow Set(params (int points, int loss, int left)[] ends)
         {
-            var show = ArcheryResultShow.ForSet(shooters, lost, false, false, false);
-            float last = show.PushAt;
-            for (int i = 0; i < shooters; i++)
-            {
-                float at = ArcheryResultShow.SumAt(i, shooters);
-                Assert.Greater(at, last);
-                last = at;
-            }
-            Assert.Greater(show.StepAt(0), last + 0.5f);
-            Assert.LessOrEqual(show.StepsDoneAt - show.StepAt(0), 1.01f, "아무리 많이 잃어도 1초 안에");
-            Assert.LessOrEqual(show.GapTicks(false, Tick) * Tick, 7f);
+            var list = new System.Collections.Generic.List<ArcherySetEnd>();
+            foreach (var e in ends) { list.Add(new ArcherySetEnd("p" + list.Count, e.points, e.loss, e.left)); }
+            return new ArcheryResultShow(new ArcherySetStory(list, 30, decided: false));
+        }
+
+        private static float GapOf(in ArcheryResultShow show) => show.GapTicks(false, Tick) * Tick;
+
+        [Test]
+        public void 평범한_세트는_2초_반_안에_다시_쏜다()
+        {
+            Assert.LessOrEqual(GapOf(Set((28, 0, 8), (26, 2, 6))), 2.5f);
+            Assert.LessOrEqual(GapOf(Set((28, 0, 8), (26, 2, 6), (20, 5, 4), (27, 1, 7))), 2.5f);
+            Assert.LessOrEqual(GapOf(Set((28, 0, 8), (26, 2, 6), (20, 5, 4), (27, 1, 7), (28, 0, 8), (26, 2, 6), (20, 5, 4), (27, 11, 2))), 2.5f);
         }
 
         [Test]
-        public void 세트도_떨어질_때와_예고가_있을_때만_길어진다()
+        public void 평범한_세트는_합계를_한꺼번에_보이고_바로_벌어진다()
         {
-            float calm = ArcheryResultShow.ForSet(4, 5, false, false, false).Length;
-            Assert.Greater(ArcheryResultShow.ForSet(4, 5, false, true, false).Length, calm);
-            Assert.Greater(ArcheryResultShow.ForSet(4, 5, true, false, false).Length, calm + 1f);
-            Assert.Greater(ArcheryResultShow.ForSet(4, 5, false, false, true).Length, calm + 1f);
-            Assert.LessOrEqual(ArcheryResultShow.ForSet(8, 21, true, true, true).GapTicks(true, Tick),
-                               ArcheryResultShow.LongestGapTicks(Tick, 21, 0, true));
+            var show = Set((28, 0, 8), (26, 2, 6), (20, 5, 4));
+            Assert.Greater(show.SumAt(0), show.PushAt);
+            Assert.AreEqual(show.SumAt(0), show.SumAt(2), 1e-4f);
+            Assert.Greater(show.StepAt(0), show.SumsDoneAt + 0.4f, "합계를 읽을 틈");
+            Assert.LessOrEqual(show.StepsDoneAt - show.StepAt(0), 0.36f, "몇 칸을 잃든 한 번에");
+        }
+
+        [Test]
+        public void 둘이_겨루는_중요한_세트만_낮은_쪽부터_공개한다()
+        {
+            var show = Set((28, 0, 8), (20, 7, 1));
+            Assert.Greater(show.SumAt(1), show.SumAt(0) + 0.3f);
+            Assert.Greater(show.StepAt(0), show.SumsDoneAt);
+            var calm = Set((28, 0, 8), (26, 2, 6));
+            Assert.AreEqual(calm.SumAt(0), calm.SumAt(1), 1e-4f);
+        }
+
+        [Test]
+        public void 떨어지거나_아슬아슬하면_더_오래_보지만_5초를_안_넘는다()
+        {
+            float calm = GapOf(Set((28, 0, 8), (26, 2, 6), (26, 2, 6)));
+            float hero = GapOf(Set((28, 0, 8), (26, 2, 1), (26, 2, 6)));
+            float fall = GapOf(Set((28, 0, 8), (26, 2, 0), (26, 2, 6)));
+            Assert.Greater(hero, calm + 0.7f);
+            Assert.Greater(fall, calm + 1f);
+            Assert.LessOrEqual(fall, 5f, "떨어져서 둘만 남는 예고까지");
+            Assert.LessOrEqual(GapOf(Set((30, 0, 2), (20, 7, 1))), 5f);
+        }
+
+        [Test]
+        public void 만점이_나오면_큰_글자를_볼_시간을_준다()
+            => Assert.AreEqual(Set((28, 0, 8), (26, 2, 6)).Length + 0.5f, Set((30, 0, 8), (28, 2, 6)).Length, 1e-4f);
+
+        [Test]
+        public void 세트_시간표도_가장_긴_결과_안에_든다()
+        {
+            int longest = ArcheryResultShow.LongestGapTicks(Tick, 21, 0, true);
+            Assert.LessOrEqual(Set((30, 0, 8), (0, 11, 0), (0, 11, 0), (0, 9, 1), (0, 9, 1)).GapTicks(true, Tick), longest);
+            Assert.LessOrEqual(Set((30, 0, 2), (0, 9, 0)).GapTicks(true, Tick), longest);
+            Assert.LessOrEqual(Set((30, 0, 2), (0, 5, 0), (0, 5, 1)).GapTicks(true, Tick), longest);
+            Assert.LessOrEqual(longest * Tick, 7.5f);
         }
 
         [Test]
